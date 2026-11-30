@@ -5,6 +5,7 @@ import {ActivatedRoute} from '@angular/router';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
 import {faCopy} from '@fortawesome/free-solid-svg-icons';
 import {EMPTY} from 'rxjs';
+import {syncSearchWithQueryParam} from '../../../../util/filter';
 import {ApplicationEntitlementsComponent} from '../../../licenses/application-entitlements/application-entitlements.component';
 import {ArtifactEntitlementsComponent} from '../../../licenses/artifact-entitlements/artifact-entitlements.component';
 import {CopyLicensesContext, CopyLicensesModalComponent} from '../../../licenses/copy-licenses-modal.component';
@@ -64,6 +65,10 @@ export class CustomerLicensesTabComponent {
       all.some((it) => it.customerOrganizationId !== undefined && it.customerOrganizationId !== id)
     );
   });
+
+  constructor() {
+    syncSearchWithQueryParam(this.searchControl);
+  }
 
   protected openCopyModal() {
     const targetCustomerOrganizationId = this.customerOrganizationId();
