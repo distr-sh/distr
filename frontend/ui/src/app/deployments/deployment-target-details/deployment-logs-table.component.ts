@@ -66,7 +66,7 @@ export class DeploymentLogsTableComponent {
     const deploymentId = this.deploymentId();
     const resources = this.resources();
     return new RangeTimeseriesSource(
-      (options) => this.svc.get(deploymentId, resources, options),
+      (options, context) => this.svc.get(deploymentId, resources, options, context),
       logRecordToTimeseriesEntry,
       {
         order: this.orderDirection(),
