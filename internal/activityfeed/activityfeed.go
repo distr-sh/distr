@@ -31,7 +31,7 @@ const (
 	EntryTypeSupportBundleCreated       EntryType = "support_bundle_created"
 	EntryTypeSupportBundleUploaded      EntryType = "support_bundle_uploaded"
 	EntryTypeSupportBundleResolved      EntryType = "support_bundle_resolved"
-	EntryTypeSupportBundleCanceled      EntryType = "support_bundle_canceled"
+	EntryTypeSupportBundleReopened      EntryType = "support_bundle_reopened"
 	EntryTypeTeamMemberAdded            EntryType = "team_member_added"
 )
 
@@ -259,45 +259,46 @@ func DeploymentTargets(targets []types.DeploymentTarget) []Entry {
 	return result
 }
 
-// LicenseKeys returns an entry for the latest revision of every key. A key without a license template is created
-// together with its first revision in one transaction, so the two share a timestamp until the key is revised
-// again. The first revision of a key with a template comes later and counts as an update.
-func LicenseKeys(keys []types.LicenseKeyEvent) []Entry {
-	result := make([]Entry, len(keys))
-	for i, key := range keys {
-		entryType := EntryTypeLicenseKeyUpdated
-		if key.LastRevisedAt.Equal(key.CreatedAt) {
+func LicenseKeys(events []types.LicenseKeyEvent) []Entry {
+	result := make([]Entry, 0, len(events))
+	for _, event := range events {
+		var entryType EntryType
+		switch event.Event {
+		case types.LicenseKeyEventCreated:
 			entryType = EntryTypeLicenseKeyCreated
+		case types.LicenseKeyEventRevised:
+			entryType = EntryTypeLicenseKeyUpdated
+		default:
+			continue
 		}
-		result[i] = Entry{
-			ID:                     key.ID,
-			CreatedAt:              key.LastRevisedAt,
+		result = append(result, Entry{
+			ID:                     event.ID,
+			CreatedAt:              event.CreatedAt,
 			Type:                   entryType,
-			ResourceID:             key.ID,
-			ResourceName:           key.Name,
-			Subject:                key.Name,
-			CustomerOrganizationID: new(key.CustomerOrganizationID),
-		}
+			ResourceID:             event.LicenseKeyID,
+			ResourceName:           event.Name,
+			Subject:                event.Name,
+			CustomerOrganizationID: new(event.CustomerOrganizationID),
+		})
 	}
 	return result
 }
 
-// SupportBundles skips status changes that have no entry type, which is a status a bundle is created in.
 func SupportBundles(events []types.CustomerSupportBundleEvent) []Entry {
 	result := make([]Entry, 0, len(events))
 	for _, event := range events {
-		entryType := EntryTypeSupportBundleCreated
-		if event.Status != nil {
-			switch *event.Status {
-			case types.SupportBundleStatusCreated:
-				entryType = EntryTypeSupportBundleUploaded
-			case types.SupportBundleStatusResolved:
-				entryType = EntryTypeSupportBundleResolved
-			case types.SupportBundleStatusCanceled:
-				entryType = EntryTypeSupportBundleCanceled
-			default:
-				continue
-			}
+		var entryType EntryType
+		switch event.Event {
+		case types.SupportBundleEventCreated:
+			entryType = EntryTypeSupportBundleCreated
+		case types.SupportBundleEventUploaded:
+			entryType = EntryTypeSupportBundleUploaded
+		case types.SupportBundleEventResolved:
+			entryType = EntryTypeSupportBundleResolved
+		case types.SupportBundleEventReopened:
+			entryType = EntryTypeSupportBundleReopened
+		default:
+			continue
 		}
 		result = append(result, Entry{
 			ID:                     event.SupportBundleID,

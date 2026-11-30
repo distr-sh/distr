@@ -2,52 +2,52 @@
   @if (bundle(); as bundle) {
     <div class="distr-panel mb-6">
       <div class="flex items-start justify-between gap-4">
-        <div>
-          <div class="flex items-center">
-            <h1 class="text-xl font-semibold text-gray-900 dark:text-white">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="me-1 min-w-0 text-xl font-semibold wrap-break-word text-gray-900 dark:text-white">
               {{ title() }}
             </h1>
-            <app-deployment-type-badge class="ml-3" [type]="bundle.deploymentType" />
-            <app-support-bundle-status-badge class="ml-2" [status]="bundle.status" />
+            <app-deployment-type-badge [type]="bundle.deploymentType" />
+            <app-support-bundle-status-badge [status]="bundle.status" [resourceCount]="bundle.resources.length" />
           </div>
           @if (bundle.description) {
-            <p class="mt-3 text-sm text-gray-600 dark:text-gray-400">{{ bundle.description }}</p>
+            <p class="mt-3 text-sm wrap-break-word text-gray-600 dark:text-gray-400">{{ bundle.description }}</p>
           }
           <p class="mt-3 text-xs text-gray-500 dark:text-gray-500">
-            Created {{ bundle.createdAt | date: 'medium' }}
+            Created {{ bundle.createdAt | date: 'short' }}
             @if (createdByName(); as createdByName) {
               by {{ createdByName }}
             }
-            @if (statusChangedByName() && (bundle.status === 'resolved' || bundle.status === 'canceled')) {
-              &middot; Set to {{ bundle.status }} {{ bundle.statusChangedAt | date: 'medium' }} by
-              {{ statusChangedByName() }}
+            @if (statusChangedByName(); as statusChangedByName) {
+              @if (bundle.status === 'resolved') {
+                &middot; Resolved {{ bundle.statusChangedAt | date: 'short' }} by {{ statusChangedByName }}
+              } @else {
+                &middot; Reopened {{ bundle.statusChangedAt | date: 'short' }} by {{ statusChangedByName }}
+              }
             }
           </p>
         </div>
         <div class="flex shrink-0 items-center gap-2">
-          @if (auth.hasAnyRole('read_write', 'admin') && bundle.status === 'initialized') {
-            <button
-              type="button"
-              (click)="cancelBundle()"
-              [disabled]="updatingStatus()"
-              class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 focus:ring-4 focus:ring-gray-200 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 dark:focus:ring-gray-700">
-              <fa-icon [icon]="faXmark" class="mr-2" />
-              Cancel
-            </button>
-          }
-          @if (
-            (auth.isVendor() || auth.isPartner()) &&
-            auth.hasAnyRole('read_write', 'admin') &&
-            bundle.status === 'created'
-          ) {
-            <button
-              type="button"
-              (click)="markAsResolved()"
-              [disabled]="updatingStatus()"
-              class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 focus:ring-4 focus:ring-gray-200 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 dark:focus:ring-gray-700">
-              <fa-icon [icon]="faCheck" class="mr-2" />
-              Mark as Resolved
-            </button>
+          @if (auth.hasAnyRole('read_write', 'admin')) {
+            @if (bundle.status === 'resolved') {
+              <button
+                type="button"
+                (click)="reopen()"
+                [disabled]="updatingStatus()"
+                class="distr-btn-secondary inline-flex items-center px-4 py-2 text-sm font-medium">
+                <fa-icon [icon]="faRotateLeft" class="mr-2" />
+                Reopen
+              </button>
+            } @else {
+              <button
+                type="button"
+                (click)="markAsResolved()"
+                [disabled]="updatingStatus()"
+                class="distr-btn-secondary inline-flex items-center px-4 py-2 text-sm font-medium">
+                <fa-icon [icon]="faCheck" class="mr-2" />
+                Mark as Resolved
+              </button>
+            }
           }
           @if (auth.hasAnyRole('read_write', 'admin')) {
             <button type="button" (click)="deleteBundle()" [disabled]="deleting()" class="distr-btn-danger px-4 py-2">
@@ -57,15 +57,10 @@
           }
         </div>
       </div>
-      @if (
-        bundle.collectCommand &&
-        bundle.status === 'initialized' &&
-        auth.isCustomer() &&
-        auth.hasAnyRole('read_write', 'admin')
-      ) {
+      @if (bundle.collectCommand && auth.isCustomer() && auth.hasAnyRole('read_write', 'admin')) {
         <app-alert
           [type]="justInitialized() ? 'success' : 'info'"
-          [heading]="justInitialized() ? 'Support request successfully initialized' : 'Support request initialized'"
+          [heading]="justInitialized() ? 'Support request successfully initialized' : 'Collect a support bundle'"
           class="mt-4">
           @switch (bundle.deploymentType) {
             @case ('docker') {
@@ -93,6 +88,15 @@
             }}</code>
             <app-clip [clip]="bundle.collectCommand" />
           </div>
+        </app-alert>
+      } @else if (
+        bundle.status === 'open' &&
+        bundle.resources.length === 0 &&
+        auth.isCustomer() &&
+        auth.hasAnyRole('read_write', 'admin')
+      ) {
+        <app-alert type="warning" heading="Collect command expired" class="mt-4">
+          The command to collect a support bundle for this request has expired.
         </app-alert>
       }
     </div>

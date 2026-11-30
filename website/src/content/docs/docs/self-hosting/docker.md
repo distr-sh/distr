@@ -21,6 +21,12 @@ They differ in the edition they run and in what they bring along:
 | [`enterprise-aws`](https://github.com/distr-sh/distr/tree/main/deploy/docker/enterprise-aws) | Enterprise | Caddy with https (database and S3 are external)  | Stateless enterprise production on AWS |
 | [`enterprise-gcp`](https://github.com/distr-sh/distr/tree/main/deploy/docker/enterprise-gcp) | Enterprise | Caddy with https (database and GCS are external) | Stateless enterprise production on GCP |
 
+:::caution[Upgrading a stack with RustFS]
+RustFS refuses to start with a `RUSTFS_SECRET_KEY` shorter than 8 bytes, which the `quickstart` and `community` stacks used to ship as `local`.
+Set a longer one in your `.env` before you upgrade.
+RustFS does not encrypt the stored data with this key, so your registry artifacts and logs stay readable under the new one.
+:::
+
 ## Trying it out locally
 
 First, download and unpack the Distr Docker Compose deployment manifest from the latest release:
@@ -30,7 +36,7 @@ mkdir distr && cd distr && curl -fsSL https://github.com/distr-sh/distr/releases
 ```
 
 This command creates a new directory called `distr` containing two files: `docker-compose.yaml` and `.env`.
-For a basic setup, you don't have to modify `docker-compose.yaml`, but please open `.env` in your favorite text editor and change the values of `POSTGRES_PASSWORD`, `JWT_SECRET`, `DATABASE_ENCRYPTION_KEY` and `RUSTFS_SECRET_KEY`.
+For a basic setup, you don't have to modify `docker-compose.yaml`, but please open `.env` in your favorite text editor and change the values of `POSTGRES_PASSWORD`, `JWT_SECRET`, `DATABASE_ENCRYPTION_KEY` and `RUSTFS_SECRET_KEY`, which has to be at least 8 bytes long.
 Feel free to also change the value of `DISTR_HOST`, if you intend to make your instance publicly available.
 Once you are happy with your configuration, simply start Distr using Docker Compose:
 

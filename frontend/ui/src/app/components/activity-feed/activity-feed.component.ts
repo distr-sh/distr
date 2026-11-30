@@ -131,7 +131,7 @@ function icon({type}: ActivityFeedItem): IconDefinition {
     case 'support_bundle_created':
     case 'support_bundle_uploaded':
     case 'support_bundle_resolved':
-    case 'support_bundle_canceled':
+    case 'support_bundle_reopened':
       return faLifeRing;
     case 'team_member_added':
       return faUserPlus;
@@ -167,13 +167,15 @@ function link(
     case 'license_key_created':
     case 'license_key_updated':
       if (viewer === 'customer') {
-        return {link: '/licenses'};
+        return {link: '/licenses', queryParams: {search: resourceName}};
       }
-      return {link: customer ? `/customers/${customer.id}/licenses` : '/customers'};
+      return customer
+        ? {link: `/customers/${customer.id}/licenses`, queryParams: {search: resourceName}}
+        : {link: '/customers'};
     case 'support_bundle_created':
     case 'support_bundle_uploaded':
     case 'support_bundle_resolved':
-    case 'support_bundle_canceled':
+    case 'support_bundle_reopened':
       return {link: `/support/${resourceId}`};
     case 'team_member_added':
       if (viewer === 'vendor') {
@@ -211,11 +213,11 @@ function customerTabLink(
       return {...tab('deployments'), queryParams: {search: activity.resourceName}};
     case 'license_key_created':
     case 'license_key_updated':
-      return tab('licenses');
+      return {...tab('licenses'), queryParams: {search: activity.resourceName}};
     case 'support_bundle_created':
     case 'support_bundle_uploaded':
     case 'support_bundle_resolved':
-    case 'support_bundle_canceled':
+    case 'support_bundle_reopened':
       return {...tab('support'), queryParams: {search: activity.resourceName}};
     default:
       return never(activity.type);
@@ -248,8 +250,8 @@ function action({type, subject, detail}: ActivityFeedItem): string {
       return `support bundle uploaded for ${subject}`;
     case 'support_bundle_resolved':
       return `support request ${subject} resolved`;
-    case 'support_bundle_canceled':
-      return `support request ${subject} canceled`;
+    case 'support_bundle_reopened':
+      return `support request ${subject} reopened`;
     case 'team_member_added':
       return `team member ${subject} added`;
     default:

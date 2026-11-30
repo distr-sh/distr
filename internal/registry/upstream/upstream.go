@@ -2,7 +2,6 @@ package upstream
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -20,6 +19,7 @@ import (
 	"github.com/distr-sh/distr/internal/types"
 	godigest "github.com/opencontainers/go-digest"
 	ocispec "github.com/opencontainers/image-spec/specs-go/v1"
+	"go.opentelemetry.io/otel/attribute"
 	"go.podman.io/image/v5/manifest"
 	"go.uber.org/zap"
 	"golang.org/x/sync/errgroup"
@@ -74,13 +74,30 @@ func (s *Syncer) SyncArtifactTags(
 		return nil, nil
 	}
 
+	ctx, span := startSpan(ctx, "upstream sync artifact", attribute.String("artifact.id", artifact.ID.String()))
+	defer span.End()
+
 	log := internalctx.GetLogger(ctx).With(zap.Stringer("artifactId", artifact.ID))
 	log.Debug("upstream sync started")
 
 	repo, err := newUpstreamRepository(artifact)
 	if err != nil {
+		recordSpanError(span, err)
 		syncErr := fmt.Sprintf("failed to create upstream client: %v", err)
 		return nil, db.UpdateArtifactSyncStatus(ctx, artifact.ID, &syncErr)
+	}
+
+	existingTags := map[string]struct{}{}
+	if skipExistingTags {
+		if names, err := db.GetArtifactVersionNames(ctx, artifact.ID); err != nil {
+			recordSpanError(span, err)
+			syncErr := fmt.Sprintf("failed to get existing versions: %v", err)
+			return nil, db.UpdateArtifactSyncStatus(ctx, artifact.ID, &syncErr)
+		} else {
+			for _, name := range names {
+				existingTags[name] = struct{}{}
+			}
+		}
 	}
 
 	var skippedTags []string
@@ -101,9 +118,15 @@ func (s *Syncer) SyncArtifactTags(
 				skipTag(tag)
 				continue
 			}
+			if _, exists := existingTags[tag]; exists {
+				continue
+			}
 			g.Go(func() error {
+				ctx, span := startSpan(gCtx, "upstream sync tag", attribute.String("artifact.tag", tag))
+				defer span.End()
 				log.Debug("upstream sync tag", zap.String("tag", tag))
-				if isAllowed, err := syncTag(gCtx, repo, artifact, tag, skipExistingTags); err != nil {
+				if isAllowed, err := syncTag(ctx, repo, artifact, tag); err != nil {
+					recordSpanError(span, err)
 					return fmt.Errorf("syncing tag %q: %w", tag, err)
 				} else if !isAllowed {
 					skipTag(tag)
@@ -124,6 +147,7 @@ func (s *Syncer) SyncArtifactTags(
 
 	var errStr *string
 	if firstErr != nil {
+		recordSpanError(span, firstErr)
 		errStr = new(firstErr.Error())
 	}
 
@@ -133,16 +157,7 @@ func (s *Syncer) SyncArtifactTags(
 }
 
 // syncTag returns false when the versioning strategy of the artifact no longer allows the tag.
-func syncTag(
-	ctx context.Context, repo *remote.Repository, artifact *types.Artifact, tag string, skipExistingTags bool,
-) (bool, error) {
-	if skipExistingTags {
-		if _, err := db.GetArtifactVersionByName(ctx, artifact.ID, tag); err == nil {
-			return true, nil
-		} else if !errors.Is(err, distrerr.ErrNotFound) {
-			return false, fmt.Errorf("checking if tag exists: %w", err)
-		}
-	}
+func syncTag(ctx context.Context, repo *remote.Repository, artifact *types.Artifact, tag string) (bool, error) {
 	desc, rc, err := repo.FetchReference(ctx, tag)
 	if err != nil {
 		return false, fmt.Errorf("fetching manifest: %w", err)
