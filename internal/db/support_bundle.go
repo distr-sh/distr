@@ -313,13 +313,10 @@ const supportBundleWithDetailsJoinExpr = `
 		ON scuj.user_account_id = scu.id AND scuj.organization_id = sb.organization_id
 `
 
-// GetCustomerSupportBundleEvents returns the newest creations, uploads and status changes of the support bundles of
-// the customer organizations since, at most limit of them in total.
 func GetCustomerSupportBundleEvents(
 	ctx context.Context,
 	orgID uuid.UUID,
 	customerOrgIDs []uuid.UUID,
-	since time.Time,
 	limit int,
 ) ([]types.CustomerSupportBundleEvent, error) {
 	db := internalctx.GetDb(ctx)
@@ -332,7 +329,6 @@ func GetCustomerSupportBundleEvents(
 				`+activityUserJoinExpr("sb.created_by_user_account_id", "sb.organization_id")+`
 			WHERE sb.organization_id = @orgId
 				AND sb.customer_organization_id = any(@customerOrgIds)
-				AND sb.created_at > @since
 			UNION ALL
 			SELECT sb.id, sb.customer_organization_id, r.uploaded_at, sb.title, 'uploaded',
 				`+activityUserOutputExpr+`
@@ -345,7 +341,7 @@ func GetCustomerSupportBundleEvents(
 				`+activityUserJoinExpr("NULL::UUID", "sb.organization_id")+`
 			WHERE sb.organization_id = @orgId
 				AND sb.customer_organization_id = any(@customerOrgIds)
-				AND r.uploaded_at > @since
+				AND r.uploaded_at IS NOT NULL
 			UNION ALL
 			SELECT sb.id, sb.customer_organization_id, sb.status_changed_at, sb.title,
 				CASE WHEN sb.status = 'resolved' THEN 'resolved' ELSE 'reopened' END,
@@ -354,11 +350,11 @@ func GetCustomerSupportBundleEvents(
 				`+activityUserJoinExpr("sb.status_changed_by_user_account_id", "sb.organization_id")+`
 			WHERE sb.organization_id = @orgId
 				AND sb.customer_organization_id = any(@customerOrgIds)
-				AND sb.status_changed_at > @since
+				AND sb.status_changed_at IS NOT NULL
 		) events
 		ORDER BY created_at DESC
 		LIMIT @limit`,
-		pgx.NamedArgs{"orgId": orgID, "customerOrgIds": customerOrgIDs, "since": since, "limit": limit},
+		pgx.NamedArgs{"orgId": orgID, "customerOrgIds": customerOrgIDs, "limit": limit},
 	)
 	if err != nil {
 		return nil, fmt.Errorf("failed to query customer support bundle events: %w", err)

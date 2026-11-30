@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"time"
 
 	internalctx "github.com/distr-sh/distr/internal/context"
 	"github.com/distr-sh/distr/internal/distrerr"
@@ -164,15 +163,11 @@ func mergeApplications(applications []types.Application) []types.Application {
 	return util.GetValues(applicationMap)
 }
 
-// GetRecentApplicationVersions returns the newest versions released since, at most limit of them. Archived
-// versions are left out, and with a customer organization and entitledOnly so are the versions no valid
-// entitlement of the customer covers.
 func GetRecentApplicationVersions(
 	ctx context.Context,
 	orgID uuid.UUID,
 	customerOrgID *uuid.UUID,
 	entitledOnly bool,
-	since time.Time,
 	limit int,
 ) ([]types.ApplicationVersionEvent, error) {
 	db := internalctx.GetDb(ctx)
@@ -183,7 +178,6 @@ func GetRecentApplicationVersions(
 			JOIN ApplicationVersion av ON av.application_id = a.id
 			`+activityUserJoinExpr("av.created_by_user_account_id", "a.organization_id")+`
 		WHERE a.organization_id = @orgId
-			AND av.created_at > @since
 			AND av.archived_at IS NULL
 			AND (NOT @entitledOnly OR EXISTS (
 				SELECT 1 FROM ApplicationEntitlement al
@@ -206,7 +200,6 @@ func GetRecentApplicationVersions(
 			"orgId":         orgID,
 			"customerOrgId": customerOrgID,
 			"entitledOnly":  entitledOnly && customerOrgID != nil,
-			"since":         since,
 			"limit":         limit,
 		},
 	)
