@@ -17,7 +17,7 @@ import (
 	"regexp"
 	"time"
 
-	"github.com/distr-sh/distr/skills/types"
+	"github.com/distr-sh/distr/skills/internal/types"
 	"gopkg.in/yaml.v3"
 )
 
