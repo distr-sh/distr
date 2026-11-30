@@ -166,8 +166,8 @@ func applyOrganizationUpdate(
 		needsUpdate = true
 	}
 
-	if request.ControllerAnyArtifactVersionEnabled != org.ControllerAnyArtifactVersionEnabled {
-		org.ControllerAnyArtifactVersionEnabled = request.ControllerAnyArtifactVersionEnabled
+	if request.ControllerAnyArtifactEnabled != org.ControllerAnyArtifactEnabled {
+		org.ControllerAnyArtifactEnabled = request.ControllerAnyArtifactEnabled
 		needsUpdate = true
 	}
 

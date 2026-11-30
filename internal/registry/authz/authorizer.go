@@ -22,7 +22,7 @@ const (
 	ActionDelete Action = "delete"
 	ActionStat   Action = "stat"
 	// ActionDiscover reads like ActionRead, but lists content rather than pulling it, which is why it stays held
-	// to the entitled versions for a controller whose organization lets controllers pull any version.
+	// to the entitlements for a controller whose organization lets controllers pull any artifact.
 	ActionDiscover Action = "discover"
 )
 
@@ -127,14 +127,16 @@ func authorizeOrganization(org *types.Organization, n *name.Name, authorizePubli
 	}
 }
 
-func requiresEntitlement(principal authinfo.AuthInfoWithOrganization) bool {
-	return principal.CurrentCustomerOrgID() != nil && principal.CurrentOrg().HasFeature(types.FeatureLicensing)
+func requiresEntitlement(principal authinfo.AuthInfoWithOrganization, action Action) bool {
+	return principal.CurrentCustomerOrgID() != nil &&
+		principal.CurrentOrg().HasFeature(types.FeatureLicensing) &&
+		!isUnrestrictedControllerPull(principal, action)
 }
 
-func shouldIgnoreEntitledVersions(principal authinfo.AuthInfoWithOrganization, action Action) bool {
+func isUnrestrictedControllerPull(principal authinfo.AuthInfoWithOrganization, action Action) bool {
 	return principal.CurrentDeploymentTargetID() != nil &&
 		action != ActionDiscover &&
-		principal.CurrentOrg().ControllerAnyArtifactVersionEnabled
+		principal.CurrentOrg().ControllerAnyArtifactEnabled
 }
 
 // authorizeUpstreamWrite rejects a push to a pull-through cache artifact.
@@ -210,14 +212,13 @@ func (a *authorizer) AuthorizeReference(ctx context.Context, nameStr string, ref
 		return authorizeUpstreamWrite(ctx, n)
 	}
 
-	if requiresEntitlement(principal) {
+	if requiresEntitlement(principal, action) {
 		err := db.CheckEntitlementForArtifact(ctx,
 			n.OrgName,
 			n.ArtifactName,
 			reference,
 			*principal.CurrentCustomerOrgID(),
 			*principal.CurrentOrgID(),
-			shouldIgnoreEntitledVersions(principal, action),
 		)
 		if errors.Is(err, distrerr.ErrForbidden) {
 			return NewErrAccessDenied("entitlement required")
@@ -267,15 +268,9 @@ func (a *authorizer) AuthorizeBlob(
 		}
 	}
 
-	if requiresEntitlement(principal) {
+	if requiresEntitlement(principal, action) {
 		err := db.CheckEntitlementForArtifactBlob(
-			ctx,
-			digest.String(),
-			n.ArtifactName,
-			*principal.CurrentCustomerOrgID(),
-			*principal.CurrentOrgID(),
-			shouldIgnoreEntitledVersions(principal, action),
-		)
+			ctx, digest.String(), n.ArtifactName, *principal.CurrentCustomerOrgID(), *principal.CurrentOrgID())
 		if errors.Is(err, distrerr.ErrForbidden) {
 			return NewErrAccessDenied("entitlement required")
 		} else if err != nil {
