@@ -3,7 +3,7 @@ import {ChangeDetectionStrategy, Component, computed, inject, signal, viewChild}
 import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {ActivatedRoute, Router} from '@angular/router';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
-import {faCheck, faComment, faDownload, faTrash, faXmark} from '@fortawesome/free-solid-svg-icons';
+import {faCheck, faComment, faDownload, faRotateLeft, faTrash} from '@fortawesome/free-solid-svg-icons';
 import {firstValueFrom, map, startWith, Subject, switchMap} from 'rxjs';
 import {downloadBlob} from '../../../util/blob';
 import {getFormDisplayedError} from '../../../util/errors';
@@ -82,15 +82,16 @@ export class SupportBundleDetailComponent {
   protected readonly faCheck = faCheck;
   protected readonly faComment = faComment;
   protected readonly faDownload = faDownload;
+  protected readonly faRotateLeft = faRotateLeft;
   protected readonly faTrash = faTrash;
-  protected readonly faXmark = faXmark;
   private readonly timeline = viewChild(ActivityTimelineComponent);
 
   protected readonly bundle = signal<SupportBundleDetail | undefined>(undefined);
-  protected readonly justInitialized = toSignal(
+  private readonly initializedParam = toSignal(
     this.route.queryParamMap.pipe(map((params) => params.get('initialized') === 'true')),
     {initialValue: false}
   );
+  protected readonly justInitialized = computed(() => this.initializedParam() && !this.bundle()?.statusChangedAt);
   protected readonly updatingStatus = signal(false);
   protected readonly submittingComment = signal(false);
   protected readonly downloading = signal(false);
@@ -112,7 +113,7 @@ export class SupportBundleDetailComponent {
 
   protected readonly statusChangedByName = computed(() => {
     const bundle = this.bundle();
-    return bundle && this.author(statusChangedBy(bundle))?.name;
+    return bundle?.statusChangedAt ? this.author(statusChangedBy(bundle))?.name : undefined;
   });
 
   protected readonly timelineEntries = computed<ActivityTimelineEntry[]>(() =>
@@ -199,21 +200,15 @@ export class SupportBundleDetailComponent {
     }
   }
 
-  protected async cancelBundle(): Promise<void> {
+  protected async reopen(): Promise<void> {
     const bundle = this.bundle();
     if (!bundle) {
       return;
     }
-    const confirmed = await firstValueFrom(
-      this.overlay.confirm('Are you sure you want to cancel this support request?')
-    );
-    if (!confirmed) {
-      return;
-    }
     this.updatingStatus.set(true);
     try {
-      await firstValueFrom(this.supportBundlesService.updateStatus(bundle.id, {status: 'canceled'}));
-      this.toast.success('Support request canceled');
+      await firstValueFrom(this.supportBundlesService.updateStatus(bundle.id, {status: 'open'}));
+      this.toast.success('Support request reopened');
       this.refresh$.next();
     } catch (e) {
       const msg = getFormDisplayedError(e);

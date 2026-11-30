@@ -62,7 +62,9 @@
             @for (bundle of filteredBundles(); track bundle.id) {
               <tr [appClickableRow]="'/support/' + bundle.id" class="distr-table-row">
                 <td class="distr-table-cell">
-                  {{ bundle.title || bundle.id.substring(0, 8) }}
+                  <div class="max-w-xs truncate" [title]="bundle.title">
+                    {{ bundle.title || bundle.id.substring(0, 8) }}
+                  </div>
                 </td>
                 @if (showCustomerColumn()) {
                   <td class="px-4 py-3">{{ bundle.customerOrganizationName }}</td>
@@ -71,13 +73,13 @@
                   <app-deployment-type-badge [type]="bundle.deploymentType" />
                 </td>
                 <td class="px-4 py-3">
-                  <app-support-bundle-status-badge [status]="bundle.status" />
+                  <app-support-bundle-status-badge [status]="bundle.status" [resourceCount]="bundle.resourceCount" />
                 </td>
-                <td class="px-4 py-3">{{ bundle.createdAt | date: 'medium' }}</td>
+                <td class="px-4 py-3">{{ bundle.createdAt | date: 'short' }}</td>
                 <td class="px-4 py-3">{{ bundle.resourceCount }}</td>
                 <td class="px-4 py-3">{{ bundle.commentCount }}</td>
                 <td class="px-4 py-3">
-                  {{ bundle.lastCommentAt ? (bundle.lastCommentAt | date: 'medium') : '-' }}
+                  {{ bundle.lastCommentAt ? (bundle.lastCommentAt | date: 'short') : '-' }}
                 </td>
                 <td class="px-4 py-3">
                   <div class="flex justify-end gap-2">
