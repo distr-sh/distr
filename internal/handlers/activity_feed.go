@@ -73,7 +73,7 @@ func (s activityScope) customerOrgIDsWith(feature types.CustomerOrganizationFeat
 	return result
 }
 
-type activitySource func(ctx context.Context, scope activityScope, since time.Time) ([]activityfeed.Entry, error)
+type activitySource func(ctx context.Context, scope activityScope) ([]activityfeed.Entry, error)
 
 // organizationActivitySources return the activity that belongs to no customer organization.
 var organizationActivitySources = []activitySource{
@@ -223,10 +223,9 @@ func collectActivity(
 	scope activityScope,
 	sources []activitySource,
 ) ([]activityfeed.Entry, error) {
-	since := time.Now().Add(-activityfeed.Window)
 	var entries []activityfeed.Entry
 	for _, source := range sources {
-		if result, err := source(ctx, scope, since); err != nil {
+		if result, err := source(ctx, scope); err != nil {
 			return nil, err
 		} else {
 			entries = append(entries, result...)
@@ -237,18 +236,14 @@ func collectActivity(
 
 // applicationVersionActivity returns the new versions of the vendor's applications, to a customer organization
 // only those it may deploy.
-func applicationVersionActivity(
-	ctx context.Context,
-	scope activityScope,
-	since time.Time,
-) ([]activityfeed.Entry, error) {
+func applicationVersionActivity(ctx context.Context, scope activityScope) ([]activityfeed.Entry, error) {
 	auth := auth.Authentication.Require(ctx)
 	if scope.customerOrg != nil && !scope.customerOrg.HasFeature(types.CustomerOrganizationFeatureDeploymentTargets) {
 		return nil, nil
 	} else if shouldGetEntitledOnly, err := applicationEntitlementsApply(ctx); err != nil {
 		return nil, fmt.Errorf("failed to check for application entitlements: %w", err)
 	} else if versions, err := db.GetRecentApplicationVersions(
-		ctx, *auth.CurrentOrgID(), scope.customerOrgID(), shouldGetEntitledOnly, since, activityfeed.Limit,
+		ctx, *auth.CurrentOrgID(), scope.customerOrgID(), shouldGetEntitledOnly, activityfeed.Limit,
 	); err != nil {
 		return nil, fmt.Errorf("failed to get application versions: %w", err)
 	} else {
@@ -256,18 +251,14 @@ func applicationVersionActivity(
 	}
 }
 
-func customerDeploymentRevisionActivity(
-	ctx context.Context,
-	scope activityScope,
-	since time.Time,
-) ([]activityfeed.Entry, error) {
+func customerDeploymentRevisionActivity(ctx context.Context, scope activityScope) ([]activityfeed.Entry, error) {
 	auth := auth.Authentication.Require(ctx)
 	if customerOrgIDs := scope.customerOrgIDsWith(
 		types.CustomerOrganizationFeatureDeploymentTargets,
 	); len(customerOrgIDs) == 0 {
 		return nil, nil
 	} else if revisions, err := db.GetCustomerDeploymentRevisionEvents(
-		ctx, *auth.CurrentOrgID(), customerOrgIDs, since, activityfeed.Limit,
+		ctx, *auth.CurrentOrgID(), customerOrgIDs, activityfeed.Limit,
 	); err != nil {
 		return nil, fmt.Errorf("failed to get customer deployment revisions: %w", err)
 	} else {
@@ -277,16 +268,12 @@ func customerDeploymentRevisionActivity(
 
 // internalDeploymentRevisionActivity returns the deployment revisions of the deployment targets that belong to no
 // customer organization, which only the vendor sees.
-func internalDeploymentRevisionActivity(
-	ctx context.Context,
-	scope activityScope,
-	since time.Time,
-) ([]activityfeed.Entry, error) {
+func internalDeploymentRevisionActivity(ctx context.Context, scope activityScope) ([]activityfeed.Entry, error) {
 	auth := auth.Authentication.Require(ctx)
 	if !scope.isVendor() {
 		return nil, nil
 	} else if revisions, err := db.GetInternalDeploymentRevisionEvents(
-		ctx, *auth.CurrentOrgID(), since, activityfeed.Limit,
+		ctx, *auth.CurrentOrgID(), activityfeed.Limit,
 	); err != nil {
 		return nil, fmt.Errorf("failed to get internal deployment revisions: %w", err)
 	} else {
@@ -295,26 +282,26 @@ func internalDeploymentRevisionActivity(
 }
 
 // customerCreatedActivity returns the new customer organizations of the vendor or partner.
-func customerCreatedActivity(_ context.Context, scope activityScope, since time.Time) ([]activityfeed.Entry, error) {
+func customerCreatedActivity(_ context.Context, scope activityScope) ([]activityfeed.Entry, error) {
 	if scope.customerOrg != nil {
 		return nil, nil
 	}
-	return activityfeed.CustomerOrganizations(scope.customerOrgs, since), nil
+	return activityfeed.CustomerOrganizations(scope.customerOrgs), nil
 }
 
-func customerUserActivity(_ context.Context, scope activityScope, since time.Time) ([]activityfeed.Entry, error) {
+func customerUserActivity(_ context.Context, scope activityScope) ([]activityfeed.Entry, error) {
 	if len(scope.customerOrgs) == 0 {
 		return nil, nil
 	} else if users, err := scope.users(); err != nil {
 		return nil, fmt.Errorf("failed to get customer users: %w", err)
 	} else {
-		return activityfeed.CustomerUsers(users, since), nil
+		return activityfeed.CustomerUsers(users), nil
 	}
 }
 
 // teamMemberActivity returns the new members of the vendor and its partners to the vendor, and those of its own
 // organization to a partner.
-func teamMemberActivity(ctx context.Context, scope activityScope, since time.Time) ([]activityfeed.Entry, error) {
+func teamMemberActivity(ctx context.Context, scope activityScope) ([]activityfeed.Entry, error) {
 	if scope.customerOrg != nil {
 		return nil, nil
 	} else if users, err := scope.users(); err != nil {
@@ -322,7 +309,7 @@ func teamMemberActivity(ctx context.Context, scope activityScope, since time.Tim
 	} else if partnerOrgs, err := teamPartnerOrgs(ctx, scope, users); err != nil {
 		return nil, err
 	} else {
-		return activityfeed.TeamMembers(users, partnerOrgs, since), nil
+		return activityfeed.TeamMembers(users, partnerOrgs), nil
 	}
 }
 
@@ -345,19 +332,15 @@ func teamPartnerOrgs(
 	}
 }
 
-func customerDeploymentTargetActivity(
-	ctx context.Context,
-	scope activityScope,
-	since time.Time,
-) ([]activityfeed.Entry, error) {
+func customerDeploymentTargetActivity(ctx context.Context, scope activityScope) ([]activityfeed.Entry, error) {
 	auth := auth.Authentication.Require(ctx)
 	if customerOrgIDs := scope.customerOrgIDsWith(
 		types.CustomerOrganizationFeatureDeploymentTargets,
 	); len(customerOrgIDs) == 0 {
 		return nil, nil
-	} else if targets, err := db.GetDeploymentTargetsCreatedSince(
+	} else if targets, err := db.GetNewestDeploymentTargets(
 		ctx, *auth.CurrentOrgID(), db.DeploymentTargetFilter{CustomerOrganizationIDs: customerOrgIDs},
-		since, activityfeed.Limit,
+		activityfeed.Limit,
 	); err != nil {
 		return nil, fmt.Errorf("failed to get customer deployment targets: %w", err)
 	} else {
@@ -367,16 +350,12 @@ func customerDeploymentTargetActivity(
 
 // internalDeploymentTargetActivity returns the new deployment targets that belong to no customer organization,
 // which only the vendor sees.
-func internalDeploymentTargetActivity(
-	ctx context.Context,
-	scope activityScope,
-	since time.Time,
-) ([]activityfeed.Entry, error) {
+func internalDeploymentTargetActivity(ctx context.Context, scope activityScope) ([]activityfeed.Entry, error) {
 	auth := auth.Authentication.Require(ctx)
 	if !scope.isVendor() {
 		return nil, nil
-	} else if targets, err := db.GetDeploymentTargetsCreatedSince(
-		ctx, *auth.CurrentOrgID(), db.DeploymentTargetFilter{Internal: true}, since, activityfeed.Limit,
+	} else if targets, err := db.GetNewestDeploymentTargets(
+		ctx, *auth.CurrentOrgID(), db.DeploymentTargetFilter{Internal: true}, activityfeed.Limit,
 	); err != nil {
 		return nil, fmt.Errorf("failed to get internal deployment targets: %w", err)
 	} else {
@@ -385,7 +364,7 @@ func internalDeploymentTargetActivity(
 }
 
 // artifactTagActivity returns the new tags of the artifacts, to a customer organization only those it may pull.
-func artifactTagActivity(ctx context.Context, scope activityScope, since time.Time) ([]activityfeed.Entry, error) {
+func artifactTagActivity(ctx context.Context, scope activityScope) ([]activityfeed.Entry, error) {
 	auth := auth.Authentication.Require(ctx)
 	if scope.customerOrg != nil && !scope.customerOrg.HasFeature(types.CustomerOrganizationFeatureArtifacts) {
 		return nil, nil
@@ -393,7 +372,7 @@ func artifactTagActivity(ctx context.Context, scope activityScope, since time.Ti
 		return nil, fmt.Errorf("failed to get artifacts: %w", err)
 	} else if tags, err := db.GetArtifactTagEvents(
 		ctx, artifactIDsOf(artifacts), scope.customerOrgID(), auth.CurrentOrg().HasFeature(types.FeatureLicensing),
-		since, activityfeed.Limit,
+		activityfeed.Limit,
 	); err != nil {
 		return nil, fmt.Errorf("failed to get artifact tags: %w", err)
 	} else {
@@ -401,18 +380,15 @@ func artifactTagActivity(ctx context.Context, scope activityScope, since time.Ti
 	}
 }
 
-func firstArtifactPullActivity(
-	ctx context.Context,
-	scope activityScope,
-	since time.Time,
-) ([]activityfeed.Entry, error) {
+func firstArtifactPullActivity(ctx context.Context, scope activityScope) ([]activityfeed.Entry, error) {
 	auth := auth.Authentication.Require(ctx)
 	if customerOrgIDs := scope.customerOrgIDsWith(types.CustomerOrganizationFeatureArtifacts); len(customerOrgIDs) == 0 {
 		return nil, nil
 	} else if artifacts, err := scope.artifacts(); err != nil {
 		return nil, fmt.Errorf("failed to get artifacts: %w", err)
 	} else if pulls, err := db.GetFirstArtifactVersionPullsOfCustomerOrganizations(
-		ctx, *auth.CurrentOrgID(), customerOrgIDs, artifactIDsOf(artifacts), since, activityfeed.Limit,
+		ctx, *auth.CurrentOrgID(), customerOrgIDs, artifactIDsOf(artifacts),
+		time.Now().Add(-activityfeed.FirstPullWindow), activityfeed.Limit,
 	); err != nil {
 		return nil, fmt.Errorf("failed to get first artifact pulls: %w", err)
 	} else {
@@ -436,12 +412,12 @@ func customerOrgIDsOf(customerOrgs []types.CustomerOrganization) []uuid.UUID {
 	return ids
 }
 
-func licenseKeyActivity(ctx context.Context, scope activityScope, since time.Time) ([]activityfeed.Entry, error) {
+func licenseKeyActivity(ctx context.Context, scope activityScope) ([]activityfeed.Entry, error) {
 	auth := auth.Authentication.Require(ctx)
 	if !auth.CurrentOrg().HasFeature(types.FeatureLicensing) || len(scope.customerOrgs) == 0 {
 		return nil, nil
 	} else if keys, err := db.GetLicenseKeyEvents(
-		ctx, *auth.CurrentOrgID(), customerOrgIDsOf(scope.customerOrgs), since, activityfeed.Limit,
+		ctx, *auth.CurrentOrgID(), customerOrgIDsOf(scope.customerOrgs), activityfeed.Limit,
 	); err != nil {
 		return nil, fmt.Errorf("failed to get license keys: %w", err)
 	} else {
@@ -449,17 +425,13 @@ func licenseKeyActivity(ctx context.Context, scope activityScope, since time.Tim
 	}
 }
 
-func supportBundleActivity(
-	ctx context.Context,
-	scope activityScope,
-	since time.Time,
-) ([]activityfeed.Entry, error) {
+func supportBundleActivity(ctx context.Context, scope activityScope) ([]activityfeed.Entry, error) {
 	auth := auth.Authentication.Require(ctx)
 	customerOrgIDs := scope.customerOrgIDsWith(types.CustomerOrganizationFeatureSupportBundles)
 	if !auth.CurrentOrg().HasFeature(types.FeatureSupport) || len(customerOrgIDs) == 0 {
 		return nil, nil
 	} else if events, err := db.GetCustomerSupportBundleEvents(
-		ctx, *auth.CurrentOrgID(), customerOrgIDs, since, activityfeed.Limit,
+		ctx, *auth.CurrentOrgID(), customerOrgIDs, activityfeed.Limit,
 	); err != nil {
 		return nil, fmt.Errorf("failed to get support bundle events: %w", err)
 	} else {
