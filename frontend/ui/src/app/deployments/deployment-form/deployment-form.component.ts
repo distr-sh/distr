@@ -49,13 +49,17 @@ import {
   latestApplicationVersion,
   sortApplicationVersions,
 } from '../../../util/versions';
+import {AlertComponent} from '../../components/alert/alert.component';
 import {EditorComponent} from '../../components/editor.component';
 import {AutotrimDirective} from '../../directives/autotrim.directive';
 import {InnerMarkdownDirective} from '../../directives/inner-markdown.directive';
 import {ApplicationEntitlementsService} from '../../services/application-entitlements.service';
 import {ApplicationsService} from '../../services/applications.service';
+import {ArtifactEntitlementsService} from '../../services/artifact-entitlements.service';
+import {ArtifactsService} from '../../services/artifacts.service';
 import {AuthService} from '../../services/auth.service';
 import {FeatureFlagService} from '../../services/feature-flag.service';
+import {OrganizationService} from '../../services/organization.service';
 
 export type DeploymentFormValue = Partial<{
   deploymentId: string;
@@ -94,7 +98,15 @@ type DeploymentFormValueCallback = (v: DeploymentFormValue | undefined) => void;
 
 @Component({
   selector: 'app-deployment-form',
-  imports: [ReactiveFormsModule, AsyncPipe, EditorComponent, AutotrimDirective, RouterLink, InnerMarkdownDirective],
+  imports: [
+    ReactiveFormsModule,
+    AsyncPipe,
+    EditorComponent,
+    AutotrimDirective,
+    RouterLink,
+    InnerMarkdownDirective,
+    AlertComponent,
+  ],
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
@@ -132,6 +144,9 @@ export class DeploymentFormComponent implements OnInit, AfterViewInit, OnDestroy
   protected readonly auth = inject(AuthService);
   private readonly applications = inject(ApplicationsService);
   private readonly applicationEntitlements = inject(ApplicationEntitlementsService);
+  private readonly artifacts = inject(ArtifactsService);
+  private readonly artifactEntitlements = inject(ArtifactEntitlementsService);
+  private readonly organization = inject(OrganizationService);
   private readonly fb = inject(FormBuilder).nonNullable;
   private readonly injector = inject(Injector);
 
@@ -212,6 +227,31 @@ export class DeploymentFormComponent implements OnInit, AfterViewInit, OnDestroy
               )
             )
         : of([])
+    ),
+    distinctUntilChanged(),
+    shareReplay(1)
+  );
+
+  /**
+   * Only a vendor sees every customer's artifact entitlements, which the warning needs to tell whether the
+   * registry restricts pulls at all.
+   */
+  protected readonly artifactEntitlementsWarningVisible$ = combineLatest([
+    this.featureFlags.isLicensingEnabled$,
+    this.customerOrganizationId$,
+  ]).pipe(
+    switchMap(([isLicensingEnabled, customerOrgId]) =>
+      isLicensingEnabled && customerOrgId && this.auth.isVendor()
+        ? combineLatest([this.organization.get(), this.artifacts.list(), this.artifactEntitlements.list()]).pipe(
+            map(
+              ([organization, artifacts, entitlements]) =>
+                !organization.controllerAnyArtifactEnabled &&
+                artifacts.length > 0 &&
+                entitlements.length > 0 &&
+                entitlements.every((entitlement) => entitlement.customerOrganizationId !== customerOrgId)
+            )
+          )
+        : of(false)
     ),
     distinctUntilChanged(),
     shareReplay(1)

@@ -40,6 +40,8 @@ import {SpinnerComponent} from '../../components/spinner/spinner.component';
 import {AutotrimDirective} from '../../directives/autotrim.directive';
 import {ApplicationEntitlementsService} from '../../services/application-entitlements.service';
 import {ApplicationsService} from '../../services/applications.service';
+import {ArtifactEntitlementsService} from '../../services/artifact-entitlements.service';
+import {ArtifactsService} from '../../services/artifacts.service';
 import {AuthService} from '../../services/auth.service';
 import {CustomerOrganizationsService} from '../../services/customer-organizations.service';
 import {DeploymentTargetsService} from '../../services/deployment-targets.service';
@@ -85,6 +87,8 @@ export class DeploymentWizardComponent extends ClosableDialog implements OnInit 
   private readonly deploymentTargets = inject(DeploymentTargetsService);
   private readonly customerOrganizations = inject(CustomerOrganizationsService);
   private readonly applicationEntitlements = inject(ApplicationEntitlementsService);
+  private readonly artifacts = inject(ArtifactsService);
+  private readonly artifactEntitlements = inject(ArtifactEntitlementsService);
   private readonly organization = inject(OrganizationService);
   private readonly organizationBranding = inject(OrganizationBrandingService);
   private readonly fb = inject(FormBuilder);
@@ -287,6 +291,9 @@ export class DeploymentWizardComponent extends ClosableDialog implements OnInit 
         this.applications.refresh(),
         this.deploymentTargets.refresh(),
         ...(licensingEnabled ? [this.applicationEntitlements.refresh()] : []),
+        ...(licensingEnabled && this.auth.isVendor()
+          ? [this.artifacts.refresh(), this.artifactEntitlements.refresh()]
+          : []),
         ...(this.showCustomerStep() ? [this.customerOrganizations.refresh()] : []),
       ]);
       this.dataLoaded.set(true);
