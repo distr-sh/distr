@@ -471,13 +471,13 @@ pinned in [`pnpm-lock.yaml`](pnpm-lock.yaml).
 | [nanoid](https://github.com/ai/nanoid#readme) | 3.3.20 | MIT |
 | [parse5](https://parse5.js.org) | 8.1.1 | MIT |
 | [picocolors](https://github.com/alexeyraspopov/picocolors#readme) | 1.1.1 | ISC |
-| [postcss](https://postcss.org/) | 8.5.33 | MIT |
+| [postcss](https://postcss.org/) | 8.5.34 | MIT |
 | [posthog-js](https://posthog.com/docs/libraries/js) | 1.453.3 | (Apache-2.0 AND MIT) |
 | [preact](https://preactjs.com) | 10.29.7 | MIT |
 | [query-selector-shadow-dom](https://github.com/webdriverio/query-selector-shadow-dom#readme) | 1.0.1 | MIT |
 | [rxjs](https://rxjs.dev) | 7.8.2 | Apache-2.0 |
 | [semver](https://github.com/npm/node-semver#readme) | 7.8.6 | ISC |
-| [source-map-js](https://github.com/7rulnik/source-map-js) | 1.2.2 | BSD-3-Clause |
+| [source-map-js](https://github.com/7rulnik/source-map-js) | 1.2.4 | BSD-3-Clause |
 | [style-mod](https://github.com/marijnh/style-mod#readme) | 4.1.3 | MIT |
 | [tailwindcss](https://tailwindcss.com) | 4.3.5 | MIT |
 | [tslib](https://www.typescriptlang.org/) | 2.9.1 | 0BSD |
