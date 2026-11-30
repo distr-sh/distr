@@ -31,7 +31,7 @@ export class DeploymentTargetLogsTableComponent {
   protected readonly source = computed(() => {
     const deploymentTargetId = this.deploymentTargetId();
     return new RangeTimeseriesSource(
-      (options) => this.svc.get(deploymentTargetId, options),
+      (options, context) => this.svc.get(deploymentTargetId, options, context),
       logRecordToTimeseriesEntry,
       {
         order: this.orderDirection(),

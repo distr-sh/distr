@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"time"
 
 	internalctx "github.com/distr-sh/distr/internal/context"
 	"github.com/distr-sh/distr/internal/distrerr"
@@ -96,25 +95,26 @@ func GetLicenseKeysByCustomerOrgID(
 	return result, nil
 }
 
-// GetLicenseKeyEvents returns the license keys of the customer organizations whose latest revision was created
-// since, the most recently revised first and at most limit of them.
+// The first revision of a key is its creation, since a key with a license template has no token before it.
 func GetLicenseKeyEvents(
 	ctx context.Context,
 	orgID uuid.UUID,
 	customerOrgIDs []uuid.UUID,
-	since time.Time,
 	limit int,
 ) ([]types.LicenseKeyEvent, error) {
 	db := internalctx.GetDb(ctx)
 	rows, err := db.Query(ctx, `
-		SELECT lk.id, lk.created_at, lk.name, lk.customer_organization_id, lr.created_at AS last_revised_at
-		FROM LicenseKey lk`+licenseKeyLatestRevisionJoin+`
+		SELECT lr.id, lk.id AS license_key_id, lr.created_at, lk.name, lk.customer_organization_id,
+			CASE WHEN lr.id = (
+				SELECT id FROM LicenseKeyRevision WHERE license_key_id = lk.id ORDER BY created_at, id LIMIT 1
+			) THEN 'created' ELSE 'revised' END AS event
+		FROM LicenseKey lk
+			JOIN LicenseKeyRevision lr ON lr.license_key_id = lk.id
 		WHERE lk.organization_id = @orgId
 			AND lk.customer_organization_id = any(@customerOrgIds)
-			AND lr.created_at > @since
 		ORDER BY lr.created_at DESC
 		LIMIT @limit`,
-		pgx.NamedArgs{"orgId": orgID, "customerOrgIds": customerOrgIDs, "since": since, "limit": limit},
+		pgx.NamedArgs{"orgId": orgID, "customerOrgIds": customerOrgIDs, "limit": limit},
 	)
 	if err != nil {
 		return nil, fmt.Errorf("could not query LicenseKey events: %w", err)
