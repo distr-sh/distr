@@ -167,9 +167,11 @@ function link(
     case 'license_key_created':
     case 'license_key_updated':
       if (viewer === 'customer') {
-        return {link: '/licenses'};
+        return {link: '/licenses', queryParams: {search: resourceName}};
       }
-      return {link: customer ? `/customers/${customer.id}/licenses` : '/customers'};
+      return customer
+        ? {link: `/customers/${customer.id}/licenses`, queryParams: {search: resourceName}}
+        : {link: '/customers'};
     case 'support_bundle_created':
     case 'support_bundle_uploaded':
     case 'support_bundle_resolved':
@@ -211,7 +213,7 @@ function customerTabLink(
       return {...tab('deployments'), queryParams: {search: activity.resourceName}};
     case 'license_key_created':
     case 'license_key_updated':
-      return tab('licenses');
+      return {...tab('licenses'), queryParams: {search: activity.resourceName}};
     case 'support_bundle_created':
     case 'support_bundle_uploaded':
     case 'support_bundle_resolved':
