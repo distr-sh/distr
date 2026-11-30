@@ -6,7 +6,10 @@ import {
   Component,
   computed,
   inject,
+  Injector,
   input,
+  OnInit,
+  runInInjectionContext,
   signal,
   TemplateRef,
   viewChild,
@@ -67,7 +70,7 @@ import {ViewLicenseKeyModalComponent} from './view-license-key-modal.component';
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './license-keys.component.html',
 })
-export class LicenseKeysComponent {
+export class LicenseKeysComponent implements OnInit {
   readonly customerOrganizationId = input<string>();
   /** Replaces the component's own search bar when the page filters several tables at once. */
   readonly search = input<string>();
@@ -78,6 +81,7 @@ export class LicenseKeysComponent {
   private readonly licenseTemplatesService = inject(LicenseTemplatesService);
   private readonly overlay = inject(OverlayService);
   private readonly toast = inject(ToastService);
+  private readonly injector = inject(Injector);
   private readonly customerOrganizationService = inject(CustomerOrganizationsService);
 
   protected readonly faPen = faPen;
@@ -133,8 +137,15 @@ export class LicenseKeysComponent {
 
   constructor() {
     refreshInBackground(this.licenseKeysService.refresh());
-    syncSearchWithQueryParam(this.filterForm.controls.search);
     this.editForm.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.affectedDeployments.set([]));
+  }
+
+  ngOnInit() {
+    // A page that passes in the search syncs it with the query parameter itself, and two debounced syncs of the
+    // same parameter would overwrite each other's newer value.
+    if (this.search() === undefined) {
+      runInInjectionContext(this.injector, () => syncSearchWithQueryParam(this.filterForm.controls.search));
+    }
   }
 
   private manageLicenseDrawerRef?: DialogRef;
