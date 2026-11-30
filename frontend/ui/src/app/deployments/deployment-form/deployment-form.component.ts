@@ -40,7 +40,7 @@ import {
   switchMap,
   takeUntil,
 } from 'rxjs';
-import {isArchived} from '../../../util/dates';
+import {isArchived, isExpired} from '../../../util/dates';
 import {toBase64} from '../../../util/encoding';
 import {DURATION_REGEX, HELM_RELEASE_NAME_MAX_LENGTH, HELM_RELEASE_NAME_REGEX} from '../../../util/validation';
 import {
@@ -248,7 +248,9 @@ export class DeploymentFormComponent implements OnInit, AfterViewInit, OnDestroy
                 !organization.controllerAnyArtifactEnabled &&
                 artifacts.length > 0 &&
                 entitlements.length > 0 &&
-                entitlements.every((entitlement) => entitlement.customerOrganizationId !== customerOrgId)
+                entitlements.every(
+                  (entitlement) => entitlement.customerOrganizationId !== customerOrgId || isExpired(entitlement)
+                )
             )
           )
         : of(false)
