@@ -28,6 +28,7 @@ import {
 import {catchError, EMPTY, filter, firstValueFrom, map, Observable, switchMap} from 'rxjs';
 import {isExpired} from '../../../util/dates';
 import {getFormDisplayedError} from '../../../util/errors';
+import {syncSearchWithQueryParam} from '../../../util/filter';
 import {loadWhileOpen, refreshInBackground} from '../../../util/refresh';
 import {AlertComponent} from '../../components/alert/alert.component';
 import {ClipComponent, ClipDirective} from '../../components/clip.component';
@@ -132,6 +133,7 @@ export class LicenseKeysComponent {
 
   constructor() {
     refreshInBackground(this.licenseKeysService.refresh());
+    syncSearchWithQueryParam(this.filterForm.controls.search);
     this.editForm.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.affectedDeployments.set([]));
   }
 
