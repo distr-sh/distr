@@ -298,7 +298,7 @@ export default defineConfig({
                   ],
                 },
                 {
-                  label: 'API & SDK',
+                  label: 'API, Skills & SDK',
                   items: [
                     {label: 'Distr API', link: '/docs/integrations/api/'},
                     {
@@ -308,7 +308,7 @@ export default defineConfig({
                     },
                     {label: 'Distr SDK', link: '/docs/integrations/sdk/'},
                     {
-                      label: 'Skill',
+                      label: 'Agent Skills',
                       link: '/docs/integrations/skills/',
                     },
                     {

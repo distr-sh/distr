@@ -3,12 +3,19 @@ title: Distr Skill
 description: Install the Distr skill so that coding agents like Claude Code, Cursor, Codex and GitHub Copilot know how to use the Distr API. It is updated with every Distr release.
 slug: docs/integrations/skills
 sidebar:
-  label: Skill
+  label: Agent Skills
   order: 3
 ---
 
 The Distr skill teaches coding agents how to work with Distr: where to find the current documentation and how to call the [Distr API](/docs/integrations/api/).
 It follows the [Agent Skills](https://agentskills.io) format, so Claude Code, Cursor, Codex, GitHub Copilot, Gemini CLI and most other agents can load it.
+
+## What the skill does
+
+The skill itself is [`SKILL.md`](https://github.com/distr-sh/distr/blob/main/skills/distr/SKILL.md).
+It helps your agent interact with Distr and prepare, ship, debug and update your application for self-hosted and BYOC customers.
+
+## Releases
 
 The skill is released together with Distr.
 Every Distr release publishes a new version of it, and the installation methods below pick that version up when you update.
