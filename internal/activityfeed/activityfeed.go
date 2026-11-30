@@ -59,9 +59,8 @@ type Entry struct {
 	PartnerOrganizationName  *string
 }
 
-// RestrictToCustomerOrganizations returns the entries with the name of their customer organization. Entries of
-// a customer organization outside customerOrgs are left out, so that a source returning more than it was asked
-// for cannot widen what the caller sees.
+// Entries of a customer organization outside customerOrgs are left out, so that a source returning more than it
+// was asked for cannot widen what the caller sees.
 func RestrictToCustomerOrganizations(entries []Entry, customerOrgs []types.CustomerOrganization) []Entry {
 	names := make(map[uuid.UUID]string, len(customerOrgs))
 	for _, customerOrg := range customerOrgs {
@@ -79,7 +78,6 @@ func RestrictToCustomerOrganizations(entries []Entry, customerOrgs []types.Custo
 	return result
 }
 
-// Latest returns the newest entries, at most Limit of them.
 func Latest(entries []Entry) []Entry {
 	slices.SortFunc(entries, func(a, b Entry) int { return b.CreatedAt.Compare(a.CreatedAt) })
 	return entries[:min(len(entries), Limit)]
@@ -102,7 +100,7 @@ func ApplicationVersions(versions []types.ApplicationVersionEvent) []Entry {
 	return result
 }
 
-// ArtifactTags returns an entry for every tag, which has to belong to one of the artifacts.
+// Every tag has to belong to one of the artifacts.
 func ArtifactTags(artifacts []types.ArtifactWithDownloads, tags []types.ArtifactTagEvent) []Entry {
 	names := make(map[uuid.UUID]string, len(artifacts))
 	for _, artifact := range artifacts {
@@ -124,8 +122,7 @@ func ArtifactTags(artifacts []types.ArtifactWithDownloads, tags []types.Artifact
 	return result
 }
 
-// FirstPulls returns an entry for every pull, which has to have its customer organization set. The user who
-// pulled is a member of that customer organization.
+// Every pull has to have its customer organization set and the user who pulled has to be a member of it.
 func FirstPulls(pulls []types.ArtifactVersionPull) []Entry {
 	result := make([]Entry, len(pulls))
 	for i, pull := range pulls {
@@ -184,8 +181,7 @@ func CustomerOrganizations(customerOrgs []types.CustomerOrganization) []Entry {
 	return result
 }
 
-// CustomerUsers returns an entry for every user added to a customer organization, leaving out the members of the
-// vendor and of partners. A user is added when invited, whether or not the invitation is ever accepted.
+// A user is added when invited, whether or not the invitation is ever accepted.
 func CustomerUsers(users []types.UserAccountWithUserRole) []Entry {
 	var result []Entry
 	for _, user := range users {
@@ -205,8 +201,6 @@ func CustomerUsers(users []types.UserAccountWithUserRole) []Entry {
 	return result
 }
 
-// TeamMembers returns an entry for every user added to the vendor or a partner, leaving out the members of
-// customer organizations. A partner member is named with its partner organization if it is among partnerOrgs.
 func TeamMembers(users []types.UserAccountWithUserRole, partnerOrgs []types.PartnerOrganizationWithUsage) []Entry {
 	partnerNames := make(map[uuid.UUID]string, len(partnerOrgs))
 	for _, partnerOrg := range partnerOrgs {

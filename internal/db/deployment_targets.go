@@ -150,7 +150,6 @@ func GetDeploymentTargetsByScope(
 	return result, nil
 }
 
-// GetNewestDeploymentTargets returns the newest deployment targets the filter matches, at most limit of them.
 // Unlike in GetDeploymentTargets, a zero filter matches none.
 func GetNewestDeploymentTargets(
 	ctx context.Context,

@@ -337,8 +337,6 @@ func ListArtifactReleaseTags(ctx context.Context, artifactIDs []uuid.UUID) ([]ty
 	return result, nil
 }
 
-// GetArtifactTagEvents returns the newest release tags of the artifacts, at most limit of them.
-// With a customer organization and licensing, only those the customer organization may pull.
 func GetArtifactTagEvents(
 	ctx context.Context,
 	artifactIDs []uuid.UUID,
@@ -1170,9 +1168,7 @@ func BulkUpsertArtifactVersionParts(ctx context.Context, parts []types.ArtifactV
 	return nil
 }
 
-// GetFirstArtifactVersionPullsOfCustomerOrganizations returns when each user of the customer organizations first
-// pulled each release tag of the artifacts created since, at most limit of them in total. Every pull has its
-// customer organization set.
+// since bounds the creation of the pulled release tag, not the pull. Every pull has its customer organization set.
 func GetFirstArtifactVersionPullsOfCustomerOrganizations(
 	ctx context.Context,
 	orgID uuid.UUID,

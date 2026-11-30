@@ -95,9 +95,7 @@ func GetLicenseKeysByCustomerOrgID(
 	return result, nil
 }
 
-// GetLicenseKeyEvents returns the revisions of the license keys of the customer organizations, the most recent
-// first and at most limit of them. The first revision of a key is its creation, since a key with a
-// license template has no token before it.
+// The first revision of a key is its creation, since a key with a license template has no token before it.
 func GetLicenseKeyEvents(
 	ctx context.Context,
 	orgID uuid.UUID,

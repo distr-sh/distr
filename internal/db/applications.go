@@ -163,9 +163,6 @@ func mergeApplications(applications []types.Application) []types.Application {
 	return util.GetValues(applicationMap)
 }
 
-// GetRecentApplicationVersions returns the newest versions, at most limit of them. Archived
-// versions are left out, and with a customer organization and entitledOnly so are the versions no valid
-// entitlement of the customer covers.
 func GetRecentApplicationVersions(
 	ctx context.Context,
 	orgID uuid.UUID,

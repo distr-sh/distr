@@ -544,8 +544,6 @@ func GetLatestDeploymentRevisionIDs(ctx context.Context, deploymentID uuid.UUID,
 	return result, nil
 }
 
-// GetCustomerDeploymentRevisionEvents returns the newest deployment revisions of the customer organizations, at
-// most limit of them in total.
 func GetCustomerDeploymentRevisionEvents(
 	ctx context.Context,
 	orgID uuid.UUID,
@@ -562,8 +560,7 @@ func GetCustomerDeploymentRevisionEvents(
 	)
 }
 
-// GetInternalDeploymentRevisionEvents returns the newest deployment revisions of the deployment targets that
-// belong to no customer organization, at most limit of them. Only a vendor viewer may see them.
+// Only a vendor viewer may see these revisions.
 func GetInternalDeploymentRevisionEvents(
 	ctx context.Context,
 	orgID uuid.UUID,

@@ -313,8 +313,6 @@ const supportBundleWithDetailsJoinExpr = `
 		ON scuj.user_account_id = scu.id AND scuj.organization_id = sb.organization_id
 `
 
-// GetCustomerSupportBundleEvents returns the newest creations, uploads and status changes of the support bundles of
-// the customer organizations, at most limit of them in total.
 func GetCustomerSupportBundleEvents(
 	ctx context.Context,
 	orgID uuid.UUID,
