@@ -8,7 +8,6 @@ import (
 	"archive/zip"
 	"bytes"
 	"crypto/sha256"
-	"embed"
 	"encoding/hex"
 	"encoding/json"
 	"io/fs"
@@ -16,21 +15,11 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"text/template"
 	"time"
 
+	"github.com/distr-sh/distr/skills/types"
 	"gopkg.in/yaml.v3"
 )
-
-//go:embed templates
-var templatesFS embed.FS
-
-var templates = template.Must(template.New("").Option("missingkey=error").Funcs(template.FuncMap{
-	"json": func(v any) (string, error) {
-		b, err := json.Marshal(v)
-		return string(b), err
-	},
-}).ParseFS(templatesFS, "templates/*.json"))
 
 // A release candidate is tagged before release-please bumps metadata.version, so the shipped
 // SKILL.md takes its version from the tag.
@@ -38,6 +27,8 @@ var versionLine = regexp.MustCompile(`(?m)^(\s+version: )'[^']*'`)
 
 // A fixed modification time keeps the archives from depending on when the files were checked out.
 var modified = time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)
+
+var distrAuthor = types.Author{Name: "Distr", URL: "https://distr.sh"}
 
 type file struct {
 	path    string
@@ -61,22 +52,38 @@ func main() {
 	pluginArchive := zipFiles(pluginFiles(meta.Name, skill))
 
 	assetURL := "https://github.com/distr-sh/distr/releases/download/" + tag + "/" + meta.Name
-	data := map[string]string{
-		"Name":          meta.Name,
-		"Description":   meta.Description,
-		"Version":       tag,
-		"ArchiveURL":    assetURL + ".zip",
-		"ArchiveDigest": "sha256:" + sha256Hex(archive),
-		"PluginURL":     assetURL + "-claude-plugin.zip",
-		"PluginSHA256":  sha256Hex(pluginArchive),
+	index := types.DiscoveryIndex{
+		Schema: "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+		Skills: []types.DiscoverySkill{{
+			Name:        meta.Name,
+			Type:        "archive",
+			Description: meta.Description,
+			URL:         assetURL + ".zip",
+			Digest:      "sha256:" + sha256Hex(archive),
+		}},
+	}
+	claudeMarketplace := types.Marketplace{
+		Name:     "distr",
+		Owner:    distrAuthor,
+		Metadata: types.MarketplaceMetadata{Description: "Skills for Distr"},
+		Plugins: []types.MarketplacePlugin{{
+			Name:        meta.Name,
+			Description: meta.Description,
+			Version:     tag,
+			Source: types.PluginSource{
+				Source: "archive",
+				URL:    assetURL + "-claude-plugin.zip",
+				SHA256: sha256Hex(pluginArchive),
+			},
+		}},
 	}
 
 	site := "site/.well-known/agent-skills/"
 	writeFiles("dist/skill", []file{
 		{"assets/" + meta.Name + ".zip", archive},
 		{"assets/" + meta.Name + "-claude-plugin.zip", pluginArchive},
-		{site + "index.json", render("index.json", data)},
-		{site + "marketplace.json", render("marketplace.json", data)},
+		{site + "index.json", marshal(index)},
+		{site + "marketplace.json", marshal(claudeMarketplace)},
 		{site + meta.Name + "/SKILL.md", skillMD},
 	})
 }
@@ -101,8 +108,17 @@ func readSkill(tag string) []file {
 
 // pluginFiles lays the skill out as a Claude Code plugin.
 func pluginFiles(name string, skill []file) []file {
+	manifest := types.PluginManifest{
+		Name:        name,
+		Description: "Use the Distr API and prepare applications for self-managed delivery with Distr.",
+		Author:      distrAuthor,
+		Homepage:    "https://distr.sh/docs/integrations/skills/",
+		Repository:  "https://github.com/distr-sh/distr",
+		License:     "Apache-2.0",
+		Keywords:    []string{"distr", "self-managed", "on-prem", "helm", "docker-compose"},
+	}
 	files := make([]file, 0, len(skill)+1)
-	files = append(files, file{".claude-plugin/plugin.json", render("plugin.json", nil)})
+	files = append(files, file{".claude-plugin/plugin.json", marshal(manifest)})
 	for _, f := range skill {
 		files = append(files, file{"skills/" + name + "/" + f.path, f.content})
 	}
@@ -122,10 +138,8 @@ func zipFiles(files []file) []byte {
 	return buf.Bytes()
 }
 
-func render(name string, data any) []byte {
-	var buf bytes.Buffer
-	check(templates.ExecuteTemplate(&buf, name, data))
-	return buf.Bytes()
+func marshal(v any) []byte {
+	return append(must(json.MarshalIndent(v, "", "  ")), '\n')
 }
 
 // writeFiles replaces dir with the given files.
