@@ -337,14 +337,13 @@ func ListArtifactReleaseTags(ctx context.Context, artifactIDs []uuid.UUID) ([]ty
 	return result, nil
 }
 
-// GetArtifactTagEvents returns the newest release tags of the artifacts created since, at most limit of them.
+// GetArtifactTagEvents returns the newest release tags of the artifacts, at most limit of them.
 // With a customer organization and licensing, only those the customer organization may pull.
 func GetArtifactTagEvents(
 	ctx context.Context,
 	artifactIDs []uuid.UUID,
 	customerOrgID *uuid.UUID,
 	licensing bool,
-	since time.Time,
 	limit int,
 ) ([]types.ArtifactTagEvent, error) {
 	db := internalctx.GetDb(ctx)
@@ -363,7 +362,6 @@ func GetArtifactTagEvents(
 					AND `+artifactVersionIsDigestExpr("av")+`
 			`+activityUserJoinExpr("v.created_by_useraccount_id", "a.organization_id")+`
 		WHERE v.artifact_id = any(@artifactIds)
-			AND v.created_at > @since
 			AND `+versionIsReleaseTagExpr+`
 			AND `+artifactVersionVisibleExpr+`
 		ORDER BY v.created_at DESC
@@ -372,7 +370,6 @@ func GetArtifactTagEvents(
 			"artifactIds":   artifactIDs,
 			"customerOrgId": customerOrgID,
 			"isVendorUser":  customerOrgID == nil || !licensing,
-			"since":         since,
 			"limit":         limit,
 		},
 	)

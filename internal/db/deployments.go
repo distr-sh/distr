@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"maps"
 	"text/template"
-	"time"
 
 	"github.com/compose-spec/compose-go/v2/dotenv"
 	"github.com/distr-sh/distr/api"
@@ -545,13 +544,12 @@ func GetLatestDeploymentRevisionIDs(ctx context.Context, deploymentID uuid.UUID,
 	return result, nil
 }
 
-// GetCustomerDeploymentRevisionEvents returns the newest deployment revisions of the customer organizations
-// created since, at most limit of them in total.
+// GetCustomerDeploymentRevisionEvents returns the newest deployment revisions of the customer organizations, at
+// most limit of them in total.
 func GetCustomerDeploymentRevisionEvents(
 	ctx context.Context,
 	orgID uuid.UUID,
 	customerOrgIDs []uuid.UUID,
-	since time.Time,
 	limit int,
 ) ([]types.DeploymentRevisionEvent, error) {
 	return getDeploymentRevisionEvents(
@@ -559,23 +557,21 @@ func GetCustomerDeploymentRevisionEvents(
 		pgx.NamedArgs{
 			"orgId":          orgID,
 			"customerOrgIds": customerOrgIDs,
-			"since":          since,
 			"limit":          limit,
 		},
 	)
 }
 
 // GetInternalDeploymentRevisionEvents returns the newest deployment revisions of the deployment targets that
-// belong to no customer organization created since, at most limit of them. Only a vendor viewer may see them.
+// belong to no customer organization, at most limit of them. Only a vendor viewer may see them.
 func GetInternalDeploymentRevisionEvents(
 	ctx context.Context,
 	orgID uuid.UUID,
-	since time.Time,
 	limit int,
 ) ([]types.DeploymentRevisionEvent, error) {
 	return getDeploymentRevisionEvents(
 		ctx, "dt.customer_organization_id IS NULL",
-		pgx.NamedArgs{"orgId": orgID, "since": since, "limit": limit},
+		pgx.NamedArgs{"orgId": orgID, "limit": limit},
 	)
 }
 
@@ -603,7 +599,6 @@ func getDeploymentRevisionEvents(
 			`+activityUserJoinExpr("dr.created_by_user_account_id", "dt.organization_id")+`
 		WHERE dt.organization_id = @orgId
 			AND `+customerOrgCondition+`
-			AND dr.created_at > @since
 		ORDER BY dr.created_at DESC
 		LIMIT @limit`,
 		args,

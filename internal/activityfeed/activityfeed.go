@@ -12,8 +12,10 @@ import (
 )
 
 const (
-	Window = 90 * 24 * time.Hour
-	Limit  = 25
+	// FirstPullWindow bounds the first pulls by the creation of the pulled version, since finding the first pulls
+	// reads every pull in the window before Limit applies.
+	FirstPullWindow = 90 * 24 * time.Hour
+	Limit           = 25
 )
 
 type EntryType string
@@ -166,32 +168,28 @@ func DeploymentRevisions(revisions []types.DeploymentRevisionEvent) []Entry {
 	return result
 }
 
-// CustomerOrganizations returns an entry for every customer organization created after since.
-func CustomerOrganizations(customerOrgs []types.CustomerOrganization, since time.Time) []Entry {
-	var result []Entry
-	for _, customerOrg := range customerOrgs {
-		if customerOrg.CreatedAt.After(since) {
-			result = append(result, Entry{
-				ID:                     customerOrg.ID,
-				CreatedAt:              customerOrg.CreatedAt,
-				Type:                   EntryTypeCustomerCreated,
-				ResourceID:             customerOrg.ID,
-				ResourceName:           customerOrg.Name,
-				Subject:                customerOrg.Name,
-				CustomerOrganizationID: new(customerOrg.ID),
-			})
+func CustomerOrganizations(customerOrgs []types.CustomerOrganization) []Entry {
+	result := make([]Entry, len(customerOrgs))
+	for i, customerOrg := range customerOrgs {
+		result[i] = Entry{
+			ID:                     customerOrg.ID,
+			CreatedAt:              customerOrg.CreatedAt,
+			Type:                   EntryTypeCustomerCreated,
+			ResourceID:             customerOrg.ID,
+			ResourceName:           customerOrg.Name,
+			Subject:                customerOrg.Name,
+			CustomerOrganizationID: new(customerOrg.ID),
 		}
 	}
 	return result
 }
 
-// CustomerUsers returns an entry for every user added to a customer organization after since, leaving out the
-// members of the vendor and of partners. A user is added when invited, whether or not the invitation is ever
-// accepted.
-func CustomerUsers(users []types.UserAccountWithUserRole, since time.Time) []Entry {
+// CustomerUsers returns an entry for every user added to a customer organization, leaving out the members of the
+// vendor and of partners. A user is added when invited, whether or not the invitation is ever accepted.
+func CustomerUsers(users []types.UserAccountWithUserRole) []Entry {
 	var result []Entry
 	for _, user := range users {
-		if user.CustomerOrganizationID != nil && user.JoinedOrgAt.After(since) {
+		if user.CustomerOrganizationID != nil {
 			name := cmp.Or(user.Name, user.Email)
 			result = append(result, Entry{
 				ID:                     user.ID,
@@ -207,21 +205,16 @@ func CustomerUsers(users []types.UserAccountWithUserRole, since time.Time) []Ent
 	return result
 }
 
-// TeamMembers returns an entry for every user added to the vendor or a partner after since, leaving out the
-// members of customer organizations. A partner member is named with its partner organization if it is among
-// partnerOrgs.
-func TeamMembers(
-	users []types.UserAccountWithUserRole,
-	partnerOrgs []types.PartnerOrganizationWithUsage,
-	since time.Time,
-) []Entry {
+// TeamMembers returns an entry for every user added to the vendor or a partner, leaving out the members of
+// customer organizations. A partner member is named with its partner organization if it is among partnerOrgs.
+func TeamMembers(users []types.UserAccountWithUserRole, partnerOrgs []types.PartnerOrganizationWithUsage) []Entry {
 	partnerNames := make(map[uuid.UUID]string, len(partnerOrgs))
 	for _, partnerOrg := range partnerOrgs {
 		partnerNames[partnerOrg.ID] = partnerOrg.Name
 	}
 	var result []Entry
 	for _, user := range users {
-		if user.CustomerOrganizationID == nil && user.JoinedOrgAt.After(since) {
+		if user.CustomerOrganizationID == nil {
 			name := cmp.Or(user.Name, user.Email)
 			entry := Entry{
 				ID:                    user.ID,
