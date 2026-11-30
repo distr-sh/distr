@@ -302,18 +302,18 @@ export default defineConfig({
                   items: [
                     {label: 'Distr API', link: '/docs/integrations/api/'},
                     {
-                      label: 'API Reference',
-                      link: 'https://app.distr.sh/docs',
-                      attrs: {target: '_blank'},
+                      label: 'Distr Skill',
+                      link: '/docs/integrations/skills/',
                     },
                     {label: 'Distr SDK', link: '/docs/integrations/sdk/'},
                     {
-                      label: 'Agent Skills',
-                      link: '/docs/integrations/skills/',
-                    },
-                    {
                       label: 'Personal Access Tokens',
                       link: '/docs/integrations/personal-access-token/',
+                    },
+                    {
+                      label: 'API Reference',
+                      link: 'https://app.distr.sh/docs',
+                      attrs: {target: '_blank'},
                     },
                   ],
                 },
