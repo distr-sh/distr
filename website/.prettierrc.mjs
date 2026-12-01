@@ -18,5 +18,11 @@ export default {
         parser: 'astro',
       },
     },
+    {
+      files: 'src/redirects.mjs',
+      options: {
+        printWidth: 160,
+      },
+    },
   ],
 };
