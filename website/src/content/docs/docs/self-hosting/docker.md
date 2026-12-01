@@ -48,6 +48,15 @@ Open [`http://localhost:8080`](http://localhost:8080) to access Distr.
 
 Use the same command to apply later changes. `--remove-orphans` drops containers that the stack no longer defines, which a plain `up` would leave running and holding on to their published ports.
 
+:::note[Registry over plain HTTP]
+The `quickstart` stack serves the registry on `localhost:8585` without TLS.
+Docker accepts a registry without TLS only on a loopback address, so `docker login`, `docker push` and `docker pull` work against `localhost` out of the box.
+If you set `DISTR_HOST` and `REGISTRY_HOST` to another hostname or IP address that is still served over `http`, add the registry host to [`insecure-registries`](https://docs.docker.com/reference/cli/dockerd/#insecure-registries) on every Docker host that pushes or pulls from it, including the hosts of your Docker deployments.
+Kubernetes nodes need the same exception in the configuration of their container runtime.
+Helm and ORAS need `--plain-http`, which the commands Distr shows on an `http` instance already include.
+To serve Distr on a public hostname, use the `community` stack, which puts Caddy with https in front of it.
+:::
+
 ## Running in production
 
 In production, run PostgreSQL and the object storage as managed services so that the Compose stack stays stateless.

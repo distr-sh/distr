@@ -290,13 +290,14 @@ export class ArtifactVersionsComponent {
     const org = this.org.value();
     const registryHost = this.registryHost.value();
     const url = `${registryHost ?? 'REGISTRY_DOMAIN'}/${org?.slug ?? 'ORG_SLUG'}/${artifact.name}`;
+    const plainHttp = location.protocol === 'http:' ? ' --plain-http' : '';
     switch (version.inferredType) {
       case 'helm-chart':
-        return `helm install <release-name> oci://${url} --version ${version.tags[0].name}`;
+        return `helm install <release-name> oci://${url} --version ${version.tags[0].name}${plainHttp}`;
       case 'container-image':
         return `docker pull ${url}:${version.tags[0].name}`;
       default:
-        return `oras pull ${url}:${version.tags[0].name}`;
+        return `oras pull ${url}:${version.tags[0].name}${plainHttp}`;
     }
   });
 
