@@ -35,9 +35,10 @@ type Organization struct {
 	// RegistryRedirectEnabled overrides REGISTRY_S3_ALLOW_REDIRECT for the repositories of this organization
 	// when set.
 	RegistryRedirectEnabled *bool `db:"registry_redirect_enabled" json:"-"`
-	// ControllerAnyArtifactEnabled lets a controller pull every artifact of the organization, whatever its customer's
-	// artifact entitlements include. Listing artifacts, tags and referrers stays narrowed to the entitlements.
-	ControllerAnyArtifactEnabled bool `db:"controller_any_artifact_enabled" json:"-"`
+	// ControllerArtifactEntitlementBypassEnabled lets a controller pull every artifact of the organization, whatever
+	// its customer's artifact entitlements include. Listing artifacts, tags and referrers stays narrowed to the
+	// entitlements.
+	ControllerArtifactEntitlementBypassEnabled bool `db:"controller_artifact_entitlement_bypass_enabled" json:"-"`
 }
 
 func (org *Organization) ConnectScripts(deploymentType DeploymentType) (pre string, post string) {

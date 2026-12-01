@@ -130,13 +130,13 @@ func authorizeOrganization(org *types.Organization, n *name.Name, authorizePubli
 func requiresEntitlement(principal authinfo.AuthInfoWithOrganization, action Action) bool {
 	return principal.CurrentCustomerOrgID() != nil &&
 		principal.CurrentOrg().HasFeature(types.FeatureLicensing) &&
-		!isUnrestrictedControllerPull(principal, action)
+		!isEntitlementBypassedForControllerPull(principal, action)
 }
 
-func isUnrestrictedControllerPull(principal authinfo.AuthInfoWithOrganization, action Action) bool {
+func isEntitlementBypassedForControllerPull(principal authinfo.AuthInfoWithOrganization, action Action) bool {
 	return principal.CurrentDeploymentTargetID() != nil &&
 		action != ActionDiscover &&
-		principal.CurrentOrg().ControllerAnyArtifactEnabled
+		principal.CurrentOrg().ControllerArtifactEntitlementBypassEnabled
 }
 
 // authorizeUpstreamWrite rejects a push to a pull-through cache artifact.

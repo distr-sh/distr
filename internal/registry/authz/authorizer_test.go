@@ -24,8 +24,8 @@ func (p testPrincipal) CurrentDeploymentTargetID() *uuid.UUID { return p.deploym
 func TestRequiresEntitlementExemptsOnlyControllerPulls(t *testing.T) {
 	g := NewWithT(t)
 	org := &types.Organization{
-		ControllerAnyArtifactEnabled: true,
-		Features:                     []types.Feature{types.FeatureLicensing},
+		ControllerArtifactEntitlementBypassEnabled: true,
+		Features: []types.Feature{types.FeatureLicensing},
 	}
 	user := testPrincipal{org: org, customerOrgID: new(uuid.New())}
 	controller := testPrincipal{org: org, customerOrgID: new(uuid.New()), deploymentTargetID: new(uuid.New())}
@@ -35,7 +35,7 @@ func TestRequiresEntitlementExemptsOnlyControllerPulls(t *testing.T) {
 	g.Expect(requiresEntitlement(controller, ActionDiscover)).To(BeTrue())
 	g.Expect(requiresEntitlement(user, ActionRead)).To(BeTrue())
 
-	org.ControllerAnyArtifactEnabled = false
+	org.ControllerArtifactEntitlementBypassEnabled = false
 	g.Expect(requiresEntitlement(controller, ActionRead)).To(BeTrue())
 }
 

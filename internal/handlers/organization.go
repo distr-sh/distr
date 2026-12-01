@@ -166,8 +166,8 @@ func applyOrganizationUpdate(
 		needsUpdate = true
 	}
 
-	if request.ControllerAnyArtifactEnabled != org.ControllerAnyArtifactEnabled {
-		org.ControllerAnyArtifactEnabled = request.ControllerAnyArtifactEnabled
+	if request.ControllerArtifactEntitlementBypassEnabled != org.ControllerArtifactEntitlementBypassEnabled {
+		org.ControllerArtifactEntitlementBypassEnabled = request.ControllerArtifactEntitlementBypassEnabled
 		needsUpdate = true
 	}
 

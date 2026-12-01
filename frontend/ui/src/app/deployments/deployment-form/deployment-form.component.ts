@@ -245,7 +245,7 @@ export class DeploymentFormComponent implements OnInit, AfterViewInit, OnDestroy
         ? combineLatest([this.organization.get(), this.artifacts.list(), this.artifactEntitlements.list()]).pipe(
             map(
               ([organization, artifacts, entitlements]) =>
-                !organization.controllerAnyArtifactEnabled &&
+                !organization.controllerArtifactEntitlementBypassEnabled &&
                 artifacts.length > 0 &&
                 entitlements.length > 0 &&
                 entitlements.every(

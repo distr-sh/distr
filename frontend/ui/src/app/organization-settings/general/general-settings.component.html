@@ -118,12 +118,14 @@
       @if (featureFlags.isLicensingEnabled()) {
         <div>
           <input
-            formControlName="controllerAnyArtifactEnabled"
-            id="controllerAnyArtifactEnabled"
+            formControlName="controllerArtifactEntitlementBypassEnabled"
+            id="controllerArtifactEntitlementBypassEnabled"
             type="checkbox"
             class="distr-checkbox" />
-          <label for="controllerAnyArtifactEnabled" class="ms-2 text-sm font-medium text-gray-900 dark:text-gray-300">
-            Controllers can pull every artifact
+          <label
+            for="controllerArtifactEntitlementBypassEnabled"
+            class="ms-2 text-sm font-medium text-gray-900 dark:text-gray-300">
+            Controllers bypass artifact entitlements when pulling
           </label>
           <p class="mt-1 mb-3 text-xs font-normal text-gray-500 dark:text-gray-400">
             When enabled, a controller can pull every artifact of your organization, even artifacts and versions its

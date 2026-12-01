@@ -87,7 +87,7 @@ export class GeneralSettingsComponent implements OnInit {
     prePostScriptsEnabled: this.fb.control<boolean>(false),
     controllerImageRepositoryEnabled: this.fb.control<boolean>(false),
     controllerImageRepository: this.fb.control<string | undefined>(undefined),
-    controllerAnyArtifactEnabled: this.fb.control<boolean>(false),
+    controllerArtifactEntitlementBypassEnabled: this.fb.control<boolean>(false),
   });
   formLoading = signal(false);
 
