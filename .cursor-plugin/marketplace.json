@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "distr",
-      "source": "skills/distr",
+      "source": "./skills/distr",
       "description": "Use the Distr API and prepare and ship applications for self-hosted delivery with Distr, whether on-premises or BYOC.",
       "author": {
         "name": "Distr"
