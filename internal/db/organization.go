@@ -41,7 +41,8 @@ var (
 		` + organizationStripeSecret.Value("o") + `,
 		` + organizationStripeSecret.IsSetValue("o") + `,
 		o.controller_image_repository,
-		o.registry_redirect_enabled
+		o.registry_redirect_enabled,
+		o.controller_artifact_entitlement_bypass_enabled
 	`
 	organizationWithUserRoleOutputExpr = organizationOutputExpr + `,
 		j.user_role,
@@ -154,6 +155,7 @@ func UpdateOrganization(ctx context.Context, org *types.Organization) error {
 			kubernetes_pre_connect_script = @kubernetes_pre_connect_script,
 			kubernetes_post_connect_script = @kubernetes_post_connect_script,
 			controller_image_repository = @controller_image_repository,
+			controller_artifact_entitlement_bypass_enabled = @controller_artifact_entitlement_bypass_enabled,
 			stripe_webhook_secret = NULL,
 			stripe_webhook_secret_enc = @stripe_webhook_secret_enc
 		WHERE id = @id
@@ -168,15 +170,16 @@ func UpdateOrganization(ctx context.Context, org *types.Organization) error {
 			"subscription_ends_at":   org.SubscriptionEndsAt.UTC(),
 			"stripe_customer_id":     org.StripeCustomerID,
 			"stripe_subscription_id": org.StripeSubscriptionID,
-			"subscription_customer_organization_quantity": org.SubscriptionCustomerOrganizationQty,
-			"subscription_user_account_quantity":          org.SubscriptionUserAccountQty,
-			"docker_pre_connect_script":                   org.DockerPreConnectScript,
-			"docker_post_connect_script":                  org.DockerPostConnectScript,
-			"docker_connect_script_is_sudo":               org.DockerConnectScriptIsSudo,
-			"kubernetes_pre_connect_script":               org.KubernetesPreConnectScript,
-			"kubernetes_post_connect_script":              org.KubernetesPostConnectScript,
-			"controller_image_repository":                 org.ControllerImageRepository,
-			"stripe_webhook_secret_enc":                   stripeWebhookSecretEnc,
+			"subscription_customer_organization_quantity":    org.SubscriptionCustomerOrganizationQty,
+			"subscription_user_account_quantity":             org.SubscriptionUserAccountQty,
+			"docker_pre_connect_script":                      org.DockerPreConnectScript,
+			"docker_post_connect_script":                     org.DockerPostConnectScript,
+			"docker_connect_script_is_sudo":                  org.DockerConnectScriptIsSudo,
+			"kubernetes_pre_connect_script":                  org.KubernetesPreConnectScript,
+			"kubernetes_post_connect_script":                 org.KubernetesPostConnectScript,
+			"controller_image_repository":                    org.ControllerImageRepository,
+			"controller_artifact_entitlement_bypass_enabled": org.ControllerArtifactEntitlementBypassEnabled,
+			"stripe_webhook_secret_enc":                      stripeWebhookSecretEnc,
 		},
 	)
 	if err != nil {

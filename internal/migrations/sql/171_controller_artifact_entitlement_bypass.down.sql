@@ -1,0 +1,1 @@
+ALTER TABLE Organization DROP COLUMN controller_artifact_entitlement_bypass_enabled;

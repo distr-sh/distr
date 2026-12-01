@@ -166,6 +166,11 @@ func applyOrganizationUpdate(
 		needsUpdate = true
 	}
 
+	if request.ControllerArtifactEntitlementBypassEnabled != org.ControllerArtifactEntitlementBypassEnabled {
+		org.ControllerArtifactEntitlementBypassEnabled = request.ControllerArtifactEntitlementBypassEnabled
+		needsUpdate = true
+	}
+
 	if request.DockerConnectScriptIsSudo != org.DockerConnectScriptIsSudo {
 		org.DockerConnectScriptIsSudo = request.DockerConnectScriptIsSudo
 		needsUpdate = true

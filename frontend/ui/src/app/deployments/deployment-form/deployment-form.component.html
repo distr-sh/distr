@@ -1,4 +1,11 @@
 <div class="mb-4 grid grid-cols-2 gap-4" [formGroup]="deployForm">
+  @if (artifactEntitlementsWarningVisible$ | async) {
+    <app-alert type="warning" class="col-span-2">
+      The customer owning this deployment might be missing artifact entitlements. You can add an artifact entitlement on
+      the customer's
+      <a [routerLink]="licenseKeysUrl()" target="_blank" class="distr-link-inherit">licensing page</a>.
+    </app-alert>
+  }
   <div class="col-span-2 sm:col-span-1">
     <label for="applicationId" class="distr-label mb-2"> Application </label>
     <select id="applicationId" formControlName="applicationId" class="distr-input distr-input-raised">
