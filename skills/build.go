@@ -115,7 +115,7 @@ func pluginFiles(name string, skill []file) []file {
 		Homepage:    "https://distr.sh/docs/integrations/skills/",
 		Repository:  "https://github.com/distr-sh/distr",
 		License:     "Apache-2.0",
-		Keywords:    []string{"distr", "self-hosted", "on-prem", "helm", "docker-compose"},
+		Keywords:    []string{"distr", "self-hosted", "on-prem", "byoc", "docker", "docker-compose", "helm", "kubernetes"},
 	}
 	files := make([]file, 0, len(skill)+1)
 	files = append(files, file{".claude-plugin/plugin.json", marshal(manifest)})
