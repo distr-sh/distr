@@ -1,0 +1,16 @@
+{
+  "name": "distr",
+  "owner": {
+    "name": "Distr"
+  },
+  "metadata": {
+    "description": "Skills for Distr"
+  },
+  "plugins": [
+    {
+      "name": "distr",
+      "source": "./skills/distr",
+      "category": "devops"
+    }
+  ]
+}
