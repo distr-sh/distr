@@ -113,17 +113,18 @@ export class DeploymentFormComponent implements OnInit, AfterViewInit, OnDestroy
 
   protected readonly secretsUrl = computed(() => {
     const customerOrgId = this.customerOrganizationId();
-    return customerOrgId ? `/customers/${customerOrgId}/secrets` : '/secrets';
+    if (customerOrgId) return `/customers/${customerOrgId}/secrets`;
+    return this.auth.isVendor() ? '/settings/organization/secrets' : '/secrets';
   });
 
   /**
-   * Links to /license-keys for customers or /licenses/$customerOrgId for vendors/partners.
+   * Links to /licenses for customers or /customers/$customerOrgId/licenses for vendors/partners.
    * For internal deployments (no customerOrgId) licenses are not available.
    */
   protected readonly licenseKeysUrl = computed(() => {
-    if (this.auth.isCustomer()) return '/license-keys';
+    if (this.auth.isCustomer()) return '/licenses';
     const customerOrgId = this.customerOrganizationId();
-    if (customerOrgId) return `/licenses/${customerOrgId}`;
+    if (customerOrgId) return `/customers/${customerOrgId}/licenses`;
     return null;
   });
 
@@ -372,33 +373,38 @@ export class DeploymentFormComponent implements OnInit, AfterViewInit, OnDestroy
     this.deploymentType$.pipe(takeUntil(this.destroyed$)).subscribe((type) => {
       if (type) {
         if (type === 'kubernetes') {
-          this.deployForm.controls.releaseName.enable();
           this.deployForm.controls.valuesYaml.enable();
           this.deployForm.controls.helmOptionsEnabled.enable();
           this.deployForm.controls.envFileData.disable();
 
           const targetName = this.deploymentTargetName();
-          if (!this.deployForm.value.releaseName && targetName) {
+          if (!this.deployForm.getRawValue().releaseName && targetName) {
             this.deployForm.patchValue({
               releaseName: targetName.trim().toLowerCase().replaceAll(/\W+/g, '-'),
             });
           }
         } else {
           this.deployForm.controls.envFileData.enable();
-          this.deployForm.controls.releaseName.disable();
           this.deployForm.controls.valuesYaml.disable();
           this.deployForm.controls.helmOptionsEnabled.disable();
         }
       }
     });
 
-    combineLatest([this.deploymentId$, this.deploymentType$]).subscribe(([deploymentId, deploymentType]) => {
-      if (deploymentType === 'kubernetes' && deploymentId) {
-        this.deployForm.controls.ignoreRevisionSkew.enable();
-      } else {
-        this.deployForm.controls.ignoreRevisionSkew.disable();
-      }
-    });
+    combineLatest([this.deploymentId$, this.deploymentType$])
+      .pipe(takeUntil(this.destroyed$))
+      .subscribe(([deploymentId, deploymentType]) => {
+        if (deploymentType === 'kubernetes' && deploymentId) {
+          this.deployForm.controls.ignoreRevisionSkew.enable();
+        } else {
+          this.deployForm.controls.ignoreRevisionSkew.disable();
+        }
+        if (deploymentType === 'kubernetes' && !deploymentId) {
+          this.deployForm.controls.releaseName.enable();
+        } else {
+          this.deployForm.controls.releaseName.disable();
+        }
+      });
 
     this.deploymentId$.pipe(takeUntil(this.destroyed$)).subscribe((id) => {
       if (id) {

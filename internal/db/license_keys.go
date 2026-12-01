@@ -95,6 +95,37 @@ func GetLicenseKeysByCustomerOrgID(
 	return result, nil
 }
 
+// The first revision of a key is its creation, since a key with a license template has no token before it.
+func GetLicenseKeyEvents(
+	ctx context.Context,
+	orgID uuid.UUID,
+	customerOrgIDs []uuid.UUID,
+	limit int,
+) ([]types.LicenseKeyEvent, error) {
+	db := internalctx.GetDb(ctx)
+	rows, err := db.Query(ctx, `
+		SELECT lr.id, lk.id AS license_key_id, lr.created_at, lk.name, lk.customer_organization_id,
+			CASE WHEN lr.id = (
+				SELECT id FROM LicenseKeyRevision WHERE license_key_id = lk.id ORDER BY created_at, id LIMIT 1
+			) THEN 'created' ELSE 'revised' END AS event
+		FROM LicenseKey lk
+			JOIN LicenseKeyRevision lr ON lr.license_key_id = lk.id
+		WHERE lk.organization_id = @orgId
+			AND lk.customer_organization_id = any(@customerOrgIds)
+		ORDER BY lr.created_at DESC
+		LIMIT @limit`,
+		pgx.NamedArgs{"orgId": orgID, "customerOrgIds": customerOrgIDs, "limit": limit},
+	)
+	if err != nil {
+		return nil, fmt.Errorf("could not query LicenseKey events: %w", err)
+	}
+	result, err := pgx.CollectRows(rows, pgx.RowToStructByName[types.LicenseKeyEvent])
+	if err != nil {
+		return nil, fmt.Errorf("could not collect LicenseKey events: %w", err)
+	}
+	return result, nil
+}
+
 func GetLicenseKeysByPartnerOrgID(ctx context.Context, partnerOrgID, orgID uuid.UUID) ([]types.LicenseKey, error) {
 	db := internalctx.GetDb(ctx)
 	rows, err := db.Query(ctx, `

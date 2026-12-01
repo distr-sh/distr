@@ -1,16 +1,5 @@
-import {AsyncPipe, DatePipe} from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  DestroyRef,
-  inject,
-  input,
-  output,
-  signal,
-  TemplateRef,
-  viewChild,
-} from '@angular/core';
+import {AsyncPipe} from '@angular/common';
+import {Component, computed, DestroyRef, inject, input, signal, TemplateRef, viewChild} from '@angular/core';
 import {takeUntilDestroyed, toObservable, toSignal} from '@angular/core/rxjs-interop';
 import {FormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
 import {UserAccountWithRole, UserRole} from '@distr-sh/distr-sdk';
@@ -26,25 +15,27 @@ import {
   faUser,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
-import {catchError, filter, firstValueFrom, NEVER, switchMap, tap} from 'rxjs';
+import {catchError, filter, firstValueFrom, NEVER, switchMap} from 'rxjs';
 import {getFormDisplayedError} from '../../../util/errors';
 import {filteredByFormControl} from '../../../util/filter';
 import {UserRoleLabelPipe} from '../../../util/user-role';
 import {AutotrimDirective} from '../../directives/autotrim.directive';
 import {PlaceholderDirective} from '../../directives/placeholder.directive';
-import {RequireVendorDirective} from '../../directives/required-role.directive';
+import {canOpenSubscription} from '../../organization-settings/subscription/subscription.guard';
 import {AuthService} from '../../services/auth.service';
+import {FeatureFlagService} from '../../services/feature-flag.service';
 import {ImageUploadService} from '../../services/image-upload.service';
 import {OrganizationService} from '../../services/organization.service';
 import {DialogRef, OverlayService} from '../../services/overlay.service';
+import {SubscriptionQuantityService} from '../../services/subscription-quantity.service';
 import {ToastService} from '../../services/toast.service';
-import {UsersService} from '../../services/users.service';
-import {isProSubscription} from '../../types/subscription';
+import {isInviteMailNotSentError, UsersService} from '../../services/users.service';
 import {AlertComponent} from '../alert/alert.component';
 import {AvatarComponent} from '../avatar.component';
 import {InlineEditComponent} from '../inline-edit.component';
 import {QuotaLimitComponent} from '../quota-limit.component';
 import {SearchBarComponent} from '../search-bar.component';
+import {SpinnerComponent} from '../spinner/spinner.component';
 import {UserRoleSelectComponent} from '../user-role-select.component';
 
 @Component({
@@ -52,9 +43,7 @@ import {UserRoleSelectComponent} from '../user-role-select.component';
   imports: [
     FaIconComponent,
     AsyncPipe,
-    DatePipe,
     ReactiveFormsModule,
-    RequireVendorDirective,
     AutotrimDirective,
     PlaceholderDirective,
     AvatarComponent,
@@ -64,21 +53,21 @@ import {UserRoleSelectComponent} from '../user-role-select.component';
     InlineEditComponent,
     SearchBarComponent,
     AlertComponent,
+    SpinnerComponent,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './users.component.html',
 })
 export class UsersComponent {
-  public readonly users = input.required<UserAccountWithRole[]>();
+  public readonly users = input.required<UserAccountWithRole[] | undefined>();
   public readonly customerOrganizationId = input<string>();
   public readonly partnerOrganizationId = input<string>();
-  public readonly refresh = output<void>();
 
   private readonly toast = inject(ToastService);
   private readonly usersService = inject(UsersService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly organizationService = inject(OrganizationService);
   private readonly overlay = inject(OverlayService);
+  private readonly subscriptionQuantityService = inject(SubscriptionQuantityService);
   private readonly imageUploadService = inject(ImageUploadService);
   protected readonly auth = inject(AuthService);
   private readonly fb = inject(FormBuilder).nonNullable;
@@ -103,8 +92,10 @@ export class UsersComponent {
     search: this.fb.control(''),
   });
 
+  protected readonly loaded = computed(() => this.users() !== undefined);
+
   protected readonly users$ = filteredByFormControl(
-    toObservable(this.users),
+    toObservable(computed(() => this.users() ?? [])),
     this.filterForm.controls.search,
     (it: UserAccountWithRole, search: string) =>
       !search ||
@@ -120,7 +111,12 @@ export class UsersComponent {
     name: this.fb.control<string | undefined>(undefined),
     userRole: this.fb.control<UserRole>('admin', Validators.required),
   });
-  protected inviteUrl: string | null = null;
+  protected readonly inviteUrl = signal<string | null>(null);
+  protected readonly inviteMailNotSentUser = signal<UserAccountWithRole | null>(null);
+  protected readonly inviteMailNotSentLabel = computed(() => {
+    const user = this.inviteMailNotSentUser();
+    return user ? this.userLabel(user) : null;
+  });
 
   protected readonly organization = toSignal(this.organizationService.get());
 
@@ -137,12 +133,29 @@ export class UsersComponent {
   protected readonly effectiveUsage = computed(() => {
     const org = this.organization();
     if (!org || this.customerOrganizationId() !== undefined || this.auth.isCustomer()) {
-      return this.users().length;
+      return this.users()?.length;
     }
     return org.currentBillableUserAccountCount;
   });
 
-  protected readonly isProSubscription = computed(() => isProSubscription(this.organization()?.subscriptionType));
+  private readonly quota = viewChild.required(QuotaLimitComponent);
+  private readonly isVendorUserQuantity = computed(
+    () => this.customerOrganizationId() === undefined && this.auth.isVendor()
+  );
+  private readonly canOpenSubscription = toSignal(canOpenSubscription(), {initialValue: false});
+  private readonly canIncreaseQuantity = computed(() => this.isVendorUserQuantity() && this.canOpenSubscription());
+  protected readonly isInviteBlocked = computed(() => this.quota().isLimitReached() && !this.canIncreaseQuantity());
+  protected readonly inviteBlockedReason = computed(() => {
+    if (!this.isInviteBlocked()) {
+      return '';
+    } else if (this.isVendorUserQuantity()) {
+      return 'User limit reached. Ask an administrator of your organization to increase the subscription quantity on the Subscription page.';
+    } else {
+      return 'Limit reached';
+    }
+  });
+
+  protected readonly isUserRolesEnabled = inject(FeatureFlagService).isUserRolesEnabled;
 
   protected readonly editRoleUserId = signal<string | null>(null);
   protected readonly editRoleFormLoading = signal(false);
@@ -150,7 +163,13 @@ export class UsersComponent {
     userRole: this.fb.control<UserRole>('admin', Validators.required),
   });
 
-  public showInviteDialog(): void {
+  public async showInviteDialog(): Promise<void> {
+    if (
+      this.quota().isLimitReached() &&
+      (!this.canIncreaseQuantity() || !(await this.subscriptionQuantityService.increase(this.overlay, 'user')))
+    ) {
+      return;
+    }
     this.closeInviteDialog();
     this.modalRef = this.overlay.showModal(this.inviteUserDialog());
   }
@@ -224,27 +243,33 @@ export class UsersComponent {
             partnerOrganizationId: this.partnerOrganizationId(),
           })
         );
-        this.inviteUrl = result.inviteUrl ?? null;
-        if (!this.inviteUrl) {
-          const label =
-            result.user.customerOrganizationId !== undefined
-              ? 'Customer'
-              : result.user.partnerOrganizationId !== undefined
-                ? 'Partner'
-                : 'User';
-          this.toast.success(`${label} has been added to the organization`);
+        this.inviteUrl.set(result.inviteUrl ?? null);
+        if (!result.inviteUrl) {
+          this.toast.success(`${this.userLabel(result.user)} has been added to the organization`);
           this.closeInviteDialog();
         }
-        this.refresh.emit();
       } catch (e) {
-        const msg = getFormDisplayedError(e);
-        if (msg) {
-          this.toast.error(msg);
+        if (isInviteMailNotSentError(e)) {
+          this.inviteUrl.set(e.error.inviteUrl ?? null);
+          this.inviteMailNotSentUser.set(e.error.user);
+        } else {
+          const msg = getFormDisplayedError(e);
+          if (msg) {
+            this.toast.error(msg);
+          }
         }
       } finally {
         this.inviteFormLoading.set(false);
       }
     }
+  }
+
+  private userLabel(user: UserAccountWithRole): string {
+    return user.customerOrganizationId !== undefined
+      ? 'Customer'
+      : user.partnerOrganizationId !== undefined
+        ? 'Partner'
+        : 'User';
   }
 
   public async uploadImage(data: UserAccountWithRole) {
@@ -281,21 +306,22 @@ export class UsersComponent {
             this.toast.error(msg);
           }
           return NEVER;
-        }),
-        tap(() => this.refresh.emit())
+        })
       )
       .subscribe();
   }
 
   public closeInviteDialog(): void {
     this.modalRef?.close();
-    this.inviteUrl = null;
+    this.inviteUrl.set(null);
+    this.inviteMailNotSentUser.set(null);
     this.inviteForm.reset();
   }
 
   public copyInviteUrl(): void {
-    if (this.inviteUrl) {
-      navigator.clipboard.writeText(this.inviteUrl);
+    const inviteUrl = this.inviteUrl();
+    if (inviteUrl) {
+      navigator.clipboard.writeText(inviteUrl);
       this.toast.success('Invite URL has been copied');
     }
   }

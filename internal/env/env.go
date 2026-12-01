@@ -47,6 +47,7 @@ var (
 	otelExporterOtlpEnabled               bool
 	enableQueryLogging                    bool
 	controllerDockerConfig                []byte
+	controllerImageRepository             string
 	frontendSentryDSN                     *string
 	frontendSentryTraceSampleRate         *float64
 	frontendPosthogToken                  *string
@@ -60,6 +61,7 @@ var (
 	turnstileSiteKey                      *string
 	turnstileSecret                       *string
 	supportEmail                          *string
+	registrationLegalText                 *string
 	registryEnabled                       bool
 	registryS3Config                      S3Config
 	registryScratchDir                    *string
@@ -67,6 +69,7 @@ var (
 	artifactTagsDefaultLimitPerOrg        int
 	registryUpstreamSyncCron              *string
 	registryUpstreamSyncTimeout           time.Duration
+	registryUpstreamBlobFetchTimeout      time.Duration
 	cleanupDeploymentTargetMetricsCron    *string
 	cleanupDeploymentTargetMetricsTimeout time.Duration
 	cleanupOIDCStateCron                  *string
@@ -111,9 +114,11 @@ var (
 	metricsEnabled                        bool
 	metricsAddr                           string
 	metricsBearerToken                    *string
+	metricsPprofEnabled                   bool
 	supportBundleLogTailLines             int
 	supportBundleResourceMaxBytes         int
 	supportBundleScriptTimeout            time.Duration
+	supportCollectorDownloadURLOverride   *string
 	lokiURL                               string
 	lokiBearerToken                       *string
 	lokiBasicAuthUsername                 *string
@@ -191,6 +196,9 @@ func Initialize() {
 	if email := envutil.GetEnv("SUPPORT_EMAIL"); email != "" {
 		supportEmail = &email
 	}
+	if text := envutil.GetEnv("REGISTRATION_LEGAL_TEXT"); text != "" {
+		registrationLegalText = &text
+	}
 	inviteTokenValidDuration = envutil.GetEnvParsedOrDefault(
 		"INVITE_TOKEN_VALID_DURATION", envparse.PositiveDuration, 24*time.Hour,
 	)
@@ -259,6 +267,9 @@ func Initialize() {
 	registryUpstreamSyncTimeout = envutil.GetEnvParsedOrDefault(
 		"REGISTRY_UPSTREAM_SYNC_TIMEOUT", envparse.PositiveDuration, 10*time.Minute,
 	)
+	registryUpstreamBlobFetchTimeout = envutil.GetEnvParsedOrDefault(
+		"REGISTRY_UPSTREAM_BLOB_FETCH_TIMEOUT", envparse.PositiveDuration, time.Hour,
+	)
 
 	sentryDSN = envutil.GetEnv("SENTRY_DSN")
 	sentryDebug = envutil.GetEnvParsedOrDefault("SENTRY_DEBUG", strconv.ParseBool, false)
@@ -284,6 +295,9 @@ func Initialize() {
 
 	controllerDockerConfig = envutil.GetEnvParsedOrDefault(
 		envutil.ResolveDeprecatedAlias("CONTROLLER_DOCKER_CONFIG", "AGENT_DOCKER_CONFIG"), envparse.ByteSlice, nil,
+	)
+	controllerImageRepository = envutil.GetEnvParsedOrDefault(
+		"CONTROLLER_IMAGE_REPOSITORY", envparse.ImageRepository, "ghcr.io/distr-sh/distr",
 	)
 	frontendSentryDSN = envutil.GetEnvOrNil("FRONTEND_SENTRY_DSN")
 	frontendSentryTraceSampleRate = envutil.GetEnvParsedOrNil("FRONTEND_SENTRY_TRACE_SAMPLE_RATE", envparse.Float)
@@ -366,6 +380,7 @@ func Initialize() {
 	metricsEnabled = envutil.GetEnvParsedOrDefault("METRICS_ENABLED", strconv.ParseBool, false)
 	metricsAddr = envutil.GetEnvOrDefault("METRICS_ADDR", ":3000")
 	metricsBearerToken = envutil.GetEnvOrNil("METRICS_BEARER_TOKEN")
+	metricsPprofEnabled = envutil.GetEnvParsedOrDefault("METRICS_PPROF_ENABLED", strconv.ParseBool, false)
 	supportBundleLogTailLines = envutil.GetEnvParsedOrDefault(
 		"SUPPORT_BUNDLE_LOG_TAIL_LINES", envparse.PositiveNumber, 1000,
 	)
@@ -375,6 +390,7 @@ func Initialize() {
 	supportBundleScriptTimeout = envutil.GetEnvParsedOrDefault(
 		"SUPPORT_BUNDLE_SCRIPT_TIMEOUT", envparse.PositiveDuration, time.Minute,
 	)
+	supportCollectorDownloadURLOverride = envutil.GetEnvOrNil("SUPPORT_COLLECTOR_DOWNLOAD_URL")
 
 	lokiURL = envutil.RequireEnv("LOKI_URL")
 	lokiBearerToken = envutil.GetEnvOrNil("LOKI_BEARER_TOKEN")
@@ -523,6 +539,10 @@ func ControllerDockerConfig() []byte {
 	return controllerDockerConfig
 }
 
+func ControllerImageRepository() string {
+	return controllerImageRepository
+}
+
 func FrontendSentryDSN() *string {
 	return frontendSentryDSN
 }
@@ -575,6 +595,10 @@ func SupportEmail() *string {
 	return supportEmail
 }
 
+func RegistrationLegalText() *string {
+	return registrationLegalText
+}
+
 func RegistryEnabled() bool {
 	return registryEnabled
 }
@@ -597,6 +621,10 @@ func RegistryUpstreamSyncCron() *string {
 
 func RegistryUpstreamSyncTimeout() time.Duration {
 	return registryUpstreamSyncTimeout
+}
+
+func RegistryUpstreamBlobFetchTimeout() time.Duration {
+	return registryUpstreamBlobFetchTimeout
 }
 
 func OtelControllerSampler() *SamplerConfig {
@@ -776,6 +804,10 @@ func MetricsBearerToken() *string {
 	return metricsBearerToken
 }
 
+func MetricsPprofEnabled() bool {
+	return metricsPprofEnabled
+}
+
 // SupportBundleLogTailLines is the number of container log lines (per container) collected by the
 // support bundle collect script.
 func SupportBundleLogTailLines() int {
@@ -792,6 +824,12 @@ func SupportBundleResourceMaxBytes() int {
 // before the collect script kills it. Rounded up to whole seconds when rendered.
 func SupportBundleScriptTimeout() time.Duration {
 	return supportBundleScriptTimeout
+}
+
+// SupportCollectorDownloadURLOverride replaces the GitHub release the Kubernetes collect script
+// downloads the support collector from, e.g. with a mirror of its assets.
+func SupportCollectorDownloadURLOverride() *string {
+	return supportCollectorDownloadURLOverride
 }
 
 // LokiURL is the base URL of the Loki instance storing deployment and deployment

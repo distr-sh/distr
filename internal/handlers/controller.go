@@ -25,6 +25,7 @@ import (
 	"github.com/distr-sh/distr/internal/mapping"
 	"github.com/distr-sh/distr/internal/middleware"
 	"github.com/distr-sh/distr/internal/notification"
+	"github.com/distr-sh/distr/internal/redact"
 	"github.com/distr-sh/distr/internal/requestlog"
 	"github.com/distr-sh/distr/internal/respond"
 	"github.com/distr-sh/distr/internal/security"
@@ -221,6 +222,9 @@ func controllerResourcesHandler(r *http.Request) (respond.Responder, error) {
 				controllerDeployment.ReleaseName = *deployment.ReleaseName
 				controllerDeployment.ChartUrl = *appVersion.ChartUrl
 				controllerDeployment.ChartVersion = *appVersion.ChartVersion
+				if deployment.ChartDigest != nil {
+					controllerDeployment.ChartDigest = string(*deployment.ChartDigest)
+				}
 				if versionValues, err := appVersion.ParsedValuesFile(); err != nil {
 					return nil, fmt.Errorf("parse error: %w", err)
 				} else if deploymentValues, err := deploymentvalues.ParsedValuesFileReplaceSecrets(
@@ -261,8 +265,12 @@ func controllerPutDeploymentLogsHandler(r *http.Request) (respond.Responder, err
 
 	if records, resp := decodeJSON[[]api.DeploymentLogRecord](r); resp != nil {
 		return resp, nil
+	} else if redactor, err := deploymentTargetRedactor(
+		ctx, internalctx.GetDeploymentTarget(ctx).DeploymentTarget,
+	); err != nil {
+		return nil, err
 	} else {
-		records = sanitizeLogRecords(records)
+		records = sanitizeLogRecords(records, redactor)
 
 		// Drop records referencing unknown deployment/revision tuples instead of rejecting the
 		// whole batch: the controller buffers records for many deployments together, so a single
@@ -293,10 +301,10 @@ func controllerPutDeploymentLogsHandler(r *http.Request) (respond.Responder, err
 	}
 }
 
-func sanitizeLogRecords(records []api.DeploymentLogRecord) []api.DeploymentLogRecord {
+func sanitizeLogRecords(records []api.DeploymentLogRecord, redactor *redact.Redactor) []api.DeploymentLogRecord {
 	filteredRecords := make([]api.DeploymentLogRecord, 0, len(records))
 	for _, record := range records {
-		record.Body = strings.ReplaceAll(record.Body, "\x00", "")
+		record.Body = redactor.Redact(strings.ReplaceAll(record.Body, "\x00", ""))
 		if record.Body != "" {
 			filteredRecords = append(filteredRecords, record)
 		}
@@ -310,8 +318,10 @@ func controllerPutDeploymentTargetLogsHandler(r *http.Request) (respond.Responde
 
 	if records, resp := decodeJSON[[]api.DeploymentTargetLogRecordRequest](r); resp != nil {
 		return resp, nil
+	} else if redactor, err := deploymentTargetRedactor(ctx, deploymentTarget.DeploymentTarget); err != nil {
+		return nil, err
 	} else if err := logstore.FromContext(ctx).SaveDeploymentTargetLogRecords(
-		ctx, deploymentTarget.OrganizationID, deploymentTarget.ID, records,
+		ctx, deploymentTarget.OrganizationID, deploymentTarget.ID, redactDeploymentTargetLogRecords(records, redactor),
 	); err != nil {
 		if errors.Is(err, distrerr.ErrBadRequest) {
 			return respond.BadRequest(err.Error()), nil
@@ -323,6 +333,16 @@ func controllerPutDeploymentTargetLogsHandler(r *http.Request) (respond.Responde
 	} else {
 		return respond.NoContent(), nil
 	}
+}
+
+func redactDeploymentTargetLogRecords(
+	records []api.DeploymentTargetLogRecordRequest,
+	redactor *redact.Redactor,
+) []api.DeploymentTargetLogRecordRequest {
+	for i := range records {
+		records[i].Body = redactor.Redact(records[i].Body)
+	}
+	return records
 }
 
 func patchProjectName(data map[string]any, deploymentID uuid.UUID) ([]byte, error) {
@@ -512,9 +532,14 @@ func controllerAuthDeploymentTargetCtxMiddleware(r *http.Request) (*http.Request
 	if deploymentTarget, err := db.GetDeploymentTarget(
 		ctx, auth.CurrentDeploymentTargetID(), &orgId, nil,
 	); errors.Is(err, distrerr.ErrNotFound) {
-		return nil, respond.Unauthorized("deployment target not found"), nil
+		return nil, deploymentTargetNotFoundUnauthorized, nil
 	} else if err != nil {
 		return nil, nil, fmt.Errorf("failed to get deployment target: %w", err)
+	} else if isActive, err := deploymentTargetHasActiveSubscription(ctx, deploymentTarget); err != nil {
+		return nil, nil, err
+	} else if !isActive {
+		log.Info("controller unauthorized: subscription expired", zap.Stringer("deploymentTargetId", deploymentTarget.ID))
+		return nil, deploymentTargetNotFoundUnauthorized, nil
 	} else {
 		if reportedVersionName, ok := useragent.ReportedVersion(r.UserAgent()); ok {
 			if reportedVersion, err := db.GetControllerVersionWithName(ctx, reportedVersionName); err != nil {
@@ -556,6 +581,13 @@ func getVerifiedDeploymentTarget(
 		return nil, invalidDeploymentTargetCredentials, nil
 	}
 
+	if isActive, err := deploymentTargetHasActiveSubscription(ctx, deploymentTarget); err != nil {
+		return nil, nil, err
+	} else if !isActive {
+		log.Info("controller unauthorized: subscription expired")
+		return nil, invalidDeploymentTargetCredentials, nil
+	}
+
 	if pending && promotePendingAccessKey {
 		if err := db.PromoteDeploymentTargetPendingAccessKey(
 			ctx, deploymentTarget.ID, *deploymentTarget.PendingAccessKeyHash,
@@ -571,4 +603,20 @@ func getVerifiedDeploymentTarget(
 	return deploymentTarget, nil, nil
 }
 
-var invalidDeploymentTargetCredentials = respond.Unauthorized("invalid deployment target credentials")
+var (
+	invalidDeploymentTargetCredentials   = respond.Unauthorized("invalid deployment target credentials")
+	deploymentTargetNotFoundUnauthorized = respond.Unauthorized("deployment target not found")
+)
+
+func deploymentTargetHasActiveSubscription(
+	ctx context.Context,
+	deploymentTarget *types.DeploymentTargetFull,
+) (bool, error) {
+	if org, err := db.GetOrganizationByID(ctx, deploymentTarget.OrganizationID); errors.Is(err, distrerr.ErrNotFound) {
+		return false, nil
+	} else if err != nil {
+		return false, fmt.Errorf("failed to get organization of deployment target: %w", err)
+	} else {
+		return org.HasActiveSubscription(), nil
+	}
+}

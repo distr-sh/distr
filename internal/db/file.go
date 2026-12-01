@@ -10,9 +10,7 @@ import (
 	"github.com/distr-sh/distr/internal/distrerr"
 	"github.com/distr-sh/distr/internal/types"
 	"github.com/google/uuid"
-	"github.com/jackc/pgerrcode"
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
 )
 
 const (
@@ -83,24 +81,6 @@ func GetFileMetadataWithID(ctx context.Context, id uuid.UUID) (*types.FileMetada
 	}
 }
 
-func DeleteFileWithID(ctx context.Context, id uuid.UUID) error {
-	db := internalctx.GetDb(ctx)
-	cmd, err := db.Exec(ctx, `DELETE FROM file WHERE id = @id`, pgx.NamedArgs{"id": id})
-	if err != nil {
-		if pgerr := (*pgconn.PgError)(nil); errors.As(err, &pgerr) && pgerr.Code == pgerrcode.ForeignKeyViolation {
-			err = fmt.Errorf("%w: %w", distrerr.ErrConflict, err)
-		}
-	} else if cmd.RowsAffected() == 0 {
-		err = distrerr.ErrNotFound
-	}
-
-	if err != nil {
-		return fmt.Errorf("could not delete File: %w", err)
-	}
-
-	return nil
-}
-
 // DeleteUnreferencedFilesOlderThan collects every image that was replaced, since attaching a new one
 // only overwrites the id and leaves the previous file behind, plus the avatars of the accounts
 // DeleteUserAccountsOlderThan removed.
@@ -116,8 +96,8 @@ func DeleteUnreferencedFilesOlderThan(ctx context.Context, minAge time.Duration)
 		`DELETE FROM File AS f
 		WHERE now() - f.created_at > @minAge
 			AND NOT EXISTS (SELECT 1 FROM UserAccount u WHERE u.image_id = f.id)
-			AND NOT EXISTS (SELECT 1 FROM Application a WHERE a.image_id = f.id)
-			AND NOT EXISTS (SELECT 1 FROM Artifact a WHERE a.image_id = f.id)
+			AND NOT EXISTS (SELECT 1 FROM Application a WHERE a.image_id = f.id OR a.title_image_id = f.id)
+			AND NOT EXISTS (SELECT 1 FROM Artifact a WHERE a.image_id = f.id OR a.title_image_id = f.id)
 			AND NOT EXISTS (SELECT 1 FROM CustomerOrganization c WHERE c.image_id = f.id)
 			AND NOT EXISTS (
 				SELECT 1 FROM OrganizationBranding b

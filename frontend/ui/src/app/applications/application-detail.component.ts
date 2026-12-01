@@ -1,10 +1,9 @@
-import {GlobalPositionStrategy, OverlayModule} from '@angular/cdk/overlay';
+import {GlobalPositionStrategy} from '@angular/cdk/overlay';
 import {AsyncPipe, DatePipe, NgOptimizedImage} from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  ElementRef,
   inject,
   OnDestroy,
   OnInit,
@@ -14,7 +13,7 @@ import {
 } from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
-import {ActivatedRoute, Router, RouterLink} from '@angular/router';
+import {ActivatedRoute, Router} from '@angular/router';
 import {
   Application,
   ApplicationVersion,
@@ -24,15 +23,7 @@ import {
   VersioningStrategy,
 } from '@distr-sh/distr-sdk';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
-import {
-  faArchive,
-  faBox,
-  faBoxesStacked,
-  faChevronDown,
-  faEye,
-  faPlus,
-  faTrash,
-} from '@fortawesome/free-solid-svg-icons';
+import {faArchive, faBox, faChevronDown, faPlus, faTrash} from '@fortawesome/free-solid-svg-icons';
 import {
   catchError,
   combineLatestWith,
@@ -43,6 +34,8 @@ import {
   lastValueFrom,
   map,
   Observable,
+  of,
+  shareReplay,
   startWith,
   Subject,
   switchMap,
@@ -61,8 +54,10 @@ import {EditorComponent} from '../components/editor.component';
 import {InlineEditComponent} from '../components/inline-edit.component';
 import {PageComponent} from '../components/page.component';
 import {PlanFeatureHintComponent} from '../components/plan-feature-hint.component';
+import {TitleImagePickerComponent} from '../components/title-image-picker/title-image-picker.component';
 import {UuidComponent} from '../components/uuid';
 import {AutotrimDirective} from '../directives/autotrim.directive';
+import {ClickableRowDirective} from '../directives/clickable-row.directive';
 import {InnerMarkdownDirective} from '../directives/inner-markdown.directive';
 import {ApplicationsService} from '../services/applications.service';
 import {AuthService} from '../services/auth.service';
@@ -70,6 +65,7 @@ import {FeatureFlagService} from '../services/feature-flag.service';
 import {ImageUploadService} from '../services/image-upload.service';
 import {DialogRef, OverlayService} from '../services/overlay.service';
 import {ToastService} from '../services/toast.service';
+import {upgradePlan} from '../types/feature-lock';
 import {
   AllowAutomaticUpdates,
   allowAutomaticUpdatesSelectOptions,
@@ -84,13 +80,12 @@ import {
   selector: 'app-application-detail',
   imports: [
     ReactiveFormsModule,
-    OverlayModule,
     AsyncPipe,
-    RouterLink,
     FaIconComponent,
     NgOptimizedImage,
     UuidComponent,
     AutotrimDirective,
+    ClickableRowDirective,
     DatePipe,
     EditorComponent,
     InlineEditComponent,
@@ -101,6 +96,7 @@ import {
     BadgeSelectComponent,
     PlanFeatureHintComponent,
     AvatarComponent,
+    TitleImagePickerComponent,
     AlertComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -115,7 +111,6 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   protected readonly auth = inject(AuthService);
-  readonly applications$: Observable<Application[]> = this.applicationService.list();
   filterForm = new FormGroup({
     showArchived: new FormControl<boolean>(false),
   });
@@ -126,13 +121,13 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
       this.newVersionForm.reset();
       this.newVersionFormLoading.set(false);
     }),
-    combineLatestWith(this.applications$),
-    map(([id, applications]) => applications.find((a) => a.id === id)),
+    switchMap((id) => (id ? this.applicationService.watch(id).pipe(catchError(() => of(undefined))) : of(undefined))),
     tap((app) => {
       if (app) {
         this.enableTypeSpecificGroups(app);
       }
-    })
+    }),
+    shareReplay({bufferSize: 1, refCount: true})
   );
   readonly visibleVersions$ = this.application$.pipe(
     combineLatestWith(this.filterForm.valueChanges.pipe(startWith({showArchived: false}))),
@@ -190,24 +185,17 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
   protected readonly versionDetailsModal = viewChild.required<TemplateRef<unknown>>('versionDetailsModal');
   private versionDetailsModalRef?: DialogRef;
 
-  protected readonly faBoxesStacked = faBoxesStacked;
   protected readonly faChevronDown = faChevronDown;
   protected readonly faTrash = faTrash;
   protected readonly faArchive = faArchive;
   protected readonly faBox = faBox;
-  protected readonly faEye = faEye;
   protected readonly faPlus = faPlus;
   protected readonly resourcePreviewIndices = signal(new Set<number>());
 
   protected readonly isArchived = isArchived;
-  readonly breadcrumbDropdown = signal(false);
   readonly isVersionFormExpanded = signal(false);
-  breadcrumbDropdownWidth: number = 0;
-  protected readonly dropdownTriggerButton = viewChild.required<ElementRef<HTMLElement>>('dropdownTriggerButton');
 
   ngOnInit() {
-    this.route.url.subscribe(() => this.breadcrumbDropdown.set(false));
-
     this.newVersionForm.controls.kubernetes.controls.chartType.valueChanges
       .pipe(takeUntil(this.destroyed$))
       .subscribe((type) => {
@@ -224,19 +212,33 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
     this.destroyed$.complete();
   }
 
-  toggleBreadcrumbDropdown() {
-    this.breadcrumbDropdown.update((v) => !v);
-    if (this.breadcrumbDropdown()) {
-      this.breadcrumbDropdownWidth = this.dropdownTriggerButton().nativeElement.getBoundingClientRect().width;
-    }
-  }
-
   protected readonly savingApplicationName = signal(false);
   protected readonly savingVersionId = signal<string | undefined>(undefined);
   protected readonly savingVersioning = signal(false);
   protected readonly isAutoUpdatesEnabled = inject(FeatureFlagService).isAutoUpdatesEnabled;
+  protected readonly autoUpdatesPlan = upgradePlan({requiresAnyOf: ['auto_updates']});
 
   private readonly application = toSignal(this.application$);
+  private readonly visibleVersions = toSignal(this.visibleVersions$);
+
+  /** Only the selected versions the table shows, so that a bulk action never touches a row hidden by the filter. */
+  protected readonly selectedVersions = computed(() =>
+    (this.visibleVersions() ?? []).filter((version) => version.id && this.selectedVersionIds().has(version.id))
+  );
+  protected readonly isAllVersionsSelected = computed(() => {
+    const visibleCount = this.visibleVersions()?.length ?? 0;
+    return visibleCount > 0 && this.selectedVersions().length === visibleCount;
+  });
+
+  protected readonly isChartNameColumnVisible = computed(
+    () => this.application()?.versions?.some((version) => !!version.chartName) ?? false
+  );
+  protected readonly versionColumnCount = computed(() => {
+    if (this.application()?.type !== 'kubernetes') {
+      return 4;
+    }
+    return this.isChartNameColumnVisible() ? 7 : 6;
+  });
 
   protected readonly versioningStrategy = computed(() => this.application()?.versioningStrategy ?? 'legacy');
   protected readonly versioningStrategyLabel = computed(() => versioningStrategyLabel(this.versioningStrategy()));
@@ -464,21 +466,24 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
   }
 
   async bulkArchiveVersions(app: Application) {
+    const versions = this.selectedVersions().filter((version) => !isArchived(version));
+    if (versions.length === 0) {
+      this.toast.info('All selected versions are already archived');
+      return;
+    }
     this.overlay
-      .confirm(`Really archive ${this.selectedVersionIds().size} versions? Existing deployments will continue to work.`)
+      .confirm(`Really archive ${versions.length} versions? Existing deployments will continue to work.`)
       .pipe(
         filter((it) => it === true),
         switchMap(() =>
           this.applicationService.patch(app.id!, {
-            versions: app?.versions
-              ?.filter((version) => this.isVersionSelected(version))
-              .map((version) => ({id: version.id!, archivedAt: new Date().toISOString()})),
+            versions: versions.map((version) => ({id: version.id!, archivedAt: new Date().toISOString()})),
           })
         )
       )
       .subscribe({
         next: () => {
-          this.toast.success(`${this.selectedVersionIds().size} archived`);
+          this.toast.success(`${versions.length} archived`);
           this.selectedVersionIds.set(new Set());
         },
         error: (e) => {
@@ -488,6 +493,63 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
           }
         },
       });
+  }
+
+  async deleteVersion(application: Application, version: ApplicationVersion) {
+    if (!(await firstValueFrom(this.overlay.confirm(`Really delete ${version.name}? This cannot be undone.`)))) {
+      return;
+    }
+    try {
+      await firstValueFrom(this.applicationService.deleteApplicationVersion(application, version));
+      this.selectedVersionIds.update((ids) => new Set([...ids].filter((id) => id !== version.id)));
+      this.toast.success(`${version.name} deleted`);
+    } catch (e) {
+      const msg = getFormDisplayedError(e);
+      if (msg) {
+        this.toast.error(msg);
+      }
+    }
+  }
+
+  async bulkDeleteVersions(application: Application) {
+    const versions = this.selectedVersions();
+    if (
+      !(await firstValueFrom(
+        this.overlay.confirm({
+          message: {
+            message: `Really delete ${versions.length} versions? This cannot be undone.`,
+            alert: {
+              type: 'info',
+              message:
+                'Versions that a deployment uses or that are the only version of an entitlement will be skipped.',
+            },
+          },
+        })
+      ))
+    ) {
+      return;
+    }
+    try {
+      const failed = await this.applicationService.deleteApplicationVersions(application, versions);
+      this.selectedVersionIds.set(new Set());
+      const deletedCount = versions.length - failed.length;
+      if (deletedCount > 0) {
+        this.toast.success(`${deletedCount} deleted`);
+      }
+      const skippedByReason = new Map<string, string[]>();
+      for (const {version, error} of failed) {
+        const reason = getFormDisplayedError(error) ?? 'Unknown error';
+        skippedByReason.set(reason, [...(skippedByReason.get(reason) ?? []), version.name]);
+      }
+      for (const [reason, names] of skippedByReason) {
+        this.toast.error(`Skipped ${names.join(', ')}: ${reason}`);
+      }
+    } catch (e) {
+      const msg = getFormDisplayedError(e);
+      if (msg) {
+        this.toast.error(msg);
+      }
+    }
   }
 
   async unArchiveVersion(application: Application, version: ApplicationVersion) {
@@ -547,6 +609,17 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
     await firstValueFrom(this.applicationService.patchImage(data.id!, fileId));
   }
 
+  protected async updateTitleImage(application: Application, fileId: string) {
+    try {
+      await firstValueFrom(this.applicationService.patchTitleImage(application.id!, fileId));
+    } catch (e) {
+      const msg = getFormDisplayedError(e);
+      if (msg) {
+        this.toast.error(msg);
+      }
+    }
+  }
+
   protected toggleVersionSelected(version: ApplicationVersion): void {
     const id = version.id;
     if (id === undefined) {
@@ -554,12 +627,13 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
     }
 
     this.selectedVersionIds.update((ids) => {
-      if (this.isVersionSelected(version)) {
-        ids.delete(id);
-        return ids;
+      const next = new Set(ids);
+      if (next.has(id)) {
+        next.delete(id);
       } else {
-        return ids.add(id);
+        next.add(id);
       }
+      return next;
     });
   }
 
@@ -567,22 +641,14 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
     return version.id !== undefined && this.selectedVersionIds().has(version.id);
   }
 
-  protected toggleAllVersionsSelected(versions: ApplicationVersion[]) {
-    versions = versions.filter((version) => !isArchived(version));
-    if (this.isAllVersionsSelected(versions)) {
+  protected toggleAllVersionsSelected() {
+    if (this.isAllVersionsSelected()) {
       this.selectedVersionIds.set(new Set());
     } else {
-      this.selectedVersionIds.set(new Set(versions.map((v) => v.id).filter((id) => id !== undefined)));
+      this.selectedVersionIds.set(
+        new Set((this.visibleVersions() ?? []).map((v) => v.id).filter((id) => id !== undefined))
+      );
     }
-  }
-
-  protected isAllVersionsSelected(versions: ApplicationVersion[]): boolean {
-    versions = versions.filter((version) => !isArchived(version));
-    return (
-      this.selectedVersionIds().size > 0 &&
-      versions.length === this.selectedVersionIds().size &&
-      versions.every((version) => this.isVersionSelected(version))
-    );
   }
 
   toggleResourcePreview(index: number) {

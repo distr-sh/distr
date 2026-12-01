@@ -6,3 +6,8 @@ allowBuilds:
   lmdb: false
   msgpackr-extract: false
   protobufjs: false
+overrides:
+  flowbite>@popperjs/core: '-'
+  flowbite>flowbite-datepicker: '-'
+  postcss-selector-parser@<7.1.6: ^7.1.6
+  postcss@<=8.5.22: ^8.5.23

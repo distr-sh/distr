@@ -1,13 +1,26 @@
 ---
 title: Application
-description: Learn how to create Docker and Helm applications in Distr, add versions, and manage your application templates.
+description: Learn how to create Docker and Helm applications in Distr, add versions and manage your application templates.
 slug: docs/controllers/application
 sidebar:
   label: Application
-  order: 5
+  order: 6
 ---
 
 import {Tabs, TabItem} from '@astrojs/starlight/components';
+import ThemedImage from '~/components/util/ThemedImage.astro';
+import createDockerApplicationLight from '~/assets/docs/controllers/overview/application/create-docker-application-light.webp';
+import createDockerApplicationDark from '~/assets/docs/controllers/overview/application/create-docker-application-dark.webp';
+import dockerApplicationDetailLight from '~/assets/docs/controllers/overview/application/docker-application-detail-light.webp';
+import dockerApplicationDetailDark from '~/assets/docs/controllers/overview/application/docker-application-detail-dark.webp';
+import dockerVersionFormLight from '~/assets/docs/controllers/overview/application/docker-version-form-light.webp';
+import dockerVersionFormDark from '~/assets/docs/controllers/overview/application/docker-version-form-dark.webp';
+import createHelmApplicationLight from '~/assets/docs/controllers/overview/application/create-helm-application-light.webp';
+import createHelmApplicationDark from '~/assets/docs/controllers/overview/application/create-helm-application-dark.webp';
+import helmVersionFormLight from '~/assets/docs/controllers/overview/application/helm-version-form-light.webp';
+import helmVersionFormDark from '~/assets/docs/controllers/overview/application/helm-version-form-dark.webp';
+import helmApplicationDetailLight from '~/assets/docs/controllers/overview/application/helm-application-detail-light.webp';
+import helmApplicationDetailDark from '~/assets/docs/controllers/overview/application/helm-application-detail-dark.webp';
 
 This guide walks you through creating applications in Distr. You can create two types of applications: **Docker** applications (using Docker Compose) and **Helm** applications (using Kubernetes Helm charts).
 
@@ -29,37 +42,46 @@ Therefore, if you want to onboard a new Docker App, you need to have a Docker Co
 
 In the Distr web interface, navigate to the **Applications** section in the sidebar and click on the **Add application** button in the top right corner.
 
-You will be asked to enter a name and select the type of the application:
+You will be asked to enter a name, select the type of the application and pick a [versioning strategy](#versioning-strategy):
 
-![Add application](../../../../../assets/docs/controllers/overview/application/docker_add_application.png)
+<ThemedImage
+  lightSrc={createDockerApplicationLight}
+  darkSrc={createDockerApplicationDark}
+  alt="Create Application modal with the name Gitea and the Docker Compose type selected"
+/>
 
 After you have clicked on the **Create Application** button, you will be redirected to the detailed view of this application.
 In this view you can manage the versions of the application.
 
-![Application Detail View](../../../../../assets/docs/controllers/overview/application/docker_add_application.png)
+<ThemedImage
+  lightSrc={dockerApplicationDetailLight}
+  darkSrc={dockerApplicationDetailDark}
+  alt="Application detail page with the list of versions"
+/>
 
 ### Creating a first version
 
-To add a first version to your Docker App, enter the version name and your Docker Compose file in the "New Version" form.
+To add a first version to your Docker App, expand **New Version** below the list of versions and enter the version name and your Docker Compose file.
 In this example we will upload a file containing Gitea and a Postgres database,
-whose source can be found [here](https://github.com/docker/awesome-compose/blob/master/gitea-postgres/compose.yaml) (we additionally pin the version to `1.23.1`
+whose source can be found [here](https://github.com/docker/awesome-compose/blob/master/gitea-postgres/compose.yaml) (we also pin the version to `1.23.1`
 and make the password an environment variable).
 
 You can optionally add a template for the environment variables that your Docker Compose file uses.
 The template will be shown to the user when they deploy this version to a deployment environment.
 In this example we enter a reminder for the user to set the database password, as the deployment would fail otherwise.
 
-![Add version](../../../../../assets/docs/controllers/overview/application/docker_add_version.png)
+<ThemedImage
+  lightSrc={dockerVersionFormLight}
+  darkSrc={dockerVersionFormDark}
+  alt="New Version form with a Docker Compose file for Gitea and an environment file template"
+/>
 
 Click on the **Create New Version** button to add the version to your Docker App.
 
 ### Adding further versions
 
-After you have created the version, you can see it in the list of versions:
-
-![Version list](../../../../../assets/docs/controllers/overview/application/docker_manage_versions_copy.png)
-
-You can use the **Copy from** button to create a new version based on the existing one.
+After you have created the version, it shows up in the list of versions on the same page.
+Click **Copy from** next to a version to fill the **New Version** form with its contents and create a new version based on it.
 
 If you are looking for a more automated and integrated experience in creating new versions,
 take a look at our [GitHub Action](/docs/integrations/gh-action/) or [SDKs](/docs/integrations/sdk/).
@@ -78,19 +100,25 @@ You should also have access to a [Kubernetes](/glossary/kubernetes/) cluster and
 
 In the Distr web interface, navigate to the **Applications** section in the sidebar and click on the **Add application** button in the top right corner.
 
-You will be asked to enter a name. Change the type of the application **Kubernetes**:
+You will be asked to enter a name. Change the type of the application to **Helm / Kubernetes**:
 
-![Add application](../../../../../assets/docs/controllers/overview/application/kubernetes_create.png)
+<ThemedImage
+  lightSrc={createHelmApplicationLight}
+  darkSrc={createHelmApplicationDark}
+  alt="Create Application modal with the name Podinfo and the Helm / Kubernetes type selected"
+/>
 
-After you have clicked on the **Create** button, the list of applications will show your new app.
+After you have clicked on the **Create Application** button, you will be redirected to the detailed view of this application.
 
 ### Creating a first version
 
-To add a new version to your Helm App, click on the **Manage versions** button in the application list.
+To add a version to your Helm App, expand **New Version** below the list of versions and enter a name and the details of the Helm chart:
 
-A modal will open where you can add a new version by entering a name and the corresponding data about the Helm chart:
-
-![Add version](../../../../../assets/docs/controllers/overview/application/kubernetes_version.png)
+<ThemedImage
+  lightSrc={helmVersionFormLight}
+  darkSrc={helmVersionFormDark}
+  alt="New Version form with the OCI chart URL and chart version of podinfo and a customer values template"
+/>
 
 **Base Values and Template**
 
@@ -102,15 +130,19 @@ The template will also be shown later on in the deployment process, so the user 
 
 Both files are optional.
 
-Click on the **Create** button to add the version to your Helm App.
+Click on the **Create New Version** button to add the version to your Helm App.
 
 ### Adding a new version
 
 After you have created the version, you can see it in the list of versions:
 
-![Version list](../../../../../assets/docs/controllers/overview/application/kubernetes_version_manage.png)
+<ThemedImage
+  lightSrc={helmApplicationDetailLight}
+  darkSrc={helmApplicationDetailDark}
+  alt="Application detail page of a Helm application with its chart URL and chart version per version"
+/>
 
-You can use the **Copy from** button to create a new version based on the existing one.
+Click **Copy from** next to a version to fill the **New Version** form with its contents and create a new version based on it.
 
 If you are looking for a more automated and integrated experience in creating new versions, take a look at our [SDKs](/docs/integrations/sdk/).
 
@@ -121,7 +153,7 @@ If you are looking for a more automated and integrated experience in creating ne
 
 Every application has a versioning strategy, which determines how its versions are sorted and which version is considered the latest:
 
-- **Semantic versioning** orders versions by [SemVer](https://semver.org/) precedence. Every version name has to be a valid SemVer version, so `1.10.0` is newer than `1.9.0` and `2.0.0` is newer than `2.0.0-rc.1`. Distr rejects a version name that is not valid SemVer and one that resolves to a version the application already has, `1.0.0` and `v1.0.0` being the same version.
+- **Semantic versioning** orders versions by [SemVer](https://semver.org/) precedence. Every version name has to be a valid SemVer version, so `1.10.0` is newer than `1.9.0` and `2.0.0` is newer than `2.0.0-rc.1`. Distr rejects a version name that is not valid SemVer, including one without a minor or patch number such as `1.2`, and one that resolves to a version the application already has, `1.0.0` and `v1.0.0` being the same version.
 - **Chronological versioning** orders versions by the time they were created, whatever they are named. Pick this when your versions are dates, build numbers or channel names.
 
 You pick the strategy when creating an application and can change it later on the application detail page. Switching to semantic versioning is only possible while every existing version name, including the archived ones, is a valid SemVer version.
@@ -138,18 +170,26 @@ Automatic updates are part of the Business plan and need a versioning strategy o
 
 ## Additional Resources
 
-Each application version can include additional resources: named markdown documents such as release notes, upgrade instructions, or troubleshooting tips.
+Each application version can include additional resources: named markdown documents such as release notes, upgrade instructions or troubleshooting tips.
 To attach them, use the **Add Resource** button in the "New Version" form and provide a name and the markdown content for each resource.
 
 Resources marked as **Visible to customers** are shown to your customers in the Customer Portal when they select that version in the deployment form, so they always see the information matching the version they are deploying.
 
 Additional resources can also be attached automatically as part of your release pipeline when creating versions with the [GitHub Action](/docs/integrations/gh-action/#attaching-additional-resources).
 
+## Title Image
+
+The title image represents your application on the home page of the Customer Portal, where each of a customer's deployments is shown with it. A screenshot of your application's interface works well, since it shows customers at a glance what they are running.
+
+Upload it on the application detail page under **Title image**. It accepts SVG, PNG, JPG or GIF files of up to 500 KiB, and a 16:9 image of 960 × 540 px fits the space best. Without a title image, the Customer Portal shows the application icon in its place, cropped to the same 16:9 format. Without an icon either, it shows the initials of the application name.
+
+Artifacts have a title image of their own, which you set on the artifact detail page in the [registry](/docs/registry/).
+
 ## Renaming Applications and Versions
 
 You can rename an application or any of its versions at any time from the application detail page. Click the edit icon next to the application name, or click a version name in the versions table, to edit it inline and save.
 
-Renaming only changes the display name shown in Distr - it does not affect existing deployments or the underlying artifacts.
+Renaming only changes the display name shown in Distr. It does not affect existing deployments or the underlying artifacts.
 
 ## Next Steps
 

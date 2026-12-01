@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"regexp"
 	"slices"
 
 	"github.com/distr-sh/distr/internal/auth"
@@ -37,31 +38,36 @@ func entitlementCustomerOrgID(ctx context.Context) *uuid.UUID {
 }
 
 // Delete removes a manifest by tag reference.
-func (h *handler) Delete(ctx context.Context, nameStr string, reference string) error {
+func (h *handler) Delete(ctx context.Context, nameStr string, reference string) (manifest.DeleteResult, error) {
 	if _, err := digest.Parse(reference); err == nil {
-		return distrerr.NewBadRequest("digest-based deletion is not supported, delete by tag instead")
+		return manifest.DeleteResult{}, distrerr.NewBadRequest(
+			"digest-based deletion is not supported, delete by tag instead",
+		)
 	}
 
 	n, err := name.Parse(nameStr)
 	if err != nil {
-		return fmt.Errorf("%w: %w", manifest.ErrNameUnknown, err)
+		return manifest.DeleteResult{}, fmt.Errorf("%w: %w", manifest.ErrNameUnknown, err)
 	}
 
 	artifact, err := db.GetArtifactByName(ctx, n.OrgName, n.ArtifactName)
 	if err != nil {
 		if errors.Is(err, distrerr.ErrNotFound) {
-			return fmt.Errorf("%w: %w", manifest.ErrNameUnknown, err)
+			return manifest.DeleteResult{}, fmt.Errorf("%w: %w", manifest.ErrNameUnknown, err)
 		}
-		return err
+		return manifest.DeleteResult{}, err
 	}
 
-	if err := db.DeleteArtifactTag(ctx, artifact.ID, reference); err != nil {
-		if errors.Is(err, distrerr.ErrNotFound) {
-			return fmt.Errorf("%w: %w", manifest.ErrManifestUnknown, err)
-		}
-		return err
+	artifactDeleted, err := db.DeleteArtifactTag(ctx, artifact, reference)
+	if errors.Is(err, distrerr.ErrNotFound) {
+		return manifest.DeleteResult{}, fmt.Errorf("%w: %w", manifest.ErrManifestUnknown, err)
+	} else if err != nil {
+		return manifest.DeleteResult{}, err
 	}
-	return nil
+	return manifest.DeleteResult{
+		RepositoryDeleted:  artifactDeleted,
+		SyncedFromUpstream: artifact.UpstreamURL != nil,
+	}, nil
 }
 
 // Get implements manifest.ManifestHandler.
@@ -215,6 +221,13 @@ func (h *handler) Put(
 			ArtifactID:             artifact.ID,
 		}
 
+		if !version.IsDigestVersion() && !artifact.VersioningStrategy.AllowsArtifactTag(reference) {
+			return fmt.Errorf(
+				"%w: the artifact uses semantic versioning and %q is not a SemVer version",
+				manifest.ErrTagInvalid, reference,
+			)
+		}
+
 		if existingVersion, err := db.GetArtifactVersion(ctx, name.OrgName, name.ArtifactName, reference); err != nil {
 			if !errors.Is(err, distrerr.ErrNotFound) {
 				return err
@@ -248,7 +261,7 @@ func (h *handler) Put(
 			}
 		}
 		created = &version
-		return nil
+		return addTagToMatchingEntitlements(ctx, version)
 	}); err != nil {
 		return err
 	}
@@ -262,4 +275,35 @@ func (h *handler) Put(
 	}
 
 	return nil
+}
+
+// addTagToMatchingEntitlements adds the digest version of a new tag, which is what an entitlement selects, to every
+// entitlement whose auto-add regex matches the tag. It runs in the transaction that creates the tag, so that the
+// notifications sent after it already see the tag as entitled. The registry puts the digest reference before the tag
+// in the same transaction, so the digest version exists here.
+func addTagToMatchingEntitlements(ctx context.Context, tag types.ArtifactVersion) error {
+	if tag.IsDigestVersion() {
+		return nil
+	}
+	// Without the lock, an entitlement switched to all tags concurrently would end up with only this version, because
+	// the insert below does not wait for the edit that removes its versions.
+	if err := db.LockArtifactRows(ctx, []uuid.UUID{tag.ArtifactID}); err != nil {
+		return err
+	}
+	entitlements, err := db.GetArtifactEntitlementsWithAutoAddVersionRegex(ctx, tag.ArtifactID)
+	if err != nil {
+		return err
+	}
+	var entitlementIDs []uuid.UUID
+	for _, entitlement := range entitlements {
+		if re, err := regexp.Compile(*entitlement.AutoAddVersionRegex); err != nil {
+			return fmt.Errorf("could not compile auto-add version regex of artifact entitlement %v: %w", entitlement.ID, err)
+		} else if re.MatchString(tag.Name) {
+			entitlementIDs = append(entitlementIDs, entitlement.ID)
+		}
+	}
+	if len(entitlementIDs) == 0 {
+		return nil
+	}
+	return db.AddVersionToArtifactEntitlements(ctx, tag.ArtifactID, tag.ManifestBlobDigest, entitlementIDs)
 }

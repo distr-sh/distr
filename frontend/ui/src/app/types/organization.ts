@@ -1,18 +1,12 @@
 import {BaseModel, Named, UserRole} from '@distr-sh/distr-sdk';
-import {isExpiredSubscription, SubscriptionType} from './subscription';
+import {isExpiredSubscription, PlanManagedFeature, SubscriptionType} from './subscription';
 
+/**
+ * Mirrors the Feature constants in internal/types/types.go. A plan-managed feature belongs in FEATURE_UPGRADE_PLANS,
+ * every other one is granted out of band and listed here.
+ */
 export type Feature =
-  | 'licensing'
-  | 'pre_post_scripts'
-  | 'artifact_version_mutable'
-  | 'vendor_billing'
-  | 'deployment_logs_after'
-  | 'partner_management'
-  | 'custom_domains'
-  | 'vulnerabilities'
-  | 'custom_emails'
-  | 'custom_oidc_providers'
-  | 'auto_updates';
+  PlanManagedFeature | 'pre_post_scripts' | 'artifact_version_mutable' | 'vendor_billing' | 'deployment_logs_after';
 
 export interface SubscriptionLimits {
   maxCustomerOrganizations: number;
@@ -23,7 +17,7 @@ export interface SubscriptionLimits {
   logQueryWindowSeconds: number;
 }
 
-export interface CreateUpdateOrganizationRequest {
+export interface UpdateOrganizationRequest {
   name: string;
   slug?: string;
   dockerPreConnectScript?: string;
@@ -33,6 +27,7 @@ export interface CreateUpdateOrganizationRequest {
   kubernetesPostConnectScript?: string;
   artifactVersionMutable: boolean;
   prePostScriptsEnabled: boolean;
+  controllerImageRepository?: string;
 }
 
 export interface Organization extends BaseModel, Named {
@@ -52,6 +47,8 @@ export interface Organization extends BaseModel, Named {
   kubernetesPreConnectScript?: string;
   kubernetesPostConnectScript?: string;
   stripeWebhookSecretConfigured: boolean;
+  controllerImageRepository?: string;
+  defaultControllerImageRepository: string;
 }
 
 export interface OrganizationWithUserRole extends Organization {

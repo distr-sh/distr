@@ -1,4 +1,5 @@
-export type SupportBundleStatus = 'initialized' | 'created' | 'resolved' | 'canceled';
+import {DeploymentType} from '@distr-sh/distr-sdk';
+export type SupportBundleStatus = 'open' | 'resolved';
 
 export interface SupportBundleConfigurationEnvVar {
   name: string;
@@ -9,9 +10,15 @@ export interface CreateUpdateSupportBundleConfigurationRequest {
   envVars: SupportBundleConfigurationEnvVar[];
 }
 
+export interface SupportBundleKubernetesConfiguration {
+  includeConfigMapData: boolean;
+  includeSecretData: boolean;
+}
+
 export interface SupportBundleConfigurationScript {
   id: string;
   createdAt: string;
+  deploymentType: DeploymentType;
   name: string;
   description?: string;
   content: string;
@@ -19,6 +26,7 @@ export interface SupportBundleConfigurationScript {
 }
 
 export interface CreateUpdateSupportBundleConfigurationScriptRequest {
+  deploymentType: DeploymentType;
   name: string;
   description?: string;
   content: string;
@@ -33,18 +41,27 @@ export interface SupportBundle {
   createdByUserAccountId?: string;
   createdByUserName?: string;
   createdByImageUrl?: string;
+  createdByCustomerOrganizationId?: string;
+  createdByPartnerOrganizationId?: string;
+  createdByDeleted?: boolean;
+  deploymentType: DeploymentType;
   title: string;
   description?: string;
   status: SupportBundleStatus;
   resourceCount: number;
+  uploadedAt?: string;
   commentCount: number;
   lastCommentAt?: string;
   statusChangedByUserName?: string;
   statusChangedByImageUrl?: string;
+  statusChangedByCustomerOrganizationId?: string;
+  statusChangedByPartnerOrganizationId?: string;
+  statusChangedByDeleted?: boolean;
   statusChangedAt?: string;
 }
 
 export interface CreateSupportBundleRequest {
+  deploymentType: DeploymentType;
   title: string;
   description?: string;
 }
@@ -53,10 +70,17 @@ export interface CreateSupportBundleResponse extends SupportBundle {
   collectCommand: string;
 }
 
-export interface SupportBundleResource {
+export type SupportBundleResourceContentType = 'text/plain' | 'text/x-log' | 'application/yaml' | 'application/json';
+
+export interface SupportBundleResourceSummary {
   id: string;
   createdAt: string;
   name: string;
+  contentType: SupportBundleResourceContentType;
+  size?: number;
+}
+
+export interface SupportBundleResource extends SupportBundleResourceSummary {
   content: string;
 }
 
@@ -66,11 +90,14 @@ export interface SupportBundleComment {
   userAccountId?: string;
   userName?: string;
   userImageUrl?: string;
+  userCustomerOrganizationId?: string;
+  userPartnerOrganizationId?: string;
+  userDeleted?: boolean;
   content: string;
 }
 
 export interface SupportBundleDetail extends SupportBundle {
-  resources: SupportBundleResource[];
+  resources: SupportBundleResourceSummary[];
   comments: SupportBundleComment[];
   collectCommand?: string;
 }
@@ -80,5 +107,5 @@ export interface CreateSupportBundleCommentRequest {
 }
 
 export interface UpdateSupportBundleStatusRequest {
-  status: 'resolved' | 'canceled';
+  status: SupportBundleStatus;
 }

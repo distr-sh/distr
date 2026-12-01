@@ -5,8 +5,10 @@ import (
 	"crypto/subtle"
 	"errors"
 	"fmt"
+	"time"
 
 	internalctx "github.com/distr-sh/distr/internal/context"
+	"github.com/distr-sh/distr/internal/dbcrypto"
 	"github.com/distr-sh/distr/internal/distrerr"
 	"github.com/distr-sh/distr/internal/types"
 	"github.com/google/uuid"
@@ -87,33 +89,93 @@ func ExistsSupportBundleConfigurationEnvVars(ctx context.Context, orgID uuid.UUI
 	return exists, nil
 }
 
+const supportBundleKubernetesConfigurationOutputExpr = `
+	c.organization_id, c.include_configmap_data, c.include_secret_data
+`
+
+func GetSupportBundleKubernetesConfiguration(
+	ctx context.Context, orgID uuid.UUID,
+) (*types.SupportBundleKubernetesConfiguration, error) {
+	db := internalctx.GetDb(ctx)
+	rows, err := db.Query(
+		ctx,
+		`SELECT `+supportBundleKubernetesConfigurationOutputExpr+`
+		FROM SupportBundleKubernetesConfiguration c
+		WHERE c.organization_id = @orgId`,
+		pgx.NamedArgs{"orgId": orgID},
+	)
+	if err != nil {
+		return nil, fmt.Errorf("could not query support bundle Kubernetes configuration: %w", err)
+	}
+	result, err := pgx.CollectExactlyOneRow(rows, pgx.RowToStructByName[types.SupportBundleKubernetesConfiguration])
+	if errors.Is(err, pgx.ErrNoRows) {
+		result = types.DefaultSupportBundleKubernetesConfiguration(orgID)
+	} else if err != nil {
+		return nil, fmt.Errorf("could not get support bundle Kubernetes configuration: %w", err)
+	}
+	return &result, nil
+}
+
+func UpsertSupportBundleKubernetesConfiguration(
+	ctx context.Context, config *types.SupportBundleKubernetesConfiguration,
+) error {
+	db := internalctx.GetDb(ctx)
+	rows, err := db.Query(
+		ctx,
+		`INSERT INTO SupportBundleKubernetesConfiguration AS c
+			(organization_id, include_configmap_data, include_secret_data)
+		VALUES (@orgId, @includeConfigMapData, @includeSecretData)
+		ON CONFLICT (organization_id) DO UPDATE SET
+			include_configmap_data = excluded.include_configmap_data,
+			include_secret_data = excluded.include_secret_data
+		RETURNING `+supportBundleKubernetesConfigurationOutputExpr,
+		pgx.NamedArgs{
+			"orgId":                config.OrganizationID,
+			"includeConfigMapData": config.IncludeConfigMapData,
+			"includeSecretData":    config.IncludeSecretData,
+		},
+	)
+	if err != nil {
+		return fmt.Errorf("could not upsert support bundle Kubernetes configuration: %w", err)
+	}
+	result, err := pgx.CollectExactlyOneRow(rows, pgx.RowToStructByName[types.SupportBundleKubernetesConfiguration])
+	if err != nil {
+		return fmt.Errorf("could not upsert support bundle Kubernetes configuration: %w", err)
+	}
+	*config = result
+	return nil
+}
+
 const supportBundleConfigurationScriptOutputExpr = `
-	id, created_at, organization_id, name, description, content, enabled
+	id, created_at, organization_id, deployment_type, name, description, content, enabled
 `
 
 func GetSupportBundleConfigurationScripts(
 	ctx context.Context, orgID uuid.UUID,
 ) ([]types.SupportBundleConfigurationScript, error) {
-	return getSupportBundleConfigurationScripts(ctx, orgID, false)
+	return getSupportBundleConfigurationScripts(ctx, orgID, nil)
 }
 
 func GetEnabledSupportBundleConfigurationScripts(
-	ctx context.Context, orgID uuid.UUID,
+	ctx context.Context, orgID uuid.UUID, deploymentType types.DeploymentType,
 ) ([]types.SupportBundleConfigurationScript, error) {
-	return getSupportBundleConfigurationScripts(ctx, orgID, true)
+	return getSupportBundleConfigurationScripts(ctx, orgID, &deploymentType)
 }
 
+// getSupportBundleConfigurationScripts returns every script of the organization, or only the enabled
+// scripts of enabledOfType when it is set.
 func getSupportBundleConfigurationScripts(
-	ctx context.Context, orgID uuid.UUID, enabledOnly bool,
+	ctx context.Context, orgID uuid.UUID, enabledOfType *types.DeploymentType,
 ) ([]types.SupportBundleConfigurationScript, error) {
 	db := internalctx.GetDb(ctx)
 	rows, err := db.Query(
 		ctx,
 		fmt.Sprintf(`SELECT %v
 		FROM SupportBundleConfigurationScript
-		WHERE organization_id = @orgId AND (NOT @enabledOnly OR enabled)
+		WHERE organization_id = @orgId
+			AND (@enabledOfType::DEPLOYMENT_TYPE IS NULL OR (enabled AND deployment_type = @enabledOfType))
 		ORDER BY name`, supportBundleConfigurationScriptOutputExpr),
-		pgx.NamedArgs{"orgId": orgID, "enabledOnly": enabledOnly},
+		pgx.NamedArgs{"orgId": orgID, "enabledOfType": enabledOfType},
 	)
 	if err != nil {
 		return nil, fmt.Errorf("could not query support bundle config scripts: %w", err)
@@ -132,15 +194,16 @@ func CreateSupportBundleConfigurationScript(
 	rows, err := db.Query(
 		ctx,
 		fmt.Sprintf(`INSERT INTO SupportBundleConfigurationScript
-			(organization_id, name, description, content, enabled)
-		VALUES (@orgId, @name, @description, @content, @enabled)
+			(organization_id, deployment_type, name, description, content, enabled)
+		VALUES (@orgId, @deploymentType, @name, @description, @content, @enabled)
 		RETURNING %v`, supportBundleConfigurationScriptOutputExpr),
 		pgx.NamedArgs{
-			"orgId":       script.OrganizationID,
-			"name":        script.Name,
-			"description": script.Description,
-			"content":     script.Content,
-			"enabled":     script.Enabled,
+			"orgId":          script.OrganizationID,
+			"deploymentType": script.DeploymentType,
+			"name":           script.Name,
+			"description":    script.Description,
+			"content":        script.Content,
+			"enabled":        script.Enabled,
 		},
 	)
 	if err != nil {
@@ -163,16 +226,18 @@ func UpdateSupportBundleConfigurationScript(
 	rows, err := db.Query(
 		ctx,
 		fmt.Sprintf(`UPDATE SupportBundleConfigurationScript
-		SET name = @name, description = @description, content = @content, enabled = @enabled
+		SET deployment_type = @deploymentType, name = @name, description = @description, content = @content,
+			enabled = @enabled
 		WHERE id = @id AND organization_id = @orgId
 		RETURNING %v`, supportBundleConfigurationScriptOutputExpr),
 		pgx.NamedArgs{
-			"id":          script.ID,
-			"orgId":       script.OrganizationID,
-			"name":        script.Name,
-			"description": script.Description,
-			"content":     script.Content,
-			"enabled":     script.Enabled,
+			"id":             script.ID,
+			"orgId":          script.OrganizationID,
+			"deploymentType": script.DeploymentType,
+			"name":           script.Name,
+			"description":    script.Description,
+			"content":        script.Content,
+			"enabled":        script.Enabled,
 		},
 	)
 	if err != nil {
@@ -214,6 +279,7 @@ var supportBundleWithDetailsOutputExpr = `
 	sb.organization_id,
 	sb.customer_organization_id,
 	sb.created_by_user_account_id,
+	sb.deployment_type,
 	sb.title,
 	sb.description,
 	sb.status,
@@ -223,34 +289,106 @@ var supportBundleWithDetailsOutputExpr = `
 	sb.status_changed_at,
 	u.name AS created_by_user_name,
 	u.image_id AS created_by_image_id,
+	uj.customer_organization_id AS created_by_customer_organization_id,
+	uj.partner_organization_id AS created_by_partner_organization_id,
+	uj.user_account_id IS NULL AS created_by_deleted,
 	co.name AS customer_organization_name,
 	(SELECT count(*) FROM SupportBundleResource WHERE support_bundle_id = sb.id) AS resource_count,
+	(SELECT max(created_at) FROM SupportBundleResource WHERE support_bundle_id = sb.id) AS uploaded_at,
 	(SELECT count(*) FROM SupportBundleComment WHERE support_bundle_id = sb.id) AS comment_count,
 	(SELECT max(created_at) FROM SupportBundleComment WHERE support_bundle_id = sb.id) AS last_comment_at,
 	scu.name AS status_changed_by_user_name,
-	scu.image_id AS status_changed_by_image_id
+	scu.image_id AS status_changed_by_image_id,
+	scuj.customer_organization_id AS status_changed_by_customer_organization_id,
+	scuj.partner_organization_id AS status_changed_by_partner_organization_id,
+	sb.status_changed_at IS NOT NULL AND scuj.user_account_id IS NULL AS status_changed_by_deleted
 `
+
+const supportBundleWithDetailsJoinExpr = `
+	LEFT JOIN UserAccount u ON sb.created_by_user_account_id = u.id
+	LEFT JOIN Organization_UserAccount uj ON uj.user_account_id = u.id AND uj.organization_id = sb.organization_id
+	INNER JOIN CustomerOrganization co ON sb.customer_organization_id = co.id
+	LEFT JOIN UserAccount scu ON sb.status_changed_by_user_account_id = scu.id
+	LEFT JOIN Organization_UserAccount scuj
+		ON scuj.user_account_id = scu.id AND scuj.organization_id = sb.organization_id
+`
+
+func GetCustomerSupportBundleEvents(
+	ctx context.Context,
+	orgID uuid.UUID,
+	customerOrgIDs []uuid.UUID,
+	limit int,
+) ([]types.CustomerSupportBundleEvent, error) {
+	db := internalctx.GetDb(ctx)
+	rows, err := db.Query(ctx,
+		`SELECT * FROM (
+			SELECT sb.id AS support_bundle_id, sb.customer_organization_id, sb.created_at, sb.title,
+				'created' AS event,
+				`+activityUserOutputExpr+` AS user_account
+			FROM SupportBundle sb
+				`+activityUserJoinExpr("sb.created_by_user_account_id", "sb.organization_id")+`
+			WHERE sb.organization_id = @orgId
+				AND sb.customer_organization_id = any(@customerOrgIds)
+			UNION ALL
+			SELECT sb.id, sb.customer_organization_id, r.uploaded_at, sb.title, 'uploaded',
+				`+activityUserOutputExpr+`
+			FROM SupportBundle sb
+				CROSS JOIN LATERAL (
+					SELECT max(created_at) AS uploaded_at
+					FROM SupportBundleResource
+					WHERE support_bundle_id = sb.id
+				) r
+				`+activityUserJoinExpr("NULL::UUID", "sb.organization_id")+`
+			WHERE sb.organization_id = @orgId
+				AND sb.customer_organization_id = any(@customerOrgIds)
+				AND r.uploaded_at IS NOT NULL
+			UNION ALL
+			SELECT sb.id, sb.customer_organization_id, sb.status_changed_at, sb.title,
+				CASE WHEN sb.status = 'resolved' THEN 'resolved' ELSE 'reopened' END,
+				`+activityUserOutputExpr+`
+			FROM SupportBundle sb
+				`+activityUserJoinExpr("sb.status_changed_by_user_account_id", "sb.organization_id")+`
+			WHERE sb.organization_id = @orgId
+				AND sb.customer_organization_id = any(@customerOrgIds)
+				AND sb.status_changed_at IS NOT NULL
+		) events
+		ORDER BY created_at DESC
+		LIMIT @limit`,
+		pgx.NamedArgs{"orgId": orgID, "customerOrgIds": customerOrgIDs, "limit": limit},
+	)
+	if err != nil {
+		return nil, fmt.Errorf("failed to query customer support bundle events: %w", err)
+	}
+	result, err := pgx.CollectRows(rows, pgx.RowToStructByName[types.CustomerSupportBundleEvent])
+	if err != nil {
+		return nil, fmt.Errorf("failed to collect customer support bundle events: %w", err)
+	}
+	return result, nil
+}
 
 func GetSupportBundles(
 	ctx context.Context, orgID uuid.UUID, customerOrgID *uuid.UUID, partnerOrgID *uuid.UUID,
+	filterCustomerOrgID *uuid.UUID,
 ) ([]types.SupportBundleWithDetails, error) {
 	db := internalctx.GetDb(ctx)
 	isVendor := customerOrgID == nil && partnerOrgID == nil
 	query := fmt.Sprintf(`
 		SELECT %v
 		FROM SupportBundle sb
-		LEFT JOIN UserAccount u ON sb.created_by_user_account_id = u.id
-		INNER JOIN CustomerOrganization co ON sb.customer_organization_id = co.id
-		LEFT JOIN UserAccount scu ON sb.status_changed_by_user_account_id = scu.id
+		%v
 		WHERE sb.organization_id = @orgId
 		AND (@isVendor OR sb.customer_organization_id = @customerOrgId OR co.partner_organization_id = @partnerOrgId)`,
-		supportBundleWithDetailsOutputExpr)
+		supportBundleWithDetailsOutputExpr, supportBundleWithDetailsJoinExpr)
 
 	args := pgx.NamedArgs{
 		"orgId":         orgID,
 		"isVendor":      isVendor,
 		"customerOrgId": customerOrgID,
 		"partnerOrgId":  partnerOrgID,
+	}
+	if filterCustomerOrgID != nil {
+		query += ` AND sb.customer_organization_id = @filterCustomerOrgId`
+		args["filterCustomerOrgId"] = *filterCustomerOrgID
 	}
 	query += ` ORDER BY sb.created_at DESC`
 
@@ -272,11 +410,9 @@ func GetSupportBundleByID(ctx context.Context, id, orgID uuid.UUID) (*types.Supp
 		fmt.Sprintf(`
 			SELECT %v
 			FROM SupportBundle sb
-			LEFT JOIN UserAccount u ON sb.created_by_user_account_id = u.id
-			INNER JOIN CustomerOrganization co ON sb.customer_organization_id = co.id
-			LEFT JOIN UserAccount scu ON sb.status_changed_by_user_account_id = scu.id
+			%v
 			WHERE sb.id = @id AND sb.organization_id = @orgId`,
-			supportBundleWithDetailsOutputExpr),
+			supportBundleWithDetailsOutputExpr, supportBundleWithDetailsJoinExpr),
 		pgx.NamedArgs{"id": id, "orgId": orgID},
 	)
 	if err != nil {
@@ -302,7 +438,7 @@ func GetSupportBundleByBundleSecret(
 	rows, err := db.Query(
 		ctx,
 		`SELECT id, created_at, organization_id, customer_organization_id,
-			created_by_user_account_id, title, description, status,
+			created_by_user_account_id, deployment_type, title, description, status,
 			`+supportBundleSecret.Output("sb")+`, bundle_secret_expires_at,
 			status_changed_by_user_account_id, status_changed_at
 		FROM SupportBundle sb
@@ -336,18 +472,19 @@ func CreateSupportBundle(ctx context.Context, bundle *types.SupportBundle) error
 	rows, err := db.Query(
 		ctx,
 		`INSERT INTO SupportBundle AS sb
-			(organization_id, customer_organization_id, created_by_user_account_id,
+			(organization_id, customer_organization_id, created_by_user_account_id, deployment_type,
 			title, description, bundle_secret_enc, bundle_secret_expires_at)
-		VALUES (@orgId, @customerOrgId, @userId, @title, @description,
+		VALUES (@orgId, @customerOrgId, @userId, @deploymentType, @title, @description,
 			@bundleSecretEnc, @bundleSecretExpiresAt)
 		RETURNING id, created_at, organization_id, customer_organization_id,
-			created_by_user_account_id, title, description, status,
+			created_by_user_account_id, deployment_type, title, description, status,
 			`+supportBundleSecret.Output("sb")+`, bundle_secret_expires_at,
 			status_changed_by_user_account_id, status_changed_at`,
 		pgx.NamedArgs{
 			"orgId":                 bundle.OrganizationID,
 			"customerOrgId":         bundle.CustomerOrganizationID,
 			"userId":                bundle.CreatedByUserAccountID,
+			"deploymentType":        bundle.DeploymentType,
 			"title":                 bundle.Title,
 			"description":           bundle.Description,
 			"bundleSecretEnc":       bundleSecretEnc,
@@ -369,7 +506,7 @@ func UpdateSupportBundleStatus(
 	ctx context.Context,
 	id, orgID uuid.UUID,
 	status types.SupportBundleStatus,
-	changedByUserID *uuid.UUID,
+	changedByUserID uuid.UUID,
 ) error {
 	db := internalctx.GetDb(ctx)
 	result, err := db.Exec(
@@ -420,16 +557,94 @@ func ClearSupportBundleBundleSecret(ctx context.Context, bundleID uuid.UUID) err
 	return nil
 }
 
+// FinalizeSupportBundle keeps the bundle secret of a bundle without resources, so that the customer
+// can run the collect command again after a run that uploaded nothing.
+func FinalizeSupportBundle(ctx context.Context, bundleID uuid.UUID) error {
+	db := internalctx.GetDb(ctx)
+	if _, err := db.Exec(
+		ctx,
+		`UPDATE SupportBundle
+		SET bundle_secret_expires_at = NULL
+		WHERE id = @id
+			AND EXISTS (SELECT 1 FROM SupportBundleResource WHERE support_bundle_id = @id)`,
+		pgx.NamedArgs{"id": bundleID},
+	); err != nil {
+		return fmt.Errorf("could not finalize support bundle: %w", err)
+	}
+	return nil
+}
+
+func RenewSupportBundleBundleSecret(
+	ctx context.Context,
+	bundle *types.SupportBundle,
+	bundleSecret dbcrypto.String,
+	expiresAt time.Time,
+) error {
+	bundleSecretEnc, err := supportBundleSecret.Encrypt(
+		bundleSecret, bundle.CustomerOrganizationID, bundle.OrganizationID)
+	if err != nil {
+		return fmt.Errorf("could not encrypt support bundle secret: %w", err)
+	}
+	db := internalctx.GetDb(ctx)
+	result, err := db.Exec(
+		ctx,
+		`UPDATE SupportBundle
+		SET bundle_secret = NULL,
+			bundle_secret_enc = @bundleSecretEnc,
+			bundle_secret_expires_at = @expiresAt
+		WHERE id = @id AND organization_id = @orgId AND customer_organization_id = @customerOrgId`,
+		pgx.NamedArgs{
+			"id":              bundle.ID,
+			"orgId":           bundle.OrganizationID,
+			"customerOrgId":   bundle.CustomerOrganizationID,
+			"bundleSecretEnc": bundleSecretEnc,
+			"expiresAt":       expiresAt,
+		},
+	)
+	if err != nil {
+		return fmt.Errorf("could not renew support bundle secret: %w", err)
+	}
+	if result.RowsAffected() == 0 {
+		return distrerr.ErrNotFound
+	}
+	return nil
+}
+
 // Resources
+
+const supportBundleResourceSummaryOutputExpr = `r.id, r.created_at, r.support_bundle_id, r.name, r.content_type, r.size`
+
+func GetSupportBundleResourceSummaries(
+	ctx context.Context,
+	bundleID uuid.UUID,
+) ([]types.SupportBundleResourceSummary, error) {
+	db := internalctx.GetDb(ctx)
+	rows, err := db.Query(
+		ctx,
+		`SELECT `+supportBundleResourceSummaryOutputExpr+`
+		FROM SupportBundleResource r
+		WHERE r.support_bundle_id = @bundleId
+		ORDER BY r.created_at`,
+		pgx.NamedArgs{"bundleId": bundleID},
+	)
+	if err != nil {
+		return nil, fmt.Errorf("could not query support bundle resources: %w", err)
+	}
+	result, err := pgx.CollectRows(rows, pgx.RowToStructByName[types.SupportBundleResourceSummary])
+	if err != nil {
+		return nil, fmt.Errorf("could not get support bundle resources: %w", err)
+	}
+	return result, nil
+}
 
 func GetSupportBundleResources(ctx context.Context, bundleID uuid.UUID) ([]types.SupportBundleResource, error) {
 	db := internalctx.GetDb(ctx)
 	rows, err := db.Query(
 		ctx,
-		`SELECT id, created_at, support_bundle_id, name, `+supportBundleResourceContent.Output("r")+`
+		`SELECT `+supportBundleResourceSummaryOutputExpr+`, `+supportBundleResourceContent.Output("r")+`
 		FROM SupportBundleResource r
-		WHERE support_bundle_id = @bundleId
-		ORDER BY created_at`,
+		WHERE r.support_bundle_id = @bundleId
+		ORDER BY r.created_at`,
 		pgx.NamedArgs{"bundleId": bundleID},
 	)
 	if err != nil {
@@ -442,6 +657,30 @@ func GetSupportBundleResources(ctx context.Context, bundleID uuid.UUID) ([]types
 	return result, nil
 }
 
+func GetSupportBundleResource(
+	ctx context.Context,
+	bundleID, resourceID uuid.UUID,
+) (*types.SupportBundleResource, error) {
+	db := internalctx.GetDb(ctx)
+	rows, err := db.Query(
+		ctx,
+		`SELECT `+supportBundleResourceSummaryOutputExpr+`, `+supportBundleResourceContent.Output("r")+`
+		FROM SupportBundleResource r
+		WHERE r.support_bundle_id = @bundleId AND r.id = @resourceId`,
+		pgx.NamedArgs{"bundleId": bundleID, "resourceId": resourceID},
+	)
+	if err != nil {
+		return nil, fmt.Errorf("could not query support bundle resource: %w", err)
+	}
+	result, err := pgx.CollectExactlyOneRow(rows, pgx.RowToAddrOfStructByName[types.SupportBundleResource])
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, distrerr.ErrNotFound
+	} else if err != nil {
+		return nil, fmt.Errorf("could not get support bundle resource: %w", err)
+	}
+	return result, nil
+}
+
 func CreateSupportBundleResource(ctx context.Context, resource *types.SupportBundleResource) error {
 	contentEnc, err := supportBundleResourceContent.Encrypt(resource.Content, resource.SupportBundleID)
 	if err != nil {
@@ -450,13 +689,15 @@ func CreateSupportBundleResource(ctx context.Context, resource *types.SupportBun
 	db := internalctx.GetDb(ctx)
 	rows, err := db.Query(
 		ctx,
-		`INSERT INTO SupportBundleResource AS r (support_bundle_id, name, content_enc)
-		VALUES (@bundleId, @name, @contentEnc)
-		RETURNING id, created_at, support_bundle_id, name, `+supportBundleResourceContent.Output("r"),
+		`INSERT INTO SupportBundleResource AS r (support_bundle_id, name, content_type, size, content_enc)
+		VALUES (@bundleId, @name, @contentType, @size, @contentEnc)
+		RETURNING `+supportBundleResourceSummaryOutputExpr+`, `+supportBundleResourceContent.Output("r"),
 		pgx.NamedArgs{
-			"bundleId":   resource.SupportBundleID,
-			"name":       resource.Name,
-			"contentEnc": contentEnc,
+			"bundleId":    resource.SupportBundleID,
+			"name":        resource.Name,
+			"contentType": resource.ContentType,
+			"size":        int64(len(resource.Content)),
+			"contentEnc":  contentEnc,
 		},
 	)
 	if err != nil {
@@ -472,14 +713,29 @@ func CreateSupportBundleResource(ctx context.Context, resource *types.SupportBun
 
 // Comments
 
+const supportBundleCommentWithUserOutputExpr = `
+	c.id, c.created_at, c.support_bundle_id, c.user_account_id, c.content,
+	u.name AS user_name, u.image_id AS user_image_id,
+	uj.customer_organization_id AS user_customer_organization_id,
+	uj.partner_organization_id AS user_partner_organization_id,
+	uj.user_account_id IS NULL AS user_deleted
+`
+
+// supportBundleCommentWithUserJoinExpr joins the author of the comment c and their membership in the vendor's
+// organization.
+const supportBundleCommentWithUserJoinExpr = `
+	JOIN SupportBundle sb ON c.support_bundle_id = sb.id
+	LEFT JOIN UserAccount u ON c.user_account_id = u.id
+	LEFT JOIN Organization_UserAccount uj ON uj.user_account_id = u.id AND uj.organization_id = sb.organization_id
+`
+
 func GetSupportBundleComments(ctx context.Context, bundleID uuid.UUID) ([]types.SupportBundleCommentWithUser, error) {
 	db := internalctx.GetDb(ctx)
 	rows, err := db.Query(
 		ctx,
-		`SELECT c.id, c.created_at, c.support_bundle_id, c.user_account_id, c.content,
-			u.name AS user_name, u.image_id AS user_image_id
+		`SELECT `+supportBundleCommentWithUserOutputExpr+`
 		FROM SupportBundleComment c
-		LEFT JOIN UserAccount u ON c.user_account_id = u.id
+		`+supportBundleCommentWithUserJoinExpr+`
 		WHERE c.support_bundle_id = @bundleId
 		ORDER BY c.created_at`,
 		pgx.NamedArgs{"bundleId": bundleID},
@@ -505,10 +761,9 @@ func CreateSupportBundleComment(
 			VALUES (@bundleId, @userId, @content)
 			RETURNING *
 		)
-		SELECT i.id, i.created_at, i.support_bundle_id, i.user_account_id, i.content,
-			u.name AS user_name, u.image_id AS user_image_id
-		FROM inserted i
-		LEFT JOIN UserAccount u ON i.user_account_id = u.id`,
+		SELECT `+supportBundleCommentWithUserOutputExpr+`
+		FROM inserted c
+		`+supportBundleCommentWithUserJoinExpr,
 		pgx.NamedArgs{
 			"bundleId": bundleID,
 			"userId":   userID,

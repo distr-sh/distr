@@ -1,6 +1,6 @@
 ---
 title: Artifact Download Analytics
-description: Track and analyze artifact pulls across your customer base with filtering by customer, user, IP address, artifact, and version, plus CSV export for reporting.
+description: Track and analyze artifact pulls across your customer base with filtering by customer, user, IP address, artifact and version, plus CSV export for reporting.
 slug: docs/registry/analytics
 sidebar:
   label: Artifact Download Analytics
@@ -9,16 +9,18 @@ sidebar:
 
 import {Aside} from '@astrojs/starlight/components';
 import ThemedImage from '~/components/util/ThemedImage.astro';
-import downloadLight from '~/assets/docs/registry/overview/download-light.png';
-import downloadDark from '~/assets/docs/registry/overview/download-dark.png';
+import downloadsLight from '~/assets/screenshots/distr/distr-artifacts-light.webp';
+import downloadsDark from '~/assets/screenshots/distr/distr-artifacts-dark.webp';
 
 Every artifact pull from the Distr registry is recorded automatically.
-The **Downloads** page in the vendor portal gives you a chronological log of every pull, with filters to narrow down exactly what you're looking for and a CSV export for offline analysis.
+The **Downloads** page in the Vendor Portal gives you a chronological log of every pull, with filters to narrow down exactly what you're looking for and a CSV export for offline analysis.
+To open it, click **Registry** in the sidebar and then **Downloads** next to **Add artifact**.
+The **Registry** tab of a customer shows the same log for that customer alone.
 
 <ThemedImage
-  lightSrc={downloadLight}
-  darkSrc={downloadDark}
-  alt="Download analytics table in the Distr vendor portal"
+  lightSrc={downloadsLight}
+  darkSrc={downloadsDark}
+  alt="Downloads page of the Distr Vendor Portal filtered by one customer"
 />
 
 ## What gets tracked
@@ -68,7 +70,7 @@ All filters are combined and applied in real time. Click **Reset** to clear all 
 
 ### Cascading version filter
 
-The **Version** dropdown only appears after you select an **Artifact**. It then shows only the tags and digests that belong to that artifact, keeping the filter options relevant.
+The **Version** dropdown only appears after you select an **Artifact**. It then shows only the tags and digests that belong to that artifact.
 
 ## Exporting to CSV
 
@@ -92,7 +94,7 @@ The file is named `YYYY-MM-DD_artifact_pulls.csv` using the current date.
 
 <Aside type="note">
   The number of rows included in a CSV export depends on your subscription plan.
-  The Community Edition includes up to 100 rows per export. Pro, Business, and
+  The Community Edition includes up to 100 rows per export. Pro, Business and
   Trial plans include up to 10,000 rows. Enterprise limits are configured per
   license.
 </Aside>

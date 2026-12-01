@@ -18,6 +18,12 @@ Since the Service selects on that label, it has no endpoints until the first new
 Anything outside the chart that addresses the old names, such as `kubectl logs -c hub`, Kustomize patches or dashboards, has to be updated too.
 :::
 
+:::caution[Upgrading with the bundled RustFS]
+RustFS refuses to start with a `rustfs.secret.rustfs.secret_key` shorter than 8 bytes.
+If you replaced the default with a shorter one, set a longer one before you upgrade and change it in `REGISTRY_S3_SECRET_ACCESS_KEY`, `loki.loki.storage.s3.secretAccessKey` and the `create-loki-bucket` init container too.
+RustFS does not encrypt the stored data with this key, so your registry artifacts and logs stay readable under the new one.
+:::
+
 Complete values files for the setups below live under [`deploy/charts/distr/examples`](https://github.com/distr-sh/distr/tree/main/deploy/charts/distr/examples), one per folder, and match the [Docker Compose examples](/docs/self-hosting/docker/) of the same name.
 Every one of them deploys Distr and [Loki](/docs/self-hosting/configuration/#log-processing-loki) for log processing, and they differ in the edition they run and in what they bring along:
 
@@ -81,7 +87,7 @@ Paid plans run the Enterprise image `registry.distr.sh/enterprise/distr-ee`.
 It comes from our own registry, so create a pull secret from the credentials you received from us and reference it in `imagePullSecrets`.
 
 :::tip[Let Distr manage your own instance]
-The smoothest way to run a paid plan is to deploy the chart with Distr itself, through a [Kubernetes controller](/docs/controllers/kubernetes-controller/) in the target cluster.
+The simplest way to run a paid plan is to deploy the chart with Distr itself, through a [Kubernetes controller](/docs/controllers/kubernetes-controller/) in the target cluster.
 The controller then handles the rollout of new Distr versions and injects the license key for you: put `value: '{{ index .LicenseKeys "Distr" }}'` on the `LICENSE_KEY` entry of your Helm values and it is resolved at deploy time from the [license key](/docs/platform/license-keys/) named `Distr`, so the token is never stored in the release.
 :::
 
@@ -102,7 +108,7 @@ distr:
     # ... the rest of your environment
 ```
 
-Keep in mind that Helm replaces the `distr.env` list rather than merging it, so every variable you need has to be in the same list.
+Helm replaces the `distr.env` list rather than merging it, so every variable you need has to be in the same list.
 
 ### Distr Enterprise on AWS
 

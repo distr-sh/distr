@@ -1,5 +1,635 @@
 # Changelog
 
+## [4.12.0](https://github.com/distr-sh/distr/compare/4.11.0...4.12.0) (2026-11-26)
+
+
+### Features
+
+* add application version deletion ([#4072](https://github.com/distr-sh/distr/issues/4072)) ([d118da8](https://github.com/distr-sh/distr/commit/d118da8d591b9958276b990a8243f00e6cf0caed))
+* add more sources for the activity feed ([#4038](https://github.com/distr-sh/distr/issues/4038)) ([edee07b](https://github.com/distr-sh/distr/commit/edee07be7e842f2b717a38d30275611da618f475))
+* configurable pod annotations, node selector and tolerations for the Kubernetes controller ([#3849](https://github.com/distr-sh/distr/issues/3849)) ([74f2829](https://github.com/distr-sh/distr/commit/74f2829e15620faaad9d62a78027bf461eb317ee))
+* **frontend:** add updating subscription on create user/customer ([#4075](https://github.com/distr-sh/distr/issues/4075)) ([dbf29f5](https://github.com/distr-sh/distr/commit/dbf29f5d214743981dd869999d8dc6d36af62aa6))
+* **sdk:** allow extra request headers in the client config ([#4094](https://github.com/distr-sh/distr/issues/4094)) ([96eb3cb](https://github.com/distr-sh/distr/commit/96eb3cb5572cb43ee5085835b262fd7a7109a0e7))
+
+
+### Bug Fixes
+
+* **backend:** return 404 instead of panicking when a customer has no entitlement for an application ([#4062](https://github.com/distr-sh/distr/issues/4062)) ([0fd00ee](https://github.com/distr-sh/distr/commit/0fd00ee60e07e3204d6355b203a7aed9ad28df7b))
+* **deps:** update module github.com/spf13/pflag to v1.1.0 ([#4065](https://github.com/distr-sh/distr/issues/4065)) ([c5f9ff5](https://github.com/distr-sh/distr/commit/c5f9ff51a6af0bfa316d9cb10ff0f518a9e64976))
+* **deps:** update module go.opentelemetry.io/collector/component to v1.72.0 ([#4058](https://github.com/distr-sh/distr/issues/4058)) ([4e473aa](https://github.com/distr-sh/distr/commit/4e473aab8a5205506ee5eb9315a4b0d8abbf51b3))
+* **deps:** update module go.opentelemetry.io/collector/confmap to v1.72.0 ([#4066](https://github.com/distr-sh/distr/issues/4066)) ([59488f3](https://github.com/distr-sh/distr/commit/59488f30aba35a994fc827433cf55d48922a0dd1))
+* **deps:** update module go.opentelemetry.io/collector/receiver to v1.72.0 ([#4068](https://github.com/distr-sh/distr/issues/4068)) ([5926752](https://github.com/distr-sh/distr/commit/59267529db1da6b9061d285afcdf1a400c5ca642))
+* **deps:** update module k8s.io/klog/v2 to v2.140.0 ([#4069](https://github.com/distr-sh/distr/issues/4069)) ([6450e50](https://github.com/distr-sh/distr/commit/6450e50cd94b35f362771b0e333dc8789b61342b))
+* **frontend:** fix permission issues in users tutorial ([#4076](https://github.com/distr-sh/distr/issues/4076)) ([15640ce](https://github.com/distr-sh/distr/commit/15640ce1fce81e493b90cba78525d72f7cf47286))
+* **frontend:** truncate long names in command palette ([#4074](https://github.com/distr-sh/distr/issues/4074)) ([ec1997c](https://github.com/distr-sh/distr/commit/ec1997c3b426b3161c821e5ecf053efc1d23f6eb))
+* prevent support request creation by vendor ([#4073](https://github.com/distr-sh/distr/issues/4073)) ([6867a25](https://github.com/distr-sh/distr/commit/6867a257729337bc5b14af74dbcd4edee3a8b528))
+
+
+### Other
+
+* **backend:** improve sentry tracing ([#4052](https://github.com/distr-sh/distr/issues/4052)) ([f71745d](https://github.com/distr-sh/distr/commit/f71745d4c19f543041451213c7d297852525f5f7))
+* **deps:** update dependency stripe to v1.55.15 ([#4080](https://github.com/distr-sh/distr/issues/4080)) ([8e91f3a](https://github.com/distr-sh/distr/commit/8e91f3a69996c66a3ad1f376d4f087863d134113))
+* **deps:** update hello-distr to v0.4.35 ([#4082](https://github.com/distr-sh/distr/issues/4082)) ([c5c7320](https://github.com/distr-sh/distr/commit/c5c7320464d6731d31bee111393c98ccb32ebe6d))
+* **deps:** update module golang.org/x/net to v0.62.0 [security] ([#4063](https://github.com/distr-sh/distr/issues/4063)) ([0085cb7](https://github.com/distr-sh/distr/commit/0085cb7c0ed4cc2cb4f2ceefda2fe345a7f1004c))
+* **deps:** update postgresql docker tag to v18.12.26 ([#4041](https://github.com/distr-sh/distr/issues/4041)) ([788fa31](https://github.com/distr-sh/distr/commit/788fa313a79b39abc5235b0b231e1adddd8a6137))
+* **frontend:** Hide higher level users on support bundles ([#3993](https://github.com/distr-sh/distr/issues/3993)) ([b0745db](https://github.com/distr-sh/distr/commit/b0745dbc448deabcb5ce3cb12e9c904bdf45f0fc))
+* **frontend:** show deployment target cards in two columns on smaller screens ([#4061](https://github.com/distr-sh/distr/issues/4061)) ([bb17e2c](https://github.com/distr-sh/distr/commit/bb17e2c844439027175421249dbcb28c6b91e8c9))
+
+
+### Docs
+
+* add NOTICE and THIRD_PARTY_LICENSES.md ([#3992](https://github.com/distr-sh/distr/issues/3992)) ([efad4a2](https://github.com/distr-sh/distr/commit/efad4a24f1025e78fa43aa2724663084958f1367))
+* refresh the screenshots for the new UI and restructure the platform docs ([#4078](https://github.com/distr-sh/distr/issues/4078)) ([4601472](https://github.com/distr-sh/distr/commit/4601472652cfc763771ae52fb619bc7b1a14a43e))
+
+
+### Refactoring
+
+* unify author of activity feed entry with support bundle actions ([#4064](https://github.com/distr-sh/distr/issues/4064)) ([7a9f3ef](https://github.com/distr-sh/distr/commit/7a9f3efc280caa3a47cbf014365a7774ef38be23))
+
+## [4.11.0](https://github.com/distr-sh/distr/compare/4.10.0...4.11.0) (2026-11-25)
+
+
+### Features
+
+* **frontend:** add Ctrl+K command palette for navigation and context switching ([#3987](https://github.com/distr-sh/distr/issues/3987)) ([c2b334c](https://github.com/distr-sh/distr/commit/c2b334cf9d7b2a7f5ca83c774c0837f65bcdf6fa))
+* **frontend:** add go-to keyboard shortcuts for sidebar navigation ([#3986](https://github.com/distr-sh/distr/issues/3986)) ([056b665](https://github.com/distr-sh/distr/commit/056b66524785136c865f2f569a1e1855fd5d56af))
+* **frontend:** add new customer list page ([#3962](https://github.com/distr-sh/distr/issues/3962)) ([4ce2c6c](https://github.com/distr-sh/distr/commit/4ce2c6cbc81c7df7bea067f24b86b51b1c4899c8))
+* **frontend:** add outdated option to the deployment status filter ([#3976](https://github.com/distr-sh/distr/issues/3976)) ([ec1e462](https://github.com/distr-sh/distr/commit/ec1e46290c63ea179091d0519c3ca0fe1c44988f))
+* **frontend:** add top card and tabs with placeholders to customer detail page ([#3875](https://github.com/distr-sh/distr/issues/3875)) ([15e2376](https://github.com/distr-sh/distr/commit/15e2376d4707f966bfc97d29e281e9fe00235c78))
+* **frontend:** introduce customer list filters ([#3963](https://github.com/distr-sh/distr/issues/3963)) ([02bd3d3](https://github.com/distr-sh/distr/commit/02bd3d376adc4259620d1a7d814a296d170ec934))
+* **frontend:** Move licensing into customer detail page tab ([#3914](https://github.com/distr-sh/distr/issues/3914)) ([945a9da](https://github.com/distr-sh/distr/commit/945a9dae0c8b05dca1938e9966d303ffb2b3973f))
+* **frontend:** no license and no update state improvements ([#3965](https://github.com/distr-sh/distr/issues/3965)) ([14e687a](https://github.com/distr-sh/distr/commit/14e687ad935a4006fb9c8a150100c56c476f12ea))
+* **frontend:** Show artifact downloads on customer detail page ([#3894](https://github.com/distr-sh/distr/issues/3894)) ([88b6df3](https://github.com/distr-sh/distr/commit/88b6df36ca7e8a2d20f2dc05142b0f101851c02f))
+* **frontend:** Show deployment targets in customer detail page tab ([#3882](https://github.com/distr-sh/distr/issues/3882)) ([106ef5d](https://github.com/distr-sh/distr/commit/106ef5d24cbecb062341f2a2c4bf97ec4d519c3f))
+* **frontend:** Show scoped support bundle list in customer detail page ([#3915](https://github.com/distr-sh/distr/issues/3915)) ([8eefb29](https://github.com/distr-sh/distr/commit/8eefb292bf9130c64e5c9b6dd2b487a5c277aad6))
+
+
+### Bug Fixes
+
+* **backend:** add missing fields in `db.GetNotificationRecords` ([#4029](https://github.com/distr-sh/distr/issues/4029)) ([4b11254](https://github.com/distr-sh/distr/commit/4b1125471011b6ec3fbc146a5dee10ac4729d0bc))
+* **deps:** update aws-sdk-go-v2 monorepo ([#3948](https://github.com/distr-sh/distr/issues/3948)) ([0322984](https://github.com/distr-sh/distr/commit/03229846a051cabb48c485b8b7c2198e162e0889))
+* **deps:** update aws-sdk-go-v2 monorepo ([#4017](https://github.com/distr-sh/distr/issues/4017)) ([1222c30](https://github.com/distr-sh/distr/commit/1222c30dd9e4c15216dcdf26bfd32a75cd61c62d))
+* **deps:** update go-mailx dependencies ([#3865](https://github.com/distr-sh/distr/issues/3865)) ([956f0fb](https://github.com/distr-sh/distr/commit/956f0fbc54072cadcd56b3a46b310ebfe4842c9c))
+* **deps:** update module cloud.google.com/go/kms to v1.37.0 ([#3949](https://github.com/distr-sh/distr/issues/3949)) ([9b9fad2](https://github.com/distr-sh/distr/commit/9b9fad24843af2dbabdd5b23865fdba855e6d686))
+* **deps:** update module github.com/compose-spec/compose-go/v2 to v2.17.0 ([#4025](https://github.com/distr-sh/distr/issues/4025)) ([3b1401b](https://github.com/distr-sh/distr/commit/3b1401bce24f7895e33e6ecc540670c949cb1013))
+* **deps:** update module github.com/docker/cli to v29.10.0+incompatible ([#3984](https://github.com/distr-sh/distr/issues/3984)) ([dcfdf6d](https://github.com/distr-sh/distr/commit/dcfdf6dc5279aae1b4331bc7d6916df3a99264f1))
+* **deps:** update module github.com/docker/compose/v5 to v5.7.1 ([#3933](https://github.com/distr-sh/distr/issues/3933)) ([5cfc813](https://github.com/distr-sh/distr/commit/5cfc81373c7d421568aef46e7da0a88eb6a8ccc2))
+* **deps:** update module github.com/docker/compose/v5 to v5.8.0 ([#4026](https://github.com/distr-sh/distr/issues/4026)) ([c79efb1](https://github.com/distr-sh/distr/commit/c79efb11ff9735a7c4bf199c2a70977d3e285dde))
+* **deps:** update module github.com/go-co-op/gocron/v2 to v2.23.1 ([#3866](https://github.com/distr-sh/distr/issues/3866)) ([1c630e9](https://github.com/distr-sh/distr/commit/1c630e97773acf98033dd1813bddfd5e8d2d7bcc))
+* **deps:** update module github.com/go-co-op/gocron/v2 to v2.23.2 ([#4018](https://github.com/distr-sh/distr/issues/4018)) ([7e02f9c](https://github.com/distr-sh/distr/commit/7e02f9cfff812dace80fa9034fc50a5dcf56d651))
+* **deps:** update module github.com/go-mailx/mailx-ses to v1.1.4 ([#3934](https://github.com/distr-sh/distr/issues/3934)) ([504f68e](https://github.com/distr-sh/distr/commit/504f68eca627440e1dcc608c280ede0fbba6565b))
+* **deps:** update module github.com/go-mailx/mailx-ses to v1.1.5 ([#4020](https://github.com/distr-sh/distr/issues/4020)) ([d1eb417](https://github.com/distr-sh/distr/commit/d1eb417b47e46f39f704e13af1479c81ea8e6f13))
+* **deps:** update module github.com/jackc/pgx/v5 to v5.13.0 ([#3950](https://github.com/distr-sh/distr/issues/3950)) ([6d144fe](https://github.com/distr-sh/distr/commit/6d144fed8e7154f3ccc66631fcf5a530a0f25ab4))
+* **deps:** update module github.com/moby/moby/api to v1.57.0 ([#3951](https://github.com/distr-sh/distr/issues/3951)) ([0f465fb](https://github.com/distr-sh/distr/commit/0f465fb4e0961af3c870fa8171fa37e674396d88))
+* **deps:** update module github.com/moby/moby/client to v0.6.3 ([#3935](https://github.com/distr-sh/distr/issues/3935)) ([a961961](https://github.com/distr-sh/distr/commit/a9619615876657601d84108ae9dfc36436d3a3a2))
+* **deps:** update module github.com/oaswrap/spec/adapter/chiopenapi to v0.5.3 ([#4043](https://github.com/distr-sh/distr/issues/4043)) ([49e0ae2](https://github.com/distr-sh/distr/commit/49e0ae23093c55ac2774649883ed57d3254e6418))
+* **deps:** update module github.com/open-telemetry/opentelemetry-collector-contrib/receiver/hostmetricsreceiver to v0.165.1 ([#3936](https://github.com/distr-sh/distr/issues/3936)) ([5f72b77](https://github.com/distr-sh/distr/commit/5f72b77a437629a12a6dd3ca32e47c6b2f24be2b))
+* **deps:** update module github.com/stripe/stripe-go/v87 to v87.2.0 ([#4027](https://github.com/distr-sh/distr/issues/4027)) ([0ec96ec](https://github.com/distr-sh/distr/commit/0ec96ec36026dff7cb804455e335c9cb0db269b0))
+* **deps:** update module go.podman.io/image/v5 to v5.42.1 ([#3939](https://github.com/distr-sh/distr/issues/3939)) ([60c76b8](https://github.com/distr-sh/distr/commit/60c76b866812b7b871ac8ac903a358909c7602db))
+* **deps:** update module golang.org/x/crypto to v0.59.0 [security] ([#3884](https://github.com/distr-sh/distr/issues/3884)) ([123d169](https://github.com/distr-sh/distr/commit/123d169728e3bd966abea0b2168134d72002a2e6))
+* **deps:** update module helm.sh/helm/v4 to v4.3.2 ([#3940](https://github.com/distr-sh/distr/issues/3940)) ([0da8875](https://github.com/distr-sh/distr/commit/0da88755e6422305e4b0edb2301e68b45896eadd))
+* **frontend:** add tutorial completion error handling ([#4002](https://github.com/distr-sh/distr/issues/4002)) ([14fdd22](https://github.com/distr-sh/distr/commit/14fdd22d8dc6c29017d7e53e967635988a81eaa4))
+* **frontend:** fix "live-reload" with non-empty filter expression ([#4032](https://github.com/distr-sh/distr/issues/4032)) ([5454376](https://github.com/distr-sh/distr/commit/5454376f82d2969c8b668f3902962f053b69bde2))
+* **frontend:** fix "x" button alignment in sidebar ([#4003](https://github.com/distr-sh/distr/issues/4003)) ([36953f2](https://github.com/distr-sh/distr/commit/36953f21f47e39726e53dcd8453701f590db3d09))
+* **frontend:** Fix time related issues and improve error handling on copying licenses ([#3970](https://github.com/distr-sh/distr/issues/3970)) ([0adeeb1](https://github.com/distr-sh/distr/commit/0adeeb1a82b4cb0528d51836744033bc6b39d2d0))
+* **frontend:** improve pull-through sync badge styling ([#4004](https://github.com/distr-sh/distr/issues/4004)) ([5dd6746](https://github.com/distr-sh/distr/commit/5dd67464c936606bb927801e54fe5757d2e604b5))
+* **frontend:** license template settings table now uses full width ([#3953](https://github.com/distr-sh/distr/issues/3953)) ([e729430](https://github.com/distr-sh/distr/commit/e72943071e41b1b2b4cb2846ce84ab6002a5602f))
+* **frontend:** prevent customer card growing with ativity card ([#3998](https://github.com/distr-sh/distr/issues/3998)) ([f8a8867](https://github.com/distr-sh/distr/commit/f8a88676c1d7f254c629427f01af24672c93279e))
+* **frontend:** report a failed customer load on the deployments page ([#3978](https://github.com/distr-sh/distr/issues/3978)) ([d218f21](https://github.com/distr-sh/distr/commit/d218f214b183c7147701eb4395923da97547d9bc))
+
+
+### Other
+
+* **backend:** adapt activity feed endpoint for vendor/partner access ([#3883](https://github.com/distr-sh/distr/issues/3883)) ([eff45d4](https://github.com/distr-sh/distr/commit/eff45d4d370b80b7a57e5ad7673acad659f4996e))
+* **backend:** allow per-organization override of `REGISTRY_S3_ALLOW_REDIRECT` ([#3989](https://github.com/distr-sh/distr/issues/3989)) ([23e4df2](https://github.com/distr-sh/distr/commit/23e4df2224e77fe3d35e5821ff857211a02271e8))
+* **backend:** attribute pulls to customers only via `ArtifactVersionPull.customer_organization_id` ([#4040](https://github.com/distr-sh/distr/issues/4040)) ([02133fe](https://github.com/distr-sh/distr/commit/02133fe330f20de971f20ae44d99401591a0baf2))
+* **backend:** use features instead of subscription type as gate ([#3975](https://github.com/distr-sh/distr/issues/3975)) ([2eaf8cc](https://github.com/distr-sh/distr/commit/2eaf8cce298a241417154689466ae98b1978e1ae))
+* **deploy:** set rustfs region to local ([#3903](https://github.com/distr-sh/distr/issues/3903)) ([ba9c4ef](https://github.com/distr-sh/distr/commit/ba9c4ef73ea36ccc9281aacdbd1a639e67d8819b))
+* **deps:** ignore not applicable vulnerabilities ([#3967](https://github.com/distr-sh/distr/issues/3967)) ([acec6ab](https://github.com/distr-sh/distr/commit/acec6ab088dea6efc9a4d321a8f8b7884e009fdf))
+* **deps:** update angular monorepo to v22.2.6 ([#3910](https://github.com/distr-sh/distr/issues/3910)) ([0c71e4c](https://github.com/distr-sh/distr/commit/0c71e4cb65e4b78b6b3fd91c0ec1305e2dbfded2))
+* **deps:** update angular monorepo to v22.3.0 ([#4021](https://github.com/distr-sh/distr/issues/4021)) ([1fc2df0](https://github.com/distr-sh/distr/commit/1fc2df08afa2521a4c84aae8369c86da9463c862))
+* **deps:** update angular-cli monorepo to v22.2.7 ([#3926](https://github.com/distr-sh/distr/issues/3926)) ([a21940a](https://github.com/distr-sh/distr/commit/a21940aef9d1ce74b5a92cd5d30ae6b584d90111))
+* **deps:** update angular-cli monorepo to v22.3.0 ([#4022](https://github.com/distr-sh/distr/issues/4022)) ([95eea07](https://github.com/distr-sh/distr/commit/95eea07bf0d73e2b810d15f4b0a4ff6f9d93bb2a))
+* **deps:** update axllent/mailpit docker tag to v1.34.0 ([#4023](https://github.com/distr-sh/distr/issues/4023)) ([8c56451](https://github.com/distr-sh/distr/commit/8c5645180917df3c1ce3fcc1db4e64a4b1da1be5))
+* **deps:** update dependency @angular/cdk to v22.2.7 ([#3909](https://github.com/distr-sh/distr/issues/3909)) ([4b41af3](https://github.com/distr-sh/distr/commit/4b41af3dd1d009de56825d1d74680f7a1d13fd14))
+* **deps:** update dependency @angular/cdk to v22.3.0 ([#4024](https://github.com/distr-sh/distr/issues/4024)) ([bece468](https://github.com/distr-sh/distr/commit/bece468e1fdcecd1ae4946365887b0e0f061a7e1))
+* **deps:** update dependency autoprefixer to v10.7.0 ([#4044](https://github.com/distr-sh/distr/issues/4044)) ([c287aba](https://github.com/distr-sh/distr/commit/c287aba060c477b85ffd4cf3e6276678a3d50b50))
+* **deps:** update dependency github:losisin/helm-values-schema-json to v2.6.1 ([#3995](https://github.com/distr-sh/distr/issues/3995)) ([ad2f7ca](https://github.com/distr-sh/distr/commit/ad2f7ca3e978c752398ec44e012ffeaa54bc1aa6))
+* **deps:** update dependency go to v1.27.4 ([#3863](https://github.com/distr-sh/distr/issues/3863)) ([b98dc28](https://github.com/distr-sh/distr/commit/b98dc28e0bb4bf480e57f7bf37879d3b65880ccb))
+* **deps:** update dependency helm to v4.3.2 ([#3929](https://github.com/distr-sh/distr/issues/3929)) ([ab4c8bb](https://github.com/distr-sh/distr/commit/ab4c8bbae63d83cecb91fe8daceec8dc3fffba81))
+* **deps:** update dependency jsdom to v31 ([#3873](https://github.com/distr-sh/distr/issues/3873)) ([74baf83](https://github.com/distr-sh/distr/commit/74baf83bdb0d7999324f2c6c88c782a56c8e0ce3))
+* **deps:** update dependency jsdom to v31.0.1 ([#3931](https://github.com/distr-sh/distr/issues/3931)) ([8bb9f5c](https://github.com/distr-sh/distr/commit/8bb9f5ca68b2d0f24f6b070bc6cd55a2318f42b9))
+* **deps:** update dependency marked to v18.2.0 ([#3867](https://github.com/distr-sh/distr/issues/3867)) ([f79e47a](https://github.com/distr-sh/distr/commit/f79e47a07ec9cd864c78f0ad7a0c249eae875f94))
+* **deps:** update dependency marked to v18.2.1 ([#4008](https://github.com/distr-sh/distr/issues/4008)) ([62a77c7](https://github.com/distr-sh/distr/commit/62a77c7c238270f2b7cdfb730bd3484233383e54))
+* **deps:** update dependency postcss to v8.5.33 ([#3938](https://github.com/distr-sh/distr/issues/3938)) ([bc6939e](https://github.com/distr-sh/distr/commit/bc6939e06af35c77a17b50c185fc1646c1d9ea65))
+* **deps:** update dependency posthog-js to v1.449.1 ([#3941](https://github.com/distr-sh/distr/issues/3941)) ([5ca4bf2](https://github.com/distr-sh/distr/commit/5ca4bf259319877c618fb4b38e69a7a2210b0022))
+* **deps:** update dependency posthog-js to v1.449.2 ([#3945](https://github.com/distr-sh/distr/issues/3945)) ([2826c98](https://github.com/distr-sh/distr/commit/2826c980eca6ed8f15c0bfea15eacc4f987c115a))
+* **deps:** update dependency posthog-js to v1.450.1 ([#3980](https://github.com/distr-sh/distr/issues/3980)) ([0fee1da](https://github.com/distr-sh/distr/commit/0fee1dab7468da5219903ca92cc3eb1b7d5f79d0))
+* **deps:** update dependency posthog-js to v1.453.3 ([#4045](https://github.com/distr-sh/distr/issues/4045)) ([b374753](https://github.com/distr-sh/distr/commit/b37475355dec90e6457c0e85a1d0b738d74af099))
+* **deps:** update dependency prettier to v3.10.1 ([#3942](https://github.com/distr-sh/distr/issues/3942)) ([f4e7c26](https://github.com/distr-sh/distr/commit/f4e7c26ecc42faab59466e3d5ff1e2ef11ccb3df))
+* **deps:** update dependency stripe to v1.55.10 ([#3858](https://github.com/distr-sh/distr/issues/3858)) ([4744a7f](https://github.com/distr-sh/distr/commit/4744a7f93775410027f266b512defd2199335fc7))
+* **deps:** update dependency stripe to v1.55.11 ([#3911](https://github.com/distr-sh/distr/issues/3911)) ([7cd806b](https://github.com/distr-sh/distr/commit/7cd806b524c73e659dd411b0253b4e096e28ae7b))
+* **deps:** update dependency stripe to v1.55.14 ([#4011](https://github.com/distr-sh/distr/issues/4011)) ([53cce8d](https://github.com/distr-sh/distr/commit/53cce8d30de05eb71c49a36cd84646655edbeb03))
+* **deps:** update dependency vitest to v5.1.0 ([#3868](https://github.com/distr-sh/distr/issues/3868)) ([a4a2716](https://github.com/distr-sh/distr/commit/a4a2716ade8f63be437bfa882046f459b974406b))
+* **deps:** update dependency vitest to v5.1.1 ([#4009](https://github.com/distr-sh/distr/issues/4009)) ([b56d075](https://github.com/distr-sh/distr/commit/b56d0750ba5bc05a88cf3e39c826e28c97072a5c))
+* **deps:** update docker docker tag to v29.10.0 ([#3981](https://github.com/distr-sh/distr/issues/3981)) ([1483e1c](https://github.com/distr-sh/distr/commit/1483e1c356cc27fa89532655e60ac649ce3acfd2))
+* **deps:** update golang docker tag to v1.27.4 ([#3864](https://github.com/distr-sh/distr/issues/3864)) ([b1aeda4](https://github.com/distr-sh/distr/commit/b1aeda450e0bd0ee4cc97be4d5f9b1f2c40e5b3e))
+* **deps:** update grafana/loki docker tag to v3.7.10 ([#3932](https://github.com/distr-sh/distr/issues/3932)) ([a936626](https://github.com/distr-sh/distr/commit/a936626297d72617bc982a9822ebd476d0a9ed15))
+* **deps:** update hello-distr ([#3927](https://github.com/distr-sh/distr/issues/3927)) ([d110b98](https://github.com/distr-sh/distr/commit/d110b984411df1fa574f3fbd2186b081500ddf64))
+* **deps:** update hello-distr to v0.4.26 ([#3891](https://github.com/distr-sh/distr/issues/3891)) ([c0f7565](https://github.com/distr-sh/distr/commit/c0f75655d4539a975d0395356f9621afca9178b6))
+* **deps:** update hello-distr to v0.4.27 ([#3912](https://github.com/distr-sh/distr/issues/3912)) ([2f14012](https://github.com/distr-sh/distr/commit/2f14012198c40f399bc689e7bbdb282b0aa9af0b))
+* **deps:** update hello-distr to v0.4.32 ([#4010](https://github.com/distr-sh/distr/issues/4010)) ([2d3ad19](https://github.com/distr-sh/distr/commit/2d3ad1989af7ea8b68c25f060249e016af6a2859))
+* **deps:** update hello-distr to v0.4.33 ([#4037](https://github.com/distr-sh/distr/issues/4037)) ([f8290ac](https://github.com/distr-sh/distr/commit/f8290ac97bebee660927e662f62afb707f6d3aaf))
+* **deps:** update hello-distr to v0.4.34 ([#4055](https://github.com/distr-sh/distr/issues/4055)) ([95c357e](https://github.com/distr-sh/distr/commit/95c357e168370c816b401c79d28d2ae672cb8152))
+* **deps:** update helm release rustfs to v1.0.5 ([#3892](https://github.com/distr-sh/distr/issues/3892)) ([ea20f6b](https://github.com/distr-sh/distr/commit/ea20f6b390f56b59149c87b518c5d9616dcec5ac))
+* **deps:** update helm release rustfs to v1.0.6 ([#4012](https://github.com/distr-sh/distr/issues/4012)) ([1c2e8b3](https://github.com/distr-sh/distr/commit/1c2e8b3727c5d1947d9ea3670eed83746a6c3524))
+* **deps:** update loki docker tag to v20.4.1 ([#3869](https://github.com/distr-sh/distr/issues/3869)) ([cd58568](https://github.com/distr-sh/distr/commit/cd58568782f654d770bdc39f624b7715b44039dc))
+* **deps:** update loki docker tag to v21 ([#3952](https://github.com/distr-sh/distr/issues/3952)) ([a24b595](https://github.com/distr-sh/distr/commit/a24b595bb38b8cfb14a5fe032cb06053705db9f8))
+* **deps:** update loki docker tag to v21.5.0 ([#4013](https://github.com/distr-sh/distr/issues/4013)) ([33e4d02](https://github.com/distr-sh/distr/commit/33e4d0214f88e01ff6e4a8485603edb11048a4e3))
+* **deps:** update loki docker tag to v21.6.0 ([#4046](https://github.com/distr-sh/distr/issues/4046)) ([f61d882](https://github.com/distr-sh/distr/commit/f61d8823a88fc8460d1d15e3a5288008a578bfa1))
+* **deps:** update pnpm to v12.21.0 ([#3943](https://github.com/distr-sh/distr/issues/3943)) ([d6e3c8c](https://github.com/distr-sh/distr/commit/d6e3c8c2ce6999ec9390825dc698ec7d224416de))
+* **deps:** update pnpm to v12.23.0 ([#4047](https://github.com/distr-sh/distr/issues/4047)) ([d8c6fc9](https://github.com/distr-sh/distr/commit/d8c6fc9385d2eaceb0e7b25e9c53f39baa997974))
+* **deps:** update postgres docker tag to v18.7 ([#3946](https://github.com/distr-sh/distr/issues/3946)) ([d4f6247](https://github.com/distr-sh/distr/commit/d4f62478b020d4b5b369e6af44b4954fd7ea7cb7))
+* **deps:** update postgresql docker tag to v18.12.19 ([#3913](https://github.com/distr-sh/distr/issues/3913)) ([89a8ddf](https://github.com/distr-sh/distr/commit/89a8ddf8c49069c53e4db7d35170adebab6b18d7))
+* **deps:** update postgresql docker tag to v18.12.24 ([#4014](https://github.com/distr-sh/distr/issues/4014)) ([ff14375](https://github.com/distr-sh/distr/commit/ff143751bf7caff9640174a7ac781f5700a75fdb))
+* **deps:** update rclone/rclone docker tag to v1.76.0 ([#3870](https://github.com/distr-sh/distr/issues/3870)) ([0ba710f](https://github.com/distr-sh/distr/commit/0ba710f8480e2e538220a96f03395b661cf3c5bc))
+* **deps:** update rustfs/rustfs docker tag to v1.0.5 ([#3893](https://github.com/distr-sh/distr/issues/3893)) ([ac1036d](https://github.com/distr-sh/distr/commit/ac1036d23f0fc28eb3fc0f73716d3ed72a9af907))
+* **deps:** update rustfs/rustfs docker tag to v1.0.6 ([#4015](https://github.com/distr-sh/distr/issues/4015)) ([2cd8676](https://github.com/distr-sh/distr/commit/2cd8676fb61a89c1dd7c9166f52530472a5a3450))
+* **deps:** update sentry-javascript monorepo to v11.12.0 ([#3947](https://github.com/distr-sh/distr/issues/3947)) ([46366b7](https://github.com/distr-sh/distr/commit/46366b7bcb7268c073f7bde5f16ec4abab791fae))
+* **deps:** update sentry-javascript monorepo to v11.14.0 ([#3982](https://github.com/distr-sh/distr/issues/3982)) ([b8e9ff2](https://github.com/distr-sh/distr/commit/b8e9ff2c377fb3775c9675491d8bd5a893d04402))
+* **deps:** update sentry-javascript monorepo to v11.16.0 ([#4048](https://github.com/distr-sh/distr/issues/4048)) ([62f8caf](https://github.com/distr-sh/distr/commit/62f8caf4404f24b682ee2f983f8c1048447bfaed))
+* **frontend:** add activity card to vendor home page ([#3899](https://github.com/distr-sh/distr/issues/3899)) ([6183fbe](https://github.com/distr-sh/distr/commit/6183fbea4316ff5572b3f33684bf91906e5e7fbf))
+* **frontend:** add customer detail page route ([#3861](https://github.com/distr-sh/distr/issues/3861)) ([cc9f09d](https://github.com/distr-sh/distr/commit/cc9f09d4acafb21a82b127d7171260291be86885))
+* **frontend:** add customers card to vendor home page ([#3917](https://github.com/distr-sh/distr/issues/3917)) ([bb5baf0](https://github.com/distr-sh/distr/commit/bb5baf02b7869b2c443bfaa9aa81c0835c2674b2))
+* **frontend:** add deployments card to vendor home page ([#3885](https://github.com/distr-sh/distr/issues/3885)) ([75ec84f](https://github.com/distr-sh/distr/commit/75ec84f2af53fa10bda24fff92740d454366fe74))
+* **frontend:** add empty indicator on log viewer page ([#4030](https://github.com/distr-sh/distr/issues/4030)) ([752ec91](https://github.com/distr-sh/distr/commit/752ec91d2e74d2323a8e14cefee1822678e914fc))
+* **frontend:** Add feature selection, links and customer settings to customer detail page ([#3960](https://github.com/distr-sh/distr/issues/3960)) ([110b1d1](https://github.com/distr-sh/distr/commit/110b1d1934add86469d263628710d2469fc4208d))
+* **frontend:** add license, support cards to vendor home page ([#3896](https://github.com/distr-sh/distr/issues/3896)) ([8cca65c](https://github.com/distr-sh/distr/commit/8cca65c16bc910a401542a4351da4498238a2e64))
+* **frontend:** add loading state for all cards on vendor home page ([#3923](https://github.com/distr-sh/distr/issues/3923)) ([53601e5](https://github.com/distr-sh/distr/commit/53601e51d6f20d1593cbcde9e4e33d0e842f3187))
+* **frontend:** add oudated card to vendor home page ([#3895](https://github.com/distr-sh/distr/issues/3895)) ([77d9340](https://github.com/distr-sh/distr/commit/77d9340b39e4d00b43851a5b610cb5520405f3d3))
+* **frontend:** add security advisories card to vendor home page ([#3897](https://github.com/distr-sh/distr/issues/3897)) ([3fee18b](https://github.com/distr-sh/distr/commit/3fee18b434c0a53abebe220a1d193231b8418b9f))
+* **frontend:** add vendor home shell and remove dashboard ([#3878](https://github.com/distr-sh/distr/issues/3878)) ([b8b6c8f](https://github.com/distr-sh/distr/commit/b8b6c8fd6ebac08f8171621acb3a5c020cb90062))
+* **frontend:** always sort customer list alphabetically ([#4028](https://github.com/distr-sh/distr/issues/4028)) ([fc25609](https://github.com/distr-sh/distr/commit/fc25609f79f1637b299cebc3450aa953c838ff09))
+* **frontend:** Apply distr-link to links not using it yet ([#4005](https://github.com/distr-sh/distr/issues/4005)) ([eb37fef](https://github.com/distr-sh/distr/commit/eb37fefc2c9536a855921f70dcbbed402435139f))
+* **frontend:** clean up columns on application version table ([#4000](https://github.com/distr-sh/distr/issues/4000)) ([274c87c](https://github.com/distr-sh/distr/commit/274c87cadae5e1e345981af749fe8e7c9baed908))
+* **frontend:** customer list row links to overview page ([#4039](https://github.com/distr-sh/distr/issues/4039)) ([49e10b8](https://github.com/distr-sh/distr/commit/49e10b84cd663a7a897e3382c24e56cdd208f3e7))
+* **frontend:** don't group deployments per customers ([#3959](https://github.com/distr-sh/distr/issues/3959)) ([fbcd5c3](https://github.com/distr-sh/distr/commit/fbcd5c3f3a054036a43128548df0652f1818b60b))
+* **frontend:** Finalize customer detail page overview ([#4001](https://github.com/distr-sh/distr/issues/4001)) ([6662e9a](https://github.com/distr-sh/distr/commit/6662e9a857603aa73101ff8956409d93717db8b5))
+* **frontend:** Improve plan hint text and subscription page dependent on hosting type ([#3996](https://github.com/distr-sh/distr/issues/3996)) ([ac78a8e](https://github.com/distr-sh/distr/commit/ac78a8e725178635a25cff8b521c7e06dc76827d))
+* **frontend:** Improve select hover styling ([#3969](https://github.com/distr-sh/distr/issues/3969)) ([7cdefe3](https://github.com/distr-sh/distr/commit/7cdefe369379c8d8dc45021ffdffa6013bd6b450))
+* **frontend:** introduce customer portal settings page ([#3887](https://github.com/distr-sh/distr/issues/3887)) ([335c820](https://github.com/distr-sh/distr/commit/335c820ad17550618b30938ac7e5e68069dff2a6))
+* **frontend:** move artifact downloads into the registry page ([#3924](https://github.com/distr-sh/distr/issues/3924)) ([8825e09](https://github.com/distr-sh/distr/commit/8825e09d2ed16d3b2c0bd5ce3017db26337c592d))
+* **frontend:** move billing into organization settings ([#3879](https://github.com/distr-sh/distr/issues/3879)) ([58efbfb](https://github.com/distr-sh/distr/commit/58efbfb447a90052e326be4441f57b4913e4a8a8))
+* **frontend:** Move customer notification pages into customer detail page tab ([#3922](https://github.com/distr-sh/distr/issues/3922)) ([7fa9c9f](https://github.com/distr-sh/distr/commit/7fa9c9ff5769c9bae4f6b7840e20a6adbed93697))
+* **frontend:** Move customer users and secrets into customer detail page tabs ([#3955](https://github.com/distr-sh/distr/issues/3955)) ([4de5956](https://github.com/distr-sh/distr/commit/4de5956ea94340f1054e5e21de3b36e584fd0b41))
+* **frontend:** Move features and links to customer detail page settings, add users on overview ([#4033](https://github.com/distr-sh/distr/issues/4033)) ([5c43ac0](https://github.com/distr-sh/distr/commit/5c43ac0c94cc163dbe8f0039bd26687fd028deb0))
+* **frontend:** move internal secerts to settings ([#3920](https://github.com/distr-sh/distr/issues/3920)) ([dc064da](https://github.com/distr-sh/distr/commit/dc064da7c0a867b13b36362dbe82597a56a3131f))
+* **frontend:** move organization settings tabs into folders ([#3880](https://github.com/distr-sh/distr/issues/3880)) ([3437708](https://github.com/distr-sh/distr/commit/3437708ab7cc0d565cfe879bb14a97d467c84f0c))
+* **frontend:** move subscription into organization settings ([#3877](https://github.com/distr-sh/distr/issues/3877)) ([8c5e3f6](https://github.com/distr-sh/distr/commit/8c5e3f6adf80738ba73f386631e88ceada9d5000))
+* **frontend:** move tutorial list to vendor home page ([#3999](https://github.com/distr-sh/distr/issues/3999)) ([45862b0](https://github.com/distr-sh/distr/commit/45862b0f2d5a0bc454a26dad91c73c93797eabd7))
+* **frontend:** move vendor users to team settings ([#3918](https://github.com/distr-sh/distr/issues/3918)) ([b852b81](https://github.com/distr-sh/distr/commit/b852b81add1491a12b03c76f4b38cf4863cf1824))
+* **frontend:** overhaul vendor home card styling  ([#3997](https://github.com/distr-sh/distr/issues/3997)) ([dade268](https://github.com/distr-sh/distr/commit/dade2682d6ba19dce5ffe790d6c849282d7caf41))
+* **frontend:** Polish customer detail tabs ([#3966](https://github.com/distr-sh/distr/issues/3966)) ([77f11de](https://github.com/distr-sh/distr/commit/77f11de8a5659cf003843fa79055e784b707ee17))
+* **frontend:** Re-order customer list columns to match cards on home page ([#3971](https://github.com/distr-sh/distr/issues/3971)) ([36e4158](https://github.com/distr-sh/distr/commit/36e41583b7fec50fac9a73be7fa0edd941e80b6f))
+* **frontend:** reduce customer list to name and deployments linking to detail page ([#3889](https://github.com/distr-sh/distr/issues/3889)) ([63f6f08](https://github.com/distr-sh/distr/commit/63f6f08538b63097624a0d818a5e7abcca394f53))
+* **frontend:** Refactor feature locks and plan hints ([#3985](https://github.com/distr-sh/distr/issues/3985)) ([b189814](https://github.com/distr-sh/distr/commit/b189814c9186c290fcae52a502a4282e2ead2b93))
+* **frontend:** Remove breadcrumbs and other back navigations on detail pages ([#3977](https://github.com/distr-sh/distr/issues/3977)) ([10b1cb0](https://github.com/distr-sh/distr/commit/10b1cb0895a5236b89f71fa9d0c04ab5b21e0a3e))
+* **frontend:** rename "support bundles" page to "support" ([#3852](https://github.com/distr-sh/distr/issues/3852)) ([c248dae](https://github.com/distr-sh/distr/commit/c248daeb5cf3c86bf8939ed73311eba1166ade3f))
+* **frontend:** rename secrutiy sidebar entry ([#3904](https://github.com/distr-sh/distr/issues/3904)) ([34e286b](https://github.com/distr-sh/distr/commit/34e286b1c78cf3a1fd379ea9a7488c7093c9d12a))
+* **frontend:** reorder side bar and streamline slugs with sidebar naming ([#3973](https://github.com/distr-sh/distr/issues/3973)) ([ad80a3b](https://github.com/distr-sh/distr/commit/ad80a3b368a59704e484161a2c5a7a3e8e88e677))
+* **frontend:** show more info in application version dialog and start on most useful tab ([#4054](https://github.com/distr-sh/distr/issues/4054)) ([bf25f67](https://github.com/distr-sh/distr/commit/bf25f67cb9ae9bf932eca3e15d4edf787523799d))
+* **frontend:** simplify vendor home page card states ([#3916](https://github.com/distr-sh/distr/issues/3916)) ([a201c7d](https://github.com/distr-sh/distr/commit/a201c7dd2483c5323bc1c8f31c588721f0a23035))
+* **frontend:** Use frontend caching for secrets ([#3968](https://github.com/distr-sh/distr/issues/3968)) ([147ce88](https://github.com/distr-sh/distr/commit/147ce8882630be0c99ce86fc3854aa08cd53c284))
+* refactor notifications to single notifications page ([#3956](https://github.com/distr-sh/distr/issues/3956)) ([1a5ed43](https://github.com/distr-sh/distr/commit/1a5ed439fdf224c0d37c7d668d81b22e4618fe1f))
+* **registry:** do not report "unexpected EOF" errors ([#4031](https://github.com/distr-sh/distr/issues/4031)) ([d64e553](https://github.com/distr-sh/distr/commit/d64e553219dfd3a624d08c23e9f3f6f57e9f666f))
+* remove vendor licenses page ([#3972](https://github.com/distr-sh/distr/issues/3972)) ([61ecc2f](https://github.com/distr-sh/distr/commit/61ecc2f3299f178c536c8b7cd03df911c0fde7f3))
+
+
+### Docs
+
+* introduce new vendor portal experience ([#4053](https://github.com/distr-sh/distr/issues/4053)) ([aee5243](https://github.com/distr-sh/distr/commit/aee5243dd7bd10f64204de0e5175e8078eb31fe8))
+* **website:** add Boring Radiology testimonial ([#3907](https://github.com/distr-sh/distr/issues/3907)) ([672f2d0](https://github.com/distr-sh/distr/commit/672f2d099455b6847af5f0cf709dec136f3fd64d))
+* **website:** refresh link preview image ([#4006](https://github.com/distr-sh/distr/issues/4006)) ([35905bb](https://github.com/distr-sh/distr/commit/35905bb96b04a695bbb63c89bfaf118f2ece82f0))
+* **website:** shorten Snicket Labs testimonial ([#3906](https://github.com/distr-sh/distr/issues/3906)) ([3e58505](https://github.com/distr-sh/distr/commit/3e585052e49ce922819b4d9a74de04a6b0d2e20b))
+
+
+### Performance
+
+* add optimized endpoint for latest customer pulls incl. available version ([#3876](https://github.com/distr-sh/distr/issues/3876)) ([01d3a5d](https://github.com/distr-sh/distr/commit/01d3a5d5977719e0167c0ba3bafbfea94050eb87))
+* **frontend:** cache the latest artifact pulls ([#3961](https://github.com/distr-sh/distr/issues/3961)) ([e6bd023](https://github.com/distr-sh/distr/commit/e6bd0239d74dd44ff221907388612d10fb6142c8))
+* **registry:** handle range requests and cancel stalled clients ([#3990](https://github.com/distr-sh/distr/issues/3990)) ([24cb3e3](https://github.com/distr-sh/distr/commit/24cb3e33eee9f6b398a340e8a55e4d612513fe67))
+
+
+### Refactoring
+
+* **backend:** move logger plumbing and DB migrations out of `svc` package ([#4035](https://github.com/distr-sh/distr/issues/4035)) ([8c09826](https://github.com/distr-sh/distr/commit/8c098267ffc8c91729e8fd616969f08d6169e8a6))
+* **frontend:** introduce shared distr-link class ([#3919](https://github.com/distr-sh/distr/issues/3919)) ([643fce2](https://github.com/distr-sh/distr/commit/643fce2669a98d019db6a989f72b58f49fbd6814))
+* **frontend:** move custom email to domains-and-sign-in ([#3901](https://github.com/distr-sh/distr/issues/3901)) ([b7fc0ee](https://github.com/distr-sh/distr/commit/b7fc0ee732e8a97c694a8227b650300a24d208f4))
+* **frontend:** remove sidebar groups ([#3957](https://github.com/distr-sh/distr/issues/3957)) ([8902771](https://github.com/distr-sh/distr/commit/89027719f40abc571a4087a07d93f305c15442a6))
+* **frontend:** share routed tab definitions and tab bar ([#3886](https://github.com/distr-sh/distr/issues/3886)) ([71da5f7](https://github.com/distr-sh/distr/commit/71da5f793bc38bcfb69ad203c79fe91b0cd6caf0))
+* **frontend:** use routed-tabs component for customer detail page ([#3905](https://github.com/distr-sh/distr/issues/3905)) ([a8b4034](https://github.com/distr-sh/distr/commit/a8b4034ea368ef1fb7b5122730f2da2c7279e039))
+
+## [4.10.0](https://github.com/distr-sh/distr/compare/4.9.0...4.10.0) (2026-11-11)
+
+
+### Features
+
+* add versioning strategy to artifacts ([#3831](https://github.com/distr-sh/distr/issues/3831)) ([5f1ba40](https://github.com/distr-sh/distr/commit/5f1ba40c0f6ee1ca45a5db058cab52c956b1ba22))
+
+
+### Bug Fixes
+
+* allow a new subscription checkout after the previous one ended ([#3851](https://github.com/distr-sh/distr/issues/3851)) ([5ebb11b](https://github.com/distr-sh/distr/commit/5ebb11b0414d1ad26a25c4259b8ae309d569092f))
+* **backend:** use strict semantic version parsing ([#3854](https://github.com/distr-sh/distr/issues/3854)) ([596992c](https://github.com/distr-sh/distr/commit/596992c37cef8791aa2a88d286bd1844e96a1aeb))
+* **deps:** update module github.com/avast/retry-go/v5 to v5.1.1 ([#3842](https://github.com/distr-sh/distr/issues/3842)) ([e8c2059](https://github.com/distr-sh/distr/commit/e8c20595a5ed406cff62c763a957b1773485a408))
+* **deps:** update module github.com/docker/compose/v5 to v5.7.0 ([#3843](https://github.com/distr-sh/distr/issues/3843)) ([4514836](https://github.com/distr-sh/distr/commit/4514836ef827ef0bfc45d4621e7346b0c7cea4cd))
+* **deps:** update module github.com/open-telemetry/opentelemetry-collector-contrib/receiver/hostmetricsreceiver to v0.165.0 ([#3844](https://github.com/distr-sh/distr/issues/3844)) ([af785ea](https://github.com/distr-sh/distr/commit/af785eacbbf655b3d3b5098d06a154d04652e8c9))
+* **deps:** update module golang.org/x/oauth2 to v0.38.0 ([#3845](https://github.com/distr-sh/distr/issues/3845)) ([c30105e](https://github.com/distr-sh/distr/commit/c30105edc045b80b942af0f2f6b191c8ae3e58e7))
+* **deps:** update module golang.org/x/sync to v0.25.0 ([#3846](https://github.com/distr-sh/distr/issues/3846)) ([716250d](https://github.com/distr-sh/distr/commit/716250dd40a676941cddd4edd8e4b466ff7d2483))
+* **kubernetes-controller:** support charts that expect image pull secrets as plain strings ([#3847](https://github.com/distr-sh/distr/issues/3847)) ([4c715d2](https://github.com/distr-sh/distr/commit/4c715d223c4509e764d226e5fb257f7dafcf3a49))
+
+
+### Other
+
+* **deps:** update dependency posthog-js to v1.447.3 ([#3840](https://github.com/distr-sh/distr/issues/3840)) ([aecb6b6](https://github.com/distr-sh/distr/commit/aecb6b602d5606d482ff24c365b1033be60a91c6))
+* **deps:** update go toolchain directive to v1.27.4 [security] ([#3859](https://github.com/distr-sh/distr/issues/3859)) ([805dc34](https://github.com/distr-sh/distr/commit/805dc3409239cff93326ef21897f30d45bbb0a30))
+* **deps:** update hello-distr to v0.4.25 ([#3860](https://github.com/distr-sh/distr/issues/3860)) ([315ea13](https://github.com/distr-sh/distr/commit/315ea1356d4c058633795d1637b3ac808b4789f6))
+* **deps:** update sentry-javascript monorepo to v11.11.0 ([#3841](https://github.com/distr-sh/distr/issues/3841)) ([81f38bb](https://github.com/distr-sh/distr/commit/81f38bb84f54fa41edecba5270fa05b09554d0a8))
+* update deployment limit ([#3853](https://github.com/distr-sh/distr/issues/3853)) ([a368622](https://github.com/distr-sh/distr/commit/a368622a5c0eac4fb5ea53629d8f1706f450ce0e))
+
+
+### Docs
+
+* **website:** add docker multi-app networking guide ([#3839](https://github.com/distr-sh/distr/issues/3839)) ([909c327](https://github.com/distr-sh/distr/commit/909c3276a24114356495c3e3135c70ea1dc2aab4))
+* **website:** add Snicket Labs testimonial ([#3856](https://github.com/distr-sh/distr/issues/3856)) ([71881ad](https://github.com/distr-sh/distr/commit/71881adc23682d5bfae8eeb90021c66badf46007))
+
+
+### Refactoring
+
+* **frontend:** sidebar navigation ([#3855](https://github.com/distr-sh/distr/issues/3855)) ([86b0eb4](https://github.com/distr-sh/distr/commit/86b0eb4eceacc21dfb60fb413afdab2cb4005de9))
+
+## [4.9.0](https://github.com/distr-sh/distr/compare/4.8.1...4.9.0) (2026-11-10)
+
+
+### Features
+
+* add exclusion mode to log filtering ([#3838](https://github.com/distr-sh/distr/issues/3838)) ([74e43a0](https://github.com/distr-sh/distr/commit/74e43a0f22e6f8b10e8ae438f3ecc71c382c996f))
+* add Kubernetes support bundles ([#3660](https://github.com/distr-sh/distr/issues/3660)) ([7328ed2](https://github.com/distr-sh/distr/commit/7328ed2dc499bf6096b0c18abd91078815821023))
+* new customer portal home page ([#3452](https://github.com/distr-sh/distr/issues/3452)) ([eb2c23a](https://github.com/distr-sh/distr/commit/eb2c23a5feb289ea5e83741fb43eb81d08783248))
+
+
+### Bug Fixes
+
+* **deps:** switch to go.podman.io/image/v5 to drop github.com/docker/docker ([#3811](https://github.com/distr-sh/distr/issues/3811)) ([2146095](https://github.com/distr-sh/distr/commit/2146095e589666283c238fba3191a5ec418f7a28))
+* **deps:** update aws-sdk-go-v2 monorepo ([#3803](https://github.com/distr-sh/distr/issues/3803)) ([c3d578e](https://github.com/distr-sh/distr/commit/c3d578e5692c3fc9f87f2650d5717eb1725c892a))
+* **deps:** update module github.com/docker/cli to v29.9.3+incompatible ([#3805](https://github.com/distr-sh/distr/issues/3805)) ([1de60d8](https://github.com/distr-sh/distr/commit/1de60d89cce6c4d881005e2ab7a6243f71ebb160))
+* **deps:** update module github.com/go-mailx/mailx-ses to v1.1.1 ([#3806](https://github.com/distr-sh/distr/issues/3806)) ([da19310](https://github.com/distr-sh/distr/commit/da19310df3116e124ce8ab638593ed305982656c))
+* **docker-controller:** upgrade Alpine packages ([#3820](https://github.com/distr-sh/distr/issues/3820)) ([5e3368a](https://github.com/distr-sh/distr/commit/5e3368aa8da46e9890e7c28dd1af17fac7850cd4))
+* **docker-controller:** use the docker cli variant base image ([#3821](https://github.com/distr-sh/distr/issues/3821)) ([278beaa](https://github.com/distr-sh/distr/commit/278beaadf833f63eb04eae58fc72bea84ed6b1a9))
+* **frontend:** autoclose session expiry info ([#3819](https://github.com/distr-sh/distr/issues/3819)) ([09b7858](https://github.com/distr-sh/distr/commit/09b78585cdd5669ba74f0c47e375c608a1f0c4bb))
+* **frontend:** disable helm release name input in update dialog ([#3830](https://github.com/distr-sh/distr/issues/3830)) ([d9bab49](https://github.com/distr-sh/distr/commit/d9bab491f10128d26c2b4d132639c0fe71289948))
+* **frontend:** only reload on errors of same-origin entry assets ([#3826](https://github.com/distr-sh/distr/issues/3826)) ([ebd50b5](https://github.com/distr-sh/distr/commit/ebd50b51cdef1447bd6842813492841467cc81d8))
+* **kubernetes-controller:** do not cancel helm action from termination signal ([#3828](https://github.com/distr-sh/distr/issues/3828)) ([45cac98](https://github.com/distr-sh/distr/commit/45cac98075293b211c58c506da19978431556845))
+* refuse access for organizations with expired subscriptions ([#3796](https://github.com/distr-sh/distr/issues/3796)) ([5a72d83](https://github.com/distr-sh/distr/commit/5a72d838239aac533b7f8662dc636bddc5516d62))
+
+
+### Other
+
+* **backend:** include deployment revision creator in API response ([#3827](https://github.com/distr-sh/distr/issues/3827)) ([35e7419](https://github.com/distr-sh/distr/commit/35e741995b6b87918952bd5fe3af48cee465fcdf))
+* **backend:** remove signature from mail templates ([#3794](https://github.com/distr-sh/distr/issues/3794)) ([b114629](https://github.com/distr-sh/distr/commit/b114629ccdb1aa4a95670dca2d54319e709d8912))
+* **backend:** update mail templates to use CTA style ([#3792](https://github.com/distr-sh/distr/issues/3792)) ([fde8a54](https://github.com/distr-sh/distr/commit/fde8a542be4d6ad1caa9114c1a92a2184c5bc313))
+* **backend:** use distr color scheme in mail templates ([#3793](https://github.com/distr-sh/distr/issues/3793)) ([2a6a760](https://github.com/distr-sh/distr/commit/2a6a760dd13f0649fb0da80d174592fb2c59e169))
+* **deps:** update alpine docker tag to v3.24.4 ([#3801](https://github.com/distr-sh/distr/issues/3801)) ([21c0820](https://github.com/distr-sh/distr/commit/21c082042e91b06b69596b6933389cb1af83641d))
+* **deps:** update angular monorepo to v22.2.5 ([#3809](https://github.com/distr-sh/distr/issues/3809)) ([0b8dcbd](https://github.com/distr-sh/distr/commit/0b8dcbd90bae33f03846dc5aa7731bb971865ce4))
+* **deps:** update axllent/mailpit docker tag to v1.33.1 ([#3834](https://github.com/distr-sh/distr/issues/3834)) ([ab24850](https://github.com/distr-sh/distr/commit/ab24850172855d64f259c53d84ceed63191e9608))
+* **deps:** update caddy docker tag to v2.11.9 ([#3797](https://github.com/distr-sh/distr/issues/3797)) ([621de44](https://github.com/distr-sh/distr/commit/621de44daf115717b4506b5686117dca1f61584a))
+* **deps:** update docker docker tag to v29.9.3 ([#3778](https://github.com/distr-sh/distr/issues/3778)) ([6f84252](https://github.com/distr-sh/distr/commit/6f84252e604e6377ca576b010a985db522e709b7))
+* **deps:** update hello-distr to v0.4.24 ([#3835](https://github.com/distr-sh/distr/issues/3835)) ([4f09408](https://github.com/distr-sh/distr/commit/4f094087bb81a4cb632cf8d89b4c9c8f263e3c7a))
+* **deps:** update module golang.org/x/net to v0.62.0 [security] ([#3818](https://github.com/distr-sh/distr/issues/3818)) ([fd20b02](https://github.com/distr-sh/distr/commit/fd20b0220f0a4ab1fa2e7438ffc4b61a3eee9e00))
+* **deps:** update postgresql docker tag to v18.12.18 ([#3798](https://github.com/distr-sh/distr/issues/3798)) ([1dc84d1](https://github.com/distr-sh/distr/commit/1dc84d1e5174c2a2c3fb7202e8f28d277c54dc68))
+* **deps:** update tailwindcss monorepo to v4.3.5 ([#3836](https://github.com/distr-sh/distr/issues/3836)) ([e154d7d](https://github.com/distr-sh/distr/commit/e154d7d65bb2a57efc29b59928ff652d434a094e))
+* **frontend:** remove obsolete dependency overrides and the unused flowbite datepicker ([#3812](https://github.com/distr-sh/distr/issues/3812)) ([4b298c2](https://github.com/distr-sh/distr/commit/4b298c27984b176592aafed9060d657420687fcf))
+* **sdk/js:** update deps ([#3817](https://github.com/distr-sh/distr/issues/3817)) ([d7dd729](https://github.com/distr-sh/distr/commit/d7dd7294b7b146ff2c0817a50d5cdaa542cc4ed0))
+
+
+### Docs
+
+* **website:** controller security docs ([#3832](https://github.com/distr-sh/distr/issues/3832)) ([a2df8a1](https://github.com/distr-sh/distr/commit/a2df8a18cddf02e7243ccabef5bac75df2bd8d93))
+* **website:** remove controller hardening page ([#3833](https://github.com/distr-sh/distr/issues/3833)) ([7094c69](https://github.com/distr-sh/distr/commit/7094c6903b9aac3785bae20aadf767a7ea726eca))
+
+## [4.8.1](https://github.com/distr-sh/distr/compare/4.8.0...4.8.1) (2026-11-06)
+
+
+### Bug Fixes
+
+* avoid broken frontend when index and bundles come from different versions ([#3781](https://github.com/distr-sh/distr/issues/3781)) ([6f62f2b](https://github.com/distr-sh/distr/commit/6f62f2b023646e538b74fd7677afaec98bbc8679))
+* **backend:** count pull-through artifacts toward registry storage only after a pull ([#3783](https://github.com/distr-sh/distr/issues/3783)) ([bef405d](https://github.com/distr-sh/distr/commit/bef405d290dacf9d2664eca9c6645323cada6644))
+* **backend:** tighten organization assignment requirement for uploaded files ([#3759](https://github.com/distr-sh/distr/issues/3759)) ([0fbfdfb](https://github.com/distr-sh/distr/commit/0fbfdfb800f142874f28adea29d9c4726fd65c33))
+* **deps:** update module github.com/avast/retry-go/v5 to v5.0.1 ([#3779](https://github.com/distr-sh/distr/issues/3779)) ([4866977](https://github.com/distr-sh/distr/commit/4866977ad25f75c51c4a40790157da65f138b9fc))
+* **frontend:** add missing animation on "show license key" dialog ([#3786](https://github.com/distr-sh/distr/issues/3786)) ([9071f82](https://github.com/distr-sh/distr/commit/9071f82aab05487445e98c9c7837c85af7ccd541))
+
+
+### Other
+
+* add application and status filters to the deployments page ([#3714](https://github.com/distr-sh/distr/issues/3714)) ([61f1b73](https://github.com/distr-sh/distr/commit/61f1b7398d3d8e9df0f32a9ba53185130fe2ad1d))
+* **backend:** change proration behavior for yearly subscriptions ([#3785](https://github.com/distr-sh/distr/issues/3785)) ([294089f](https://github.com/distr-sh/distr/commit/294089fe82504b946cf1bec1af05ed98ad0ce6d0))
+* **deps:** update angular-cli monorepo to v22.2.6 ([#3789](https://github.com/distr-sh/distr/issues/3789)) ([60b17b3](https://github.com/distr-sh/distr/commit/60b17b35e0140997d50713d2fc101ccd19d44084))
+* **deps:** update dependency @angular/cdk to v22.2.6 ([#3790](https://github.com/distr-sh/distr/issues/3790)) ([ff2e0f4](https://github.com/distr-sh/distr/commit/ff2e0f48ac2292b3261c4b511977b02eed6ac5b6))
+* **deps:** update dependency rimraf to v6.1.4 ([#3773](https://github.com/distr-sh/distr/issues/3773)) ([435f8a3](https://github.com/distr-sh/distr/commit/435f8a3e9fff18b304993f328cd3411dee157be3))
+* **deps:** update dependency stripe to v1.55.8 ([#3774](https://github.com/distr-sh/distr/issues/3774)) ([a5f96f7](https://github.com/distr-sh/distr/commit/a5f96f738c3cc97ae99c9c5a6b19d8f27597df84))
+* **deps:** upgrade Stripe Go SDK to v87 ([#3758](https://github.com/distr-sh/distr/issues/3758)) ([4717303](https://github.com/distr-sh/distr/commit/4717303146f8f214f1c60e16a39ea6f88be4f008))
+* **frontend:** improve active org / lens highlight ([#3784](https://github.com/distr-sh/distr/issues/3784)) ([0b06d02](https://github.com/distr-sh/distr/commit/0b06d02a7f62b93e5e9391e4ca38ca84586adb7f))
+* **frontend:** match the deployment search against applications, statuses and internal deployments ([#3715](https://github.com/distr-sh/distr/issues/3715)) ([0b4deec](https://github.com/distr-sh/distr/commit/0b4deec9a5da24bf88fd597f48162d9214734580))
+* **frontend:** remove copyable ID from artifact list, improve styling ([#3780](https://github.com/distr-sh/distr/issues/3780)) ([c614219](https://github.com/distr-sh/distr/commit/c614219170e2700899dbd9c4b9324cef5215b305))
+* introduce route title and display it on app-page ([#3782](https://github.com/distr-sh/distr/issues/3782)) ([8cb9b48](https://github.com/distr-sh/distr/commit/8cb9b483695b15e7787164170f562cfe10689645))
+
+## [4.8.0](https://github.com/distr-sh/distr/compare/4.7.4...4.8.0) (2026-11-04)
+
+
+### Features
+
+* add per-customer controller image repository  ([#3767](https://github.com/distr-sh/distr/issues/3767)) ([792e719](https://github.com/distr-sh/distr/commit/792e7193483163a27ff18a9776d022c51466357f))
+* customer lens ([#3496](https://github.com/distr-sh/distr/issues/3496)) ([71f2f2e](https://github.com/distr-sh/distr/commit/71f2f2e70e3615fc5d46c3b4b73d8ee39792c7da))
+* **frontend:** refresh cached lists in the background on list pages ([#3665](https://github.com/distr-sh/distr/issues/3665)) ([39fccb3](https://github.com/distr-sh/distr/commit/39fccb3da6ea4ef62f1b8ecb9763fccef12fa096))
+* **frontend:** wait for fresh data before drawers and modals render their forms ([#3666](https://github.com/distr-sh/distr/issues/3666)) ([d79dcbd](https://github.com/distr-sh/distr/commit/d79dcbd7987dd54ac8583181d7320eb12336445a))
+* load support bundle resource content on demand ([#3615](https://github.com/distr-sh/distr/issues/3615)) ([4414f57](https://github.com/distr-sh/distr/commit/4414f57686933be5d491c4705eeaaf2c3491b39c))
+
+
+### Bug Fixes
+
+* **backend:** change default docker type for new docker deployments to compose ([#3545](https://github.com/distr-sh/distr/issues/3545)) ([c05bac7](https://github.com/distr-sh/distr/commit/c05bac77f2596e7231fad5138abf7c38ba3add8b))
+* **backend:** retry loki pushes on a closed connection ([#3706](https://github.com/distr-sh/distr/issues/3706)) ([5aba1bc](https://github.com/distr-sh/distr/commit/5aba1bc58741241e3f973c7ec5241a5a13327fdb))
+* **backend:** send logo as mail attachment instead of data uri ([#3766](https://github.com/distr-sh/distr/issues/3766)) ([4b0d6f5](https://github.com/distr-sh/distr/commit/4b0d6f5242048d708127dd2046105cde997e1fba))
+* **controller:** skip the Distr registry login when the registry is disabled ([#3748](https://github.com/distr-sh/distr/issues/3748)) ([27f9afb](https://github.com/distr-sh/distr/commit/27f9afb5a9e61727ea87825f199b4a1f6a6680d8))
+* **deps:** update aws-sdk-go-v2 monorepo ([#3685](https://github.com/distr-sh/distr/issues/3685)) ([dbb0283](https://github.com/distr-sh/distr/commit/dbb0283907d2164c72b55bcf6e35afcc8fce7c62))
+* **deps:** update kubernetes monorepo to v0.37.2 ([#3699](https://github.com/distr-sh/distr/issues/3699)) ([dac1f7c](https://github.com/distr-sh/distr/commit/dac1f7c19ec221d1048d8dc24649c43be7021618))
+* **deps:** update module cloud.google.com/go/kms to v1.36.1 ([#3700](https://github.com/distr-sh/distr/issues/3700)) ([f7b12b2](https://github.com/distr-sh/distr/commit/f7b12b259bd30d012c864e3c89b25935a02c160c))
+* **deps:** update module github.com/go-co-op/gocron/v2 to v2.23.0 ([#3702](https://github.com/distr-sh/distr/issues/3702)) ([b554524](https://github.com/distr-sh/distr/commit/b5545247b97e781654b46769a26b09e43bc2711a))
+* **deps:** update module github.com/jackc/pgx/v5 to v5.12.0 ([#3744](https://github.com/distr-sh/distr/issues/3744)) ([434c78e](https://github.com/distr-sh/distr/commit/434c78efdc100f4b2ce6cb7846158f1f373f3bbc))
+* **deps:** update module github.com/oaswrap/spec-ui to v0.2.2 ([#3742](https://github.com/distr-sh/distr/issues/3742)) ([7962214](https://github.com/distr-sh/distr/commit/7962214a01ab112ae7a738a0280eb7553e7c73f5))
+* **deps:** update module github.com/open-telemetry/opentelemetry-collector-contrib/receiver/hostmetricsreceiver to v0.164.1 ([#3703](https://github.com/distr-sh/distr/issues/3703)) ([e10fc53](https://github.com/distr-sh/distr/commit/e10fc53f75c24a35b022790fbef2bcdb938b2e6d))
+* **deps:** update module github.com/shirou/gopsutil/v4 to v4.26.10 ([#3731](https://github.com/distr-sh/distr/issues/3731)) ([e54c0bb](https://github.com/distr-sh/distr/commit/e54c0bb77aa926862e6697d35c44f1faeb8e7562))
+* **deps:** update module oras.land/oras-go/v2 to v2.7.0 ([#3721](https://github.com/distr-sh/distr/issues/3721)) ([0be2b85](https://github.com/distr-sh/distr/commit/0be2b8508b5a248d355cfba2cd0c96eb497d111a))
+* **frontend:** remove artifical whitespace in log viewer ([#3756](https://github.com/distr-sh/distr/issues/3756)) ([020d091](https://github.com/distr-sh/distr/commit/020d09162ea20207847bbf6e35831f1af4133fa1))
+* **frontend:** update deployment search when the search query parameter changes ([#3710](https://github.com/distr-sh/distr/issues/3710)) ([7cb5324](https://github.com/distr-sh/distr/commit/7cb53242af4673e54a262d5c9242cb90a3624ca5))
+* prevent user creation blocked by email sending errors ([#3733](https://github.com/distr-sh/distr/issues/3733)) ([4bbb886](https://github.com/distr-sh/distr/commit/4bbb886a4bc3de9543f848e2a86f6741048b2ebb))
+
+
+### Other
+
+* add a customer filter to the deployments page ([#3713](https://github.com/distr-sh/distr/issues/3713)) ([87b9ca0](https://github.com/distr-sh/distr/commit/87b9ca0e94df57186389ab9a53ffe73ab298fd56))
+* add vulnerability customer organization feature ([#3692](https://github.com/distr-sh/distr/issues/3692)) ([f0f65be](https://github.com/distr-sh/distr/commit/f0f65beb464f66f90eb581d3e8fa7f74ad2013a2))
+* **backend:** add a content type to support bundle resources ([#3613](https://github.com/distr-sh/distr/issues/3613)) ([7892e6b](https://github.com/distr-sh/distr/commit/7892e6bbd263ce3c6e71b83ecfaa6f4b9e020337))
+* **deps:** update angular monorepo to v22.2.4 ([#3720](https://github.com/distr-sh/distr/issues/3720)) ([ae299b0](https://github.com/distr-sh/distr/commit/ae299b03a61d9e138638544bff179cba7c4d64b7))
+* **deps:** update angular-cli monorepo to v22.2.5 ([#3696](https://github.com/distr-sh/distr/issues/3696)) ([b4b2a67](https://github.com/distr-sh/distr/commit/b4b2a6710a80a6f1e6e5af08c49f688c827b4d9f))
+* **deps:** update axllent/mailpit docker tag to v1.33.0 ([#3743](https://github.com/distr-sh/distr/issues/3743)) ([3bee2f3](https://github.com/distr-sh/distr/commit/3bee2f3b1953f990698a960699372ebc6a9232da))
+* **deps:** update dependency @angular/cdk to v22.2.5 ([#3698](https://github.com/distr-sh/distr/issues/3698)) ([76043b1](https://github.com/distr-sh/distr/commit/76043b1fb09b80d1698d3a63e168699d6c5226e7))
+* **deps:** update dependency marked to v18.1.3 ([#3763](https://github.com/distr-sh/distr/issues/3763)) ([1c62d03](https://github.com/distr-sh/distr/commit/1c62d03bcfefa461ca771c7a13ab1838828c43b2))
+* **deps:** update dependency postcss to v8.5.32 ([#3730](https://github.com/distr-sh/distr/issues/3730)) ([d25c6bf](https://github.com/distr-sh/distr/commit/d25c6bfda13c5fe40413e45ee710a9d98a093378))
+* **deps:** update dependency semver to v7.8.6 ([#3761](https://github.com/distr-sh/distr/issues/3761)) ([3e558e3](https://github.com/distr-sh/distr/commit/3e558e30fcfcab5b26f39f2a992cdee5912168cc))
+* **deps:** update dependency stripe to v1.55.6 ([#3728](https://github.com/distr-sh/distr/issues/3728)) ([6d424e2](https://github.com/distr-sh/distr/commit/6d424e2a5f70ccf16358f7aeea514c810c1af92d))
+* **deps:** update dependency tslib to v2.9.1 ([#3729](https://github.com/distr-sh/distr/issues/3729)) ([555ca9f](https://github.com/distr-sh/distr/commit/555ca9f92e70b1f18e9aad4856565ede9f1cefbf))
+* **deps:** update loki docker tag to v20 ([#3745](https://github.com/distr-sh/distr/issues/3745)) ([5560cc4](https://github.com/distr-sh/distr/commit/5560cc41e3a94a32c32332ed5137f524cb6e80fc))
+* **deps:** update postgresql docker tag to v18.12.17 ([#3764](https://github.com/distr-sh/distr/issues/3764)) ([2b33cf6](https://github.com/distr-sh/distr/commit/2b33cf67a23abd56b54105c9629d8e3e424803c1))
+* **deps:** update tailwindcss monorepo to v4.3.4 ([#3765](https://github.com/distr-sh/distr/issues/3765)) ([a026a9d](https://github.com/distr-sh/distr/commit/a026a9de7494366a1bc60c9e90fdd4b54cf13a2c))
+* **frontend:** add a search input to the multi-select dropdown ([#3712](https://github.com/distr-sh/distr/issues/3712)) ([6a7244e](https://github.com/distr-sh/distr/commit/6a7244eebeb938e82b4db2036b5c3864d0be4f4c))
+* **frontend:** cache customer organizations ([#3663](https://github.com/distr-sh/distr/issues/3663)) ([0f04007](https://github.com/distr-sh/distr/commit/0f04007e10a0c07252292675a7bdb3dcdee7e9f1))
+* **frontend:** close dropdown menu on any action ([#3734](https://github.com/distr-sh/distr/issues/3734)) ([975d30f](https://github.com/distr-sh/distr/commit/975d30ffd661f7dfdf56c3b61c9adb51ff276dab))
+* **frontend:** focus the search input with the slash hotkey ([#3711](https://github.com/distr-sh/distr/issues/3711)) ([ef722d6](https://github.com/distr-sh/distr/commit/ef722d672c4435780d7abd4e411d775720ee44db))
+* **frontend:** logout is now an info toast ([#3707](https://github.com/distr-sh/distr/issues/3707)) ([79161ee](https://github.com/distr-sh/distr/commit/79161ee6a61a094756ee373dea1be1edbb760150))
+* **frontend:** simplify license table ([#3755](https://github.com/distr-sh/distr/issues/3755)) ([cd43aed](https://github.com/distr-sh/distr/commit/cd43aed13cc4e1b418f62dcfd11ddd1604947b00))
+* **frontend:** use editor component for pre- and post-connect scripts ([#3739](https://github.com/distr-sh/distr/issues/3739)) ([d2ee240](https://github.com/distr-sh/distr/commit/d2ee2407bd99b45f697dc115197511660c835211))
+* **kubernetes-controller:** pin helm charts to their digest and cache them ([#3614](https://github.com/distr-sh/distr/issues/3614)) ([27a7fc9](https://github.com/distr-sh/distr/commit/27a7fc9c7902600296021c8cdb60d764e823ed88))
+* registration page legal text ([#3708](https://github.com/distr-sh/distr/issues/3708)) ([85351e2](https://github.com/distr-sh/distr/commit/85351e2346d450c3d04b33e762bd9196f2a5ce67))
+* **registry:** add support for deleting the last tag of an artifact ([#3737](https://github.com/distr-sh/distr/issues/3737)) ([2635de6](https://github.com/distr-sh/distr/commit/2635de6be17fa3234bea7631a1b7dd6ba3f236c8))
+
+
+### Docs
+
+* add a naming rule for boolean variables ([#3768](https://github.com/distr-sh/distr/issues/3768)) ([86da0f8](https://github.com/distr-sh/distr/commit/86da0f82f501917ef007e4f8dc012a3fa39a4678))
+* **api:** describe the multipart form for new application versions in the OpenAPI spec ([#3544](https://github.com/distr-sh/distr/issues/3544)) ([858849c](https://github.com/distr-sh/distr/commit/858849cac6ca203e5021fe9a496b9e42c701ca19))
+* **website:** add agent rule against naming ingress-nginx for Kubernetes ([#3757](https://github.com/distr-sh/distr/issues/3757)) ([0e2e76f](https://github.com/distr-sh/distr/commit/0e2e76f05e320b7c6b38205e0147957c5683758c))
+* **website:** add remote access documentation ([#3749](https://github.com/distr-sh/distr/issues/3749)) ([973260b](https://github.com/distr-sh/distr/commit/973260b6fe0b5040ad44f7d93bd1f2cba03e0c83))
+* **website:** add reverse proxy glossary entry ([#3753](https://github.com/distr-sh/distr/issues/3753)) ([46d46a2](https://github.com/distr-sh/distr/commit/46d46a2cd359d0af57553aa2274a9abbff9f96c2))
+* **website:** add reverse tunnel glossary entry ([#3751](https://github.com/distr-sh/distr/issues/3751)) ([aa5d20d](https://github.com/distr-sh/distr/commit/aa5d20d1d12ed29d65900d210908848d95a4cea5))
+* **website:** add support bundle glossary entry ([#3752](https://github.com/distr-sh/distr/issues/3752)) ([23860a3](https://github.com/distr-sh/distr/commit/23860a3dd94780dc44d3c7ca7e3fafdea4f3c72b))
+* **website:** add Terms of Service and Data Processing Agreement ([#3697](https://github.com/distr-sh/distr/issues/3697)) ([9f3a439](https://github.com/distr-sh/distr/commit/9f3a43943e771ac8d86d3f559c686d2a9b8d5b87))
+* **website:** add vendor remote access glossary entry ([#3750](https://github.com/distr-sh/distr/issues/3750)) ([c865e2d](https://github.com/distr-sh/distr/commit/c865e2d5e6d85dd26b593415d6c9a183a84f47d0))
+* **website:** document k3s and air-gapped Compose paths, sharpen comparisons ([#3562](https://github.com/distr-sh/distr/issues/3562)) ([d077b65](https://github.com/distr-sh/distr/commit/d077b657be7cd98212ce36c1e6cce58f5500f65a))
+* **website:** make the pro Plan the most popular one ([#3704](https://github.com/distr-sh/distr/issues/3704)) ([b9f8c34](https://github.com/distr-sh/distr/commit/b9f8c3443d88c8d967cdbc07fa39b42ee1e882ff))
+
+
+### Refactoring
+
+* **frontend:** let ReactiveList own refresh with shared in-flight requests ([#3662](https://github.com/distr-sh/distr/issues/3662)) ([d23d0c6](https://github.com/distr-sh/distr/commit/d23d0c64da3c3dbd41f4422fc680d87519bce515))
+* **frontend:** load detail entities with get(id) and save them back to the cache ([#3664](https://github.com/distr-sh/distr/issues/3664)) ([2573f4b](https://github.com/distr-sh/distr/commit/2573f4b12a40018ff3ee9d7665961d221040a33f))
+
+## [4.7.4](https://github.com/distr-sh/distr/compare/4.7.3...4.7.4) (2026-10-29)
+
+
+### Bug Fixes
+
+* **agent:** consider all 4xx errors as rejection when pushing logs ([#3675](https://github.com/distr-sh/distr/issues/3675)) ([6a789dd](https://github.com/distr-sh/distr/commit/6a789dd294cbcb7597e896b484ac90e57ca05316))
+* **deps:** update module github.com/aws/smithy-go to v1.28.7 ([#3686](https://github.com/distr-sh/distr/issues/3686)) ([02e9a28](https://github.com/distr-sh/distr/commit/02e9a2862e97d38860e1521fc64c473853fb72a7))
+* **deps:** update module github.com/go-mailx/mailx-ses to v1.0.15 ([#3687](https://github.com/distr-sh/distr/issues/3687)) ([183ec75](https://github.com/distr-sh/distr/commit/183ec7524c2becec52e50cf1ab92fa49f34a20e6))
+
+
+### Other
+
+* **backend:** add a deployment type to support bundles and their custom scripts ([#3611](https://github.com/distr-sh/distr/issues/3611)) ([b4f466a](https://github.com/distr-sh/distr/commit/b4f466a628f09552111b10a46c348ff7de850c5e))
+* **deps:** update dependency stripe to v1.55.3 ([#3684](https://github.com/distr-sh/distr/issues/3684)) ([9a80696](https://github.com/distr-sh/distr/commit/9a8069605a59733f320a1ef2908ca9f51adf7623))
+* **deps:** update hello-distr to v0.4.17 ([#3679](https://github.com/distr-sh/distr/issues/3679)) ([c8e2ff4](https://github.com/distr-sh/distr/commit/c8e2ff4f9e2e1e04ed2fa1114f4f31eff0a0cb6f))
+* **deps:** update rustfs/rustfs docker tag to v1.0.4 ([#3680](https://github.com/distr-sh/distr/issues/3680)) ([7f54f27](https://github.com/distr-sh/distr/commit/7f54f27b1ffc02e003305436e9f2e9e49dcec0ba))
+* **frontend:** improve support bundle creation flow ([#3676](https://github.com/distr-sh/distr/issues/3676)) ([7071746](https://github.com/distr-sh/distr/commit/707174621f2122720e2779bb86c2658419f11ffa))
+* **frontend:** indicate recently created support bundles ([#3678](https://github.com/distr-sh/distr/issues/3678)) ([bb17581](https://github.com/distr-sh/distr/commit/bb175815c27df388b44ad8a25e2bfc68d4de9e66))
+
+
+### Docs
+
+* **website:** update candor security testimonial ([#3656](https://github.com/distr-sh/distr/issues/3656)) ([69007eb](https://github.com/distr-sh/distr/commit/69007ebc135c1ce1a7570c12436c4ab2f84df998))
+
+
+### Refactoring
+
+* **backend:** split the support bundle collect script into shared and Docker parts ([#3601](https://github.com/distr-sh/distr/issues/3601)) ([79e71c5](https://github.com/distr-sh/distr/commit/79e71c52a60b37e7da992305149502cf3e003e74))
+* **frontend:** extract support bundle custom scripts into their own component ([#3602](https://github.com/distr-sh/distr/issues/3602)) ([d993338](https://github.com/distr-sh/distr/commit/d993338f01c094e1e9323d6f37cd20a37e848ae2))
+
+## [4.7.3](https://github.com/distr-sh/distr/compare/4.7.2...4.7.3) (2026-10-28)
+
+
+### Bug Fixes
+
+* **deps:** update aws-sdk-go-v2 monorepo ([#3617](https://github.com/distr-sh/distr/issues/3617)) ([64c99ea](https://github.com/distr-sh/distr/commit/64c99ea957c2436e859137a74a8f09e9339b1a66))
+
+
+### Other
+
+* **deps:** update loki docker tag to v19.4.0 ([#3625](https://github.com/distr-sh/distr/issues/3625)) ([36a5ba7](https://github.com/distr-sh/distr/commit/36a5ba75b65da7e5dc3a6d55610003e4f97a5ae4))
+* send specific update failed & recovered alerts ([#3658](https://github.com/distr-sh/distr/issues/3658)) ([f9905fd](https://github.com/distr-sh/distr/commit/f9905fdc2a756ed12dc1e7adc57c7a9377f4f395))
+
+
+### Performance
+
+* **backend:** reject requests declaring an oversized body before reading it ([#3674](https://github.com/distr-sh/distr/issues/3674)) ([2f77f56](https://github.com/distr-sh/distr/commit/2f77f56903b605916929538ce76507da84fbf742))
+
+## [4.7.2](https://github.com/distr-sh/distr/compare/4.7.1...4.7.2) (2026-10-28)
+
+
+### Bug Fixes
+
+* **backend:** deleting an organization cancels the stripe subscription ([#3659](https://github.com/distr-sh/distr/issues/3659)) ([93e99b8](https://github.com/distr-sh/distr/commit/93e99b8d5d21d045af3c1b0acf999d88575306b9))
+* **kubernetes-controller:** use existing resource namespace if not empty ([#3661](https://github.com/distr-sh/distr/issues/3661)) ([1280a09](https://github.com/distr-sh/distr/commit/1280a09aaf836fec475b1635ad56c986905da42a))
+
+
+### Other
+
+* **backend:** add optional pprof endpoints on metrics server ([#3669](https://github.com/distr-sh/distr/issues/3669)) ([bc30625](https://github.com/distr-sh/distr/commit/bc3062552b5ba45940be09d904206477f7f58477))
+* **deps:** update dependency autoprefixer to v10.6.2 ([#3649](https://github.com/distr-sh/distr/issues/3649)) ([37eba54](https://github.com/distr-sh/distr/commit/37eba54837c7a9cc2054cb41ee7a31b895e1a809))
+* **deps:** update dependency marked to v18.1.2 ([#3647](https://github.com/distr-sh/distr/issues/3647)) ([f1ac9cb](https://github.com/distr-sh/distr/commit/f1ac9cb2808df6f5cc3ce6fbcfce6617dde775fb))
+* **deps:** update dependency stripe to v1.55.2 ([#3650](https://github.com/distr-sh/distr/issues/3650)) ([24542da](https://github.com/distr-sh/distr/commit/24542daa42d0cd957e027254d566fad86d0900b6))
+* **deps:** update hello-distr to v0.4.16 ([#3653](https://github.com/distr-sh/distr/issues/3653)) ([540c829](https://github.com/distr-sh/distr/commit/540c82910d73cc1c14feda958b70fea956ace0a8))
+* **deps:** update module github.com/go-jose/go-jose/v4 to v4.1.6 [security] ([#3655](https://github.com/distr-sh/distr/issues/3655)) ([1b05629](https://github.com/distr-sh/distr/commit/1b0562946324c5252121e990455de735d59e0820))
+* **deps:** update postgresql docker tag to v18.12.16 ([#3654](https://github.com/distr-sh/distr/issues/3654)) ([f6dc107](https://github.com/distr-sh/distr/commit/f6dc107bb81046fa222ff51a89a4e91e8edc9724))
+
+
+### Docs
+
+* **website:** add Trelent testimonial ([#3648](https://github.com/distr-sh/distr/issues/3648)) ([1853398](https://github.com/distr-sh/distr/commit/1853398b6b5e9530e0391a98f2dc05779604556f))
+
+## [4.7.1](https://github.com/distr-sh/distr/compare/4.7.0...4.7.1) (2026-10-27)
+
+
+### Bug Fixes
+
+* gate customer features with organization features ([#3628](https://github.com/distr-sh/distr/issues/3628)) ([6d23793](https://github.com/distr-sh/distr/commit/6d23793871db82f3969e01214b2de0701df625d0))
+
+
+### Other
+
+* **chart:** add optional `ServiceMonitor` ([#3643](https://github.com/distr-sh/distr/issues/3643)) ([6e6f12d](https://github.com/distr-sh/distr/commit/6e6f12d9d78fd0b97c73754b47701f49e5058c35))
+
+
+### Performance
+
+* **backend:** reduce string allocations on log ingestion ([#3644](https://github.com/distr-sh/distr/issues/3644)) ([a80887a](https://github.com/distr-sh/distr/commit/a80887a54eb715189651f247f4fcf430c0ee1334))
+
+## [4.7.0](https://github.com/distr-sh/distr/compare/4.6.1...4.7.0) (2026-10-27)
+
+
+### Features
+
+* auto-add new artifact tags to entitlements by regex ([#3599](https://github.com/distr-sh/distr/issues/3599)) ([3204e08](https://github.com/distr-sh/distr/commit/3204e0889b267a75467103c3e8f86f74d8f6f802))
+* auto-add new versions to application entitlements by regex ([#3543](https://github.com/distr-sh/distr/issues/3543)) ([34221e6](https://github.com/distr-sh/distr/commit/34221e6a3e1d1c8f0339a0cd404f32a5b498075c))
+
+
+### Bug Fixes
+
+* comments on empty env file values ([#3637](https://github.com/distr-sh/distr/issues/3637)) ([dd57d30](https://github.com/distr-sh/distr/commit/dd57d3015786d4d7715f2b9439347faba1675284))
+* **deps:** update module cloud.google.com/go/kms to v1.36.0 ([#3621](https://github.com/distr-sh/distr/issues/3621)) ([fb35817](https://github.com/distr-sh/distr/commit/fb35817774ce32233b68970776be24902159b058))
+* **deps:** update module github.com/aws/aws-sdk-go-v2/service/s3 to v1.114.4 ([#3604](https://github.com/distr-sh/distr/issues/3604)) ([b92c86c](https://github.com/distr-sh/distr/commit/b92c86c3c2c29d568e6cf91fb36c8ac5f676ff18))
+* **deps:** update module github.com/aws/smithy-go to v1.28.6 ([#3605](https://github.com/distr-sh/distr/issues/3605)) ([19f4136](https://github.com/distr-sh/distr/commit/19f4136a0f6b40224d333a5ff36726835b4cee97))
+* **deps:** update module github.com/compose-spec/compose-go/v2 to v2.16.2 ([#3589](https://github.com/distr-sh/distr/issues/3589)) ([da5f92a](https://github.com/distr-sh/distr/commit/da5f92a7035bae7df7ad12d158134816f492af16))
+* **deps:** update module github.com/docker/cli to v29.9.2+incompatible ([#3590](https://github.com/distr-sh/distr/issues/3590)) ([802b2c7](https://github.com/distr-sh/distr/commit/802b2c755707312ba64ef858f0892224fd0ad64f))
+* **deps:** update module github.com/docker/compose/v5 to v5.6.1 ([#3591](https://github.com/distr-sh/distr/issues/3591)) ([6be5fe6](https://github.com/distr-sh/distr/commit/6be5fe69827d27d2ee488d7b3af99dfa5f5279fb))
+* **deps:** update module github.com/glasskube/pkg/crypto to v0.2.1 ([#3595](https://github.com/distr-sh/distr/issues/3595)) ([493b440](https://github.com/distr-sh/distr/commit/493b440487be8d25b6e4f0c70bc25d4a6003a632))
+* **deps:** update module github.com/go-mailx/mailx-ses to v1.0.14 ([#3624](https://github.com/distr-sh/distr/issues/3624)) ([71e4a16](https://github.com/distr-sh/distr/commit/71e4a1602fdc081e5ca2c77f418a7627b95c5893))
+* **deps:** update module github.com/lestrrat-go/jwx/v4 to v4.6.0 ([#3635](https://github.com/distr-sh/distr/issues/3635)) ([0297614](https://github.com/distr-sh/distr/commit/0297614c0c90a3bcf01f00707642249047dbca32))
+* **registry:** adopt bearer auth flow ([#3592](https://github.com/distr-sh/distr/issues/3592)) ([96782b4](https://github.com/distr-sh/distr/commit/96782b4ab1cd8f0555d347eb7dfff368e9f5a954))
+
+
+### Other
+
+* **deps:** update alpine docker tag to v3.24.3 ([#3622](https://github.com/distr-sh/distr/issues/3622)) ([ce3eb98](https://github.com/distr-sh/distr/commit/ce3eb988f3de5bc9285dfd1a8eb220e6e8482e52))
+* **deps:** update angular-cli monorepo to v22.2.4 ([#3616](https://github.com/distr-sh/distr/issues/3616)) ([a1439c1](https://github.com/distr-sh/distr/commit/a1439c1ae6fef07ac1c919192b68b7606ea471f9))
+* **deps:** update axllent/mailpit docker tag to v1.32.0 ([#3620](https://github.com/distr-sh/distr/issues/3620)) ([4879eec](https://github.com/distr-sh/distr/commit/4879eecafb57332cdc981103f3f97768e709ac7b))
+* **deps:** update dependency @angular/cdk to v22.2.4 ([#3593](https://github.com/distr-sh/distr/issues/3593)) ([34707de](https://github.com/distr-sh/distr/commit/34707def06aaf9924983d02c1cad0c23965066c9))
+* **deps:** update dependency @sentry/cli to v3.8.2 ([#3630](https://github.com/distr-sh/distr/issues/3630)) ([5cd0f62](https://github.com/distr-sh/distr/commit/5cd0f6221c6955fe3a7c4c68b5ec07432ac17a4f))
+* **deps:** update dependency git-lfs to v3.8.1 ([#3619](https://github.com/distr-sh/distr/issues/3619)) ([266d73d](https://github.com/distr-sh/distr/commit/266d73db14642df87a2b17a9b1626d86ab651fc3))
+* **deps:** update dependency postcss to v8.5.31 ([#3582](https://github.com/distr-sh/distr/issues/3582)) ([a734430](https://github.com/distr-sh/distr/commit/a734430c1d2f83066aa3e3ca4a885689ee9b91c3))
+* **deps:** update dependency posthog-js to v1.438.13 ([#3583](https://github.com/distr-sh/distr/issues/3583)) ([34106fe](https://github.com/distr-sh/distr/commit/34106fee8003b9ffe15a9ad7586eec60f20e456d))
+* **deps:** update dependency posthog-js to v1.438.21 ([#3632](https://github.com/distr-sh/distr/issues/3632)) ([998175f](https://github.com/distr-sh/distr/commit/998175f8fc230112126b6c65e19a84b3328c2d4f))
+* **deps:** update dependency stripe to v1.55.1 ([#3606](https://github.com/distr-sh/distr/issues/3606)) ([b6497de](https://github.com/distr-sh/distr/commit/b6497de970bc834a563f067228b7251ffc3ed69a))
+* **deps:** update docker docker tag to v29.9.2 ([#3608](https://github.com/distr-sh/distr/issues/3608)) ([09d8eb0](https://github.com/distr-sh/distr/commit/09d8eb089187682b81654319af45600a7e08dadb))
+* **deps:** update grafana/loki docker tag to v3.7.9 ([#3588](https://github.com/distr-sh/distr/issues/3588)) ([459dd29](https://github.com/distr-sh/distr/commit/459dd29ff4ef68446f35bc5dd42358b6067e830f))
+* **deps:** update hello-distr ([#3580](https://github.com/distr-sh/distr/issues/3580)) ([3f6a922](https://github.com/distr-sh/distr/commit/3f6a9227e657dec26f5d653961ccb5a30530916d))
+* **deps:** update hello-distr to v0.4.13 ([#3609](https://github.com/distr-sh/distr/issues/3609)) ([9db61f2](https://github.com/distr-sh/distr/commit/9db61f2c83d1b20c95936f0e2708c8acff73be9e))
+* **deps:** update hello-distr to v0.4.14 ([#3623](https://github.com/distr-sh/distr/issues/3623)) ([5535b87](https://github.com/distr-sh/distr/commit/5535b878ee8fbe37d2fd680f9b7ebda2d2aba24a))
+* **deps:** update hello-distr to v0.4.15 ([#3640](https://github.com/distr-sh/distr/issues/3640)) ([3b476db](https://github.com/distr-sh/distr/commit/3b476db1791ba8edd4efb4c0a3cecbb65aa237bb))
+* **deps:** update helm release rustfs to v1.0.4 ([#3641](https://github.com/distr-sh/distr/issues/3641)) ([be89609](https://github.com/distr-sh/distr/commit/be89609acaa305a56a9c14bc87dded0d22aa6186))
+* **deps:** update loki docker tag to v19 ([#3571](https://github.com/distr-sh/distr/issues/3571)) ([2ba8746](https://github.com/distr-sh/distr/commit/2ba87464c0605f22b155b4b26a6a9a45d9baa119))
+* **deps:** update loki docker tag to v19.0.3 ([#3581](https://github.com/distr-sh/distr/issues/3581)) ([0e4f228](https://github.com/distr-sh/distr/commit/0e4f228062f6e59d9f9630b1d7bb8c0395e0d746))
+* **deps:** update loki docker tag to v19.1.1 ([#3607](https://github.com/distr-sh/distr/issues/3607)) ([c050e9b](https://github.com/distr-sh/distr/commit/c050e9be347c8951e630ae0bbea4e3d6c1d854f2))
+* **deps:** update pnpm to v12.15.0 ([#3596](https://github.com/distr-sh/distr/issues/3596)) ([26abc7d](https://github.com/distr-sh/distr/commit/26abc7d6facf55fc70e8ee7049a258d9fe9a4930))
+* **deps:** update postgresql docker tag to v18.12.15 ([#3629](https://github.com/distr-sh/distr/issues/3629)) ([9dc781e](https://github.com/distr-sh/distr/commit/9dc781e65bdefca91506fc7c5640702eda350234))
+* **deps:** update sentry-javascript monorepo to v11.8.0 ([#3584](https://github.com/distr-sh/distr/issues/3584)) ([7d72f8a](https://github.com/distr-sh/distr/commit/7d72f8a462865141b0b9da79ac543077caf81995))
+* **deps:** update sentry-javascript monorepo to v11.9.0 ([#3633](https://github.com/distr-sh/distr/issues/3633)) ([a4ebb37](https://github.com/distr-sh/distr/commit/a4ebb37a7e00862f56d92b8c717390817a4a8e40))
+* **frontend:** match markdown headings with normal headings ([#3639](https://github.com/distr-sh/distr/issues/3639)) ([9c09042](https://github.com/distr-sh/distr/commit/9c090426d5550bd13446a55bf76c70023881409b))
+* **frontend:** reintroduce toast border ([#3636](https://github.com/distr-sh/distr/issues/3636)) ([88455d0](https://github.com/distr-sh/distr/commit/88455d02375c209792cfac3edf64328ea34eef13))
+* improve registry login hint ([#3634](https://github.com/distr-sh/distr/issues/3634)) ([7f1652f](https://github.com/distr-sh/distr/commit/7f1652fc92ebf8a051b0a0bb7ec93136d4f2f9dc))
+* remove create organization feature ([#3578](https://github.com/distr-sh/distr/issues/3578)) ([e476b87](https://github.com/distr-sh/distr/commit/e476b87801b26fc8b7a5a65cdea85d38139c7503))
+* reorder db migrations ([#3642](https://github.com/distr-sh/distr/issues/3642)) ([0296c7e](https://github.com/distr-sh/distr/commit/0296c7eda64071d1ecd73f65b7f7f71b66123976))
+
+
+### Refactoring
+
+* **frontend:** reorder and use canoncial tailwind classes via prettier plugins ([#3638](https://github.com/distr-sh/distr/issues/3638)) ([c5972fd](https://github.com/distr-sh/distr/commit/c5972fda382bc4fe71f868497a1eb00ccb42b3de))
+
+## [4.6.1](https://github.com/distr-sh/distr/compare/4.6.0...4.6.1) (2026-10-21)
+
+
+### Bug Fixes
+
+* **backend:** unify API responses for out of scope ids ([#3575](https://github.com/distr-sh/distr/issues/3575)) ([9e9ec5c](https://github.com/distr-sh/distr/commit/9e9ec5c116781e89470dabd1a035e4c4d68572bb))
+* **deps:** update aws-sdk-go-v2 monorepo ([#3568](https://github.com/distr-sh/distr/issues/3568)) ([ab0ccf2](https://github.com/distr-sh/distr/commit/ab0ccf2fe8d79cc46e8c1b9f440b6e093d0b7dc7))
+* **deps:** update website dependencies ([#3559](https://github.com/distr-sh/distr/issues/3559)) ([86e9390](https://github.com/distr-sh/distr/commit/86e9390849598de4d49a608d8f58fa0cd74be36e))
+* **quickstart:** serve the quickstart with an http DISTR_HOST ([#3547](https://github.com/distr-sh/distr/issues/3547)) ([0e2185f](https://github.com/distr-sh/distr/commit/0e2185f2566443b3b3ae5a2b9dd7fad4ae97ca79))
+* **quickstart:** start on Docker Compose versions before 5.3 ([#3548](https://github.com/distr-sh/distr/issues/3548)) ([8da9c24](https://github.com/distr-sh/distr/commit/8da9c2455ca6b9e45645825fdc25d7f972cdc516))
+* **registry:** prevent timeout when downloading large pull-through blobs ([#3576](https://github.com/distr-sh/distr/issues/3576)) ([bb13451](https://github.com/distr-sh/distr/commit/bb13451f553107a868129b1dbc81219e22396fb2))
+
+
+### Other
+
+* **deps:** update dependency @codemirror/view to v6.43.15 ([#3565](https://github.com/distr-sh/distr/issues/3565)) ([169e008](https://github.com/distr-sh/distr/commit/169e00845b718572a5179ecd887b851df4af44e5))
+* **deps:** update dependency go to v1.27.3 ([#3569](https://github.com/distr-sh/distr/issues/3569)) ([4cdc61e](https://github.com/distr-sh/distr/commit/4cdc61ec2a778a275b773f709ed3336d9a2713ce))
+* **deps:** update dependency stripe to v1.54.1 ([#3567](https://github.com/distr-sh/distr/issues/3567)) ([30c1ae0](https://github.com/distr-sh/distr/commit/30c1ae003488c8ac3a70842919fefda1bc84ab8e))
+* **deps:** update dependency typedoc-plugin-markdown to v4.14.1 ([#3566](https://github.com/distr-sh/distr/issues/3566)) ([14df4c1](https://github.com/distr-sh/distr/commit/14df4c1ccc7c8460c3fef872acad501c74d2bf47))
+* **deps:** update go toolchain directive to v1.27.3 ([#3553](https://github.com/distr-sh/distr/issues/3553)) ([7a776df](https://github.com/distr-sh/distr/commit/7a776dfa02e5b90f8c0d90d237a03dd69a4c047b))
+* **deps:** update golang docker tag to v1.27.3 ([#3570](https://github.com/distr-sh/distr/issues/3570)) ([c9f7574](https://github.com/distr-sh/distr/commit/c9f7574f580e3c71064231fb89e29c14432f7e60))
+* **deps:** update jdx/mise-action action to v5.2.1 ([#3554](https://github.com/distr-sh/distr/issues/3554)) ([ad2247a](https://github.com/distr-sh/distr/commit/ad2247a01b4abd07b44ef4a9129df46ed9478b30))
+* **deps:** update postgresql docker tag to v18.12.14 ([#3577](https://github.com/distr-sh/distr/issues/3577)) ([dc2c441](https://github.com/distr-sh/distr/commit/dc2c441cfe7e1519c47a67f8bf93062f36397665))
+* **deps:** update seekbuf to v0.1.2 ([#3574](https://github.com/distr-sh/distr/issues/3574)) ([a0f979c](https://github.com/distr-sh/distr/commit/a0f979cc9e248bc03c3e3e4c5a084159a619e4d5))
+* **deps:** update website dependencies ([#3552](https://github.com/distr-sh/distr/issues/3552)) ([d687e5e](https://github.com/distr-sh/distr/commit/d687e5e7d6d90d5a0eb8b199cf1377bcb8b5dba6))
+* encourage agents to reduce scope creep ([#3560](https://github.com/distr-sh/distr/issues/3560)) ([6e4cb85](https://github.com/distr-sh/distr/commit/6e4cb85d0ceb07384283686c498545635e071a4e))
+* **frontend:** remove border from toast notifications ([#3572](https://github.com/distr-sh/distr/issues/3572)) ([e36ae14](https://github.com/distr-sh/distr/commit/e36ae14a022e45896738e16b8caf37e6e7eebc57))
+* **frontend:** replace details and edit buttons with clickable rows and cards ([#3515](https://github.com/distr-sh/distr/issues/3515)) ([ffdfb88](https://github.com/distr-sh/distr/commit/ffdfb8886052476545b0fd435944fc43a8ac9cfb))
+
+
+### Docs
+
+* Update hosted version URL in README ([#3557](https://github.com/distr-sh/distr/issues/3557)) ([7b0e391](https://github.com/distr-sh/distr/commit/7b0e391ff9801e50e863ce4bd808221a7b570908))
+* **website:** add blue-green deployment configuration ([#3505](https://github.com/distr-sh/distr/issues/3505)) ([6390d2c](https://github.com/distr-sh/distr/commit/6390d2cf2237f6647bb14683030349cc9b225767))
+* **website:** link the API reference, correct the API rate limits and the macOS controller page ([#3549](https://github.com/distr-sh/distr/issues/3549)) ([9f6877a](https://github.com/distr-sh/distr/commit/9f6877a277c03aecb0cb76d0321e1a8fa723cbf1))
+
+## [4.6.0](https://github.com/distr-sh/distr/compare/4.5.0...4.6.0) (2026-10-20)
+
+
+### Features
+
+* **backend:** improve secret redaction ([#3527](https://github.com/distr-sh/distr/issues/3527)) ([57c575d](https://github.com/distr-sh/distr/commit/57c575d74b005e68ac4b0de3fb9da0d82a4d6152))
+* custom controller image repository ([#3492](https://github.com/distr-sh/distr/issues/3492)) ([197527c](https://github.com/distr-sh/distr/commit/197527cdb59641832411b73650b0c2c29b36b97a))
+
+
+### Bug Fixes
+
+* **backend:** improve deployment creation request validation ([#3525](https://github.com/distr-sh/distr/issues/3525)) ([874b658](https://github.com/distr-sh/distr/commit/874b658a9b409270629e9bc177d7e941e8496900))
+
+
+### Docs
+
+* **website:** add an Amazon ECS guide to Integrations & API ([#3504](https://github.com/distr-sh/distr/issues/3504)) ([dd9f65b](https://github.com/distr-sh/distr/commit/dd9f65be1f0554cbd7bd6d42e9ca292c167d9813))
+* **website:** add llms.txt ([#3550](https://github.com/distr-sh/distr/issues/3550)) ([a03c217](https://github.com/distr-sh/distr/commit/a03c21775890afcab68b598481e4440a882875cf))
+* **website:** retitle protect source code docker post ([#3471](https://github.com/distr-sh/distr/issues/3471)) ([561da42](https://github.com/distr-sh/distr/commit/561da42b178f8a6b0ba286a84b4d057037764083))
+
 ## [4.5.0](https://github.com/distr-sh/distr/compare/4.4.2...4.5.0) (2026-10-19)
 
 

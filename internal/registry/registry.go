@@ -74,6 +74,9 @@ func (r *registry) v2(resp http.ResponseWriter, req *http.Request) *regError {
 		}
 	}
 
+	if isToken(req) {
+		return handleToken(resp, req)
+	}
 	if isBlob(req) {
 		return r.blobs.handle(resp, req)
 	}
@@ -110,7 +113,9 @@ func (r *registry) root(resp http.ResponseWriter, req *http.Request) {
 			zap.Error(rerr.Error),
 		)
 		switch {
-		case errors.Is(rerr.Error, context.Canceled):
+		// A client disconnecting during an upload surfaces as io.ErrUnexpectedEOF rather than
+		// context.Canceled, but net/http cancels the request context before that error is returned.
+		case errors.Is(rerr.Error, context.Canceled) || errors.Is(req.Context().Err(), context.Canceled):
 			log.Debug("registry request canceled by client")
 		case rerr.Status >= http.StatusInternalServerError:
 			log.Error("registry request failed")
@@ -120,7 +125,7 @@ func (r *registry) root(resp http.ResponseWriter, req *http.Request) {
 		default:
 			log.Debug("registry request rejected")
 		}
-		_ = rerr.Write(resp)
+		_ = rerr.Write(resp, req)
 	}
 }
 
@@ -180,6 +185,7 @@ func NewDefault(
 			// The OCI registry always uses the primary db: container clients rely on read-after-write
 			// consistency (push then pull/HEAD, multi-arch, signing), which a lagging replica would break.
 			middleware.ContextInjectorMiddleware(pool, nil, mailer, nil, nil, nil),
+			passwordGrant,
 			middleware.Split(
 				requiresAuthentication,
 				middleware.Chain(
@@ -187,6 +193,8 @@ func NewDefault(
 					auth.ArtifactsAuthentication.ValidatorMiddleware(func(value authinfo.AuthInfoWithOrganization) error {
 						if value.CurrentOrg() == nil {
 							return fmt.Errorf("%w: org is required", authn.ErrBadAuthentication)
+						} else if !value.CurrentOrg().HasActiveSubscription() {
+							return fmt.Errorf("%w: subscription expired", authn.ErrBadAuthentication)
 						}
 						return nil
 					}),

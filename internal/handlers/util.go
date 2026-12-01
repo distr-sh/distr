@@ -13,10 +13,11 @@ import (
 
 	"github.com/distr-sh/distr/internal/contenttype"
 	"github.com/distr-sh/distr/internal/db"
-	"github.com/distr-sh/distr/internal/handlerutil"
 	"github.com/distr-sh/distr/internal/respond"
 	"github.com/distr-sh/distr/internal/validation"
 )
+
+const maxFilterLength = 200
 
 type TimeseriesRequest struct {
 	TimeseriesRangeRequest
@@ -26,9 +27,10 @@ type TimeseriesRequest struct {
 // TimeseriesRangeRequest are the parameters that select a subset of a timeseries. Exports
 // accept them too, but no limit.
 type TimeseriesRangeRequest struct {
-	Before *time.Time `query:"before"`
-	After  *time.Time `query:"after"`
-	Filter *string    `query:"filter"`
+	Before          *time.Time `query:"before"`
+	After           *time.Time `query:"after"`
+	Filter          *string    `query:"filter" description:"RE2 regex that a record body has to match"`
+	ExclusionFilter *string    `query:"exclusionFilter" description:"RE2 regex that a record body must not match"`
 }
 
 // timeseriesRange is the raw range selection of a timeseries read or export request.
@@ -40,6 +42,9 @@ type timeseriesRange struct {
 	After time.Time
 	// Filter is an optional RE2 filter on the record body, already validated.
 	Filter string
+	// ExclusionFilter is an optional RE2 filter that excludes the records whose body matches it,
+	// already validated.
+	ExclusionFilter string
 }
 
 // defaultTimeseriesLimit is the page size used when a timeseries read does not request one.
@@ -57,9 +62,9 @@ func parseTimeseriesLimit(r *http.Request) (int, error) {
 	return limit, nil
 }
 
-// parseTimeseriesRange parses and validates the before, after and filter query parameters.
-// All returned errors are caused by invalid client input and should be answered with
-// status 400.
+// parseTimeseriesRange parses and validates the before, after, filter and exclusionFilter
+// query parameters. All returned errors are caused by invalid client input and should be
+// answered with status 400.
 func parseTimeseriesRange(r *http.Request) (timeseriesRange, error) {
 	before, err := QueryParam(r, "before", ParseTimeFunc(time.RFC3339Nano))
 	if err != nil && !errors.Is(err, ErrParamNotDefined) {
@@ -69,13 +74,25 @@ func parseTimeseriesRange(r *http.Request) (timeseriesRange, error) {
 	if err != nil && !errors.Is(err, ErrParamNotDefined) {
 		return timeseriesRange{}, err
 	}
-	filter := r.FormValue("filter")
+	filter, err := parseFilter(r, "filter")
+	if err != nil {
+		return timeseriesRange{}, err
+	}
+	exclusionFilter, err := parseFilter(r, "exclusionFilter")
+	if err != nil {
+		return timeseriesRange{}, err
+	}
+	return timeseriesRange{Before: before, After: after, Filter: filter, ExclusionFilter: exclusionFilter}, nil
+}
+
+func parseFilter(r *http.Request, key string) (string, error) {
+	filter := r.FormValue(key)
 	if filter != "" {
-		if err := handlerutil.ValidateFilterRegex(filter); err != nil {
-			return timeseriesRange{}, err
+		if _, err := validation.ParseRegex(filter, maxFilterLength); err != nil {
+			return "", err
 		}
 	}
-	return timeseriesRange{Before: before, After: after, Filter: filter}, nil
+	return filter, nil
 }
 
 var errRollback = errors.New("transaction rolled back")
@@ -144,13 +161,18 @@ func attachment(filename string) string {
 	return fmt.Sprintf("attachment; filename=\"%s\"", filename)
 }
 
-// readMultipartFile reads the optional YAML file formKey of at most 100 KiB from a multipart form.
+// maxMultipartFileSize has to stay well below the request body limit of the API routes (requestSize1MiB in
+// internal/routing/routing.go), which counts every file of a request together with the multipart encoding
+// around them. An application version is created with up to three of them.
+const maxMultipartFileSize = 100 * 1024
+
+// readMultipartFile reads the optional YAML file formKey of at most maxMultipartFileSize from a multipart form.
 func readMultipartFile(r *http.Request, formKey string) ([]byte, respond.Responder, error) {
 	if file, head, err := r.FormFile(formKey); errors.Is(err, http.ErrMissingFile) {
 		return nil, nil, nil
 	} else if err != nil {
 		return nil, nil, fmt.Errorf("failed to get file %v from upload: %w", formKey, err)
-	} else if head.Size > 102400 {
+	} else if head.Size > maxMultipartFileSize {
 		return nil, respond.Error(http.StatusRequestEntityTooLarge, "file too large (max 100 KiB)"), nil
 	} else if err := contenttype.IsYaml(head.Header); err != nil {
 		return nil, respond.Error(http.StatusUnsupportedMediaType, err.Error()), nil

@@ -11,14 +11,17 @@ import {
   viewChild,
 } from '@angular/core';
 import {takeUntilDestroyed, toObservable, toSignal} from '@angular/core/rxjs-interop';
-import {FormBuilder, FormControl, ReactiveFormsModule, Validators} from '@angular/forms';
+import {FormBuilder, FormControl, FormRecord, ReactiveFormsModule, Validators} from '@angular/forms';
 import {CustomerOrganization, DeploymentTarget, Named} from '@distr-sh/distr-sdk';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
 import {faCheck, faPen, faPlus, faTrash, faXmark} from '@fortawesome/free-solid-svg-icons';
 import {combineLatest, firstValueFrom, startWith, Subject, switchMap} from 'rxjs';
 import {getFormDisplayedError} from '../../util/errors';
+import {loadWhileOpen, refreshInBackground} from '../../util/refresh';
 import {validateRecordAtLeast} from '../../util/validation';
 import {SearchBarComponent} from '../components/search-bar.component';
+import {SpinnerComponent} from '../components/spinner/spinner.component';
+import {ClickableRowDirective} from '../directives/clickable-row.directive';
 import {AlertConfigurationsService} from '../services/alert-configurations.service';
 import {AuthService} from '../services/auth.service';
 import {CustomerOrganizationsService} from '../services/customer-organizations.service';
@@ -27,18 +30,32 @@ import {DialogRef, OverlayService} from '../services/overlay.service';
 import {ToastService} from '../services/toast.service';
 import {UsersService} from '../services/users.service';
 import {AlertConfiguration, CreateUpdateAlertConfigurationRequest} from '../types/alert-configuration';
+import {customerFeatureRequiredMessage} from '../types/customer-features';
 
 @Component({
   selector: 'app-alert-configurations',
   templateUrl: './alert-configurations.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [FaIconComponent, ReactiveFormsModule, DatePipe, SearchBarComponent],
+  imports: [
+    FaIconComponent,
+    ReactiveFormsModule,
+    DatePipe,
+    SearchBarComponent,
+    ClickableRowDirective,
+    SpinnerComponent,
+  ],
+  host: {'[hidden]': 'isHidden()'},
 })
 export class AlertConfigurationsComponent {
   /** customerOrganizationId scopes the page to what one customer is notified about. */
   public readonly customerOrganizationId = input<string>();
+  /** Blocks creating configurations for a customer that lacks the feature, and hides the component unless it has some. */
+  public readonly customerFeatureDisabled = input(false);
+  /** Replaces the component's own search bar when the page filters several tables at once. */
+  public readonly search = input<string>();
 
   protected readonly auth = inject(AuthService);
+  protected readonly canEdit = this.auth.hasAnyRole('read_write', 'admin');
   private readonly svc = inject(AlertConfigurationsService);
   private readonly fb = inject(FormBuilder).nonNullable;
   private readonly overlay = inject(OverlayService);
@@ -75,6 +92,9 @@ export class AlertConfigurationsComponent {
   );
 
   constructor() {
+    if (this.auth.isVendor()) {
+      refreshInBackground(this.customersService.refresh());
+    }
     const thresholdPairs: [FormControl<boolean>, FormControl<number | null>][] = [
       [this.editConfigForm.controls.cpuTriggerEnabled, this.editConfigForm.controls.cpuTriggerThresholdPercent],
       [this.editConfigForm.controls.memoryTriggerEnabled, this.editConfigForm.controls.memoryTriggerThresholdPercent],
@@ -94,10 +114,11 @@ export class AlertConfigurationsComponent {
     }
   }
   protected readonly editFormLoading = signal(false);
+  protected readonly drawerLoading = signal(false);
   private readonly editConfigDrawerTpl = viewChild.required<TemplateRef<unknown>>('editConfigDrawer');
   private editConfigDrawerRef?: DialogRef;
 
-  protected readonly enabledToggleLoading = signal(false);
+  private readonly togglingConfigIds = new Set<string>();
 
   /** scope is the customer whose users and deployments a configuration of this page reaches. */
   private readonly scope = computed(() => this.customerOrganizationId() ?? this.auth.getClaims()?.c_org);
@@ -143,8 +164,14 @@ export class AlertConfigurationsComponent {
 
   private readonly filterValue = toSignal(this.filterForm.controls.search.valueChanges);
 
+  protected readonly loaded = computed(() => this.configs() !== undefined);
+  protected readonly createBlockedReason = computed(() =>
+    this.customerFeatureDisabled() ? customerFeatureRequiredMessage(['alerts']) : undefined
+  );
+  public readonly isHidden = computed(() => this.customerFeatureDisabled() && !this.configs()?.length);
+
   protected readonly filteredConfigs = computed(() => {
-    const value = this.filterValue()?.toLowerCase();
+    const value = (this.search() ?? this.filterValue())?.toLowerCase();
     const configs = this.configs();
     return !value ? configs : configs?.filter((it) => it.name.toLowerCase().includes(value));
   });
@@ -158,6 +185,30 @@ export class AlertConfigurationsComponent {
   protected async showDrawer(config?: AlertConfiguration) {
     this.hideDrawer();
     this.editConfigForm.reset();
+    const records: FormRecord<FormControl<boolean>>[] = [
+      this.editConfigForm.controls.userAccountIds,
+      this.editConfigForm.controls.deploymentTargetIds,
+    ];
+    for (const record of records) {
+      Object.keys(record.controls).forEach((id) => record.removeControl(id, {emitEvent: false}));
+    }
+    try {
+      const loaded = await loadWhileOpen(
+        this.drawerLoading,
+        () => (this.editConfigDrawerRef = this.overlay.showDrawer(this.editConfigDrawerTpl())),
+        Promise.all([this.usersService.refresh(), this.deploymentTargetsService.refresh()])
+      );
+      if (loaded === undefined) {
+        return;
+      }
+    } catch (e) {
+      const msg = getFormDisplayedError(e);
+      if (msg) {
+        this.toast.error(msg);
+      }
+      this.hideDrawer();
+      return;
+    }
 
     this.users()
       ?.map((user) => user.id)
@@ -185,8 +236,6 @@ export class AlertConfigurationsComponent {
         userAccountIds: config.userAccountIds?.reduce((acc, id) => ({...acc, [id]: true}), {}),
       });
     }
-
-    this.editConfigDrawerRef = this.overlay.showDrawer(this.editConfigDrawerTpl());
   }
 
   protected hideDrawer() {
@@ -238,20 +287,25 @@ export class AlertConfigurationsComponent {
     }
   }
 
-  protected async toggleConfigEnabled(config: AlertConfiguration) {
+  protected async toggleConfigEnabled(config: AlertConfiguration, toggle: HTMLInputElement, event: Event) {
+    if (this.togglingConfigIds.has(config.id)) {
+      event.preventDefault();
+      return;
+    }
+    this.togglingConfigIds.add(config.id);
     try {
       const request = {...config, enabled: !config.enabled, customerOrganizationId: this.customerOrganizationId()};
-      this.enabledToggleLoading.set(true);
       await firstValueFrom(this.svc.update(config.id, request));
       this.toast.success(`Alert configuration ${request.enabled ? 'enabled' : 'disabled'}`);
       this.reload$.next();
     } catch (e) {
+      toggle.checked = config.enabled;
       const msg = getFormDisplayedError(e);
       if (msg) {
         this.toast.error(msg);
       }
     } finally {
-      this.enabledToggleLoading.set(false);
+      this.togglingConfigIds.delete(config.id);
     }
   }
 

@@ -1,6 +1,6 @@
 import {GlobalPositionStrategy, OverlayModule} from '@angular/cdk/overlay';
 import {TextFieldModule} from '@angular/cdk/text-field';
-import {DatePipe, NgOptimizedImage} from '@angular/common';
+import {AsyncPipe, DatePipe, NgOptimizedImage} from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -17,7 +17,6 @@ import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {Router, RouterLink} from '@angular/router';
 import {
-  ApplicationVersion,
   DeploymentRevisionResponse,
   DeploymentTarget,
   DeploymentTargetScope,
@@ -51,11 +50,12 @@ import {GITHUB_URL, WEBSITE_URL} from '../../../constants';
 import {controllerChangelog} from '../../../data';
 import {dateTimeLocalToISO, isoToDateTimeLocal} from '../../../util/dates';
 import {getFormDisplayedError} from '../../../util/errors';
+import {SecureImagePipe} from '../../../util/secureImage';
 import {DOCKER_ENDPOINT_REGEX, RESOURCE_QUANTITY_REGEX} from '../../../util/validation';
 import {
-  applicationVersionComparator,
   deploymentIdsAllowingAutomaticUpdates,
-  latestApplicationVersion,
+  isDeploymentOutdated,
+  latestDeploymentVersion,
 } from '../../../util/versions';
 import {AlertComponent} from '../../components/alert/alert.component';
 import {ConnectInstructionsComponent} from '../../components/connect-instructions/connect-instructions.component';
@@ -69,12 +69,20 @@ import {ControllerVersionService} from '../../services/controller-version.servic
 import {DeploymentLogsService} from '../../services/deployment-logs.service';
 import {DeploymentTargetsService} from '../../services/deployment-targets.service';
 import {FeatureFlagService} from '../../services/feature-flag.service';
+import {OrganizationService} from '../../services/organization.service';
 import {DialogRef, OverlayService} from '../../services/overlay.service';
 import {ToastService} from '../../services/toast.service';
 import {DeploymentTargetLatestMetrics} from '../../types/deployment-target-metrics';
 import {DeploymentModalComponent} from '../deployment-modal.component';
 import {DeploymentRevisionDetailsComponent} from '../deployment-revisions/deployment-revision-details.component';
 import {DeploymentRevisionsTimelineComponent} from '../deployment-revisions/deployment-revisions-timeline.component';
+import {
+  hasPodScheduling,
+  podSchedulingFormGroup,
+  podSchedulingFromForm,
+  podSchedulingToForm,
+} from '../pod-scheduling-fields/pod-scheduling';
+import {PodSchedulingFieldsComponent} from '../pod-scheduling-fields/pod-scheduling-fields.component';
 import {DeploymentAppNameComponent} from './deployment-app-name.component';
 import {DeploymentResourceMetricsComponent} from './deployment-resource-metrics.component';
 import {DeploymentStatusTextComponent} from './deployment-status-text.component';
@@ -104,6 +112,9 @@ import {DeploymentTargetMetricsComponent} from './deployment-target-metrics.comp
     RouterLink,
     SpinnerComponent,
     AlertComponent,
+    PodSchedulingFieldsComponent,
+    AsyncPipe,
+    SecureImagePipe,
   ],
 })
 export class DeploymentTargetCardComponent {
@@ -120,6 +131,10 @@ export class DeploymentTargetCardComponent {
   private readonly applicationEntitlementsService = inject(ApplicationEntitlementsService);
   private readonly applicationsService = inject(ApplicationsService);
   private readonly featureFlags = inject(FeatureFlagService);
+  private readonly organization = toSignal(inject(OrganizationService).get());
+  protected readonly ownerName = computed(
+    () => this.deploymentTarget().customerOrganization?.name ?? this.organization()?.name
+  );
   protected readonly isDeploymentLogsAfterEnabled = this.featureFlags.isDeploymentLogsAfterEnabled;
   protected readonly isAutoUpdatesEnabled = this.featureFlags.isAutoUpdatesEnabled;
 
@@ -206,6 +221,8 @@ export class DeploymentTargetCardComponent {
         validators: [Validators.required, Validators.pattern(RESOURCE_QUANTITY_REGEX)],
       }),
     }),
+    customPodScheduling: new FormControl<boolean>(false, {nonNullable: true}),
+    podScheduling: podSchedulingFormGroup(),
   });
   protected editFormLoading = false;
 
@@ -252,40 +269,12 @@ export class DeploymentTargetCardComponent {
 
   private readonly applications = toSignal(this.applicationsService.list(), {initialValue: []});
 
-  /** The newest version each deployment is entitled to, which is the one it runs when it is current. */
-  private readonly latestVersionByDeploymentId = computed(() => {
-    const deploymentTarget = this.deploymentTarget();
+  protected readonly deploymentIdsWithUpdate = computed(() => {
     const applications = this.applications();
     const entitlements = this.entitlements();
-
-    const latestVersions = new Map<string, ApplicationVersion>();
-    for (const deployment of deploymentTarget.deployments) {
-      const application = applications.find((app) => app.id === deployment.application.id);
-      const entitledVersions = deployment.applicationEntitlementId
-        ? entitlements.find((entitlement) => entitlement.id === deployment.applicationEntitlementId)?.versions
-        : undefined;
-      // An entitlement without versions covers all of them.
-      const candidates = entitledVersions?.length ? entitledVersions : (application?.versions ?? []);
-      const maxVersion = latestApplicationVersion(
-        applicationVersionComparator(application?.versioningStrategy, application?.versions ?? []),
-        candidates
-      );
-
-      if (deployment.id && maxVersion) {
-        latestVersions.set(deployment.id, maxVersion);
-      }
-    }
-    return latestVersions;
-  });
-
-  protected readonly deploymentIdsWithUpdate = computed(() => {
-    const latestVersions = this.latestVersionByDeploymentId();
     return new Set(
       this.deploymentTarget()
-        .deployments.filter((deployment) => {
-          const latestVersion = deployment.id ? latestVersions.get(deployment.id) : undefined;
-          return latestVersion !== undefined && latestVersion.id !== deployment.applicationVersionId;
-        })
+        .deployments.filter((deployment) => isDeploymentOutdated(deployment, applications, entitlements))
         .map((deployment) => deployment.id!)
     );
   });
@@ -344,7 +333,7 @@ export class DeploymentTargetCardComponent {
 
   private enableAutomaticUpdatesMessage(deployment: DeploymentWithLatestRevision): string {
     const everyFutureVersion = 'to every version released from now on, without anyone confirming it.';
-    const latestVersion = deployment.id ? this.latestVersionByDeploymentId().get(deployment.id) : undefined;
+    const latestVersion = latestDeploymentVersion(deployment, this.applications(), this.entitlements());
     if (latestVersion === undefined) {
       return `The deployment is updated to the latest version right away and ${everyFutureVersion}`;
     }
@@ -369,6 +358,13 @@ export class DeploymentTargetCardComponent {
         this.editForm.controls.resources.enable();
       } else {
         this.editForm.controls.resources.disable();
+      }
+    });
+    this.editForm.controls.customPodScheduling.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
+      if (value) {
+        this.editForm.controls.podScheduling.enable();
+      } else {
+        this.editForm.controls.podScheduling.disable();
       }
     });
     this.editForm.controls.customDockerEndpoint.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
@@ -410,6 +406,7 @@ export class DeploymentTargetCardComponent {
           memoryLimit: val.resources.memoryLimit!,
         },
         dockerEndpoint: val.dockerEndpoint,
+        ...(val.customPodScheduling ? podSchedulingFromForm(this.editForm.controls.podScheduling) : {}),
       };
 
       try {
@@ -589,6 +586,9 @@ export class DeploymentTargetCardComponent {
               automaticUpdatesEnabled: this.controllerUpdateAutomaticUpdatesEnabled.value,
               resources: dt.resources,
               dockerEndpoint: dt.dockerEndpoint,
+              podAnnotations: dt.podAnnotations,
+              nodeSelector: dt.nodeSelector,
+              tolerations: dt.tolerations,
               controllerVersionId: targetVersion.id,
             })
           );
@@ -776,6 +776,8 @@ export class DeploymentTargetCardComponent {
       customResources: !!dt.resources,
       customDockerEndpoint: !!dt.dockerEndpoint,
       dockerEndpoint: dt.dockerEndpoint ?? '',
+      customPodScheduling: hasPodScheduling(dt),
+      podScheduling: podSchedulingToForm(dt),
     });
     if (dt.scope === 'namespace') {
       this.editForm.controls.metricsEnabled.disable();
@@ -785,12 +787,15 @@ export class DeploymentTargetCardComponent {
     if (dt.type === 'kubernetes') {
       this.editForm.controls.imageCleanupEnabled.disable();
       this.editForm.controls.customResources.enable();
+      this.editForm.controls.customPodScheduling.enable();
       this.editForm.controls.customDockerEndpoint.setValue(false);
       this.editForm.controls.customDockerEndpoint.disable();
     } else {
       this.editForm.controls.imageCleanupEnabled.enable();
       this.editForm.controls.customResources.setValue(false);
       this.editForm.controls.customResources.disable();
+      this.editForm.controls.customPodScheduling.setValue(false);
+      this.editForm.controls.customPodScheduling.disable();
       this.editForm.controls.customDockerEndpoint.enable();
     }
   }

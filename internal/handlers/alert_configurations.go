@@ -19,20 +19,20 @@ import (
 func AlertConfigurationsRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Notifications"))
 
-	r.Use(middleware.ProFeature, middleware.AlertsCustomerFeatureMiddleware)
+	r.Use(middleware.NotificationsFeatureMiddleware, middleware.AlertsCustomerFeatureMiddleware)
 
 	r.Get("/", respond.Handler(getAlertConfigurationsHandler)).
 		With(option.Description("list all alert configurations")).
 		With(option.Request(customerScopeQuery{})).
 		With(option.Response(http.StatusOK, []types.AlertConfiguration{}))
 
-	r.With(middleware.RequireReadWriteOrAdmin).
+	r.With(middleware.RequireReadWriteOrAdmin, middleware.BlockSuperAdmin).
 		Post("/", respond.Handler(createAlertConfigurationHandler)).
 		With(option.Description("create a new alert configuration")).
 		With(option.Request(types.AlertConfiguration{})).
 		With(option.Response(http.StatusOK, types.AlertConfiguration{}))
 
-	r.With(middleware.RequireReadWriteOrAdmin).
+	r.With(middleware.RequireReadWriteOrAdmin, middleware.BlockSuperAdmin).
 		Route("/{id}", func(r chiopenapi.Router) {
 			type IDRequest struct {
 				ID string `path:"id"`

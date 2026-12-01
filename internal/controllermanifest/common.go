@@ -4,15 +4,19 @@ import (
 	"bytes"
 	"context"
 	"encoding/base64"
+	"encoding/json"
+	"fmt"
 	"io"
 	"net/url"
 	"path"
+	"strings"
 	"text/template"
 
 	"github.com/distr-sh/distr/internal/customdomains"
 	"github.com/distr-sh/distr/internal/env"
 	"github.com/distr-sh/distr/internal/resources"
 	"github.com/distr-sh/distr/internal/types"
+	"github.com/google/uuid"
 )
 
 func Get(
@@ -65,6 +69,7 @@ func getTemplateData(
 	result := map[string]any{
 		"controllerName":               controllerName(deploymentTarget),
 		"controllerDockerConfig":       base64.StdEncoding.EncodeToString(env.ControllerDockerConfig()),
+		"controllerImageRepository":    imageRepository(ctx, deploymentTarget, org),
 		"controllerInterval":           env.ControllerInterval(),
 		"controllerVersion":            deploymentTarget.ControllerVersion.Name,
 		"controllerVersionId":          deploymentTarget.ControllerVersion.ID,
@@ -94,6 +99,21 @@ func getTemplateData(
 	if deploymentTarget.Resources != nil {
 		result["targetResources"] = deploymentTarget.Resources
 	}
+	if len(deploymentTarget.PodAnnotations) > 0 {
+		if err := setJSON(result, "podAnnotations", deploymentTarget.PodAnnotations); err != nil {
+			return nil, err
+		}
+	}
+	if len(deploymentTarget.NodeSelector) > 0 {
+		if err := setJSON(result, "nodeSelector", deploymentTarget.NodeSelector); err != nil {
+			return nil, err
+		}
+	}
+	if len(deploymentTarget.Tolerations) > 0 {
+		if err := setJSON(result, "tolerations", deploymentTarget.Tolerations); err != nil {
+			return nil, err
+		}
+	}
 	return result, nil
 }
 
@@ -102,6 +122,57 @@ func getTemplateData(
 // registry is reached with the scheme of DISTR_HOST.
 func registryPlainHTTP(distrHost string) bool {
 	return env.SchemeOf(distrHost) == env.SchemeHTTP
+}
+
+// setJSON passes value to the template as JSON, which is valid YAML and quotes every key and value safely.
+func setJSON(result map[string]any, key string, value any) error {
+	if data, err := json.Marshal(value); err != nil {
+		return fmt.Errorf("failed to marshal %v: %w", key, err)
+	} else {
+		result[key] = string(data)
+		return nil
+	}
+}
+
+func imageRepository(
+	ctx context.Context,
+	deploymentTarget types.DeploymentTargetFull,
+	org types.OrganizationWithBranding,
+) string {
+	if co := deploymentTarget.CustomerOrganization; co != nil && co.ControllerImageRepository != nil {
+		return *co.ControllerImageRepository
+	}
+	return OrganizationImageRepository(ctx, org)
+}
+
+// OrganizationImageRepository is the repository controllers of org pull from unless their customer
+// organization overrides it.
+func OrganizationImageRepository(ctx context.Context, org types.OrganizationWithBranding) string {
+	if org.ControllerImageRepository != nil {
+		return *org.ControllerImageRepository
+	}
+	return DefaultImageRepository(ctx, org.ID, org.Branding)
+}
+
+func DefaultImageRepository(
+	ctx context.Context,
+	orgID uuid.UUID,
+	branding *types.OrganizationBranding,
+) string {
+	repository := env.ControllerImageRepository()
+	if host, _, _ := strings.Cut(repository, "/"); env.RegistryEnabled() && host == env.RegistryHost() {
+		if domain := customdomains.RegistryDomain(ctx, orgID, branding); domain != nil {
+			return imageRepositoryOnDomain(repository, *domain)
+		}
+	}
+	return repository
+}
+
+func imageRepositoryOnDomain(repository, domain string) string {
+	if _, repositoryPath, ok := strings.Cut(repository, "/"); ok {
+		return domain + "/" + repositoryPath
+	}
+	return domain
 }
 
 // controllerName is the name the controller's own resources and compose service are derived from. A controller

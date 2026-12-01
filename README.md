@@ -40,11 +40,13 @@ Distr is the open-source platform to ship self-hosted software. Start simple, sc
 
 Community Edition is free and Apache-2.0. Paid plans start at $80/month on Distr Cloud, or fully self-hosted with a license key. See https://distr.sh/pricing/.
 
-Check out the hosted version at https://distr.sh/get-started/.
+Check out the hosted version at https://distr.sh/onboarding/.
 
 ## Why Distr
 
-Shipping into customer-controlled environments starts with a Helm chart or a Compose file. It ends with license keys, per-customer artifact entitlements, version tracking across every install, update orchestration, and a way to debug a deployment you cannot SSH into. Distr is that layer, running today in GovCloud and defense, regulated banking, health tech, manufacturing, enterprise AI, and developer tools.
+Shipping into customer-controlled environments starts with a Helm chart or a Compose file. It ends with license keys, per-customer artifact entitlements, version tracking across every install, update orchestration, and a way to debug a deployment you cannot SSH into. Distr is that layer, running today in GovCloud and defense, regulated banking, health tech, manufacturing, enterprise AI and developer tools.
+
+Vendors running Distr in production include [Ozgar AI](https://distr.sh/case-studies/ozgar-ai/) (enterprise AI), [Weave](https://distr.sh/case-studies/weave/) (AI engineering intelligence) and [Basedash](https://distr.sh/case-studies/basedash/) (developer tools). More stories are collected in the [case studies](https://distr.sh/case-studies/).
 
 **Use cases include:**
 
@@ -179,3 +181,5 @@ If you are interested in contributing to Distr or want to modify it for your own
 ## License
 
 Distr is licensed under the [Apache License 2.0](./LICENSE). For a hosted version and Enterprise plans, see https://distr.sh/pricing/.
+The bundled Grafana Loki is licensed under the AGPL-3.0 and runs as the official, unmodified `grafana/loki` image next to Distr, which does not include or change any Loki code.
+All third-party software Distr is built from and ships with is listed with its licenses in [`THIRD_PARTY_LICENSES.md`](./THIRD_PARTY_LICENSES.md), and the attribution notices those licenses require are collected in [`NOTICE`](./NOTICE).

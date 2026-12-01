@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"slices"
+	"strings"
 
 	"github.com/distr-sh/distr/api"
 	"github.com/distr-sh/distr/internal/auth"
@@ -23,7 +25,7 @@ import (
 )
 
 type UpstreamTagSyncer interface {
-	SyncArtifactTags(ctx context.Context, artifact *types.Artifact, skipExistingTags bool) error
+	SyncArtifactTags(ctx context.Context, artifact *types.Artifact, skipExistingTags bool) ([]string, error)
 }
 
 func ArtifactsRouter(r chiopenapi.Router) {
@@ -55,9 +57,17 @@ func ArtifactsRouter(r chiopenapi.Router) {
 						api.PatchImageRequest
 					}{})).
 					With(option.Response(http.StatusOK, []api.ArtifactResponse{}))
+				r.Patch("/title-image", respond.Handler(patchTitleImageArtifactHandler)).
+					With(option.Description("Update the artifact title image shown on the Customer Portal home page")).
+					With(option.Request(struct {
+						ArtifactRequest
+						api.PatchImageRequest
+					}{})).
+					With(option.Response(http.StatusOK, api.ArtifactResponse{}))
 				r.Patch("/", respond.Handler(patchArtifactHandler)).
 					With(option.Description(
-						"Update artifact upstream URL and/or authentication, or its public visibility")).
+						"Update artifact upstream URL and/or authentication, its public visibility, " +
+							"whether it is featured or its versioning strategy")).
 					With(option.Request(struct {
 						ArtifactRequest
 						api.PatchArtifactRequest
@@ -66,7 +76,7 @@ func ArtifactsRouter(r chiopenapi.Router) {
 				r.Post("/sync", respond.Handler(syncArtifactHandler)).
 					With(option.Description("Trigger upstream sync for a pull-through artifact")).
 					With(option.Request(ArtifactRequest{})).
-					With(option.Response(http.StatusOK, api.ArtifactResponse{}))
+					With(option.Response(http.StatusOK, api.SyncArtifactResponse{}))
 				r.Delete("/", respond.Handler(deleteArtifactHandler)).
 					With(option.Description("Delete an artifact")).
 					With(option.Request(ArtifactRequest{}))
@@ -75,7 +85,8 @@ func ArtifactsRouter(r chiopenapi.Router) {
 					With(option.Request(struct {
 						ArtifactRequest
 						TagName string `path:"tagName"`
-					}{}))
+					}{})).
+					With(option.Response(http.StatusOK, api.DeleteArtifactTagResponse{}))
 			})
 	})
 }
@@ -142,38 +153,68 @@ func syncArtifactHandler(r *http.Request) (respond.Responder, error) {
 
 	if artifact.UpstreamURL == nil {
 		return respond.BadRequest("artifact is not a pull-through cache"), nil
-	} else if err := syncer.SyncArtifactTags(ctx, &artifact.Artifact, false); err != nil {
+	} else if skippedTags, err := syncer.SyncArtifactTags(ctx, &artifact.Artifact, false); err != nil {
 		return nil, fmt.Errorf("upstream sync failed: %w", err)
 	} else if result, err := db.GetArtifactByID(ctx, artifact.OrganizationID, artifact.ID, nil); err != nil {
 		return nil, fmt.Errorf("failed to fetch artifact after sync: %w", err)
 	} else {
-		return respond.JSON(mapping.ArtifactToAPI(*result)), nil
+		return respond.JSON(mapping.SyncArtifactToAPI(*result, skippedTags)), nil
 	}
 }
 
 func getArtifacts(r *http.Request) (respond.Responder, error) {
 	ctx := r.Context()
-	auth := auth.Authentication.Require(ctx)
-
-	var artifacts []types.ArtifactWithDownloads
-	var err error
-	if auth.CurrentOrg().HasFeature(types.FeatureLicensing) && auth.CurrentCustomerOrgID() != nil {
-		if entitlements, err1 := db.GetArtifactEntitlements(ctx, *auth.CurrentOrgID()); err1 != nil {
-			return nil, fmt.Errorf("failed to get artifact entitlements: %w", err1)
-		} else if len(entitlements) > 0 {
-			artifacts, err = db.GetArtifactsByEntitlementOwnerID(ctx, *auth.CurrentOrgID(), *auth.CurrentCustomerOrgID())
-		} else {
-			artifacts, err = db.GetArtifactsByOrgID(ctx, *auth.CurrentOrgID())
-		}
-	} else {
-		artifacts, err = db.GetArtifactsByOrgID(ctx, *auth.CurrentOrgID())
-	}
-
-	if err != nil {
+	customerOrgID := auth.Authentication.Require(ctx).CurrentCustomerOrgID()
+	if artifacts, err := visibleArtifacts(ctx, customerOrgID); err != nil {
 		return nil, fmt.Errorf("failed to get artifacts: %w", err)
-	} else {
+	} else if customerOrgID == nil {
 		return respond.JSON(mapping.List(artifacts, mapping.ArtifactsWithDownloadsToAPI)), nil
+	} else if result, err := customerArtifactsToAPI(ctx, artifacts, *customerOrgID); err != nil {
+		return nil, err
+	} else {
+		return respond.JSON(result), nil
 	}
+}
+
+func customerArtifactsToAPI(
+	ctx context.Context,
+	artifacts []types.ArtifactWithDownloads,
+	customerOrgID uuid.UUID,
+) ([]api.ArtifactsResponse, error) {
+	auth := auth.Authentication.Require(ctx)
+	artifactIDs := make([]uuid.UUID, len(artifacts))
+	for i, artifact := range artifacts {
+		artifactIDs[i] = artifact.ID
+	}
+	pulls, err := db.GetLatestArtifactPullsOfCustomerOrganization(ctx, *auth.CurrentOrgID(), customerOrgID, artifactIDs)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get latest artifact pulls: %w", err)
+	}
+	pullsByArtifact := make(map[uuid.UUID]*types.ArtifactVersionPull, len(pulls))
+	for i := range pulls {
+		pullsByArtifact[pulls[i].Artifact.ID] = &pulls[i]
+	}
+	result := make([]api.ArtifactsResponse, len(artifacts))
+	for i, artifact := range artifacts {
+		result[i] = mapping.CustomerArtifactToAPI(artifact, pullsByArtifact[artifact.ID])
+	}
+	return result, nil
+}
+
+// visibleArtifacts returns the artifacts the customer organization may see, or all of them without one.
+// Entitlements restrict a customer only once the vendor has created any.
+func visibleArtifacts(ctx context.Context, customerOrgID *uuid.UUID) ([]types.ArtifactWithDownloads, error) {
+	auth := auth.Authentication.Require(ctx)
+	orgID := *auth.CurrentOrgID()
+	if !auth.CurrentOrg().HasFeature(types.FeatureLicensing) || customerOrgID == nil {
+		return db.GetArtifactsByOrgID(ctx, orgID)
+	}
+	if entitlements, err := db.GetArtifactEntitlements(ctx, orgID); err != nil {
+		return nil, err
+	} else if len(entitlements) == 0 {
+		return db.GetArtifactsByOrgID(ctx, orgID)
+	}
+	return db.GetArtifactsByEntitlementOwnerID(ctx, orgID, *customerOrgID)
 }
 
 func getArtifact(r *http.Request) (respond.Responder, error) {
@@ -182,9 +223,20 @@ func getArtifact(r *http.Request) (respond.Responder, error) {
 }
 
 func patchImageArtifactHandler(r *http.Request) (respond.Responder, error) {
-	return patchImage(r, func(ctx context.Context, body api.PatchImageRequest) (any, error) {
-		artifact := internalctx.GetArtifact(ctx)
+	artifact := internalctx.GetArtifact(r.Context())
+	return patchImage(r, &artifact.OrganizationID, func(ctx context.Context, body api.PatchImageRequest) (any, error) {
 		if err := db.UpdateArtifactImage(ctx, artifact, body.ImageID); err != nil {
+			return nil, err
+		} else {
+			return mapping.ArtifactToAPI(*artifact), nil
+		}
+	})
+}
+
+func patchTitleImageArtifactHandler(r *http.Request) (respond.Responder, error) {
+	artifact := internalctx.GetArtifact(r.Context())
+	return patchImage(r, &artifact.OrganizationID, func(ctx context.Context, body api.PatchImageRequest) (any, error) {
+		if err := db.UpdateArtifactTitleImage(ctx, artifact, body.ImageID); err != nil {
 			return nil, err
 		} else {
 			return mapping.ArtifactToAPI(*artifact), nil
@@ -221,7 +273,9 @@ func deleteArtifactTagHandler(r *http.Request) (respond.Responder, error) {
 
 	if tagName := r.PathValue("tagName"); tagName == "" {
 		return artifactTagNotFound, nil
-	} else if err := db.DeleteArtifactTag(ctx, artifact.ID, tagName); errors.Is(err, distrerr.ErrNotFound) {
+	} else if artifactDeleted, err := db.DeleteArtifactTag(
+		ctx, &artifact.Artifact, tagName,
+	); errors.Is(err, distrerr.ErrNotFound) {
 		return artifactTagNotFound, nil
 	} else if errors.Is(err, distrerr.ErrBadRequest) {
 		return respond.BadRequest(err.Error()), nil
@@ -229,8 +283,12 @@ func deleteArtifactTagHandler(r *http.Request) (respond.Responder, error) {
 		return respond.Conflict(err.Error()), nil
 	} else if err != nil {
 		return nil, fmt.Errorf("error deleting artifact tag: %w", err)
+	} else if artifactDeleted {
+		return respond.JSON(mapping.DeleteArtifactTagToAPI(nil)), nil
+	} else if result, err := db.GetArtifactByID(ctx, artifact.OrganizationID, artifact.ID, nil); err != nil {
+		return nil, fmt.Errorf("failed to fetch artifact after deleting tag: %w", err)
 	} else {
-		return respond.NoContent(), nil
+		return respond.JSON(mapping.DeleteArtifactTagToAPI(result)), nil
 	}
 }
 
@@ -289,23 +347,117 @@ func patchArtifactHandler(r *http.Request) (respond.Responder, error) {
 		}
 	}
 
-	if err := db.RunTx(ctx, func(ctx context.Context) error {
+	if body.VersioningStrategy != nil && !body.VersioningStrategy.IsSelectable() {
+		return respond.BadRequest(
+			fmt.Sprintf("versioning strategy must be one of %v", types.SelectableVersioningStrategies()),
+		), nil
+	}
+
+	if resp, err := runTx(ctx, func(ctx context.Context) (respond.Responder, error) {
 		if params.UpdateURL || params.UpdateAuth {
 			if err := db.UpdateArtifactUpstream(ctx, artifact.ID, artifact.OrganizationID, params); err != nil {
-				return err
+				return nil, err
 			}
 		}
 		if body.Public != nil {
-			return db.UpdateArtifactPublic(ctx, artifact.ID, artifact.OrganizationID, *body.Public)
+			if err := db.UpdateArtifactPublic(ctx, artifact.ID, artifact.OrganizationID, *body.Public); err != nil {
+				return nil, err
+			}
 		}
-		return nil
+		if body.Featured != nil {
+			if err := db.UpdateArtifactFeatured(
+				ctx, artifact.ID, artifact.OrganizationID, *body.Featured,
+			); err != nil {
+				return nil, err
+			}
+		}
+		if body.VersioningStrategy != nil && *body.VersioningStrategy != artifact.VersioningStrategy {
+			return switchArtifactVersioningStrategy(
+				ctx, &artifact.Artifact, *body.VersioningStrategy, body.DeleteNonSemverTags,
+			)
+		}
+		return nil, nil
 	}); err != nil {
 		return nil, fmt.Errorf("failed to update artifact: %w", err)
+	} else if resp != nil {
+		return resp, nil
 	} else if result, err := db.GetArtifactByID(ctx, artifact.OrganizationID, artifact.ID, nil); err != nil {
 		return nil, fmt.Errorf("failed to fetch artifact after update: %w", err)
 	} else {
 		return respond.JSON(mapping.ArtifactToAPI(*result)), nil
 	}
+}
+
+// switchArtifactVersioningStrategy deletes every release tag that is not a SemVer version before switching to semver,
+// but only once the request confirms it.
+func switchArtifactVersioningStrategy(
+	ctx context.Context,
+	artifact *types.Artifact,
+	strategy types.VersioningStrategy,
+	shouldDeleteNonSemverTags bool,
+) (respond.Responder, error) {
+	if strategy == types.VersioningStrategySemver {
+		if resp, err := ensureSemverTags(ctx, artifact, shouldDeleteNonSemverTags); resp != nil || err != nil {
+			return resp, err
+		}
+	}
+	return nil, db.UpdateArtifactVersioningStrategy(ctx, artifact.ID, artifact.OrganizationID, strategy)
+}
+
+func ensureSemverTags(
+	ctx context.Context,
+	artifact *types.Artifact,
+	shouldDeleteNonSemverTags bool,
+) (respond.Responder, error) {
+	// DeleteArtifactTag below takes the advisory lock before the row lock, so taking them in the other order could
+	// deadlock with a concurrent tag deletion.
+	if err := db.LockArtifactExclusive(ctx, artifact.ID); err != nil {
+		return nil, err
+	}
+	// A push or a sync holds this row lock until it commits, so no tag can be added between the check and the switch.
+	if err := db.LockArtifactRows(ctx, []uuid.UUID{artifact.ID}); err != nil {
+		return nil, err
+	}
+	tags, err := db.GetArtifactReleaseTagNames(ctx, artifact.ID)
+	if err != nil {
+		return nil, err
+	}
+	tagCount := len(tags)
+	nonSemverTags := slices.DeleteFunc(tags, types.IsSemverTag)
+	if len(nonSemverTags) == 0 {
+		return nil, nil
+	} else if len(nonSemverTags) == tagCount {
+		// DeleteArtifactTag deletes a pushed artifact together with its last tag and refuses the last tag of a
+		// pull-through artifact.
+		return respond.BadRequest(
+			"the artifact cannot use semantic versioning because none of its tags is a SemVer version",
+		), nil
+	} else if !shouldDeleteNonSemverTags {
+		return respond.Conflict(fmt.Sprintf(
+			"Switching to semantic versioning permanently deletes %d tags that are not SemVer versions, "+
+				"together with their pull history: %s",
+			len(nonSemverTags),
+			describeTagNames(nonSemverTags),
+		)), nil
+	}
+	for _, tag := range nonSemverTags {
+		if _, err := db.DeleteArtifactTag(ctx, artifact, tag); errors.Is(err, distrerr.ErrBadRequest) ||
+			errors.Is(err, distrerr.ErrConflict) {
+			return respond.BadRequest(fmt.Sprintf("cannot delete tag %q: %v", tag, err)), nil
+		} else if err != nil {
+			return nil, fmt.Errorf("failed to delete tag %q: %w", tag, err)
+		}
+	}
+	return nil, nil
+}
+
+// describeTagNames lists the first few of the tags and how many more there are.
+func describeTagNames(tags []string) string {
+	const listedTags = 5
+	if len(tags) <= listedTags {
+		return strings.Join(tags, ", ")
+	}
+	return fmt.Sprintf("%s and %d more", strings.Join(tags[:listedTags], ", "), len(tags)-listedTags)
 }
 
 func artifactMiddleware(r *http.Request) (*http.Request, respond.Responder, error) {

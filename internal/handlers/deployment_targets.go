@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strconv"
 
 	"github.com/distr-sh/distr/api"
 	"github.com/distr-sh/distr/internal/auth"
@@ -29,12 +30,13 @@ func DeploymentTargetsRouter(r chiopenapi.Router) {
 	r.Use(middleware.RequireOrgAndRole)
 	r.Get("/", respond.Handler(getDeploymentTargets)).
 		With(option.Description("List all deployment targets")).
-		With(option.Response(http.StatusOK, []types.DeploymentTargetFull{}))
+		With(option.Request(api.ListDeploymentTargetsRequest{})).
+		With(option.Response(http.StatusOK, []api.DeploymentTargetResponse{}))
 	r.With(middleware.RequireReadWriteOrAdmin, middleware.BlockSuperAdmin).
 		Post("/", respond.Handler(createDeploymentTarget)).
 		With(option.Description("Create a new deployment target")).
 		With(option.Request(api.CreateDeploymentTargetRequest{})).
-		With(option.Response(http.StatusOK, types.DeploymentTargetFull{}))
+		With(option.Response(http.StatusOK, api.DeploymentTargetResponse{}))
 	r.Route("/{deploymentTargetId}", func(r chiopenapi.Router) {
 		type DeploymentTargetIDRequest struct {
 			DeploymentTargetID uuid.UUID `path:"deploymentTargetId"`
@@ -49,7 +51,7 @@ func DeploymentTargetsRouter(r chiopenapi.Router) {
 		r.Get("/", respond.Handler(getDeploymentTarget)).
 			With(option.Description("Get a deployment target")).
 			With(option.Request(DeploymentTargetIDRequest{})).
-			With(option.Response(http.StatusOK, types.DeploymentTargetFull{}))
+			With(option.Response(http.StatusOK, api.DeploymentTargetResponse{}))
 		r.With(middleware.RequireReadWriteOrAdmin, middleware.BlockSuperAdmin).Group(func(r chiopenapi.Router) {
 			r.Put("/", respond.Handler(updateDeploymentTarget)).
 				With(option.Description("Update a deployment target")).
@@ -57,7 +59,7 @@ func DeploymentTargetsRouter(r chiopenapi.Router) {
 					DeploymentTargetIDRequest
 					api.UpdateDeploymentTargetRequest
 				}{})).
-				With(option.Response(http.StatusOK, types.DeploymentTargetFull{}))
+				With(option.Response(http.StatusOK, api.DeploymentTargetResponse{}))
 			r.Delete("/", respond.Handler(deleteDeploymentTarget)).
 				With(option.Description("Delete a deployment target")).
 				With(option.Request(DeploymentTargetIDRequest{}))
@@ -106,21 +108,45 @@ func DeploymentTargetsRouter(r chiopenapi.Router) {
 func getDeploymentTargets(r *http.Request) (respond.Responder, error) {
 	ctx := r.Context()
 	auth := auth.Authentication.Require(ctx)
-	if deploymentTargets, err := db.GetDeploymentTargets(
+	if filter, resp := deploymentTargetFilter(r); resp != nil {
+		return resp, nil
+	} else if deploymentTargets, err := db.GetDeploymentTargets(
 		ctx,
 		*auth.CurrentOrgID(),
 		auth.CurrentCustomerOrgID(),
 		auth.CurrentPartnerOrgID(),
+		filter,
 	); err != nil {
 		return nil, fmt.Errorf("failed to get DeploymentTargets: %w", err)
 	} else {
-		return respond.JSON(deploymentTargets), nil
+		return respond.JSON(mapping.List(deploymentTargets, deploymentTargetMapper(ctx))), nil
+	}
+}
+
+func deploymentTargetMapper(ctx context.Context) func(types.DeploymentTargetFull) api.DeploymentTargetResponse {
+	a := auth.Authentication.Require(ctx)
+	return mapping.DeploymentTargetToAPI(a.CurrentCustomerOrgID(), a.CurrentPartnerOrgID())
+}
+
+func deploymentTargetFilter(r *http.Request) (db.DeploymentTargetFilter, respond.Responder) {
+	internal, err := QueryParam(r, "internal", strconv.ParseBool)
+	if err != nil && !errors.Is(err, ErrParamNotDefined) {
+		return db.DeploymentTargetFilter{}, respond.BadRequest("internal must be true or false")
+	}
+	request := api.ListDeploymentTargetsRequest{
+		CustomerOrganizationID: r.URL.Query()["customerOrganizationId"],
+		Internal:               internal,
+	}
+	if customerOrgIDs, err := request.ParseCustomerOrganizationIDs(); err != nil {
+		return db.DeploymentTargetFilter{}, respond.BadRequest(err.Error())
+	} else {
+		return db.DeploymentTargetFilter{CustomerOrganizationIDs: customerOrgIDs, Internal: request.Internal}, nil
 	}
 }
 
 func getDeploymentTarget(r *http.Request) (respond.Responder, error) {
-	dt := internalctx.GetDeploymentTarget(r.Context())
-	return respond.JSON(dt), nil
+	ctx := r.Context()
+	return respond.JSON(deploymentTargetMapper(ctx)(*internalctx.GetDeploymentTarget(ctx))), nil
 }
 
 func createDeploymentTarget(r *http.Request) (respond.Responder, error) {
@@ -135,27 +161,10 @@ func createDeploymentTarget(r *http.Request) (respond.Responder, error) {
 	} else {
 		dt := mapping.CreateDeploymentTargetToInternal(request)
 		dt.ControllerVersionID = &controllerVersion.ID
-		requestedCustomerOrgID := dt.CustomerOrganizationID
-		if auth.CurrentPartnerOrgID() != nil && requestedCustomerOrgID == nil {
-			return respond.Forbidden("partner users must assign a deployment target to a customer"), nil
-		}
 
-		if resp, err := runTx(ctx, func(ctx context.Context) (respond.Responder, error) {
-			customerOrgID := auth.CurrentCustomerOrgID()
-
-			if requestedCustomerOrgID != nil {
-				if err := db.ValidateCustomerOrgBelongsToOrg(ctx, *requestedCustomerOrgID, *auth.CurrentOrgID()); err != nil {
-					return respond.Forbidden("customer organization does not belong to organization"), nil
-				}
-				if partnerOrgID := auth.CurrentPartnerOrgID(); partnerOrgID != nil {
-					co, err := db.GetCustomerOrganizationByID(ctx, *requestedCustomerOrgID)
-					if err != nil || !util.PtrEq(co.PartnerOrganizationID, partnerOrgID) {
-						return notAssignedToPartner, nil
-					}
-				}
-				customerOrgID = requestedCustomerOrgID
-			}
-
+		if customerOrgID, resp, err := customerScope(ctx, dt.CustomerOrganizationID); resp != nil || err != nil {
+			return resp, err
+		} else if resp, err := runTx(ctx, func(ctx context.Context) (respond.Responder, error) {
 			if limitReached, err := subscription.IsDeploymentTargetLimitReached(
 				ctx, *auth.CurrentOrg(), customerOrgID,
 			); err != nil {
@@ -172,7 +181,7 @@ func createDeploymentTarget(r *http.Request) (respond.Responder, error) {
 		}); resp != nil || err != nil {
 			return resp, err
 		} else {
-			return respond.JSON(dt), nil
+			return respond.JSON(deploymentTargetMapper(ctx)(dt)), nil
 		}
 	}
 }
@@ -202,7 +211,7 @@ func updateDeploymentTarget(r *http.Request) (respond.Responder, error) {
 		} else if err != nil {
 			return nil, fmt.Errorf("could not update DeploymentTarget: %w", err)
 		} else {
-			return respond.JSON(dt), nil
+			return respond.JSON(deploymentTargetMapper(ctx)(dt)), nil
 		}
 	}
 }
@@ -211,10 +220,8 @@ func deleteDeploymentTarget(r *http.Request) (respond.Responder, error) {
 	ctx := r.Context()
 	dt := internalctx.GetDeploymentTarget(ctx)
 	auth := auth.Authentication.Require(ctx)
-	if dt.OrganizationID != *auth.CurrentOrgID() {
+	if dt.OrganizationID != *auth.CurrentOrgID() || !isDeploymentTargetVisible(ctx, dt) {
 		return deploymentTargetNotFound, nil
-	} else if !isDeploymentTargetVisible(ctx, dt) {
-		return respond.Forbidden("must be vendor or creator"), nil
 	} else if err := db.DeleteDeploymentTargetWithID(ctx, dt.ID); err != nil {
 		return nil, fmt.Errorf("error deleting deployment target: %w", err)
 	} else {
