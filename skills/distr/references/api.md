@@ -33,13 +33,18 @@ List the directory to find the environments and ask the user which one to use wh
 When the file is missing, create it readable by the user alone with the hosts of the instance and an empty `DISTR_API_TOKEN=`, and ask the user to paste their token after the `=` themselves. Never ask for the token in the conversation. When the user has no token yet, point them to [Creating a Personal Access Token](https://distr.sh/docs/integrations/personal-access-token/).
 
 ```shell
-install -d -m 700 "${XDG_CONFIG_HOME:-$HOME/.config}/distr"
-install -m 600 /dev/null "${XDG_CONFIG_HOME:-$HOME/.config}/distr/cloud.env"
-printf '%s\n' \
-  'DISTR_HOST=https://app.distr.sh' \
-  'DISTR_REGISTRY_HOST=registry.distr.sh' \
-  'DISTR_API_TOKEN=' > "${XDG_CONFIG_HOME:-$HOME/.config}/distr/cloud.env"
+env_file="${XDG_CONFIG_HOME:-$HOME/.config}/distr/cloud.env"
+install -d -m 700 "$(dirname "$env_file")"
+[ -e "$env_file" ] || (
+  umask 077
+  printf '%s\n' \
+    'DISTR_HOST=https://app.distr.sh' \
+    'DISTR_REGISTRY_HOST=registry.distr.sh' \
+    'DISTR_API_TOKEN=' > "$env_file"
+)
 ```
+
+Never write to an environment file that already exists, since it holds the user's token.
 
 ## Keeping the token out of commands and output
 
