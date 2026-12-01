@@ -30,11 +30,15 @@ DISTR_API_TOKEN=distr-...
 
 List the directory to find the environments and ask the user which one to use when there is more than one.
 
-When the file is missing, create it readable by the user alone, write `DISTR_HOST`, `DISTR_REGISTRY_HOST` and an empty `DISTR_API_TOKEN=` into it and ask the user to paste their token after the `=` themselves. Never ask for the token in the conversation. When the user has no token yet, point them to [Creating a Personal Access Token](https://distr.sh/docs/integrations/personal-access-token/).
+When the file is missing, create it readable by the user alone with the hosts of the instance and an empty `DISTR_API_TOKEN=`, and ask the user to paste their token after the `=` themselves. Never ask for the token in the conversation. When the user has no token yet, point them to [Creating a Personal Access Token](https://distr.sh/docs/integrations/personal-access-token/).
 
 ```shell
 install -d -m 700 "${XDG_CONFIG_HOME:-$HOME/.config}/distr"
 install -m 600 /dev/null "${XDG_CONFIG_HOME:-$HOME/.config}/distr/cloud.env"
+printf '%s\n' \
+  'DISTR_HOST=https://app.distr.sh' \
+  'DISTR_REGISTRY_HOST=registry.distr.sh' \
+  'DISTR_API_TOKEN=' > "${XDG_CONFIG_HOME:-$HOME/.config}/distr/cloud.env"
 ```
 
 ## Keeping the token out of commands and output
@@ -71,7 +75,7 @@ Log in to the Distr registry with the same token as the password and `-` as the 
 )
 ```
 
-Log in for Helm charts the same way with `helm registry login`.
+Log in for Helm charts the same way with `helm registry login "$DISTR_REGISTRY_HOST" -u - --password-stdin`, and add `--plain-http` for a registry without TLS such as the one in `local.env`.
 
 ## Limits
 
