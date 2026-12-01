@@ -7,13 +7,20 @@ export interface Props {
   title: string;
   description: string;
   head?: StarlightPageProps['frontmatter']['head'];
+  searchable?: boolean;
 }
 
-const {title, description, head} = Astro.props;
+const {title, description, head, searchable = true} = Astro.props;
 ---
 
 <StarlightPage
-  frontmatter={{title, description, template: 'splash', head: head ?? []}}>
+  frontmatter={{
+    title,
+    description,
+    template: 'splash',
+    head: head ?? [],
+    pagefind: searchable,
+  }}>
   <div class="distr-content">
     <slot />
   </div>

@@ -40,7 +40,8 @@ const ogImageUrl = new URL(optimizedImage.src, Astro.site).href;
 <Layout
   title={post.data.title}
   description={post.data.description}
-  head={[{tag: 'meta', attrs: {property: 'og:image', content: ogImageUrl}}]}>
+  head={[{tag: 'meta', attrs: {property: 'og:image', content: ogImageUrl}}]}
+  searchable={false}>
   <div class="mx-auto max-w-7xl px-1 sm:px-8 lg:px-10">
     <SinglePost post={post} url={slug} />
   </div>
