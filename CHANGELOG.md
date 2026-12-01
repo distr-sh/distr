@@ -1,5 +1,73 @@
 # Changelog
 
+## [4.13.0](https://github.com/distr-sh/distr/compare/4.12.0...4.13.0) (2026-12-01)
+
+
+### Features
+
+* add reopening support requests ([#4085](https://github.com/distr-sh/distr/issues/4085)) ([843c1dc](https://github.com/distr-sh/distr/commit/843c1dc507b505ae89568670d570f5bf62cafa12))
+* add setting to allow controllers to pull any version of entitled artifacts ([#4091](https://github.com/distr-sh/distr/issues/4091)) ([780aede](https://github.com/distr-sh/distr/commit/780aede17f8f99a8e19ecf77ff9752da60fb9db3))
+
+
+### Bug Fixes
+
+* **backend:** do not hide "license key issued" events after update ([#4137](https://github.com/distr-sh/distr/issues/4137)) ([fb23bf9](https://github.com/distr-sh/distr/commit/fb23bf96667d4f613e06667bf249e79f00c32643))
+* **deps:** update aws-sdk-go-v2 monorepo ([#4105](https://github.com/distr-sh/distr/issues/4105)) ([a564f1f](https://github.com/distr-sh/distr/commit/a564f1f00a45660694ef04456dd8187b60049ac4))
+* **deps:** update aws-sdk-go-v2 monorepo ([#4131](https://github.com/distr-sh/distr/issues/4131)) ([c2912b3](https://github.com/distr-sh/distr/commit/c2912b36d26dbfd21fc79be79d1f1b1398433af4))
+* **deps:** update kubernetes monorepo to v0.37.3 ([#4106](https://github.com/distr-sh/distr/issues/4106)) ([7911b26](https://github.com/distr-sh/distr/commit/7911b2616718822d2d27a2cb27a8740fb3eb9e5c))
+* **deps:** update module github.com/docker/cli to v29.10.1+incompatible ([#4107](https://github.com/distr-sh/distr/issues/4107)) ([5bf9922](https://github.com/distr-sh/distr/commit/5bf99226d6cd39974205c1639ac95e8d116d2bf9))
+* **deps:** update module github.com/docker/compose/v5 to v5.8.1 ([#4132](https://github.com/distr-sh/distr/issues/4132)) ([249c8db](https://github.com/distr-sh/distr/commit/249c8db25d0cd64ec62df2cf234e69d39d5c3703))
+* **deps:** update module github.com/go-mailx/mailx-ses to v1.1.6 ([#4108](https://github.com/distr-sh/distr/issues/4108)) ([04318cf](https://github.com/distr-sh/distr/commit/04318cf09504b9c02ec220317c0ed95788f97b23))
+* **deps:** update module github.com/go-mailx/mailx-ses to v1.1.7 ([#4126](https://github.com/distr-sh/distr/issues/4126)) ([3ec5e69](https://github.com/distr-sh/distr/commit/3ec5e6971f4565f476675129667d44abbae3784f))
+* **deps:** update module github.com/lestrrat-go/jwx/v4 to v4.7.0 ([#4138](https://github.com/distr-sh/distr/issues/4138)) ([37d022c](https://github.com/distr-sh/distr/commit/37d022ce6655ffad235d07b2b92b2be2515d2f32))
+* **deps:** update module github.com/open-telemetry/opentelemetry-collector-contrib/receiver/hostmetricsreceiver to v0.166.0 ([#4109](https://github.com/distr-sh/distr/issues/4109)) ([859fb71](https://github.com/distr-sh/distr/commit/859fb7167f13885820a2e51cc8fea606a07e63cd))
+* **frontend:** fix log page not updated on deployment change ([#4110](https://github.com/distr-sh/distr/issues/4110)) ([c814df0](https://github.com/distr-sh/distr/commit/c814df0d08f6aefdcd3b1ae61eeb8bceffb49819))
+* **frontend:** fix support requests layout with long names ([#4086](https://github.com/distr-sh/distr/issues/4086)) ([a8ad005](https://github.com/distr-sh/distr/commit/a8ad005255924090a3b8fd08830fcf5f88e0738a))
+* **registry:** serve the registry via the host protocol ([#3546](https://github.com/distr-sh/distr/issues/3546)) ([360e46f](https://github.com/distr-sh/distr/commit/360e46f5b2277e9ada2a7c19c5b5e93ae6cebc0e))
+* use RustFS secret keys of at least 8 bytes ([#4135](https://github.com/distr-sh/distr/issues/4135)) ([f965ad6](https://github.com/distr-sh/distr/commit/f965ad6eefa99cf27871bc6a3e18f345f4c03e5d))
+
+
+### Other
+
+* **backend:** various tracing improvements ([#4112](https://github.com/distr-sh/distr/issues/4112)) ([4a72321](https://github.com/distr-sh/distr/commit/4a72321a2e5935ed4b1fede2fe1db476f68c28db))
+* **deps:** update codemirror ([#4098](https://github.com/distr-sh/distr/issues/4098)) ([f4d359b](https://github.com/distr-sh/distr/commit/f4d359b583b3f731f07f196a3aa745ffe6284c01))
+* **deps:** update dependency @codemirror/view to v6.44.2 ([#4118](https://github.com/distr-sh/distr/issues/4118)) ([a4bc13b](https://github.com/distr-sh/distr/commit/a4bc13bb8cb0a9fe79c7797f46d828f273fc9d5b))
+* **deps:** update dependency autoprefixer to v10.7.1 ([#4129](https://github.com/distr-sh/distr/issues/4129)) ([4999fc8](https://github.com/distr-sh/distr/commit/4999fc852dc5b2944aaad3c38212435d60683f72))
+* **deps:** update dependency marked to v18.3.0 ([#4134](https://github.com/distr-sh/distr/issues/4134)) ([a551842](https://github.com/distr-sh/distr/commit/a55184203c349c9efdcc94ce7694fbcd8a191e52))
+* **deps:** update dependency postcss to v8.5.34 ([#4130](https://github.com/distr-sh/distr/issues/4130)) ([66124f8](https://github.com/distr-sh/distr/commit/66124f8ba6df94ab462b04d9557f4a2dcaef91cc))
+* **deps:** update dependency vitest to v5.1.2 ([#4099](https://github.com/distr-sh/distr/issues/4099)) ([1d3ae34](https://github.com/distr-sh/distr/commit/1d3ae342ed868415e07d5ffc5e4fcc6859452b15))
+* **deps:** update docker docker tag to v29.10.1 ([#4101](https://github.com/distr-sh/distr/issues/4101)) ([1b2b92e](https://github.com/distr-sh/distr/commit/1b2b92e49e59bdfbc074502854a5e18c243f14bc))
+* **deps:** update grafana/loki docker tag to v3.7.11 ([#4127](https://github.com/distr-sh/distr/issues/4127)) ([f1f1f08](https://github.com/distr-sh/distr/commit/f1f1f087253c6d75bc6a4ec3d244b0211917d984))
+* **deps:** update hello-distr to v0.4.36 ([#4102](https://github.com/distr-sh/distr/issues/4102)) ([a28fe83](https://github.com/distr-sh/distr/commit/a28fe833700e62a5f5cfd6936023d3bea97bf3d5))
+* **deps:** update hello-distr to v0.4.37 ([#4119](https://github.com/distr-sh/distr/issues/4119)) ([b84314e](https://github.com/distr-sh/distr/commit/b84314e921f8fde2ccca973e084a8524e9c568a5))
+* **deps:** update hello-distr to v0.4.38 ([#4123](https://github.com/distr-sh/distr/issues/4123)) ([d8ba73c](https://github.com/distr-sh/distr/commit/d8ba73c0974844881e20ddc001b5e4073a0a20ba))
+* **deps:** update helm release rustfs to v1.0.7 ([#4120](https://github.com/distr-sh/distr/issues/4120)) ([a2fff40](https://github.com/distr-sh/distr/commit/a2fff4074e4febc08634d317043d4ad4d534051b))
+* **deps:** update loki docker tag to v21.6.3 ([#4103](https://github.com/distr-sh/distr/issues/4103)) ([709dcb0](https://github.com/distr-sh/distr/commit/709dcb0e454d0456b13ae64fc533c8301df85761))
+* **deps:** update loki docker tag to v21.6.4 ([#4121](https://github.com/distr-sh/distr/issues/4121)) ([c9ce608](https://github.com/distr-sh/distr/commit/c9ce6086d47bb0abd4368eea28cbce237a6f5fe3))
+* **deps:** update postgresql docker tag to v18.12.28 ([#4083](https://github.com/distr-sh/distr/issues/4083)) ([2b5dc2e](https://github.com/distr-sh/distr/commit/2b5dc2e998851db84f83e9784fd1f8a96ecf7b9a))
+* **deps:** update postgresql docker tag to v18.12.30 ([#4141](https://github.com/distr-sh/distr/issues/4141)) ([66d00c0](https://github.com/distr-sh/distr/commit/66d00c0bd6180369ee7f1a390f30ec0d1538ff5e))
+* **deps:** update rustfs/rustfs docker tag to v1.0.7 ([#4122](https://github.com/distr-sh/distr/issues/4122)) ([56c1f71](https://github.com/distr-sh/distr/commit/56c1f71290e7458e505724cc3d7ec14b63bb0b46))
+* don't show collect script if secret expired ([#4095](https://github.com/distr-sh/distr/issues/4095)) ([ad506c2](https://github.com/distr-sh/distr/commit/ad506c29dc8c62d451dea5420dd6ae4b107dfc3b))
+* **frontend:** change support requests and security advisories to "short" datetime ([#4087](https://github.com/distr-sh/distr/issues/4087)) ([753cce1](https://github.com/distr-sh/distr/commit/753cce14d36f12cbbc4595d894df1fbcb41696f1))
+* **frontend:** link to filtered license page from the activity feed ([#4136](https://github.com/distr-sh/distr/issues/4136)) ([6a4f836](https://github.com/distr-sh/distr/commit/6a4f836c2494722ca75db2fb61416c08b420ddb4))
+* **frontend:** show single toast for polling failure ([#4090](https://github.com/distr-sh/distr/issues/4090)) ([9d8b582](https://github.com/distr-sh/distr/commit/9d8b582b6a5e3d5efc5ceb9ab29cb9419ae16439))
+* **frontend:** Use unified search bar for customer detail license tab ([#4077](https://github.com/distr-sh/distr/issues/4077)) ([9e613a0](https://github.com/distr-sh/distr/commit/9e613a02ff1de3902a6e382b646afcd76649568c))
+* remove 90 day condition for most activity events ([#4139](https://github.com/distr-sh/distr/issues/4139)) ([aad183b](https://github.com/distr-sh/distr/commit/aad183b4c5c00cae10b58eba818cbbce47a0d9e4))
+* remove support request cancellation ([#4084](https://github.com/distr-sh/distr/issues/4084)) ([eb548c2](https://github.com/distr-sh/distr/commit/eb548c204b8b0b10a6ca159e74c89ed4712384d0))
+
+
+### Docs
+
+* **backend:** add enum options to generated OpenAPI schema ([#4096](https://github.com/distr-sh/distr/issues/4096)) ([a6e0a1f](https://github.com/distr-sh/distr/commit/a6e0a1f23fafd18ce86a64ccf99729a10dfd49df))
+* **skill:** add the Distr agent skill and publish it on distr.sh ([#4097](https://github.com/distr-sh/distr/issues/4097)) ([3ade9a0](https://github.com/distr-sh/distr/commit/3ade9a03818e474da2e0235b8145d1478aeaffaa))
+* **website:** add the compare pages to llms-full.txt ([#3564](https://github.com/distr-sh/distr/issues/3564)) ([fca1ec0](https://github.com/distr-sh/distr/commit/fca1ec0d034247dd161591c4393bb1250000918f))
+* **website:** minor corrections ([#4089](https://github.com/distr-sh/distr/issues/4089)) ([a852da8](https://github.com/distr-sh/distr/commit/a852da812e5bd7777b5805bc1ca905dbab76761f))
+
+
+### Performance
+
+* **backend:** upstream sync job loads all version names for artifact at once ([#4111](https://github.com/distr-sh/distr/issues/4111)) ([8680ceb](https://github.com/distr-sh/distr/commit/8680ceb49e5af2f888155877b2e55bbb3cb47fa9))
+
 ## [4.12.0](https://github.com/distr-sh/distr/compare/4.11.0...4.12.0) (2026-11-26)
 
 
