@@ -30,6 +30,9 @@ var modified = time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)
 
 var distrAuthor = types.Author{Name: "Distr", URL: "https://distr.sh"}
 
+const pluginDescription = "Use the Distr API and prepare and ship applications for self-hosted delivery with Distr, " +
+	"whether on-premises or BYOC."
+
 type file struct {
 	path    string
 	content []byte
@@ -110,7 +113,7 @@ func readSkill(tag string) []file {
 func pluginFiles(name string, skill []file) []file {
 	manifest := types.PluginManifest{
 		Name:        name,
-		Description: "Use the Distr API and prepare applications for self-hosted delivery with Distr, whether on-premises or BYOC.",
+		Description: pluginDescription,
 		Author:      distrAuthor,
 		Homepage:    "https://distr.sh/docs/integrations/skills/",
 		Repository:  "https://github.com/distr-sh/distr",
