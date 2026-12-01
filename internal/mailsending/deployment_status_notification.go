@@ -24,11 +24,34 @@ func DeploymentStatusNotificationError(
 			deploymentTarget,
 			deployment,
 		)),
-		mailx.HtmlBodyTemplate(mailtemplates.DeploymentStatusNotificationError(
+		mailtemplates.DeploymentStatusNotificationError(
 			deploymentTarget,
 			deployment,
 			currentStatus,
+		),
+	)
+}
+
+func DeploymentStatusNotificationUpdateFailed(
+	ctx context.Context,
+	user types.UserAccount,
+	organization types.Organization,
+	deploymentTarget types.DeploymentTargetFull,
+	deployment types.DeploymentWithLatestRevision,
+	currentStatus types.DeploymentRevisionStatus,
+) error {
+	return sendNotificationWithQuota(ctx, organization.ID, user.Email,
+		mailx.Subject(getDeploymentStatusNotificationSubject(
+			"Update failed",
+			organization,
+			deploymentTarget,
+			deployment,
 		)),
+		mailtemplates.DeploymentStatusNotificationUpdateFailed(
+			deploymentTarget,
+			deployment,
+			currentStatus,
+		),
 	)
 }
 
@@ -47,11 +70,11 @@ func DeploymentStatusNotificationStale(
 			deploymentTarget,
 			deployment,
 		)),
-		mailx.HtmlBodyTemplate(mailtemplates.DeploymentStatusNotificationStale(
+		mailtemplates.DeploymentStatusNotificationStale(
 			deploymentTarget,
 			deployment,
 			previousStatus,
-		)),
+		),
 	)
 }
 
@@ -70,11 +93,11 @@ func DeploymentStatusNotificationRecovered(
 			deploymentTarget,
 			deployment,
 		)),
-		mailx.HtmlBodyTemplate(mailtemplates.DeploymentStatusNotificationRecovered(
+		mailtemplates.DeploymentStatusNotificationRecovered(
 			deploymentTarget,
 			deployment,
 			currentStatus,
-		)),
+		),
 	)
 }
 

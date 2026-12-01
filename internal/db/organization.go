@@ -40,7 +40,9 @@ var (
 		o.kubernetes_post_connect_script,
 		` + organizationStripeSecret.Value("o") + `,
 		` + organizationStripeSecret.IsSetValue("o") + `,
-		o.controller_image_repository
+		o.controller_image_repository,
+		o.registry_redirect_enabled,
+		o.controller_artifact_entitlement_bypass_enabled
 	`
 	organizationWithUserRoleOutputExpr = organizationOutputExpr + `,
 		j.user_role,
@@ -153,6 +155,7 @@ func UpdateOrganization(ctx context.Context, org *types.Organization) error {
 			kubernetes_pre_connect_script = @kubernetes_pre_connect_script,
 			kubernetes_post_connect_script = @kubernetes_post_connect_script,
 			controller_image_repository = @controller_image_repository,
+			controller_artifact_entitlement_bypass_enabled = @controller_artifact_entitlement_bypass_enabled,
 			stripe_webhook_secret = NULL,
 			stripe_webhook_secret_enc = @stripe_webhook_secret_enc
 		WHERE id = @id
@@ -167,15 +170,16 @@ func UpdateOrganization(ctx context.Context, org *types.Organization) error {
 			"subscription_ends_at":   org.SubscriptionEndsAt.UTC(),
 			"stripe_customer_id":     org.StripeCustomerID,
 			"stripe_subscription_id": org.StripeSubscriptionID,
-			"subscription_customer_organization_quantity": org.SubscriptionCustomerOrganizationQty,
-			"subscription_user_account_quantity":          org.SubscriptionUserAccountQty,
-			"docker_pre_connect_script":                   org.DockerPreConnectScript,
-			"docker_post_connect_script":                  org.DockerPostConnectScript,
-			"docker_connect_script_is_sudo":               org.DockerConnectScriptIsSudo,
-			"kubernetes_pre_connect_script":               org.KubernetesPreConnectScript,
-			"kubernetes_post_connect_script":              org.KubernetesPostConnectScript,
-			"controller_image_repository":                 org.ControllerImageRepository,
-			"stripe_webhook_secret_enc":                   stripeWebhookSecretEnc,
+			"subscription_customer_organization_quantity":    org.SubscriptionCustomerOrganizationQty,
+			"subscription_user_account_quantity":             org.SubscriptionUserAccountQty,
+			"docker_pre_connect_script":                      org.DockerPreConnectScript,
+			"docker_post_connect_script":                     org.DockerPostConnectScript,
+			"docker_connect_script_is_sudo":                  org.DockerConnectScriptIsSudo,
+			"kubernetes_pre_connect_script":                  org.KubernetesPreConnectScript,
+			"kubernetes_post_connect_script":                 org.KubernetesPostConnectScript,
+			"controller_image_repository":                    org.ControllerImageRepository,
+			"controller_artifact_entitlement_bypass_enabled": org.ControllerArtifactEntitlementBypassEnabled,
+			"stripe_webhook_secret_enc":                      stripeWebhookSecretEnc,
 		},
 	)
 	if err != nil {
@@ -235,6 +239,22 @@ func RemoveOrganizationFeaturesWithSubscriptionType(
 		return fmt.Errorf("could not update Organization: %w", err)
 	}
 	return nil
+}
+
+func GetOrganizationIDsWithoutFeature(ctx context.Context, feature types.Feature) ([]uuid.UUID, error) {
+	db := internalctx.GetDb(ctx)
+	rows, err := db.Query(ctx,
+		`SELECT id FROM Organization WHERE deleted_at IS NULL AND NOT @feature::FEATURE = ANY(features)`,
+		pgx.NamedArgs{"feature": feature},
+	)
+	if err != nil {
+		return nil, fmt.Errorf("could not query Organization: %w", err)
+	}
+	if result, err := pgx.CollectRows(rows, pgx.RowTo[uuid.UUID]); err != nil {
+		return nil, fmt.Errorf("could not collect Organization IDs: %w", err)
+	} else {
+		return result, nil
+	}
 }
 
 // ApplyPlanToAllOrganizations is the bulk equivalent of [types.Organization.ApplyPlan]: it puts
@@ -324,24 +344,6 @@ func CountAllOrganizations(ctx context.Context) (res int64, err error) {
 	return
 }
 
-func ExistsVendorOrganizationWithUserID(ctx context.Context, userID uuid.UUID) (res bool, err error) {
-	db := internalctx.GetDb(ctx)
-	err = db.QueryRow(
-		ctx,
-		`SELECT exists(
-			SELECT 1 FROM Organization_UserAccount
-			WHERE user_account_id = @id
-				AND customer_organization_id IS NULL
-				AND partner_organization_id IS NULL
-		)`,
-		pgx.NamedArgs{"id": userID},
-	).Scan(&res)
-	if err != nil {
-		err = fmt.Errorf("failed to check exists vendor organization: %w", err)
-	}
-	return
-}
-
 func GetOrganizationByID(ctx context.Context, orgID uuid.UUID) (*types.Organization, error) {
 	db := internalctx.GetDb(ctx)
 	rows, err := db.Query(ctx,
@@ -358,6 +360,49 @@ func GetOrganizationByID(ctx context.Context, orgID uuid.UUID) (*types.Organizat
 		return nil, err
 	} else {
 		return &result, nil
+	}
+}
+
+func GetOrganizationBySlug(ctx context.Context, slug string) (*types.Organization, error) {
+	db := internalctx.GetDb(ctx)
+	rows, err := db.Query(ctx,
+		"SELECT "+organizationOutputExpr+" FROM Organization o WHERE slug = @slug AND o.deleted_at IS NULL",
+		pgx.NamedArgs{"slug": slug},
+	)
+	if err != nil {
+		return nil, err
+	}
+	result, err := pgx.CollectExactlyOneRow(rows, pgx.RowToStructByPos[types.Organization])
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, fmt.Errorf("%w: organization %v", distrerr.ErrNotFound, slug)
+	} else if err != nil {
+		return nil, err
+	} else {
+		return &result, nil
+	}
+}
+
+// GetOrganizationByIDIncludingDeleted also returns whether the organization is soft-deleted.
+func GetOrganizationByIDIncludingDeleted(ctx context.Context, orgID uuid.UUID) (*types.Organization, bool, error) {
+	type organizationWithDeleted struct {
+		types.Organization
+		Deleted bool `db:"deleted"`
+	}
+	db := internalctx.GetDb(ctx)
+	rows, err := db.Query(ctx,
+		"SELECT "+organizationOutputExpr+", o.deleted_at IS NOT NULL AS deleted FROM Organization o WHERE id = @id",
+		pgx.NamedArgs{"id": orgID},
+	)
+	if err != nil {
+		return nil, false, err
+	}
+	result, err := pgx.CollectExactlyOneRow(rows, pgx.RowToStructByPos[organizationWithDeleted])
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, false, fmt.Errorf("%w: organization %v", distrerr.ErrNotFound, orgID)
+	} else if err != nil {
+		return nil, false, err
+	} else {
+		return &result.Organization, result.Deleted, nil
 	}
 }
 
@@ -431,15 +476,20 @@ func DeleteOrganizationsOlderThan(ctx context.Context, minAge time.Duration) (in
 	return rowsAffected, err
 }
 
-func SetOrganizationDeletedAtNow(ctx context.Context, orgID uuid.UUID) error {
+// SetOrganizationDeletedAtNow returns the Stripe subscription ID of the deleted organization, which is nil if
+// it has none or was already deleted.
+func SetOrganizationDeletedAtNow(ctx context.Context, orgID uuid.UUID) (*string, error) {
 	db := internalctx.GetDb(ctx)
-	_, err := db.Exec(
+	var stripeSubscriptionID *string
+	err := db.QueryRow(
 		ctx,
-		"UPDATE Organization SET deleted_at = now() WHERE id = @id AND deleted_at IS NULL",
+		"UPDATE Organization SET deleted_at = now() WHERE id = @id AND deleted_at IS NULL RETURNING stripe_subscription_id",
 		pgx.NamedArgs{"id": orgID},
-	)
-	if err != nil {
-		return fmt.Errorf("could not update Organization: %w", err)
+	).Scan(&stripeSubscriptionID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, nil
+	} else if err != nil {
+		return nil, fmt.Errorf("could not update Organization: %w", err)
 	}
 
 	RunAfterTx(ctx, func(ctx context.Context) {
@@ -451,5 +501,5 @@ func SetOrganizationDeletedAtNow(ctx context.Context, orgID uuid.UUID) error {
 		}
 	})
 
-	return nil
+	return stripeSubscriptionID, nil
 }

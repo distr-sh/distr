@@ -40,7 +40,7 @@ import {
   switchMap,
   takeUntil,
 } from 'rxjs';
-import {isArchived} from '../../../util/dates';
+import {isArchived, isExpired} from '../../../util/dates';
 import {toBase64} from '../../../util/encoding';
 import {DURATION_REGEX, HELM_RELEASE_NAME_MAX_LENGTH, HELM_RELEASE_NAME_REGEX} from '../../../util/validation';
 import {
@@ -49,13 +49,17 @@ import {
   latestApplicationVersion,
   sortApplicationVersions,
 } from '../../../util/versions';
+import {AlertComponent} from '../../components/alert/alert.component';
 import {EditorComponent} from '../../components/editor.component';
 import {AutotrimDirective} from '../../directives/autotrim.directive';
 import {InnerMarkdownDirective} from '../../directives/inner-markdown.directive';
 import {ApplicationEntitlementsService} from '../../services/application-entitlements.service';
 import {ApplicationsService} from '../../services/applications.service';
+import {ArtifactEntitlementsService} from '../../services/artifact-entitlements.service';
+import {ArtifactsService} from '../../services/artifacts.service';
 import {AuthService} from '../../services/auth.service';
 import {FeatureFlagService} from '../../services/feature-flag.service';
+import {OrganizationService} from '../../services/organization.service';
 
 export type DeploymentFormValue = Partial<{
   deploymentId: string;
@@ -94,7 +98,15 @@ type DeploymentFormValueCallback = (v: DeploymentFormValue | undefined) => void;
 
 @Component({
   selector: 'app-deployment-form',
-  imports: [ReactiveFormsModule, AsyncPipe, EditorComponent, AutotrimDirective, RouterLink, InnerMarkdownDirective],
+  imports: [
+    ReactiveFormsModule,
+    AsyncPipe,
+    EditorComponent,
+    AutotrimDirective,
+    RouterLink,
+    InnerMarkdownDirective,
+    AlertComponent,
+  ],
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
@@ -113,17 +125,18 @@ export class DeploymentFormComponent implements OnInit, AfterViewInit, OnDestroy
 
   protected readonly secretsUrl = computed(() => {
     const customerOrgId = this.customerOrganizationId();
-    return customerOrgId ? `/customers/${customerOrgId}/secrets` : '/secrets';
+    if (customerOrgId) return `/customers/${customerOrgId}/secrets`;
+    return this.auth.isVendor() ? '/settings/organization/secrets' : '/secrets';
   });
 
   /**
-   * Links to /license-keys for customers or /licenses/$customerOrgId for vendors/partners.
+   * Links to /licenses for customers or /customers/$customerOrgId/licenses for vendors/partners.
    * For internal deployments (no customerOrgId) licenses are not available.
    */
   protected readonly licenseKeysUrl = computed(() => {
-    if (this.auth.isCustomer()) return '/license-keys';
+    if (this.auth.isCustomer()) return '/licenses';
     const customerOrgId = this.customerOrganizationId();
-    if (customerOrgId) return `/licenses/${customerOrgId}`;
+    if (customerOrgId) return `/customers/${customerOrgId}/licenses`;
     return null;
   });
 
@@ -131,6 +144,9 @@ export class DeploymentFormComponent implements OnInit, AfterViewInit, OnDestroy
   protected readonly auth = inject(AuthService);
   private readonly applications = inject(ApplicationsService);
   private readonly applicationEntitlements = inject(ApplicationEntitlementsService);
+  private readonly artifacts = inject(ArtifactsService);
+  private readonly artifactEntitlements = inject(ArtifactEntitlementsService);
+  private readonly organization = inject(OrganizationService);
   private readonly fb = inject(FormBuilder).nonNullable;
   private readonly injector = inject(Injector);
 
@@ -211,6 +227,33 @@ export class DeploymentFormComponent implements OnInit, AfterViewInit, OnDestroy
               )
             )
         : of([])
+    ),
+    distinctUntilChanged(),
+    shareReplay(1)
+  );
+
+  /**
+   * Only a vendor sees every customer's artifact entitlements, which the warning needs to tell whether the
+   * registry restricts pulls at all.
+   */
+  protected readonly artifactEntitlementsWarningVisible$ = combineLatest([
+    this.featureFlags.isLicensingEnabled$,
+    this.customerOrganizationId$,
+  ]).pipe(
+    switchMap(([isLicensingEnabled, customerOrgId]) =>
+      isLicensingEnabled && customerOrgId && this.auth.isVendor()
+        ? combineLatest([this.organization.get(), this.artifacts.list(), this.artifactEntitlements.list()]).pipe(
+            map(
+              ([organization, artifacts, entitlements]) =>
+                !organization.controllerArtifactEntitlementBypassEnabled &&
+                artifacts.length > 0 &&
+                entitlements.length > 0 &&
+                entitlements.every(
+                  (entitlement) => entitlement.customerOrganizationId !== customerOrgId || isExpired(entitlement)
+                )
+            )
+          )
+        : of(false)
     ),
     distinctUntilChanged(),
     shareReplay(1)
@@ -372,33 +415,38 @@ export class DeploymentFormComponent implements OnInit, AfterViewInit, OnDestroy
     this.deploymentType$.pipe(takeUntil(this.destroyed$)).subscribe((type) => {
       if (type) {
         if (type === 'kubernetes') {
-          this.deployForm.controls.releaseName.enable();
           this.deployForm.controls.valuesYaml.enable();
           this.deployForm.controls.helmOptionsEnabled.enable();
           this.deployForm.controls.envFileData.disable();
 
           const targetName = this.deploymentTargetName();
-          if (!this.deployForm.value.releaseName && targetName) {
+          if (!this.deployForm.getRawValue().releaseName && targetName) {
             this.deployForm.patchValue({
               releaseName: targetName.trim().toLowerCase().replaceAll(/\W+/g, '-'),
             });
           }
         } else {
           this.deployForm.controls.envFileData.enable();
-          this.deployForm.controls.releaseName.disable();
           this.deployForm.controls.valuesYaml.disable();
           this.deployForm.controls.helmOptionsEnabled.disable();
         }
       }
     });
 
-    combineLatest([this.deploymentId$, this.deploymentType$]).subscribe(([deploymentId, deploymentType]) => {
-      if (deploymentType === 'kubernetes' && deploymentId) {
-        this.deployForm.controls.ignoreRevisionSkew.enable();
-      } else {
-        this.deployForm.controls.ignoreRevisionSkew.disable();
-      }
-    });
+    combineLatest([this.deploymentId$, this.deploymentType$])
+      .pipe(takeUntil(this.destroyed$))
+      .subscribe(([deploymentId, deploymentType]) => {
+        if (deploymentType === 'kubernetes' && deploymentId) {
+          this.deployForm.controls.ignoreRevisionSkew.enable();
+        } else {
+          this.deployForm.controls.ignoreRevisionSkew.disable();
+        }
+        if (deploymentType === 'kubernetes' && !deploymentId) {
+          this.deployForm.controls.releaseName.enable();
+        } else {
+          this.deployForm.controls.releaseName.disable();
+        }
+      });
 
     this.deploymentId$.pipe(takeUntil(this.destroyed$)).subscribe((id) => {
       if (id) {

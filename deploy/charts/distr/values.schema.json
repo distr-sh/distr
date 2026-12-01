@@ -831,6 +831,20 @@
     "rustfs": {
       "type": "object",
       "properties": {
+        "config": {
+          "type": "object",
+          "properties": {
+            "rustfs": {
+              "type": "object",
+              "properties": {
+                "region": {
+                  "description": "Region of the bundled RustFS, which rejects creating a bucket in any other region. Must match `REGISTRY_S3_REGION` and `loki.loki.storage.s3.region` while `rustfs.enabled` is true.",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
         "enabled": {
           "description": "Deploy the bundled RustFS object storage, used by the OCI registry and by Loki. When disabled, provide external object storage for both (see `loki.loki.storage.s3`), otherwise they cannot persist data.",
           "type": "boolean"
@@ -959,6 +973,31 @@
         },
         "name": {
           "description": "Name of the service account to use. Generated from the fullname template when empty and `serviceAccount.create` is true.",
+          "type": "string"
+        }
+      }
+    },
+    "serviceMonitor": {
+      "type": "object",
+      "properties": {
+        "bearerTokenSecret": {
+          "description": "Key of a Secret in the release namespace holding `METRICS_BEARER_TOKEN`, required when it is set, e.g. `{name: distr-metrics, key: token}`.",
+          "type": "object"
+        },
+        "enabled": {
+          "description": "Create a Prometheus Operator [ServiceMonitor](https://prometheus-operator.dev/docs/api-reference/api/#monitoring.coreos.com/v1.ServiceMonitor) that scrapes the metrics port of the Distr Service. Requires the ServiceMonitor CRD and `METRICS_ENABLED` in `distr.env`, which the chart sets by default.",
+          "type": "boolean"
+        },
+        "interval": {
+          "description": "Scrape interval. Empty means the interval configured in Prometheus.",
+          "type": "string"
+        },
+        "labels": {
+          "description": "Additional labels of the ServiceMonitor, e.g. the label your Prometheus selects ServiceMonitors by.",
+          "type": "object"
+        },
+        "scrapeTimeout": {
+          "description": "Scrape timeout. Empty means the timeout configured in Prometheus.",
           "type": "string"
         }
       }

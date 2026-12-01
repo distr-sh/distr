@@ -4,6 +4,7 @@ import (
 	"context"
 	"io/fs"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/distr-sh/distr/internal/auth"
@@ -43,7 +44,7 @@ Distr enables software and AI companies to distribute applications to self-manag
 - **Container registry:** Distribute OCI-compatible artifacts (Docker images, Helm charts, Terraform modules)
   with built-in granular access control and analytics.
 - Access the API using our [**rich SDK**](https://distr.sh/docs/integrations/sdk/)
-- Fully Open Source and [self-hostable](https://distr.sh/docs/self-hosting/getting-started/)
+- Fully Open Source and [self-hostable](https://distr.sh/docs/self-hosting/)
 
 Check out the hosted version at https://distr.sh/get-started/.
 
@@ -121,16 +122,17 @@ func ApiRouter(
 	prometheusCollector *prometheus.DistrCollector,
 	logStore logstore.LogStore,
 ) func(r chiopenapi.Router) {
-	requestSize1MiB := chimiddleware.RequestSize(1024 * 1024)
-	requestSize10MiB := chimiddleware.RequestSize(10 * 1024 * 1024)
-	requestSize50MiB := chimiddleware.RequestSize(50 * 1024 * 1024)
+	// Uploads are limited per file by maxFileSize in internal/handlers/file.go and maxMultipartFileSize in
+	// internal/handlers/util.go, which have to leave room for the multipart encoding within this limit.
+	requestSize1MiB := middleware.RequestSize(1024 * 1024)
+	requestSize10MiB := middleware.RequestSize(10 * 1024 * 1024)
+	requestSize50MiB := middleware.RequestSize(50 * 1024 * 1024)
 
 	return func(r chiopenapi.Router) {
 		r.Use(
 			chimiddleware.RequestID,
 			chimiddleware.ClientIPFromRemoteAddr,
 			chimiddleware.ClientIPFromXFFTrustedProxies(1),
-			middleware.Sentry,
 			middleware.LoggerCtxMiddleware(logger),
 			middleware.LoggingMiddleware,
 			middleware.MaintenanceMode,
@@ -143,6 +145,7 @@ func ApiRouter(
 			r.Group(func(r chiopenapi.Router) {
 				r.Use(
 					middleware.OTEL(tracers.Default()),
+					middleware.Sentry,
 					requestSize1MiB,
 				)
 
@@ -171,45 +174,57 @@ func ApiRouter(
 						// such that controllers cant access anything here (they also can't now, because their tokens will not
 						// pass the Authentication chain (DbAuthenticator can't find the user -> 401)
 					)
-					r.Route("/controller-versions", handlers.ControllerVersionsRouter)
-					r.Route("/application-entitlements", handlers.ApplicationEntitlementsRouter)
-					r.Route("/applications", handlers.ApplicationsRouter)
-					r.Route("/artifact-entitlements", handlers.ArtifactEntitlementsRouter)
-					r.With(middleware.UseReadonlyDB).Route("/artifact-pulls", handlers.ArtifactPullsRouter)
-					r.Route("/artifacts", handlers.ArtifactsRouter)
+					// What an organization whose subscription has expired needs to renew it or to leave it. The
+					// routers guard what they hold beyond that with middleware.RequireActiveSubscription themselves.
 					r.Route("/billing", handlers.BillingRouter)
 					r.Route("/context", handlers.ContextRouter)
-					r.Route("/customer-organizations", handlers.CustomerOrganizationsRouter)
-					r.With(middleware.CustomDomainsFeatureMiddleware).
-						Route("/custom-domains", handlers.CustomDomainsRouter)
-					r.With(middleware.CustomEmailsFeatureMiddleware).
-						Route("/custom-email", handlers.CustomEmailsRouter)
-					r.With(middleware.CustomOidcProvidersFeatureMiddleware).
-						Route("/custom-oidc", handlers.CustomOIDCConfigurationsRouter)
-					r.With(middleware.PartnerManagementFeatureMiddleware).
-						Route("/partner-organizations", handlers.PartnerOrganizationsRouter)
-					r.With(middleware.UseReadonlyDB).Route("/dashboard", handlers.DashboardRouter)
-					r.Route("/alert-configurations", handlers.AlertConfigurationsRouter)
-					r.Route("/update-notification-configurations",
-						handlers.UpdateNotificationConfigurationsRouter)
-					r.With(middleware.UseReadonlyDB).
-						Route("/deployment-target-metrics", handlers.DeploymentTargetMetricsRouter)
-					r.Route("/deployment-targets", handlers.DeploymentTargetsRouter)
-					r.Route("/deployments", handlers.DeploymentsRouter)
 					r.Route("/files", handlers.FileRouter)
-					r.With(middleware.UseReadonlyDB).Route("/notification-records", handlers.NotificationRecordsRouter)
+					r.Route("/lenses", handlers.LensesRouter)
 					r.Route("/organization", handlers.OrganizationRouter)
 					r.Route("/organizations", handlers.OrganizationsRouter)
-					r.Route("/secrets", handlers.SecretsRouter)
 					r.Route("/settings", handlers.SettingsRouter)
-					r.With(middleware.ProFeature).Route("/support-bundles", handlers.SupportBundlesRouter)
-					r.Route("/tutorial-progress", handlers.TutorialsRouter)
-					r.Route("/license-keys", handlers.LicenseKeysRouter)
-					r.Route("/license-templates", handlers.LicenseTemplatesRouter)
-					r.Route("/licenses", handlers.LicensesRouter)
-					r.Route("/user-accounts", handlers.UserAccountsRouter)
-					r.With(middleware.VulnerabilitiesFeatureMiddleware).
-						Route("/advisories", handlers.AdvisoriesRouter)
+
+					r.Group(func(r chiopenapi.Router) {
+						r.Use(middleware.RequireActiveSubscription)
+
+						r.Route("/controller-versions", handlers.ControllerVersionsRouter)
+						r.Route("/application-entitlements", handlers.ApplicationEntitlementsRouter)
+						r.Route("/activity-feed", handlers.ActivityFeedRouter)
+						r.Route("/applications", handlers.ApplicationsRouter)
+						r.Route("/artifact-entitlements", handlers.ArtifactEntitlementsRouter)
+						r.With(middleware.UseReadonlyDB).Route("/artifact-pulls", handlers.ArtifactPullsRouter)
+						r.Route("/artifacts", handlers.ArtifactsRouter)
+						r.Route("/customer-organizations", handlers.CustomerOrganizationsRouter)
+						r.Route("/customer-settings", handlers.CustomerSettingsRouter)
+						r.With(middleware.CustomDomainsFeatureMiddleware).
+							Route("/custom-domains", handlers.CustomDomainsRouter)
+						r.With(middleware.CustomEmailsFeatureMiddleware).
+							Route("/custom-email", handlers.CustomEmailsRouter)
+						r.With(middleware.CustomOidcProvidersFeatureMiddleware).
+							Route("/custom-oidc", handlers.CustomOIDCConfigurationsRouter)
+						r.With(middleware.PartnerManagementFeatureMiddleware).
+							Route("/partner-organizations", handlers.PartnerOrganizationsRouter)
+						r.Route("/alert-configurations", handlers.AlertConfigurationsRouter)
+						r.Route("/update-notification-configurations",
+							handlers.UpdateNotificationConfigurationsRouter)
+						r.With(middleware.UseReadonlyDB).
+							Route("/deployment-target-metrics", handlers.DeploymentTargetMetricsRouter)
+						r.Route("/deployment-targets", handlers.DeploymentTargetsRouter)
+						r.Route("/deployments", handlers.DeploymentsRouter)
+						r.With(middleware.UseReadonlyDB).
+							Route("/notification-records", handlers.NotificationRecordsRouter)
+						r.Route("/secrets", handlers.SecretsRouter)
+						r.With(middleware.SupportFeatureMiddleware).Route("/support-bundles", handlers.SupportBundlesRouter)
+						r.Route("/tutorial-progress", handlers.TutorialsRouter)
+						r.Route("/license-keys", handlers.LicenseKeysRouter)
+						r.Route("/license-templates", handlers.LicenseTemplatesRouter)
+						r.Route("/licenses", handlers.LicensesRouter)
+						r.Route("/user-accounts", handlers.UserAccountsRouter)
+						r.With(
+							middleware.VulnerabilitiesFeatureMiddleware,
+							middleware.VulnerabilitiesCustomerFeatureMiddleware,
+						).Route("/advisories", handlers.AdvisoriesRouter)
+					})
 				})
 			})
 
@@ -218,6 +233,7 @@ func ApiRouter(
 				r.Group(func(r chiopenapi.Router) {
 					r.Use(
 						middleware.OTEL(tracers.Controller()),
+						middleware.Sentry,
 						requestSize50MiB,
 					)
 					r.Route("/", handlers.ControllerRouter)
@@ -226,6 +242,7 @@ func ApiRouter(
 				r.Group(func(r chiopenapi.Router) {
 					r.Use(
 						middleware.OTEL(tracers.Default()),
+						middleware.Sentry,
 						// Collected resources (up to SUPPORT_BUNDLE_RESOURCE_MAX_BYTES each) can be
 						// sizeable, so allow a larger request body than the default.
 						requestSize10MiB,
@@ -295,7 +312,7 @@ func isReady(ctx context.Context, db *pgxpool.Pool) bool {
 
 func PublicRouter(tracers *tracers.Tracers) func(r chiopenapi.Router) {
 	return func(r chiopenapi.Router) {
-		r.Use(middleware.OTEL(tracers.Default()))
+		r.Use(middleware.OTEL(tracers.Default()), middleware.Sentry)
 
 		r.Route("/license-keys", handlers.PublicLicenseKeysRouter)
 		r.Route("/files", handlers.PublicFileRouter)
@@ -319,11 +336,15 @@ func FrontendRouter() http.Handler {
 func staticFileHandler(fsys fs.FS) http.HandlerFunc {
 	server := http.FileServer(http.FS(fsys))
 	return func(w http.ResponseWriter, r *http.Request) {
-		// check if the requested file exists and use index.html if it does not.
-		if _, err := fs.Stat(fsys, r.URL.Path[1:]); err != nil {
-			http.StripPrefix(r.URL.Path, server).ServeHTTP(w, r)
-		} else {
+		if info, err := fs.Stat(fsys, strings.TrimPrefix(r.URL.Path, "/")); err == nil && !info.IsDir() {
 			server.ServeHTTP(w, r)
+		} else if middleware.IsAssetPath(r.URL.Path) {
+			// Overrides the max-age of the cache middleware, since another replica may have the asset.
+			w.Header().Set("Cache-Control", "no-store")
+			http.NotFound(w, r)
+		} else {
+			w.Header().Set("Cache-Control", "no-cache")
+			http.ServeFileFS(w, r, fsys, "index.html")
 		}
 	}
 }

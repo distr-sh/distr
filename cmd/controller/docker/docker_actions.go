@@ -96,7 +96,6 @@ func ApplyComposeFile(ctx context.Context, deployment api.ControllerDeployment, 
 
 	err = composeService.Up(ctx, project, composeapi.UpOptions{
 		Create: composeapi.CreateOptions{RemoveOrphans: true},
-		Start:  composeapi.StartOptions{Project: project},
 	})
 	if err != nil {
 		return fmt.Errorf("compose up failed: %w", err)
@@ -253,6 +252,9 @@ func DockerConfigEnv(deployment api.ControllerDeployment) []string {
 // hasRegistryImages parses the compose file in order to check whether one of the services uses an image hosted on
 // [controllerenv.DistrRegistryHost].
 func hasRegistryImages(deployment api.ControllerDeployment) bool {
+	if !controllerenv.DistrRegistryEnabled() {
+		return false
+	}
 	var compose struct {
 		Services map[string]struct {
 			Image string

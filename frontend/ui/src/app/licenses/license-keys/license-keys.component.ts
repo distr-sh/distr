@@ -1,23 +1,48 @@
-import {GlobalPositionStrategy} from '@angular/cdk/overlay';
+import {GlobalPositionStrategy, OverlayModule} from '@angular/cdk/overlay';
 import {AsyncPipe, DatePipe} from '@angular/common';
 import {HttpErrorResponse} from '@angular/common/http';
-import {ChangeDetectionStrategy, Component, inject, input, signal, TemplateRef, viewChild} from '@angular/core';
-import {takeUntilDestroyed, toObservable, toSignal} from '@angular/core/rxjs-interop';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  Injector,
+  input,
+  OnInit,
+  runInInjectionContext,
+  signal,
+  TemplateRef,
+  viewChild,
+} from '@angular/core';
+import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
-import {faCircleExclamation, faCopy, faEye, faPen, faPlus, faTrash, faXmark} from '@fortawesome/free-solid-svg-icons';
-import {catchError, combineLatest, EMPTY, filter, firstValueFrom, map, Observable, shareReplay, switchMap} from 'rxjs';
+import {
+  faCircleExclamation,
+  faClipboard,
+  faCopy,
+  faEllipsisVertical,
+  faEye,
+  faPen,
+  faPlus,
+  faTrash,
+  faXmark,
+} from '@fortawesome/free-solid-svg-icons';
+import {catchError, EMPTY, filter, firstValueFrom, map, Observable, switchMap} from 'rxjs';
 import {isExpired} from '../../../util/dates';
 import {getFormDisplayedError} from '../../../util/errors';
-import {filteredByFormControl} from '../../../util/filter';
+import {syncSearchWithQueryParam} from '../../../util/filter';
+import {loadWhileOpen, refreshInBackground} from '../../../util/refresh';
 import {AlertComponent} from '../../components/alert/alert.component';
-import {ClipComponent} from '../../components/clip.component';
+import {ClipComponent, ClipDirective} from '../../components/clip.component';
 import {SearchBarComponent} from '../../components/search-bar.component';
-import {UuidComponent} from '../../components/uuid';
+import {SpinnerComponent} from '../../components/spinner/spinner.component';
+import {ClickableRowDirective} from '../../directives/clickable-row.directive';
 import {AuthService} from '../../services/auth.service';
 import {CustomerOrganizationsService} from '../../services/customer-organizations.service';
 import {FeatureFlagService} from '../../services/feature-flag.service';
 import {LicenseKeysService} from '../../services/license-keys.service';
+import {LicenseTemplatesService} from '../../services/license-templates.service';
 import {DialogRef, OverlayService} from '../../services/overlay.service';
 import {ToastService} from '../../services/toast.service';
 import {AffectedDeployment} from '../../types/affected-deployment';
@@ -34,22 +59,29 @@ import {ViewLicenseKeyModalComponent} from './view-license-key-modal.component';
     FaIconComponent,
     EditLicenseKeyComponent,
     ViewLicenseKeyModalComponent,
-    UuidComponent,
     ClipComponent,
+    ClipDirective,
+    ClickableRowDirective,
+    OverlayModule,
     SearchBarComponent,
     AlertComponent,
+    SpinnerComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './license-keys.component.html',
 })
-export class LicenseKeysComponent {
+export class LicenseKeysComponent implements OnInit {
   readonly customerOrganizationId = input<string>();
+  /** Replaces the component's own search bar when the page filters several tables at once. */
+  readonly search = input<string>();
 
   protected readonly auth = inject(AuthService);
   protected readonly features = inject(FeatureFlagService);
   private readonly licenseKeysService = inject(LicenseKeysService);
+  private readonly licenseTemplatesService = inject(LicenseTemplatesService);
   private readonly overlay = inject(OverlayService);
   private readonly toast = inject(ToastService);
+  private readonly injector = inject(Injector);
   private readonly customerOrganizationService = inject(CustomerOrganizationsService);
 
   protected readonly faPen = faPen;
@@ -58,8 +90,16 @@ export class LicenseKeysComponent {
   protected readonly faXmark = faXmark;
   protected readonly faCopy = faCopy;
   protected readonly faEye = faEye;
+  protected readonly faEllipsisVertical = faEllipsisVertical;
+  protected readonly faClipboard = faClipboard;
   protected readonly faCircleExclamation = faCircleExclamation;
   protected readonly isExpired = isExpired;
+
+  private readonly isVendorOrPartner = this.auth.isVendor() || this.auth.isPartner();
+  protected readonly canManage = this.isVendorOrPartner && this.auth.hasAnyRole('read_write', 'admin');
+  protected readonly canCopyId = computed(() => this.isVendorOrPartner && this.features.isVendorBillingEnabled());
+  protected readonly showCustomerColumn = computed(() => this.isVendorOrPartner && !this.customerOrganizationId());
+  protected readonly showDropdownForId = signal<string | undefined>(undefined);
 
   protected readonly selectedLicense = signal<LicenseKey | undefined>(undefined);
   protected readonly selectedToken = signal<string | undefined>(undefined);
@@ -72,20 +112,19 @@ export class LicenseKeysComponent {
     search: new FormControl(''),
   });
 
-  protected readonly filteredLicenses = toSignal(
-    combineLatest([
-      filteredByFormControl(
-        this.licenseKeysService.list(),
-        this.filterForm.controls.search,
-        (it: LicenseKey, search: string) => !search || (it.name || '').toLowerCase().includes(search.toLowerCase())
-      ),
-      toObservable(this.customerOrganizationId),
-    ]).pipe(
-      map(([keys, id]) => (id ? keys.filter((k) => k.customerOrganizationId === id) : keys)),
-      takeUntilDestroyed()
-    ),
-    {initialValue: [] as LicenseKey[]}
-  );
+  private readonly filterValue = toSignal(this.filterForm.controls.search.valueChanges);
+  private readonly licenses = toSignal(this.licenseKeysService.list());
+  protected readonly loaded = computed(() => this.licenses() !== undefined);
+
+  protected readonly filteredLicenses = computed(() => {
+    const search = (this.search() ?? this.filterValue())?.toLowerCase();
+    const customerOrganizationId = this.customerOrganizationId();
+    return this.licenses()?.filter(
+      (it) =>
+        (!customerOrganizationId || it.customerOrganizationId === customerOrganizationId) &&
+        (!search || (it.name || '').toLowerCase().includes(search))
+    );
+  });
 
   editForm = new FormGroup({
     license: new FormControl<LicenseKey | undefined>(undefined, {
@@ -94,28 +133,69 @@ export class LicenseKeysComponent {
   });
   editFormLoading = false;
 
+  protected readonly drawerLoading = signal(false);
+
   constructor() {
+    refreshInBackground(this.licenseKeysService.refresh());
     this.editForm.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.affectedDeployments.set([]));
+  }
+
+  ngOnInit() {
+    // A page that passes in the search syncs it with the query parameter itself, and two debounced syncs of the
+    // same parameter would overwrite each other's newer value.
+    if (this.search() === undefined) {
+      runInInjectionContext(this.injector, () => syncSearchWithQueryParam(this.filterForm.controls.search));
+    }
   }
 
   private manageLicenseDrawerRef?: DialogRef;
 
-  private readonly customerOrganizations$ = this.customerOrganizationService
-    .getCustomerOrganizations()
-    .pipe(shareReplay(1));
+  private readonly customerOrganizations$ = this.customerOrganizationService.getCustomerOrganizations();
 
   openDrawer(templateRef: TemplateRef<unknown>, license?: LicenseKey) {
-    this.hideDrawer();
-    if (license) {
-      this.loadLicense(license);
-    } else if (this.customerOrganizationId()) {
-      this.editForm.patchValue({license: {customerOrganizationId: this.customerOrganizationId()} as LicenseKey});
-    }
-    this.manageLicenseDrawerRef = this.overlay.showDrawer(templateRef);
+    return this.showDrawer(templateRef, license?.id, (fresh) => fresh);
   }
 
-  loadLicense(license: LicenseKey) {
-    this.editForm.patchValue({license});
+  duplicateLicense(templateRef: TemplateRef<unknown>, license: LicenseKey) {
+    return this.showDrawer(templateRef, license.id, (fresh) => ({...fresh, id: undefined, name: ''}));
+  }
+
+  private async showDrawer(
+    templateRef: TemplateRef<unknown>,
+    licenseId: string | undefined,
+    prepare: (license: LicenseKey) => LicenseKey
+  ) {
+    this.hideDrawer();
+    try {
+      const loaded = await loadWhileOpen(
+        this.drawerLoading,
+        () => (this.manageLicenseDrawerRef = this.overlay.showDrawer(templateRef)),
+        Promise.all([
+          this.licenseKeysService.refresh(),
+          this.features.isVendorBillingEnabled() ? this.licenseTemplatesService.refresh() : [],
+        ])
+      );
+      if (loaded === undefined) {
+        return;
+      }
+      if (licenseId) {
+        const license = loaded[0].find((it) => it.id === licenseId);
+        if (!license) {
+          this.toast.error('This license key no longer exists');
+          this.hideDrawer();
+          return;
+        }
+        this.editForm.patchValue({license: prepare(license)});
+      } else if (this.customerOrganizationId()) {
+        this.editForm.patchValue({license: {customerOrganizationId: this.customerOrganizationId()} as LicenseKey});
+      }
+    } catch (e) {
+      const msg = getFormDisplayedError(e);
+      if (msg) {
+        this.toast.error(msg);
+      }
+      this.hideDrawer();
+    }
   }
 
   hideDrawer() {
@@ -173,14 +253,6 @@ export class LicenseKeysComponent {
     return firstValueFrom(this.licenseKeysService.update(id, request, confirm));
   }
 
-  duplicateLicense(templateRef: TemplateRef<unknown>, license: LicenseKey) {
-    this.openDrawer(templateRef, {
-      ...license,
-      id: undefined,
-      name: '',
-    });
-  }
-
   deleteLicense(license: LicenseKey) {
     this.overlay
       .confirm(`Really delete ${license.name}? Note: deleting a license key does not revoke it.`)
@@ -219,26 +291,35 @@ export class LicenseKeysComponent {
       : EMPTY;
   }
 
-  viewLicense(license: LicenseKey) {
+  async viewLicense(license: LicenseKey) {
+    if (this.viewLicenseLoading()) {
+      return;
+    }
     this.viewLicenseLoading.set(true);
-    this.licenseKeysService.getToken(license.id!).subscribe({
-      next: ({token}) => {
-        this.viewLicenseLoading.set(false);
-        this.hideViewLicenseModal();
-        this.selectedLicense.set(license);
-        this.selectedToken.set(token);
-        this.viewLicenseModalRef = this.overlay.showModal(this.viewLicenseModalTemplate(), {
-          positionStrategy: new GlobalPositionStrategy().centerHorizontally().centerVertically(),
-        });
-      },
-      error: (e) => {
-        this.viewLicenseLoading.set(false);
-        const msg = getFormDisplayedError(e);
-        if (msg) {
-          this.toast.error(msg);
-        }
-      },
-    });
+    try {
+      const [{token}, licenses] = await Promise.all([
+        firstValueFrom(this.licenseKeysService.getToken(license.id!)),
+        this.licenseKeysService.refresh(),
+      ]);
+      const fresh = licenses.find((it) => it.id === license.id);
+      if (!fresh) {
+        this.toast.error('This license key no longer exists');
+        return;
+      }
+      this.hideViewLicenseModal();
+      this.selectedLicense.set(fresh);
+      this.selectedToken.set(token);
+      this.viewLicenseModalRef = this.overlay.showModal(this.viewLicenseModalTemplate(), {
+        positionStrategy: new GlobalPositionStrategy().centerHorizontally().centerVertically(),
+      });
+    } catch (e) {
+      const msg = getFormDisplayedError(e);
+      if (msg) {
+        this.toast.error(msg);
+      }
+    } finally {
+      this.viewLicenseLoading.set(false);
+    }
   }
 
   hideViewLicenseModal() {

@@ -11,20 +11,21 @@
         {{ template "fragments/greeting.html" . }}
 
 
-        <p>We received a request to update your email address from {{ .UserAccount.Email }} to this one.</p>
-
         <p>
-          Please verify that this is your email address at
-          <a href="{{ .Host }}/verify?jwt={{ .Token | QueryEscape }}">{{ .Host }}</a>.
+          We received a request to update the email address of your
+          {{ with .Organization.Name }}<strong>{{ . }}</strong>{{ end }}
+          account from {{ .UserAccount.Email }} to this one.
         </p>
 
-        <p>Alternatively, you can copy and paste the following URL into your browser:</p>
+        {{ $verifyURL := printf "%s/verify?jwt=%s" .Host (.Token | QueryEscape) }}
+        <p>Please verify that this is your email address by clicking the button below.</p>
 
-        <div style="overflow-wrap: break-word; word-break: break-all">
-          <code>{{ .Host }}/verify?jwt={{ .Token | QueryEscape }}</code>
-        </div>
+        <p class="my-3">
+          <a class="cta" href="{{ $verifyURL }}">Verify email address</a>
+        </p>
 
-        <p>{{ template "fragments/signature.html" . }}</p>
+        {{ template "fragments/link-fallback.html" $verifyURL }}
+
       </main>
       {{ template "fragments/footer.html" . }}
     </div>

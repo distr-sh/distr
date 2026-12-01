@@ -6,8 +6,6 @@ on:
   push:
     branches:
       - 'main'
-    tags:
-      - '*'
     paths:
       - 'docker-autoheal/**'
       - '.github/workflows/build-docker-autoheal.yaml'
@@ -15,6 +13,13 @@ on:
     paths:
       - 'docker-autoheal/**'
       - '.github/workflows/build-docker-autoheal.yaml'
+  workflow_call:
+
+# github.workflow is the caller's name in a called workflow, so it cannot tell the builds of a release apart.
+concurrency:
+  group: build-docker-autoheal-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: Build
@@ -26,15 +31,15 @@ jobs:
     steps:
       - name: Login to GitHub Container Registry (tag only)
         if: ${{ startsWith(github.ref, 'refs/tags/') }}
-        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Login to Distr Registry (tag only)
-        if: ${{ startsWith(github.ref, 'refs/tags/') }}
-        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        if: ${{ startsWith(github.ref, 'refs/tags/') && !contains(github.ref_name, '-rc.') }}
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: registry.distr.sh
           username: ${{ github.actor }}
@@ -43,13 +48,19 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
+      - name: Get current date
+        id: date
+        run: echo "date=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+
       - name: Generate Docker Metadata
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        env:
+          DOCKER_METADATA_ANNOTATIONS_LEVELS: manifest,index
         with:
           images: |
             ghcr.io/distr-sh/distr/docker-autoheal
-            registry.distr.sh/distr/docker-autoheal
+            ${{ !contains(github.ref_name, '-rc.') && 'registry.distr.sh/distr/docker-autoheal' || '' }}
           tags: |
             type=ref,event=branch
             type=semver,pattern={{version}}
@@ -58,6 +69,9 @@ jobs:
           labels: |
             org.opencontainers.image.description=Docker Autoheal
             org.opencontainers.image.vendor=Glasskube
+            org.opencontainers.image.licenses=MIT
+          annotations: |
+            org.opencontainers.image.licenses=MIT
 
       - name: Docker build (push on tag only)
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
@@ -70,10 +84,13 @@ jobs:
           provenance: mode=max
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          annotations: ${{ steps.meta.outputs.annotations }}
+          build-args: |
+            APK_UPGRADE_DATE=${{ steps.date.outputs.date }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         if: ${{ startsWith(github.ref, 'refs/tags/') }}
 
       - name: Sign the images with GitHub OIDC Token

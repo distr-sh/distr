@@ -303,6 +303,23 @@ service:
   # -- Port of the Prometheus metrics server.
   metricsPort: 3000
 
+serviceMonitor:
+  # -- Create a Prometheus Operator
+  # [ServiceMonitor](https://prometheus-operator.dev/docs/api-reference/api/#monitoring.coreos.com/v1.ServiceMonitor)
+  # that scrapes the metrics port of the Distr Service. Requires the ServiceMonitor CRD and
+  # `METRICS_ENABLED` in `distr.env`, which the chart sets by default.
+  enabled: false
+  # -- Additional labels of the ServiceMonitor, e.g. the label your Prometheus selects
+  # ServiceMonitors by.
+  labels: {}
+  # -- Scrape interval. Empty means the interval configured in Prometheus.
+  interval: ''
+  # -- Scrape timeout. Empty means the timeout configured in Prometheus.
+  scrapeTimeout: ''
+  # -- Key of a Secret in the release namespace holding `METRICS_BEARER_TOKEN`, required when it is
+  # set, e.g. `{name: distr-metrics, key: token}`.
+  bearerTokenSecret: {}
+
 ingress:
   # -- Create an [Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/) for the
   # Distr Service.
@@ -492,7 +509,7 @@ caddy:
     # storage module for `caddy.storage`.
     repository: caddy
     # -- Caddy image tag.
-    tag: 2.11.7-alpine # @schema type: [string, number]
+    tag: 2.11.9-alpine # @schema type: [string, number]
     # -- Caddy image pull policy.
     pullPolicy: IfNotPresent
   # -- E-mail address used for the ACME account.
@@ -609,6 +626,11 @@ rustfs:
       # -- Object storage secret key. Change this for any real deployment, and keep it in sync as
       # described above.
       secret_key: 'distr123'
+  config:
+    rustfs:
+      # -- Region of the bundled RustFS, which rejects creating a bucket in any other region. Must
+      # match `REGISTRY_S3_REGION` and `loki.loki.storage.s3.region` while `rustfs.enabled` is true.
+      region: local
   mode:
     standalone:
       # -- Run RustFS as a single instance.
@@ -715,7 +737,7 @@ loki:
       size: 5Gi
     initContainers:
       - name: create-loki-bucket
-        image: rclone/rclone:1.75.2
+        image: rclone/rclone:1.76.0
         command: [rclone, mkdir, 'storage:loki']
         env:
           - name: RCLONE_CONFIG_STORAGE_TYPE

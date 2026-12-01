@@ -15,6 +15,7 @@ type ApplicationResponse struct {
 	Type                  types.DeploymentType         `json:"type"`
 	ImageID               *uuid.UUID                   `json:"imageId,omitempty"`
 	ImageUrl              *string                      `json:"imageUrl,omitempty"`
+	TitleImageUrl         *string                      `json:"titleImageUrl,omitempty"`
 	VersioningStrategy    types.VersioningStrategy     `json:"versioningStrategy"`
 	AllowAutomaticUpdates bool                         `json:"allowAutomaticUpdates"`
 	Versions              []ApplicationVersionResponse `json:"versions"`
@@ -46,7 +47,7 @@ type CreateApplicationRequest struct {
 	Type types.DeploymentType `json:"type"`
 	// VersioningStrategy defaults to chronological when absent, which imposes no requirement on
 	// version names and so cannot break a client written before the field existed.
-	VersioningStrategy    types.VersioningStrategy `json:"versioningStrategy,omitempty"`
+	VersioningStrategy    types.VersioningStrategy `json:"versioningStrategy,omitempty" enum:"semver,chronological"`
 	AllowAutomaticUpdates bool                     `json:"allowAutomaticUpdates,omitempty"`
 }
 
@@ -92,6 +93,15 @@ func (r CreateApplicationVersionRequest) Validate() error {
 		return validation.NewValidationFailedError("name is required")
 	}
 	return nil
+}
+
+// CreateApplicationVersionFormRequest describes the multipart form the create application version endpoint accepts.
+// The handler reads the parts itself, so this type only feeds the OpenAPI specification.
+type CreateApplicationVersionFormRequest struct {
+	ApplicationVersion string `form:"applicationversion" required:"true" description:"The version metadata as JSON"`
+	ComposeFile        string `form:"composefile" format:"binary" description:"Docker Compose file (docker only)"`
+	ValuesFile         string `form:"valuesfile" format:"binary" description:"Helm values file (kubernetes only)"`
+	TemplateFile       string `form:"templatefile" format:"binary" description:"Template customers start from"`
 }
 
 type ApplicationVersionResourceRequest struct {

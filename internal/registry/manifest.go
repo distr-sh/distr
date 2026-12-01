@@ -27,7 +27,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/containers/image/v5/manifest"
 	internalctx "github.com/distr-sh/distr/internal/context"
 	"github.com/distr-sh/distr/internal/db"
 	"github.com/distr-sh/distr/internal/distrerr"
@@ -39,6 +38,7 @@ import (
 	"github.com/opencontainers/go-digest"
 	"github.com/opencontainers/image-spec/specs-go"
 	imgspecv1 "github.com/opencontainers/image-spec/specs-go/v1"
+	"go.podman.io/image/v5/manifest"
 	"go.uber.org/multierr"
 	"go.uber.org/zap"
 )
@@ -123,7 +123,7 @@ func (handler *manifests) handle(resp http.ResponseWriter, req *http.Request) *r
 		}
 		return handler.handlePut(resp, req, repo, target)
 	case http.MethodDelete:
-		if err := handler.authz.AuthorizeReference(req.Context(), repo, target, authz.ActionWrite); err != nil {
+		if err := handler.authz.AuthorizeReference(req.Context(), repo, target, authz.ActionDelete); err != nil {
 			return regErrAuthz(err)
 		}
 		return handler.handleDelete(resp, req, repo, target)
@@ -240,7 +240,7 @@ func (m *manifests) handleReferrers(resp http.ResponseWriter, req *http.Request)
 	target := elem[len(elem)-1]
 	repo := strings.Join(elem[1:len(elem)-2], "/")
 
-	if err := m.authz.AuthorizeReference(req.Context(), repo, target, authz.ActionRead); err != nil {
+	if err := m.authz.AuthorizeReference(req.Context(), repo, target, authz.ActionDiscover); err != nil {
 		return regErrAuthz(err)
 	}
 
@@ -343,10 +343,13 @@ func (handler *manifests) handleGet(resp http.ResponseWriter, req *http.Request,
 
 	// TODO: remove in v2
 	if len(m.Data) == 0 {
-		b, err := handler.blobHandler.Get(ctx, repo, m.Digest, true)
+		allowRedirect, err := redirectAllowed(ctx, repo)
 		if err != nil {
-			var rerr blob.RedirectError
-			if errors.As(err, &rerr) {
+			return regErrInternal(err)
+		}
+		b, err := handler.blobHandler.Get(ctx, repo, m.Digest, allowRedirect)
+		if err != nil {
+			if rerr, ok := errors.AsType[blob.RedirectError](err); ok {
 				if err := handler.audit.AuditPull(ctx, repo, target); err != nil {
 					log := internalctx.GetLogger(ctx)
 					log.Warn("failed to audit-log pull", zap.Error(err))
@@ -472,6 +475,8 @@ func (handler *manifests) handlePut(resp http.ResponseWriter, req *http.Request,
 		return regErrDeniedQuotaExceeded
 	} else if errors.Is(err, imanifest.ErrTagAlreadyExists) {
 		return regErrTagAlreadyExists
+	} else if errors.Is(err, imanifest.ErrTagInvalid) {
+		return regErrDenied(err.Error())
 	} else if err != nil {
 		return regErrInternal(err)
 	}
@@ -486,7 +491,7 @@ func (handler *manifests) handlePut(resp http.ResponseWriter, req *http.Request,
 }
 
 func (handler *manifests) handleDelete(resp http.ResponseWriter, req *http.Request, repo, target string) *regError {
-	err := handler.manifestHandler.Delete(req.Context(), repo, target)
+	result, err := handler.manifestHandler.Delete(req.Context(), repo, target)
 	if err != nil {
 		if errors.Is(err, imanifest.ErrNameUnknown) {
 			return regErrNameUnknown
@@ -503,8 +508,23 @@ func (handler *manifests) handleDelete(resp http.ResponseWriter, req *http.Reque
 		return regErrInternal(err)
 	}
 
+	if result.RepositoryDeleted {
+		addWarningf(resp, "%s was the last tag of %s, so the repository has been deleted as well", target, repo)
+	}
+	if result.SyncedFromUpstream {
+		addWarningf(resp,
+			"%s is a pull-through cache, so the next sync restores %s "+
+				"unless it has been removed from the upstream repository",
+			repo, target,
+		)
+	}
 	resp.WriteHeader(http.StatusAccepted)
 	return nil
+}
+
+// addWarningf quotes the whole message, since its arguments may contain characters that a quoted-string must escape.
+func addWarningf(resp http.ResponseWriter, format string, args ...any) {
+	resp.Header().Add("Warning", fmt.Sprintf("299 - %q", fmt.Sprintf(format, args...)))
 }
 
 // checkIncompatibleManifest rejects a manifest Distr cannot store and returns its subject, if any.

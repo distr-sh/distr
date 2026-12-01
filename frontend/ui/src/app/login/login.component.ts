@@ -85,7 +85,7 @@ export class LoginComponent implements OnInit {
         this.toast.success('Your password has been updated, you can now log in.');
         break;
       case 'session-expired':
-        this.toast.success('You have been logged out because your session has expired.');
+        this.toast.info('You have been logged out because your session has expired.');
         break;
       case 'oidc-failed':
         this.toast.error(
@@ -176,11 +176,7 @@ export class LoginComponent implements OnInit {
         // Re-apply branding now that the user is authenticated, since this SPA navigation does not
         // reload the app and re-run the bootstrap initializer.
         this.portalBranding.apply();
-        if (this.auth.isCustomer()) {
-          await this.router.navigate(['/home']);
-        } else {
-          await this.router.navigate(['/dashboard'], {queryParams: {from: 'login'}});
-        }
+        await this.router.navigate(['/home']);
       }
     } catch (e) {
       this.errorMessage.set(getFormDisplayedError(e));

@@ -10,7 +10,11 @@ The component in customer environments is the Distr Controller, never the agent.
 
 That server is called Distr, never Hub. The name holds for user-facing text, for identifiers in configuration users write (Helm values, Compose services, Kubernetes labels) and for file, folder and mise task names. Reintroducing "Hub" anywhere is a regression.
 
+A deployment target is a "deployment" in user-facing text: UI copy, activity feed entries and 4xx bodies. Keep "deployment target" for identifiers, the API and the docs that explain the data model.
+
 "Control plane" is a category, not a name. Keep it where it explains an architecture in general (BYOC, Kubernetes, what a vendor's SaaS does), and never use it as a second name for our own server: write "Distr", not "the Distr control plane" or "the control plane".
+
+The skill in `skills/distr/` is the Distr skill, never the agent skill. Keep "Agent Skills" only for the specification on agentskills.io and the `.well-known/agent-skills/` path it defines.
 
 ## Repository layout
 
@@ -19,6 +23,7 @@ That server is called Distr, never Hub. The name holds for user-facing text, for
 - `frontend/ui/`: the Angular app (standalone components, TailwindCSS 4, SCSS, Flowbite), built into `internal/frontend/dist/ui/`.
 - `sdk/js/`: `@distr-sh/distr-sdk`, a standalone pnpm project. Prefer its high-level `DistrService` over the low-level `Client`, and run its examples against the config in `src/examples/config.ts`.
 - `website/`: the docs and marketing site, a standalone pnpm project with a Prettier config of its own.
+- `skills/distr/`: the Distr skill. Keep it a routing layer to the documentation on `distr.sh/llms.txt` rather than a copy of it. `skills/build.go` packs the skill for the GitHub release and the discovery index on `distr.sh/.well-known/agent-skills/`. Keep what an installer must not copy outside `skills/distr/`.
 - `internal/`: the backend. `db/` holds every query, `handlers/` the HTTP handlers, `respond/` their adapter and response types, `api/` their request and response structs, `routing/` the routes and middleware, `mapping/` the conversions between `api` and `types`, `types/` the database models, `svc/` the services, `authn/` the authentication providers, `logstore/` the Loki-backed log records, `registry/` the OCI registry, `advisory/` the advisory visibility rules and `migrations/sql/` the schema.
 
 PostgreSQL is reached through pgx/v5, registry blobs and Loki chunks live in S3-compatible object storage and deployment logs live in Loki rather than in the database. Timestamp columns are `TIMESTAMP`, never `TIMESTAMPTZ`.
@@ -33,9 +38,10 @@ mise run build:controller:docker
 mise run build:controller:kubernetes
 mise run build:sdk             # after every SDK change
 mise run build:website
+mise run build:skill
 mise run test:go
 mise run test:frontend
-mise run lint                  # :app, :go, :frontend, :migrations, :website for parts
+mise run lint                  # :app, :go, :frontend, :migrations, :website, :skill for parts
 mise run format                # everything; :app, :go, :frontend, :website for parts
 ```
 
@@ -57,24 +63,29 @@ Binaries land in `dist/`. Go formatting is configured in `.golangci.yml` and the
 - Reference shared string enums (`types.UserRole`, `types.DomainType`, `types.OIDCProvider`) from `api` instead of duplicating them.
 - Use `new(value)` to obtain a `*T` from a typed value (e.g. `new(types.UserRoleReadOnly)`). Do not use `util.PtrTo`.
 - Use `errors.AsType[E](err)` where the target type is known at the call site, since it needs no pre-declared variable: `if pgErr, ok := errors.AsType[*pgconn.PgError](err); ok && pgErr.Code == pgerrcode.UniqueViolation`. Keep `errors.As` where the target is an interface a caller passes in.
-- Write 4xx bodies for the end user. The frontend forms display them verbatim (`getFormDisplayedError`), so put anything only a developer can use into the log instead. Name an entity in plain words ("deployment target"), never as its Go type (`DeploymentTarget`).
+- Write 4xx bodies for the end user. The frontend forms display them verbatim (`getFormDisplayedError`), so put anything only a developer can use into the log instead. Name an entity in plain words ("license key"), never as its Go type (`LicenseKey`).
 - Declare the 404 of an entity once in `internal/handlers/not_found.go` and return that variable, never an inline `respond.NotFound(...)`.
+- Scope what a request reads and writes by the customer and partner organization of its auth info (`CurrentCustomerOrgID`, `CurrentPartnerOrgID`), never by the user's membership (`db.GetOrganizationMembership`), since a vendor or partner member can be in the lens of one of its customer organizations (see `lens.Lens`). Read the customer organization a request looks at as `cmp.Or(LensCustomerOrg(), CurrentCustomerOrg())`. Guard what belongs to the membership itself, personal access tokens being the example, with `middleware.RequireNonLensContext`.
+- Answer an id the caller may not reach exactly like a missing one: a path id with its 404, a body or filter id with a 400 (`invalidCustomerScope` for a customer). Never answer it with a 403, which confirms the entity exists; keep 403 for roles, plans and limits. Do not check a filter id that only narrows a query already scoped to the caller (`deploymentTargetFilter`), since an unreachable id matches nothing there.
 - Hash a credential that is CSPRNG output, an access token secret being the example, with the digest in `internal/authkey`, and have the statement that looks it up also check the expiration and record the use (`db.AuthenticateAccessToken`). Never read the row, compare in Go and write it back, which authenticates a credential revoked in between. Keep the argon2id hashing in `internal/security` for what a human chose (passwords) and for long-lived shared secrets (deployment target keys).
 
 ## Frontend Code
 
 - Use standalone components (no NgModules), reactive forms and `inject()` rather than constructor injection for dependencies (`private readonly http = inject(HttpClient)`). `standalone: true` is the default and never needs writing, and neither does `changeDetection: ChangeDetectionStrategy.OnPush`. Set `changeDetection` only to opt a component out with `ChangeDetectionStrategy.Eager`, and drop that opt-out once the component's state is fully signal-based.
-- Give services `providedIn: 'root'`, and list one in a component's `providers` only where the subtree has to share exactly that instance (`OverlayService` and `ImageUploadService` on `AppComponent`) or where a page needs a cache of its own (`CustomerOrganizationsCache`).
+- Give services `providedIn: 'root'`, and list one in a component's `providers` only where the subtree has to share exactly that instance (`OverlayService` and `ImageUploadService` on `AppComponent`).
 - Split a component into `component-name.component.ts` and `.html`, plus a `.scss` only when it needs styling beyond utility classes in the template.
 - Type API models with the interfaces in `app/types/`. Never type a value `any` or `unknown`, and do not widen a type with `| undefined` or `?` where the value is always present.
-- Use [signals](https://angular.dev/guide/signals) for inputs, child views and anywhere else the current Angular version supports them, and convert the non-signal usages you come across in files you edit anyway.
+- Use [signals](https://angular.dev/guide/signals) for inputs, child views and anywhere else the current Angular version supports them.
 - Use `takeUntilDestroyed` rather than a manual `destroyed$` subject, and [CSS-based animations](https://angular.dev/guide/animations) rather than using the deprecated `@angular/animations` package.
 - Self-close components without content: `<fa-icon [icon]="faPlus" />`.
 - Take icons from the icon library, never as an SVG path, and keep the name identical in the import, the component and the template (`faServer`, not `serverIcon`). This covers CSS too: never hand-write an inline SVG or a `url("data:image/svg+xml,...")` background, not even to restyle a browser or Flowbite default.
 - Leave responsive classes out of modals. They are for desktop only.
+- Name a component opened with `overlay.showModal` `*ModalComponent` and one opened with `showDrawer` `*DrawerComponent`, never `*DialogComponent`. "Dialog" stays for `DialogRef` and `ClosableDialog`, which serve both. `ConfirmDialogComponent`, `ImageUploadDialogComponent` and `SupportBundleCreateDialogComponent` are legacy, do not copy them.
 - Never bind a template to a method call (`@if (getUsage(x))`, `{{ formatFoo(y) }}`); use a `computed` instead. Every template expression is re-evaluated on each change detection pass, once per instance of the view, so a page with many rows multiplies the work. Anything a template reads indirectly has to be just as cheap: a getter or service method must not decode, parse or re-derive (see the claims cache in `AuthService`).
 - Never let a pipe perform I/O. Angular creates one pipe instance per binding, so an `HttpClient` call inside `transform` becomes one request per element, and the browser's HTTP cache does not help because every instance still runs the interceptor chain. Put the request in a `providedIn: 'root'` service that caches by key and shares the in-flight observable with `shareReplay`, and reduce the pipe to a delegate (see `SecureImageCache` and `SecureImagePipe` in `frontend/ui/src/util/secureImage.ts`).
-- Call a `ReactiveList`-backed service's `refresh()` before opening a form or modal that has to show the current state, and await it before building the form. Such a service fetches its list once per session, so anything created in another tab, by another user or through the API is missing from it, and a list that arrives later updates the options but no longer moves a selection the form already made. The alert and update notification drawers are the exception: they open from the cache and refresh behind the form.
+- Read `ReactiveList`-backed data fresh: a list page calls `refreshInBackground(...)` for every such list it shows, and a drawer, modal or detail page waits for `get(id)` (or `refresh()` where there is no detail endpoint) behind `loadWhileOpen` or a spinner before it renders. The page's own uncached data needs no second fetch.
+- Never mutate a cached object. Save the server's response, or call `get(id)` when the response is not the whole entity.
+- Feed a page that combines several resources from their existing endpoints, extended with the fields it lacks, and map the responses into view models in the frontend (see `customer-home-mappers.ts`). Never add an aggregate endpoint per page. Only data no existing endpoint can be extended for, like the activity feed, gets an endpoint of its own, named after what it returns and assembled in Go from the existing queries.
 - Return a `Promise` from a service method that exists for its side effect, `refresh()` being the example, so a caller cannot forget to subscribe. Everything that is a stream (`list()`, the CRUD methods) stays an `Observable`, and a reactive consumer wraps the promise in `from(...)`.
 - Never start an HTTP request or other async work inside a `subscribe` callback. Compose it with `switchMap`, or write the handler as an `async` method with `await firstValueFrom(...)`, which is what most event handlers here do.
 - Pass a caught error through `getFormDisplayedError` before handing it to `ToastService`, never the raw object, and confirm a destructive action with `overlay.confirm(...)` first.
@@ -88,18 +99,23 @@ Binaries land in `dist/`. Go formatting is configured in `.golangci.yml` and the
   </ng-container>
   ```
 
-- Reuse the shared `distr-*` classes from `frontend/ui/src/styles/theme.scss` (`distr-input`, `distr-checkbox`, `distr-radio`, `distr-label`, …) instead of repeating their utility chains inline, and add one there when an element's styling repeats across the app. Append only what is specific to the element (e.g. `indeterminate:bg-[length:65%_65%]` on a `distr-checkbox`), and express a state Tailwind has a variant for (`disabled:`, `read-only:`) inside the shared class so every instance behaves the same. Define a variant class such as `distr-input-raised` below the class it overrides, since `@layer components` resolves by source order. Tailwind scans this file, so describe a class rather than pasting a full `class="..."` attribute into it.
+- Reuse the shared `distr-*` classes from `frontend/ui/src/styles/theme.scss` (`distr-input`, `distr-checkbox`, `distr-radio`, `distr-label`, `distr-table-row`, `distr-table-cell`, …) instead of repeating their utility chains inline, and add one there when an element's styling repeats across the app. Append only what is specific to the element (e.g. `indeterminate:bg-[length:65%_65%]` on a `distr-checkbox`), and express a state Tailwind has a variant for (`disabled:`, `read-only:`) inside the shared class so every instance behaves the same. Define a variant class such as `distr-input-raised` below the class it overrides, since `@layer components` resolves by source order. Tailwind scans this file, so describe a class rather than pasting a full `class="..."` attribute into it.
 - Check how a shared control is already used before inventing a pattern for it. The indeterminate "select all" checkbox, for example, needs nothing beyond `distr-checkbox`.
-- Put `app-page` in routed components only, exactly once per rendered page, never in a component embedded in another page. When such a component is also routed on its own, give that route a thin wrapper that adds the `app-page` (e.g. `CustomerLicenseDetailPageComponent`, `ApplicationsPageComponent`).
+- Make a table row that opens a detail page, drawer or modal clickable with `appClickableRow` (`ClickableRowDirective`), never with a link stretched over the row, which prevents selecting the row's text.
+- Put `app-page` in routed components only, exactly once per rendered page, never in a component embedded in another page. When such a component is also routed on its own, give that route a thin wrapper that adds the `app-page` (e.g. `CustomerLicenseDetailPageComponent`, `ApplicationsPageComponent`). Give every routed page a `title` on its route, which `app-page` shows as the page heading and `PageTitleStrategy` as the tab title, and never write the page heading into the template.
 - Put styling a component always needs on the component itself via `host: {class: '…'}` (e.g. `app-search-bar`, `app-editor`), and leave only what varies per call site in the template.
 - Keep styling used by a single component in its own `.scss` rather than in `theme.scss`, and start that file with `@reference '<path>/styles/tailwind.css'`, or `@apply` fails the build with `Cannot apply unknown utility class`. Tailwind compiles each component stylesheet on its own, and that entry point holds the `@theme` tokens and the `dark` variant, so keep it plain CSS: `@reference` cannot read Sass. Prefer the `.scss` file over an inline `styles` block, since Tailwind scans `.ts` files and emits utilities found there into the global stylesheet as well.
 - Never map Tailwind utility chains in the component class to pick a variant at runtime. Put the variants into the stylesheet.
 - Write a Tailwind chain as one literal string where it applies, in `host: {class: '…'}` or in the template, never interpolated from a TypeScript constant (`class: \`distr-badge ${colors}\``). Pick a chain that varies with a value by an `@switch`over that value in the template, one element per case with its literal classes, rather than returning classes from TypeScript. A chain that repeats across the app becomes a shared class in`theme.scss`.
 - Render every badge, whether a state, a free-form label, a deployment type or an artifact tag, as `distr-badge`, which is blue, plus a `distr-badge-<variant>` for any other color. Do not write a new pill inline, add a badge class of its own or add colors next to a feature. Map a domain value to a `BadgeVariant` in the feature's display helper and render it through a small badge component (see `advisory-badges.ts`, `SupportBundleStatusBadgeComponent`), which also keeps the mapping out of the template.
+- Do not put an icon next to a heading unless it carries information, like the status icon of a colored card. Decorative icons belong only to the sidebar entries and to the cards of a dashboard (the home pages, the customer overview), where every card heading has one.
 - Render every inline notice with `app-alert`, whose `type` (`success`, `info`, `warning`, `error`) picks the colors and the icon. Pass a title as `heading`, mark a button or link with `alertActions` to place it on the right and set `dismissible` for one the user can close. Show a former "error" that the user can still act on as a `warning`, and keep `error` for what has failed or expired. Do not write the box or the icon inline and do not prefix the text with "Warning:". A one-line caution under a form field takes `distr-hint-warning` instead.
+- Style a link in running text with `distr-link` and one inside an `app-alert` or a `distr-hint-warning` with `distr-link-inherit`. Never write a link color chain inline.
 - Wrap a danger zone panel in `distr-danger-zone`.
-- Give a page that a vendor also manages per customer the shape the users and secrets pages have: an inner component with a `customerOrganizationId` input that scopes what it reads and writes, a routed organization page with `app-organization-scope-nav` and a routed customer page under `customers/:customerOrganizationId/<section>` with `app-customer-breadcrumb`. Scope such an endpoint with a `customerOrganizationId` parameter resolved through `customerScope` rather than by widening what a list returns.
+- Give a page that a vendor also manages per customer the shape the notifications page has: an inner component with a `customerOrganizationId` input that scopes what it reads and writes, used without it on the organization page and with it in a tab of the customer detail page in `customerDetailTabs` that reads the customer from the parent route and passes it in. Scope such an endpoint with a `customerOrganizationId` parameter resolved through `customerScope` rather than by widening what a list returns.
 - Switch between the sections of a page with `app-tab-bar` and between the sections of a form, a drawer or a panel with `app-pill-tab-bar`. Do not write the buttons of either inline, and do not give a list of configurations one route per kind when one table can show them all.
+- Declare the tabs of a routed page with `defineRoutedTabs` in a `*-navigation.ts` next to it, with `visible` and `locked` predicates like the sidebar definitions in `app/navigation/` (see `organization-settings-navigation.ts`). Render them with `app-routed-tabs` and take each tab route's guard and title and the redirect to the first openable tab from the same definition.
+- Link into a tab only for users who may open it, checked with `canOpen` on the tab definition of the page it belongs to, and ask everyone else to contact an administrator instead.
 - Use `app-badge-select` where the state a badge shows can also be set, rather than a row of buttons or a separate `<select>`. It emits the picked value instead of writing it, so the caller sends the request and passes back what the server returned.
 - Put `distr-dropdown-panel` on the root element of every dropdown overlay: a wrapping `<div>` when the panel holds more than the list, the `<ul>` itself when it does not. Give the entries `distr-dropdown-item`, with `distr-dropdown-item-danger` for a destructive action and `distr-dropdown-item-warning` for one that needs caution, and put `distr-dropdown-divider` on an empty `<li>` for a section break. The item class goes on the `<button>` or `<a>`, never on the enclosing `<li>`, so the hover area and the click area match. Do not write a dropdown row inline and do not reintroduce the `divide-y` separators the panel replaced. Dropdowns whose entries are checkboxes are the exception: their rows stay bordered and wrap the checkbox and its label in `distr-dropdown-checkbox-item`.
 
@@ -169,16 +185,15 @@ Give a one-time migration such as `maintenance encrypt-database` the subcommand 
 
 ## Subscription Gating
 
-Never gate a feature by listing the subscription types allowed to use it. Such an allowlist has to be touched again for every new plan, and the plan silently loses the feature when someone forgets. Express gating as a denylist of the lower plans, so a new plan gets access by default:
+Gate a feature in Go by a `types.Feature`, never by the subscription type: check it with `middleware.FeatureFlagMiddleware` or `Organization.HasFeature`, and map every customer feature it unlocks to it in `types.CustomerOrganizationFeatureRequirements`. Decide what a plan grants in `types.FeaturesForSubscriptionType` alone, and grant a new plan feature to the existing organizations in a migration.
 
-- Go: `types.NonProSubscriptionTypes` with `SubscriptionType.IsPro()`, `middleware.ForbidSubscriptionTypes(...)` or the ready-made `middleware.ProFeature`.
-- Frontend: `isProSubscription()` / `isPayingSubscription()` from `app/types/subscription.ts`, or `NON_PRO_SUBSCRIPTION_TYPES` / `NON_PAYING_SUBSCRIPTION_TYPES` when a list is needed.
+Gate a feature in the frontend by a `Feature` as well: check it with `FeatureFlagService` and lock an entry point with a `FeatureLock` (`app/types/feature-lock.ts`), which derives the plan it offers from the features, so never name a plan in a lock. Change `FEATURE_UPGRADE_PLANS`, the `Feature` type and `CUSTOMER_FEATURE_REQUIREMENTS` together with the Go code they mirror, as their comments say.
 
-Plan-specific billing UI (checkout, plan comparison) and upsell banners for one plan are the exceptions, since they are tied to concrete plans.
+Grant a feature every paid plan shares through `SubscriptionType.IsPro()`, the denylist of the lower plans in `types.NonProSubscriptionTypes`, so a new paid plan inherits it. Name plans only for a tiered feature such as `types.BusinessFeatures`.
 
 Gate what a customer organization may configure for itself with a `types.CustomerOrganizationFeature`, the way `alerts` does: the toggle on the customers page, the entry point on the page the feature belongs to rather than in the sidebar, the router guarded with `middleware.CustomerFeatureMiddleware` and the rows a customer may link narrowed down in `internal/db`, so hiding the UI is not what protects them.
 
-Keep the two sources of organization features (`types.Feature`) apart. Only the plan-managed ones, granted by `types.FeaturesForSubscriptionType` and collected in `types.PlanManagedFeatures`, may be revoked when an organization loses its plan. The rest is granted out of band (`vendor_billing` by staff, `pre_post_scripts` and `artifact_version_mutable` by an organization admin in the settings) and has to survive plan changes and edition reconciliation. Remove `types.PlanManagedFeatures` from the `features` array to revoke a plan; never overwrite the whole array.
+Keep the two sources of organization features (`types.Feature`) apart. Only the plan-managed ones, granted by `types.FeaturesForSubscriptionType` and collected in `types.PlanManagedFeatures`, may be revoked when an organization loses its plan. The rest is granted out of band (`vendor_billing` by staff, `pre_post_scripts` and `artifact_version_mutable` by an organization admin in the settings) and has to survive plan changes and edition reconciliation. Remove `types.PlanManagedFeatures` from the `features` array to revoke a plan; never overwrite the whole array. Clean up what a revoked feature leaves behind (user roles, entitlements) by the missing feature, after the plan has revoked it, never by the subscription type.
 
 ## Sending Mail
 
@@ -193,6 +208,8 @@ Never trim a single request field by hand. `validation.TrimStrings` in `decodeJS
 ## API Routes
 
 Define routes in `internal/routing/`, grouped by what they authenticate with: public, user (JWT), admin, controller token and the OCI registry's own scheme.
+
+Guard every user-authenticated route that writes with a role middleware (`RequireReadWriteOrAdmin`, `RequireAdmin`) and with `middleware.BlockSuperAdmin`, since super admins pass every role check but must stay read-only. Creating an organization is the exception, which super admins may do (see `mayCreateOrganization`).
 
 Keep the OpenAPI spec valid, which the `chiopenapi` router generates from the route definitions. Declare path parameters, query parameters and request bodies with `option.Request()` and a struct using `path:`, `query:` and `json:` tags, composing path param structs with body request structs by embedding as the existing routes do. An endpoint with neither parameters nor a body needs no `option.Request()`.
 
@@ -226,7 +243,7 @@ Do write a comment that records something a reader cannot see:
 
 ## Tests
 
-Only write a test that could fail for a real reason. Every test is code that has to be maintained, and one that restates the implementation costs maintenance without ever catching a bug.
+Only write a test or a lint check that could fail for a real reason. Every test is code that has to be maintained, and one that restates the implementation costs maintenance without ever catching a bug.
 
 - Assert with [Gomega](https://onsi.github.io/gomega/) in Go tests.
 - Do not test guard clauses, getters, plain mappings, a single `if` branch or that a value passed in comes back out.
@@ -235,6 +252,16 @@ Only write a test that could fail for a real reason. Every test is code that has
 - Prefer a few focused tests over an exhaustive matrix of near-duplicates.
 - Do not put a test in the controller `main` packages under `cmd/controller/`. They build their clients in package-level variables through `util.Require`, which panics before `TestMain` can set the controller's environment variables. Extract the part that needs no Docker or Kubernetes client into a package under `internal/` and test it there.
 
+## Branches
+
+Keep the changes on the branch you work in to the one fix, feature or refactoring it exists for, since every branch becomes exactly one pull request.
+
+- Commit only what that task needs. Never make changes unrelated to it, such as refactoring, renaming, moving or reformatting other code, updating dependencies or fixing unrelated bugs, typos and rule violations. A refactoring the task itself calls for, like extracting a shared function instead of duplicating code, is part of the task.
+- Split a task with independent parts, or one that needs a preparatory refactoring, across separate branches, and land the preparation first.
+- Never widen the branch, create another branch or pull request or commit to a different branch on your own. When you notice something worth changing outside the task, finish the task and tell the user what it is and where it is. Make that change only when the user asks for it, and ask whether it belongs on this branch or a separate one.
+- When you come across a legacy pattern or code that breaks these rules, encourage the user to clean it up in a small refactoring on a separate branch, one pattern per branch, and name the files it affects.
+- Treat review feedback that asks for something outside the task of the branch the same way: tell the user instead of committing it.
+
 ## General rules
 
 - Keep this file current, and add a rule for it whenever a user asks you to do something differently than you did.
@@ -242,12 +269,13 @@ Only write a test that could fail for a real reason. Every test is code that has
   - Write every rule as an instruction: what to do, what not to do and where. A rule needs no paragraph explaining the design it protects, no threat model and no history of what was there before. Where an agent has to understand the mechanism to follow the rule, point it at the doc comment or the docs page that explains it rather than restating them here, since a copy here goes stale without anything failing.
   - When you add a rule, check whether the surrounding section can lose prose in exchange. This file is read in full on every request, so its length is a cost paid by every task.
 - Write every text without Oxford commas and without em dashes, in this file as much as in documentation, code comments and UI copy. Use a comma, a colon or a second sentence where a dash is tempting.
-- Fix the code you read that breaks these rules, and the typos and spelling mistakes you come across.
+- Name a boolean variable or parameter so it reads as a condition: start it with a verb (`isLens`, `hasPulled`, `shouldGetEntitledOnly`) or end it with an adjective (`deploymentsEnabled`, `licensingEnabled`).
+- Report the typos and spelling mistakes you come across outside your change to the user instead of fixing them (see Branches).
 - Update `website/src/content/docs/docs/self-hosting/configuration.mdx` in the same change whenever you add, remove or change an environment variable in `internal/env/env.go`, including its default, whether it is required and the values it accepts.
 - Run `mise run build:helm-schema` after every change to `deploy/charts/distr/values.yaml`, since CI rejects a stale `values.schema.json`. Annotate a value with `# @schema` where the type inferred from the default is too narrow, an IntOrString field or an override a user sets to null being the cases, and render every file under `deploy/charts/distr/examples/` to confirm the schema still accepts them.
 - Use the GitHub CLI (`gh`) rather than the web interface to fetch data from GitHub.
-- Write shell for anything from a one-off command to a checked-in script (like `hack/validate-migrations.sh`), and Node once a task outgrows shell (like `hack/controller-changelog.mjs`). Avoid Python and never use Perl (e.g. `perl -pi -e`). Edit files directly rather than piping them through a stream editor.
+- Write shell for anything from a one-off command to a checked-in script (like `hack/validate-migrations.sh`), and Node once a task outgrows shell (like `hack/controller-changelog.mjs`). Write a tool that builds or generates release artifacts in Go (like `skills/build.go` and `hack/third-party-licenses`). Avoid Python and never use Perl (e.g. `perl -pi -e`). Edit files directly rather than piping them through a stream editor.
 
 ## Code Review Instructions
 
-Follow @.github/copilot-code-review-instructions.md when performing code reviews.
+Follow @.github/instructions/code-review.instructions.md when performing code reviews.

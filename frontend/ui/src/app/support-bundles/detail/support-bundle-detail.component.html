@@ -1,99 +1,115 @@
 <app-page>
   @if (bundle(); as bundle) {
     <div class="distr-panel mb-6">
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center">
-          <a
-            [routerLink]="backRoute"
-            class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 mr-3">
-            <fa-icon [icon]="faArrowLeft" />
-          </a>
-          <h1 class="text-xl font-semibold text-gray-900 dark:text-white">
-            {{ title() }}
-          </h1>
-          <app-support-bundle-status-badge class="ml-3" [status]="bundle.status" />
-        </div>
-        <div class="flex items-center gap-2">
-          @if (auth.hasAnyRole('read_write', 'admin') && bundle.status === 'initialized') {
-            <button
-              type="button"
-              (click)="cancelBundle()"
-              [disabled]="updatingStatus()"
-              class="inline-flex items-center py-2 px-4 text-sm font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-100 focus:ring-4 focus:outline-none focus:ring-gray-200 rounded-lg dark:text-gray-300 dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700">
-              <fa-icon [icon]="faXmark" class="mr-2" />
-              Cancel
-            </button>
+      <div class="flex items-start justify-between gap-4">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="me-1 min-w-0 text-xl font-semibold wrap-break-word text-gray-900 dark:text-white">
+              {{ title() }}
+            </h1>
+            <app-deployment-type-badge [type]="bundle.deploymentType" />
+            <app-support-bundle-status-badge [status]="bundle.status" [resourceCount]="bundle.resources.length" />
+          </div>
+          @if (bundle.description) {
+            <p class="mt-3 text-sm wrap-break-word text-gray-600 dark:text-gray-400">{{ bundle.description }}</p>
           }
-          @if (
-            (auth.isVendor() || auth.isPartner()) &&
-            auth.hasAnyRole('read_write', 'admin') &&
-            bundle.status === 'created'
-          ) {
-            <button
-              type="button"
-              (click)="markAsResolved()"
-              [disabled]="updatingStatus()"
-              class="inline-flex items-center py-2 px-4 text-sm font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-100 focus:ring-4 focus:outline-none focus:ring-gray-200 rounded-lg dark:text-gray-300 dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700">
-              <fa-icon [icon]="faCheck" class="mr-2" />
-              Mark as Resolved
-            </button>
+          <p class="mt-3 text-xs text-gray-500 dark:text-gray-500">
+            Created {{ bundle.createdAt | date: 'short' }}
+            @if (createdByName(); as createdByName) {
+              by {{ createdByName }}
+            }
+            @if (statusChangedByName(); as statusChangedByName) {
+              @if (bundle.status === 'resolved') {
+                &middot; Resolved {{ bundle.statusChangedAt | date: 'short' }} by {{ statusChangedByName }}
+              } @else {
+                &middot; Reopened {{ bundle.statusChangedAt | date: 'short' }} by {{ statusChangedByName }}
+              }
+            }
+          </p>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+          @if (auth.hasAnyRole('read_write', 'admin')) {
+            @if (bundle.status === 'resolved') {
+              <button
+                type="button"
+                (click)="reopen()"
+                [disabled]="updatingStatus()"
+                class="distr-btn-secondary inline-flex items-center px-4 py-2 text-sm font-medium">
+                <fa-icon [icon]="faRotateLeft" class="mr-2" />
+                Reopen
+              </button>
+            } @else {
+              <button
+                type="button"
+                (click)="markAsResolved()"
+                [disabled]="updatingStatus()"
+                class="distr-btn-secondary inline-flex items-center px-4 py-2 text-sm font-medium">
+                <fa-icon [icon]="faCheck" class="mr-2" />
+                Mark as Resolved
+              </button>
+            }
           }
           @if (auth.hasAnyRole('read_write', 'admin')) {
-            <button type="button" (click)="deleteBundle()" [disabled]="deleting()" class="py-2 px-4 distr-btn-danger">
+            <button type="button" (click)="deleteBundle()" [disabled]="deleting()" class="distr-btn-danger px-4 py-2">
               <fa-icon [icon]="faTrash" class="mr-2" />
               Delete
             </button>
           }
         </div>
       </div>
-      @if (bundle.description) {
-        <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">{{ bundle.description }}</p>
-      }
-      <p class="text-xs text-gray-500 dark:text-gray-500">
-        Created
-        @if (bundle.createdByUserName) {
-          by {{ bundle.createdByUserName }}
-        }
-        on {{ bundle.createdAt | date: 'medium' }}
-      </p>
-      @if (bundle.statusChangedByUserName && (bundle.status === 'resolved' || bundle.status === 'canceled')) {
-        <p class="text-xs text-gray-500 dark:text-gray-500">
-          Set to {{ bundle.status }} by {{ bundle.statusChangedByUserName }} on
-          {{ bundle.statusChangedAt | date: 'medium' }}
-        </p>
+      @if (bundle.collectCommand && auth.isCustomer() && auth.hasAnyRole('read_write', 'admin')) {
+        <app-alert
+          [type]="justInitialized() ? 'success' : 'info'"
+          [heading]="justInitialized() ? 'Support request successfully initialized' : 'Collect a support bundle'"
+          class="mt-4">
+          @switch (bundle.deploymentType) {
+            @case ('docker') {
+              <p>
+                Attach a support bundle to share diagnostics with your vendor. Once uploaded, its contents appear under
+                <strong>Resources</strong> below. Before anything is uploaded, the script lets you exclude the system
+                information and any containers, environment variables or vendor scripts you do not want to share.
+              </p>
+              <p class="mt-2">Run this command on the target system to collect a support bundle:</p>
+            }
+            @case ('kubernetes') {
+              <p>
+                Attach a support bundle to share diagnostics with your vendor. Once uploaded, its contents appear under
+                <strong>Resources</strong> below. The script lets you choose the kubectl context, the namespaces, the
+                parts of the bundle and the vendor scripts to share, and you can look through and delete the collected
+                files before they are uploaded.
+              </p>
+              <p class="mt-2">Run this command on a machine with access to the cluster to collect a support bundle:</p>
+            }
+          }
+          <div
+            class="mt-2 flex items-center gap-2 rounded border border-gray-300 bg-gray-100 px-4 py-3 dark:border-gray-600 dark:bg-gray-700">
+            <code class="flex-1 font-normal break-all text-gray-900 select-all dark:text-gray-100">{{
+              bundle.collectCommand
+            }}</code>
+            <app-clip [clip]="bundle.collectCommand" />
+          </div>
+        </app-alert>
+      } @else if (
+        bundle.status === 'open' &&
+        bundle.resources.length === 0 &&
+        auth.isCustomer() &&
+        auth.hasAnyRole('read_write', 'admin')
+      ) {
+        <app-alert type="warning" heading="Collect command expired" class="mt-4">
+          The command to collect a support bundle for this request has expired.
+        </app-alert>
       }
     </div>
 
-    <!-- Collect command card (shown for initialized bundles, customer admin/read_write only) -->
-    @if (
-      bundle.collectCommand &&
-      bundle.status === 'initialized' &&
-      auth.isCustomer() &&
-      auth.hasAnyRole('read_write', 'admin')
-    ) {
-      <div class="distr-panel mb-6">
-        <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Collect Command</h2>
-        <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
-          Run this command on the target system to collect and upload the support bundle:
-        </p>
-        <div class="flex items-center gap-2 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-          <code class="text-sm text-gray-900 dark:text-white break-all flex-1 select-all">{{
-            bundle.collectCommand
-          }}</code>
-          <app-clip [clip]="bundle.collectCommand" />
-        </div>
-      </div>
-    }
-
     <div class="distr-panel mb-6">
-      <div class="flex items-center justify-between mb-4">
+      <div class="mb-4 flex items-center justify-between">
         <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Resources ({{ bundle.resources.length }})</h2>
         @if (bundle.resources.length > 0) {
           <button
             type="button"
             (click)="downloadResources()"
             [disabled]="downloading()"
-            class="inline-flex items-center py-1.5 px-3 text-xs font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-100 focus:ring-4 focus:outline-none focus:ring-gray-200 rounded-lg dark:text-gray-300 dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700">
+            class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-100 focus:ring-4 focus:ring-gray-200 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 dark:focus:ring-gray-700">
             <fa-icon [icon]="faDownload" class="mr-2" />
             Download
           </button>
@@ -102,21 +118,8 @@
       @if (bundle.resources.length === 0) {
         <p class="text-sm text-gray-500 dark:text-gray-400">No resources collected yet.</p>
       } @else {
-        <div class="space-y-3">
-          @for (resource of bundle.resources; track resource.id) {
-            <details class="group border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
-              <summary
-                class="flex items-center justify-between w-full p-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden text-sm font-medium text-gray-900 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-700">
-                <span>{{ resource.name }}</span>
-                <fa-icon
-                  [icon]="faChevronRight"
-                  class="text-gray-500 dark:text-gray-400 transition-transform group-open:rotate-90" />
-              </summary>
-              <pre
-                class="text-xs text-gray-800 dark:text-gray-200 bg-gray-50 dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 p-4 overflow-x-auto whitespace-pre-wrap break-words"
-                >{{ resource.content }}</pre>
-            </details>
-          }
+        <div class="overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700">
+          <app-support-bundle-resource-folder class="-mt-px" [bundleId]="bundle.id" [folder]="resourceTree()" />
         </div>
       }
     </div>

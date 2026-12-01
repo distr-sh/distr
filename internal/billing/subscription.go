@@ -2,16 +2,19 @@ package billing
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"slices"
 	"time"
 
+	internalctx "github.com/distr-sh/distr/internal/context"
 	"github.com/distr-sh/distr/internal/limit"
 	"github.com/distr-sh/distr/internal/types"
 	"github.com/distr-sh/distr/internal/util"
-	"github.com/stripe/stripe-go/v86"
-	checkoutsession "github.com/stripe/stripe-go/v86/checkout/session"
-	"github.com/stripe/stripe-go/v86/subscription"
+	"github.com/stripe/stripe-go/v87"
+	checkoutsession "github.com/stripe/stripe-go/v87/checkout/session"
+	"github.com/stripe/stripe-go/v87/subscription"
+	"go.uber.org/zap"
 )
 
 func GetSubscriptionType(subscription stripe.Subscription) (*types.SubscriptionType, error) {
@@ -40,6 +43,11 @@ func GetSubscriptionType(subscription stripe.Subscription) (*types.SubscriptionT
 	}
 
 	return result, nil
+}
+
+// IsEnded reports whether sub can no longer be resumed or updated, so that a new one has to be checked out.
+func IsEnded(sub stripe.Subscription) bool {
+	return sub.Status == stripe.SubscriptionStatusCanceled || sub.Status == stripe.SubscriptionStatusIncompleteExpired
 }
 
 func GetCurrentPeriodEnd(subscription stripe.Subscription) (*time.Time, error) {
@@ -94,6 +102,7 @@ func GetSubscriptionPeriod(subscription stripe.Subscription) (types.Subscription
 
 type CheckoutSessionParams struct {
 	OrganizationID          string
+	CustomerID              *string
 	TrialEndsAt             time.Time
 	SubscriptionType        types.SubscriptionType
 	SubscriptionPeriod      types.SubscriptionPeriod
@@ -114,6 +123,7 @@ func CreateCheckoutSession(ctx context.Context, params CheckoutSessionParams) (*
 		Mode:                util.PtrTo(string(stripe.CheckoutSessionModeSubscription)),
 		SuccessURL:          util.PtrTo(params.SuccessURL),
 		AllowPromotionCodes: util.PtrTo(true),
+		Customer:            params.CustomerID,
 		SubscriptionData: &stripe.CheckoutSessionSubscriptionDataParams{
 			Metadata: map[string]string{
 				"organizationId": params.OrganizationID,
@@ -155,7 +165,7 @@ type SubscriptionUpdateParams struct {
 	UserAccountQty          int64
 	// SubscriptionType optionally switches the subscription to a different plan by
 	// replacing the current price items with the target plan's prices (keeping the
-	// current billing period). Stripe applies its default proration.
+	// current billing period).
 	SubscriptionType *types.SubscriptionType
 	ReturnURL        string
 }
@@ -172,15 +182,18 @@ func UpdateSubscription(ctx context.Context, params SubscriptionUpdateParams) (*
 	// Find the existing subscription items with their price IDs
 	var customerPriceID, userPriceID string
 	var customerItemID, userItemID string
+	var customerQty, userQty int64
 
 	for _, item := range sub.Items.Data {
 		if item.Price != nil && item.Price.LookupKey != "" {
 			if slices.Contains(CustomerPriceKeys, item.Price.LookupKey) {
 				customerPriceID = item.Price.ID
 				customerItemID = item.ID
+				customerQty = item.Quantity
 			} else if slices.Contains(UserPriceKeys, item.Price.LookupKey) {
 				userPriceID = item.Price.ID
 				userItemID = item.ID
+				userQty = item.Quantity
 			}
 		}
 	}
@@ -189,14 +202,15 @@ func UpdateSubscription(ctx context.Context, params SubscriptionUpdateParams) (*
 		return nil, fmt.Errorf("could not find price IDs in subscription")
 	}
 
+	period, err := GetSubscriptionPeriod(*sub)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get subscription period: %w", err)
+	}
+
 	var items []*stripe.SubscriptionItemsParams
 	if params.SubscriptionType != nil {
 		// Plan switch: remove the current items and add the target plan's prices,
 		// keeping the current billing period.
-		period, err := GetSubscriptionPeriod(*sub)
-		if err != nil {
-			return nil, fmt.Errorf("failed to get subscription period: %w", err)
-		}
 		prices, err := GetStripePrices(ctx, *params.SubscriptionType, period)
 		if err != nil {
 			return nil, fmt.Errorf("failed to get stripe prices: %w", err)
@@ -235,10 +249,16 @@ func UpdateSubscription(ctx context.Context, params SubscriptionUpdateParams) (*
 		}
 	}
 
-	// Stripe will automatically prorate the charges
 	updateParams := &stripe.SubscriptionParams{
 		Params: stripe.Params{Context: ctx},
 		Items:  items,
+	}
+
+	// Stripe's default proration only adds the charge to the next renewal invoice, which is up to a year away for a
+	// yearly subscription. A plan switch is always an upgrade, since only Pro to Business is allowed.
+	if period == types.SubscriptionPeriodYearly && (params.SubscriptionType != nil ||
+		params.CustomerOrganizationQty > customerQty || params.UserAccountQty > userQty) {
+		updateParams.ProrationBehavior = new("always_invoice")
 	}
 
 	updatedSub, err := subscription.Update(params.SubscriptionID, updateParams)
@@ -247,4 +267,25 @@ func UpdateSubscription(ctx context.Context, params SubscriptionUpdateParams) (*
 	}
 
 	return updatedSub, nil
+}
+
+// CancelSubscription cancels the subscription immediately. A subscription that no longer exists or has already
+// ended is left alone, since Stripe rejects cancelling it.
+func CancelSubscription(ctx context.Context, subscriptionID string) error {
+	sub, err := subscription.Get(subscriptionID, &stripe.SubscriptionParams{Params: stripe.Params{Context: ctx}})
+	if stripeErr, ok := errors.AsType[*stripe.Error](err); ok && stripeErr.Code == stripe.ErrorCodeResourceMissing {
+		internalctx.GetLogger(ctx).Warn("stripe subscription to cancel not found",
+			zap.String("stripeSubscriptionId", subscriptionID), zap.Error(err))
+		return nil
+	} else if err != nil {
+		return fmt.Errorf("failed to get subscription: %w", err)
+	} else if IsEnded(*sub) {
+		return nil
+	}
+
+	_, err = subscription.Cancel(subscriptionID, &stripe.SubscriptionCancelParams{Params: stripe.Params{Context: ctx}})
+	if err != nil {
+		return fmt.Errorf("failed to cancel subscription: %w", err)
+	}
+	return nil
 }

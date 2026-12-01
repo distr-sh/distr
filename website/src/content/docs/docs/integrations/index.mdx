@@ -1,12 +1,12 @@
 ---
 title: Integrations
-description: Connect Distr with your existing tools and workflows through our API, SDKs, and integrations.
+description: Connect Distr with your existing tools and workflows through our API, SDKs and integrations.
 sidebar:
   order: 0
   hidden: true
 ---
 
-Distr works with your existing development workflow and tools. Use the APIs, SDKs, and platform integrations to automate your software distribution pipeline.
+Distr works with your existing development workflow and tools. Use the APIs, SDKs and platform integrations to automate your software distribution pipeline.
 
 ## CI/CD Integrations
 
@@ -21,20 +21,35 @@ Deliver your application into disconnected and air-gapped environments:
 
 - **[Air-Gapped Deployments with Zarf](/docs/integrations/zarf/)** - Package your Helm chart and all container images into a single Zarf package and distribute it through the Distr registry
 
+## Kubernetes Cluster Setup
+
+Serve a Helm application to customers that operate no Kubernetes cluster:
+
+- **[Cluster Setup with k3s](/docs/integrations/k3s/)** - Install k3s on the customer's Linux server with the connect command, provision a managed cluster in their cloud account or install k3s offline with Zarf
+
 ## Amazon Elastic Container Service (ECS)
 
 Run your application on the ECS clusters your customers operate in their own AWS accounts:
 
 - **[Deploying to Amazon ECS](/docs/integrations/aws-ecs/)** - Pull your images from the Distr registry into ECS tasks, with registry credentials, secrets and configuration kept in the customer's AWS account
 
-## API & SDKs
+## Remote Access
+
+Debug customer installations through a tunnel that you deploy as a Distr application:
+
+- **[Remote Access Overview](/docs/integrations/remote-access/)** - How remote access is deployed, revoked and limited with the Docker socket and a Kubernetes ServiceAccount
+- **[Docker Compose with Tailscale](/docs/integrations/remote-access/tailscale/)** - Reach the Docker engine of a customer host through Tailscale SSH or a forwarded Docker socket
+- **[Kubernetes with Cloudflare Tunnel](/docs/integrations/remote-access/cloudflare-tunnel/)** - Run kubectl against a customer cluster through a single cloudflared Deployment and Cloudflare Access
+
+## API, Skills & SDKs
 
 Access Distr programmatically using our REST API and client libraries:
 
-- **[Distr API](/docs/integrations/api/)** - REST API for managing applications, deployments, and customers
-- **[API Reference](https://app.distr.sh/docs)** - Interactive API documentation
+- **[Distr API](/docs/integrations/api/)** - REST API for managing applications, deployments and customers
+- **[Distr Skill](/docs/integrations/skills/)** - Teach Claude Code, Cursor, Codex and other coding agents how to use Distr
 - **[JavaScript/TypeScript SDK](/docs/integrations/sdk/)** - Official SDK for Node.js and TypeScript applications
 - **[Personal Access Tokens](/docs/integrations/personal-access-token/)** - Generate API tokens for authentication
+- **[API Reference](https://app.distr.sh/docs)** - Interactive API documentation
 
 ---
 

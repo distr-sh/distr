@@ -10,6 +10,8 @@ import {AlertComponent} from '../components/alert/alert.component';
 import {SpinnerComponent} from '../components/spinner/spinner.component';
 import {ApplicationEntitlementsService} from '../services/application-entitlements.service';
 import {ApplicationsService} from '../services/applications.service';
+import {ArtifactEntitlementsService} from '../services/artifact-entitlements.service';
+import {ArtifactsService} from '../services/artifacts.service';
 import {AuthService} from '../services/auth.service';
 import {DeploymentTargetsService} from '../services/deployment-targets.service';
 import {FeatureFlagService} from '../services/feature-flag.service';
@@ -37,6 +39,8 @@ export class DeploymentModalComponent {
   private readonly deploymentTargets = inject(DeploymentTargetsService);
   private readonly applications = inject(ApplicationsService);
   private readonly applicationEntitlements = inject(ApplicationEntitlementsService);
+  private readonly artifacts = inject(ArtifactsService);
+  private readonly artifactEntitlements = inject(ArtifactEntitlementsService);
   private readonly featureFlags = inject(FeatureFlagService);
 
   protected readonly dataLoaded = signal(false);
@@ -80,15 +84,17 @@ export class DeploymentModalComponent {
       await Promise.all([
         this.applications.refresh(),
         ...(licensingEnabled ? [this.applicationEntitlements.refresh()] : []),
+        ...(licensingEnabled && this.auth.isVendor()
+          ? [this.artifacts.refresh(), this.artifactEntitlements.refresh()]
+          : []),
       ]);
+      this.dataLoaded.set(true);
     } catch (e) {
       const msg = getFormDisplayedError(e);
       if (msg) {
         this.toast.error(msg);
       }
-    } finally {
-      // Falling back to the cached list still lets the user deploy, which a modal stuck on a spinner would not.
-      this.dataLoaded.set(true);
+      this.closed.emit();
     }
   }
 

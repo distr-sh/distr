@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	internalctx "github.com/distr-sh/distr/internal/context"
 	"github.com/distr-sh/distr/internal/types"
@@ -196,6 +197,7 @@ func GetNotificationRecords(
 	ctx context.Context,
 	organizationID uuid.UUID,
 	customerOrganizationID *uuid.UUID,
+	after *time.Time,
 ) ([]types.NotificationRecordWithDetails, error) {
 	db := internalctx.GetDb(ctx)
 
@@ -216,6 +218,10 @@ func GetNotificationRecords(
 				dtm.cpu_usage,
 				dtm.memory_bytes,
 				dtm.memory_usage,
+				dtm.controller_cpu_usage_millis,
+				dtm.controller_memory_bytes,
+				dtm.controller_log_bytes,
+				dtm.image_bytes,
 				array_agg(row(dtdm.device, dtdm.path, dtdm.fs_type, dtdm.bytes_total, dtdm.bytes_used) ORDER BY dtdm.device)
 					FILTER (WHERE dtdm.id IS NOT NULL)
 			) END AS current_deployment_target_metrics
@@ -241,12 +247,14 @@ func GetNotificationRecords(
 		WHERE r.organization_id = @organizationID
 			AND ((@isVendor AND r.customer_organization_id IS NULL)
 				OR r.customer_organization_id = @customerOrganizationID)
+			AND (@after::TIMESTAMP IS NULL OR r.created_at > @after)
 		GROUP BY r.id, dt.id, co.id, a.id, av.id, ar.id, arv.id, dtm.id
 		ORDER BY r.created_at DESC`,
 		pgx.NamedArgs{
 			"organizationID":         organizationID,
 			"customerOrganizationID": customerOrganizationID,
 			"isVendor":               customerOrganizationID == nil,
+			"after":                  after,
 		},
 	)
 	if err != nil {

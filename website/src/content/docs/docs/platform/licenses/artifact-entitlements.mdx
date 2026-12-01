@@ -9,19 +9,19 @@ sidebar:
 
 import {Aside} from '@astrojs/starlight/components';
 import ThemedImage from '~/components/util/ThemedImage.astro';
-import artifactFormDark from '~/assets/docs/platform/licenses/entitlements/artifact-entitlement-form-dark.png';
-import artifactFormLight from '~/assets/docs/platform/licenses/entitlements/artifact-entitlement-form-light.png';
+import artifactFormDark from '~/assets/docs/platform/licenses/entitlements/artifact-entitlement-form-dark.webp';
+import artifactFormLight from '~/assets/docs/platform/licenses/entitlements/artifact-entitlement-form-light.webp';
 
-This guide walks you through how to use Artifact Entitlements to control which artifacts and tags your end-customers can access and pull from your Distr registry.
+Use Artifact Entitlements to control which artifacts and tags your end-customers can access and pull from your Distr registry.
 
 <Aside type="note">
-  Artifact Entitlements are a Pro feature available in Pro, Enterprise, and Pro
+  Artifact Entitlements are a Pro feature available in Pro, Enterprise and Pro
   Trial plans. Learn more about [License
   Management](/docs/platform/license-management/) and [subscription
   plans](/docs/subscription-management/).
 </Aside>
 
-With Artifact Entitlements, you can control access to specific artifacts and their tags in your registry. You can grant access to all tags, specific tags, or future tags for one or multiple artifacts. Once you create your first artifact entitlement, customers will only see artifacts they have a valid entitlement for.
+With Artifact Entitlements, you can control access to specific artifacts and their tags in your registry. You can grant access to all tags, specific tags or future tags for one or multiple artifacts. Once you create your first artifact entitlement, customers will only see artifacts they have a valid entitlement for.
 
 <Aside type="caution">
   Creating your first entitlement will restrict what all your customers see.
@@ -34,7 +34,7 @@ With Artifact Entitlements, you can control access to specific artifacts and the
 
 Artifact Entitlements enable you to:
 
-- **Control registry access**: Restrict which container images, Helm charts, and other artifacts customers can pull
+- **Control registry access**: Restrict which container images, Helm charts and other artifacts customers can pull
 - **Tag-based access control**: Grant access to specific tags (e.g., only stable releases) or all tags including future ones
 - **Tiered artifact access**: Offer different artifact sets based on customer subscription tiers
 - **Multi-artifact bundling**: Bundle multiple artifacts in a single entitlement for simpler management
@@ -42,27 +42,25 @@ Artifact Entitlements enable you to:
 ## Entitlement features
 
 1. Each entitlement can include one or multiple artifacts.
-2. Each entitlement can grant access to specific tags, all tags, or all tags including future tags.
+2. Each entitlement can grant access to specific tags, all tags or all tags including future tags.
 3. A customer can be associated with multiple entitlements.
 4. Entitlement edits are reflected in the customer portal in real time.
 5. Before creating your first entitlement, all customers can see all artifacts. After the first entitlement is created, customers only see entitled artifacts.
 6. A [public artifact](/docs/registry/#public-artifacts) is exempt: every customer sees it and can pull it, with or without an entitlement.
+7. With **Controllers bypass artifact entitlements when pulling** in **Settings** under **General**, a controller can pull every artifact of your organization, even artifacts and versions its customer has no unexpired entitlement for. A deployment then does not fail because it references an artifact or version that is not entitled. Listing artifacts, tags and referrers still shows a controller only what is entitled.
 
 ## How to use it
 
-If you don't see the feature yet, make sure you're on a Pro plan or Pro Trial. Once you're in, here's how it works:
+If you don't see the feature yet, make sure you're on the Pro plan or higher. Then follow these steps:
 
 1. **Create a customer:** If none exist, [create a customer](/docs/platform/customer-management/#creating-a-customer) first
-2. **Navigate to Licenses** in the sidebar
-3. **Click the customer** you want to create an entitlement for
-4. **Select the Artifact Entitlements tab** and click **"Create Entitlement"**
+2. **Navigate to Customers** in the sidebar
+3. **Open the customer** you want to create an entitlement for and select the **Licenses** tab
+4. **Click "Create Artifact Entitlement"**
 5. **Give it a name** (required)
 6. **Set an expiration date** (optional)
-7. **Select an artifact** (required): choose which artifact(s) to include
-   - Add multiple artifacts by clicking **"+ Add Artifact"**
-8. **Choose artifact tags** (required):
-   - **All tags and future tags**: grants access to all current and future tags
-   - **Specific tags**: select individual tags to grant access to
+7. **Select an artifact** (required)
+8. **Choose the tags**: grant **All tags**, or **Specific tags** with the tags you select and optionally an [auto-add tag regex](#auto-add-tag-regex) for future tags
 9. **Save**: click "Save" and you're done
 
 The customer can now access and pull the assigned artifacts and tags directly from your registry through their [customer portal](/docs/platform/customer-portal/).
@@ -70,20 +68,32 @@ The customer can now access and pull the assigned artifacts and tags directly fr
 <ThemedImage
   lightSrc={artifactFormLight}
   darkSrc={artifactFormDark}
-  alt="Artifact Entitlement create form showing name, expiration date, artifact selector, tag options, and owner field"
+  alt="Artifact Entitlement create form showing name, expiration date, artifact selector and the All tags and Specific tags options"
 />
+
+## Choosing the granted tags
+
+An entitlement grants either **All tags** of its artifact, which includes every tag you push later, or **Specific tags**. With specific tags, you have to select at least one tag. The entitlement grants the manifest each selected tag points to, so the customer also gets every other tag pointing to one of these manifests, including tags you push later. A new tag with a new manifest is only added when it matches the [auto-add tag regex](#auto-add-tag-regex).
+
+## Legacy view for multiple artifacts
+
+An entitlement that bundles several artifacts opens in the legacy view. There you add artifacts with **"+ Add Artifact"** and choose for each one whether it grants all tags or only the tags you select. The legacy view does not support an auto-add tag regex.
+
+## Auto-add tag regex
+
+An entitlement with specific tags can grow with your releases. Enter a regular expression in **Auto-add Tag Regex** next to the tag picker, and every new tag of the artifact whose name matches it is added to the entitlement automatically. The regex is only available for an entitlement with a single artifact. See [Auto-add Regex](/docs/platform/auto-add-regex/) for when it runs, how to write it and examples.
 
 ## Managing existing entitlements
 
-You can view and manage all artifact entitlements for a customer from their detail view in the Licenses section:
+You can view and manage all artifact entitlements for a customer in the **Licenses** tab of that customer:
 
-- **View entitlements**: See all entitlements with name, associated artifacts, and expiration
+- **View entitlements**: See all entitlements with name, associated artifacts and expiration
 - **Edit entitlements**: Click an entitlement to modify its settings
 - **Filter**: Use the search bar to filter by name or artifact
 
 ## Best practices
 
-- **Start with broad access**: Consider starting with "All tags and future tags" for new customers, then refine as needed
+- **Start with broad access**: Consider starting with "All tags" for new customers, then refine as needed
 - **Set expiration dates**: Use expiration dates for time-limited access or trial periods
 - **Bundle related artifacts**: Group related artifacts in a single entitlement for easier management
-- **Review regularly**: Periodically review entitlements to ensure they match your current access policies
+- **Review regularly**: Periodically review entitlements to check that they match your current access policies

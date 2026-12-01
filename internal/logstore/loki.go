@@ -149,7 +149,8 @@ func (s *lokiStore) QueryDeploymentLogRecords(
 	orgID uuid.UUID,
 	query DeploymentLogQuery,
 ) iter.Seq2[DeploymentLogRecord, error] {
-	logql := deploymentSelector(query.DeploymentID, query.Resources) + filterExpr(query.Filter)
+	logql := deploymentSelector(query.DeploymentID, query.Resources) +
+		filterExpr(query.Filter, query.ExclusionFilter)
 	return querySeq(s, ctx, orgID, logql, query.Start, query.End, query.Limit, query.Direction,
 		entryToDeploymentLogRecord)
 }
@@ -160,7 +161,8 @@ func (s *lokiStore) QueryDeploymentTargetLogRecords(
 	orgID uuid.UUID,
 	query DeploymentTargetLogQuery,
 ) iter.Seq2[DeploymentTargetLogRecord, error] {
-	logql := deploymentTargetSelector(query.DeploymentTargetID) + filterExpr(query.Filter)
+	logql := deploymentTargetSelector(query.DeploymentTargetID) +
+		filterExpr(query.Filter, query.ExclusionFilter)
 	return querySeq(s, ctx, orgID, logql, query.Start, query.End, query.Limit, query.Direction,
 		entryToDeploymentTargetLogRecord)
 }
@@ -379,14 +381,12 @@ func (s *lokiStore) push(ctx context.Context, orgID uuid.UUID, streams map[strin
 		return fmt.Errorf("could not marshal loki push request: %w", err)
 	}
 
-	req, err := s.newRequest(ctx, orgID, http.MethodPost, "/loki/api/v1/push", nil)
+	req, err := s.newRequest(ctx, orgID, http.MethodPost, "/loki/api/v1/push", nil, bytes.NewReader(data))
 	if err != nil {
 		return err
 	}
 
 	req.Header.Set("Content-Type", "application/json")
-	req.Body = io.NopCloser(bytes.NewReader(data))
-	req.ContentLength = int64(len(data))
 	resp, err := s.client.Do(req)
 	if err != nil {
 		return fmt.Errorf("loki push failed: %w", err)
@@ -456,7 +456,7 @@ func (s *lokiStore) queryRange(
 		zap.Int("limit", limit), zap.String("direction", lokiDirection))
 	began := time.Now()
 
-	req, err := s.newRequest(ctx, orgID, http.MethodGet, "/loki/api/v1/query_range", params)
+	req, err := s.newRequest(ctx, orgID, http.MethodGet, "/loki/api/v1/query_range", params, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -537,7 +537,7 @@ func (s *lokiStore) series(
 		"end":     []string{strconv.FormatInt(end.UnixNano()+1, 10)},
 	}
 
-	req, err := s.newRequest(ctx, orgID, http.MethodGet, "/loki/api/v1/series", params)
+	req, err := s.newRequest(ctx, orgID, http.MethodGet, "/loki/api/v1/series", params, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -580,13 +580,14 @@ func (s *lokiStore) newRequest(
 	orgID uuid.UUID,
 	method, path string,
 	params url.Values,
+	body io.Reader,
 ) (*http.Request, error) {
 	requestURL := strings.TrimSuffix(s.config.URL, "/") + path
 	if len(params) > 0 {
 		requestURL += "?" + params.Encode()
 	}
 
-	req, err := http.NewRequestWithContext(ctx, method, requestURL, nil)
+	req, err := http.NewRequestWithContext(ctx, method, requestURL, body)
 	if err != nil {
 		return nil, fmt.Errorf("could not create loki request: %w", err)
 	}
@@ -644,15 +645,18 @@ func deploymentTargetSelector(deploymentTargetID uuid.UUID) string {
 		labelDeploymentTargetID, deploymentTargetID)
 }
 
-// filterExpr renders the user-supplied body filter as a LogQL regex line filter. The
-// filter is validated as RE2 by the handler, but must still be quoted so it cannot break
-// out of the string literal.
-func filterExpr(filter string) string {
-	if filter == "" {
-		return ""
+// filterExpr renders the user-supplied body filters as LogQL regex line filters. The
+// filters are validated as RE2 by the handler, but must still be quoted so they cannot
+// break out of the string literal.
+func filterExpr(filter, exclusionFilter string) string {
+	var expr string
+	if filter != "" {
+		expr += ` |~ ` + strconv.Quote(filter)
 	}
-
-	return ` |~ ` + strconv.Quote(filter)
+	if exclusionFilter != "" {
+		expr += ` !~ ` + strconv.Quote(exclusionFilter)
+	}
+	return expr
 }
 
 func entryToDeploymentLogRecord(entry lokiEntry) (DeploymentLogRecord, error) {
