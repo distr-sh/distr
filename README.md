@@ -174,6 +174,26 @@ It is available at https://github.com/distr-sh/distr-create-version-action.
 
 For setup and usage instructions, see https://distr.sh/docs/integrations/gh-action/.
 
+### Distr Skill
+
+The Distr skill teaches coding agents like Claude Code, Cursor, Codex and GitHub Copilot how to prepare your application for self-hosted customers and how to use the Distr API.
+It is released together with Distr and follows the [Agent Skills](https://agentskills.io) format.
+
+Install it with the [skills CLI](https://github.com/vercel-labs/skills) for every agent on your machine:
+
+```shell
+npx skills add https://distr.sh --skill distr --global
+```
+
+To install it as a Claude Code plugin, run:
+
+```shell
+claude plugin marketplace add https://distr.sh/.well-known/agent-skills/marketplace.json
+claude plugin install distr@distr
+```
+
+All installation methods are described at https://distr.sh/docs/integrations/skills/.
+
 ## Contributing & Local Development
 
 If you are interested in contributing to Distr or want to modify it for your own needs, check out our [contributing guidelines](./CONTRIBUTING.md).
