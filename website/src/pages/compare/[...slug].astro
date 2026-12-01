@@ -1,5 +1,6 @@
 ---
 import {getCollection, render} from 'astro:content';
+import {marked} from 'marked';
 import Layout from '~/layouts/StarlightLayout.astro';
 import SignUpCta from '~/components/cta/standalone/SignUpCta.astro';
 import CompareHero from '~/components/compare/CompareHero.astro';
@@ -18,6 +19,10 @@ const {comparison} = Astro.props;
 const {Content} = await render(comparison);
 const {title, description, heroImage, heading, subheading, faqs} =
   comparison.data;
+const faqRendered = faqs.map(({question, answer}) => ({
+  question,
+  answer: marked.parse(answer) as string,
+}));
 ---
 
 <style>
@@ -79,7 +84,7 @@ const {title, description, heroImage, heading, subheading, faqs} =
       </article>
     </section>
   </div>
-  {faqs.length > 0 && <FAQ faqs={faqs} />}
+  {faqRendered.length > 0 && <FAQ faqs={faqRendered} />}
   <SignUpCta bgClass="bg-[var(--sl-color-bg)]" />
   <TestimonialsSection />
 </Layout>

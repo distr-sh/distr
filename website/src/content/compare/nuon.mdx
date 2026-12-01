@@ -10,45 +10,53 @@ subheading: 'Distr and Nuon both provision infrastructure and deploy software in
 faqs:
   - question: Is Distr a Nuon alternative?
     answer: |
-      <p>Yes.</p>
-      <p>Distr and Nuon can both provision infrastructure and deploy applications inside customer cloud accounts.</p>
-      <p>Distr builds on the deployment workflows a vendor already has: existing OpenTofu or Terraform configurations, Helm charts, Docker Compose files and CI/CD pipelines. Nuon follows a more opinionated process for vendor-operated BYOC, with packaged workflows such as break-glass access and a dedicated action framework.</p>
+      Yes.
+
+      Distr and Nuon can both provision infrastructure and deploy applications inside customer cloud accounts.
+
+      Distr builds on the deployment workflows a vendor already has: existing OpenTofu or Terraform configurations, Helm charts, Docker Compose files and CI/CD pipelines. Nuon follows a more opinionated process for vendor-operated BYOC, with packaged workflows such as break-glass access and a dedicated action framework.
   - question: Does Distr support BYOC deployments?
     answer: |
-      <p>Yes.</p>
-      <p>Distr's OpenTofu controller can provision networks, Kubernetes clusters, databases, storage, IAM resources and other cloud infrastructure. Distr's Kubernetes controller can then deploy and update the application on the resulting cluster.</p>
+      Yes.
+
+      Distr's OpenTofu controller can provision networks, Kubernetes clusters, databases, storage, IAM resources and other cloud infrastructure. Distr's Kubernetes controller can then deploy and update the application on the resulting cluster.
   - question: Can Distr use existing Terraform configurations?
     answer: |
-      <p>Yes.</p>
-      <p>Distr packages an OpenTofu or Terraform configuration and its provider lock file in a versioned controller image. OpenTofu installs the locked providers when the controller runs. Vendors can reuse their existing providers, modules, resources and infrastructure engineering practices.</p>
+      Yes.
+
+      Distr packages an OpenTofu or Terraform configuration and its provider lock file in a versioned controller image. OpenTofu installs the locked providers when the controller runs. Vendors can reuse their existing providers, modules, resources and infrastructure engineering practices.
   - question: Does Distr detect infrastructure drift?
     answer: |
-      <p>Yes.</p>
-      <p>The OpenTofu controller periodically reconciles the declared infrastructure. It plans and applies required changes, records the results in deployment logs and reports failed reconciliations through deployment health.</p>
+      Yes.
+
+      The OpenTofu controller periodically reconciles the declared infrastructure. It plans and applies required changes, records the results in deployment logs and reports failed reconciliations through deployment health.
   - question: Does Distr require direct access to customer cloud accounts?
     answer: |
-      <p>No.</p>
-      <p>Distr's infrastructure and deployment controllers run inside the customer environment. Cloud credentials and permissions are supplied there, for example as Distr secrets, and are not held as standing vendor access outside that deployment. Customers control IAM policies, Kubernetes permissions and controller configuration.</p>
+      No.
+
+      Distr's infrastructure and deployment controllers run inside the customer environment. Cloud credentials and permissions are supplied there, for example as Distr secrets, and are not held as standing vendor access outside that deployment. Customers control IAM policies, Kubernetes permissions and controller configuration.
   - question: Does Distr support on-premises and air-gapped environments?
     answer: |
-      <p>Yes.</p>
-      <p>Distr supports customer cloud accounts, existing Kubernetes clusters, Docker hosts, Linux virtual machines, private data centers and air-gapped environments. Distr also supports offline license verification and private artifact distribution.</p>
+      Yes.
+
+      Distr supports customer cloud accounts, existing Kubernetes clusters, Docker hosts, Linux virtual machines, private data centers and air-gapped environments. Distr also supports offline license verification and private artifact distribution.
   - question: When is Nuon the better choice?
     answer: |
-      <p>Nuon is the better choice for a vendor that builds its BYOC offering from scratch, serves customers only on AWS, Azure and Google Cloud and is happy to run it the way Nuon prescribes. Nuon's process comes with break-glass access, a dedicated action framework, packaged approval workflows and release windows.</p>
+      Nuon is the better choice for a vendor that builds its BYOC offering from scratch, serves customers only on AWS, Azure and Google Cloud and is happy to run it the way Nuon prescribes. Nuon's process comes with break-glass access, a dedicated action framework, packaged approval workflows and release windows.
   - question: When is Distr the better choice?
     answer: |
-      <p>Distr is the better choice when BYOC should fit into the deployment workflows a vendor already runs. Existing OpenTofu or Terraform configurations, Helm charts, Docker Compose files and pipeline templates are reused as they are, and everything ships as standard OCI artifacts, which keeps the vendor independent of any one platform.</p>
-      <p>Distr also reaches further: every cloud with an OpenTofu provider, existing Kubernetes clusters, on-premises servers and fully air-gapped and offline environments.</p>
+      Distr is the better choice when BYOC should fit into the deployment workflows a vendor already runs. Existing OpenTofu or Terraform configurations, Helm charts, Docker Compose files and pipeline templates are reused as they are, and everything ships as standard OCI artifacts, which keeps the vendor independent of any one platform.
+
+      Distr also reaches further: every cloud with an OpenTofu provider, existing Kubernetes clusters, on-premises servers and fully air-gapped and offline environments.
   - question: Who uses Distr in production?
     answer: |
-      <p>Software vendors run their self-hosted offerings on Distr in production, among them:</p>
-      <ul>
-        <li><a href="/case-studies/ozgar-ai/">Ozgar AI</a> (enterprise AI) runs repeatable on-premises installs for enterprise engineering teams.</li>
-        <li><a href="/case-studies/weave/">Weave</a> (AI engineering intelligence) delivers a fully self-hosted offering to customers that require the platform inside their own infrastructure.</li>
-        <li><a href="/case-studies/basedash/">Basedash</a> (developer tools) gives every self-hosted customer authenticated registry access.</li>
-      </ul>
-      <p>All stories are collected in the <a href="/case-studies/">case studies</a>.</p>
+      Software vendors run their self-hosted offerings on Distr in production, among them:
+
+      - [Ozgar AI](/case-studies/ozgar-ai/) (enterprise AI) runs repeatable on-premises installs for enterprise engineering teams.
+      - [Weave](/case-studies/weave/) (AI engineering intelligence) delivers a fully self-hosted offering to customers that require the platform inside their own infrastructure.
+      - [Basedash](/case-studies/basedash/) (developer tools) gives every self-hosted customer authenticated registry access.
+
+      All stories are collected in the [case studies](/case-studies/).
 ---
 
 import LinkButton from '~/components/overwrites/LinkButton.astro';
