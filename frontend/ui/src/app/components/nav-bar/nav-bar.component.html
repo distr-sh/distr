@@ -72,7 +72,7 @@
                   type="button"
                   class="flex items-center text-sm disabled:cursor-default"
                   [disabled]="!canOpenSwitcher()"
-                  [attr.title]="canOpenSwitcher() ? 'Switch context (' + switcherShortcut + ')' : null"
+                  [attr.title]="canOpenSwitcher() ? 'Switch context' : null"
                   [attr.aria-expanded]="canOpenSwitcher() ? organizationsOpened() : null"
                   cdkOverlayOrigin
                   #organizationsDropdownTrigger="cdkOverlayOrigin"
@@ -138,7 +138,8 @@
                       <app-search-bar
                         [control]="organizationSearch"
                         [placeholder]="switcherFilterLabels().placeholder"
-                        [autofocus]="true" />
+                        [autofocus]="true"
+                        [hotkey]="false" />
                     </div>
                   }
                   <ul class="flex min-h-0 flex-col gap-y-0.5 overflow-y-auto" role="none">
@@ -146,7 +147,10 @@
                       @if (isOrganizationListed()) {
                         <li>
                           @if (entry.current) {
-                            <div class="distr-dropdown-label" aria-current="true" role="none">
+                            <div
+                              class="distr-dropdown-label distr-dropdown-label-current"
+                              aria-current="true"
+                              role="none">
                               <ng-container
                                 [ngTemplateOutlet]="organizationLabel"
                                 [ngTemplateOutletContext]="{$implicit: entry.org}" />
@@ -172,7 +176,10 @@
                       @for (lens of entry.lenses; track lens.customerOrganizationId) {
                         <li>
                           @if (lens.current) {
-                            <div class="distr-dropdown-label" aria-current="true" role="none">
+                            <div
+                              class="distr-dropdown-label distr-dropdown-label-current"
+                              aria-current="true"
+                              role="none">
                               <ng-container
                                 [ngTemplateOutlet]="lensLabel"
                                 [ngTemplateOutletContext]="{$implicit: lens}" />

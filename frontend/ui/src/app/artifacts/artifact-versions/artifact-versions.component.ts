@@ -1,5 +1,6 @@
 import {GlobalPositionStrategy, OverlayModule} from '@angular/cdk/overlay';
-import {AsyncPipe} from '@angular/common';
+import {AsyncPipe, NgPlural, NgPluralCase} from '@angular/common';
+import {HttpErrorResponse} from '@angular/common/http';
 import {Component, computed, inject, linkedSignal, resource, signal, TemplateRef} from '@angular/core';
 import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
@@ -16,6 +17,7 @@ import {
   faLock,
   faPen,
   faRotate,
+  faStar,
   faTrash,
   faTriangleExclamation,
   faXmark,
@@ -39,11 +41,19 @@ import {getFormDisplayedError} from '../../../util/errors';
 import {refreshInBackground} from '../../../util/refresh';
 import {SecureImagePipe} from '../../../util/secureImage';
 import {BytesPipe} from '../../../util/units';
+import {
+  selectableVersioningStrategies,
+  SelectableVersioningStrategy,
+  versioningStrategyLabel,
+} from '../../../util/versions';
+import {AlertComponent} from '../../components/alert/alert.component';
+import {BadgeSelectComponent, BadgeSelectOption} from '../../components/badge-select/badge-select.component';
 import {ClipComponent} from '../../components/clip.component';
 import {PageComponent} from '../../components/page.component';
 import {PaginationComponent} from '../../components/pagination.component';
 import {SearchBarComponent} from '../../components/search-bar.component';
 import {SpinnerComponent} from '../../components/spinner/spinner.component';
+import {TitleImagePickerComponent} from '../../components/title-image-picker/title-image-picker.component';
 import {UuidComponent} from '../../components/uuid';
 import {AutotrimDirective} from '../../directives/autotrim.directive';
 import {RequireVendorDirective} from '../../directives/required-role.directive';
@@ -70,6 +80,8 @@ import {
   ArtifactsHashComponent,
 } from '../components';
 
+const listedSkippedTagsCount = 10;
+
 @Component({
   selector: 'app-artifact-tags',
   imports: [
@@ -92,6 +104,11 @@ import {
     PageComponent,
     SearchBarComponent,
     PaginationComponent,
+    TitleImagePickerComponent,
+    BadgeSelectComponent,
+    AlertComponent,
+    NgPlural,
+    NgPluralCase,
   ],
   templateUrl: './artifact-versions.component.html',
 })
@@ -122,8 +139,19 @@ export class ArtifactVersionsComponent {
   protected readonly faCheck = faCheck;
   protected readonly faCircleExclamation = faCircleExclamation;
   protected readonly faTriangleExclamation = faTriangleExclamation;
+  protected readonly faStar = faStar;
 
   protected readonly syncing = signal(false);
+  protected readonly syncSkippedTags = signal<
+    {artifactId: string; count: number; listed: string; unlistedCount: number} | undefined
+  >(undefined);
+  protected readonly savingVersioningStrategy = signal(false);
+  protected readonly versioningStrategyOptions: BadgeSelectOption<SelectableVersioningStrategy>[] =
+    selectableVersioningStrategies.map((strategy) => ({
+      value: strategy,
+      label: versioningStrategyLabel(strategy),
+      variant: 'neutral',
+    }));
 
   protected readonly showDropdown = signal(false);
   protected readonly signatureOverlayDigest = signal<string | void>(undefined);
@@ -178,6 +206,15 @@ export class ArtifactVersionsComponent {
       })
     )
   );
+
+  protected readonly versioningStrategyLabel = computed(() =>
+    versioningStrategyLabel(this.artifact()?.versioningStrategy)
+  );
+
+  protected readonly canDeleteTags = computed(() => {
+    const artifact = this.artifact();
+    return !artifact?.upstreamUrl || artifact.versions.flatMap((v) => v.tags).length > 1;
+  });
 
   /** The versions the list shows, each paired with the signature that covers it. */
   protected readonly listedVersions = computed(() => {
@@ -365,6 +402,64 @@ export class ArtifactVersionsComponent {
     await firstValueFrom(this.artifacts.patchImage(data.id!, fileId));
   }
 
+  protected async updateTitleImage(artifact: ArtifactWithTags, fileId: string) {
+    try {
+      await firstValueFrom(this.artifacts.patchTitleImage(artifact.id, fileId));
+    } catch (e) {
+      const msg = getFormDisplayedError(e);
+      if (msg) this.toast.error(msg);
+    }
+  }
+
+  protected async setFeatured(artifact: ArtifactWithTags, featured: boolean) {
+    this.showDropdown.set(false);
+    try {
+      await firstValueFrom(this.artifacts.patchArtifact(artifact.id, {featured}));
+      this.toast.success(featured ? 'Artifact is featured' : 'Artifact is no longer featured');
+    } catch (e) {
+      const msg = getFormDisplayedError(e);
+      if (msg) this.toast.error(msg);
+    }
+  }
+
+  protected async updateVersioningStrategy(
+    artifact: ArtifactWithTags,
+    versioningStrategy: SelectableVersioningStrategy
+  ) {
+    this.savingVersioningStrategy.set(true);
+    try {
+      try {
+        await firstValueFrom(this.artifacts.patchArtifact(artifact.id, {versioningStrategy}));
+      } catch (e) {
+        // A switch to semver that would delete tags is answered with a conflict naming them, until the request
+        // confirms the deletion.
+        if (!(e instanceof HttpErrorResponse && e.status === 409)) {
+          throw e;
+        }
+        const confirmed = await firstValueFrom(
+          this.overlay.confirm({
+            message: {
+              message: `Switch ${artifact.name} to semantic versioning?`,
+              alert: {type: 'warning', message: getFormDisplayedError(e) ?? ''},
+            },
+          })
+        );
+        if (!confirmed) {
+          return;
+        }
+        await firstValueFrom(
+          this.artifacts.patchArtifact(artifact.id, {versioningStrategy, deleteNonSemverTags: true})
+        );
+      }
+      this.toast.success('Versioning strategy has been updated');
+    } catch (e) {
+      const msg = getFormDisplayedError(e);
+      if (msg) this.toast.error(msg);
+    } finally {
+      this.savingVersioningStrategy.set(false);
+    }
+  }
+
   public deleteArtifact(artifact: ArtifactWithTags): void {
     this.overlay
       .confirm(
@@ -381,27 +476,37 @@ export class ArtifactVersionsComponent {
           return NEVER;
         }),
         tap(() => this.toast.success('Artifact deleted successfully')),
-        switchMap(() => this.router.navigate(['/artifacts']))
+        switchMap(() => this.router.navigate(['/registry']))
       )
       .subscribe();
   }
 
   public deleteArtifactTag(artifact: ArtifactWithTags, version: TaggedArtifactVersion, tagName: string): void {
     const digest = shortDigest(version.digest);
+    const isLastTag = (artifact.versions ?? []).flatMap((v) => v.tags).length === 1;
     this.overlay
       .confirm({
         message: {
           message: `This will untag "${tagName}" from ${artifact.name}. Are you sure?`,
-          alert:
-            version.tags.length > 1
+          alert: artifact.upstreamUrl
+            ? {
+                type: 'warning',
+                message: `${artifact.name} is a pull-through cache, so the next sync restores "${tagName}" unless it has been removed from the upstream repository.`,
+              }
+            : isLastTag
               ? {
-                  type: 'info',
-                  message: `The digest ${digest} stays available under its other tags.`,
-                }
-              : {
                   type: 'warning',
-                  message: `Since this is its only tag, the digest ${digest} may be deleted as well, unless it is still referenced by a multi-arch index.`,
-                },
+                  message: `Since this is the last tag of ${artifact.name}, the entire artifact including all its versions will be deleted as well. Users will no longer be able to download this artifact.`,
+                }
+              : version.tags.length > 1
+                ? {
+                    type: 'info',
+                    message: `The digest ${digest} stays available under its other tags.`,
+                  }
+                : {
+                    type: 'warning',
+                    message: `Since this is its only tag, the digest ${digest} may be deleted as well, unless it is still referenced by a multi-arch index.`,
+                  },
         },
       })
       .pipe(
@@ -414,7 +519,14 @@ export class ArtifactVersionsComponent {
           }
           return NEVER;
         }),
-        tap(() => this.toast.success(`Tag "${tagName}" removed successfully`))
+        switchMap(async ({artifactDeleted}) => {
+          if (artifactDeleted) {
+            this.toast.success(`Tag "${tagName}" and artifact ${artifact.name} deleted successfully`);
+            await this.router.navigate(['/registry']);
+          } else {
+            this.toast.success(`Tag "${tagName}" removed successfully`);
+          }
+        })
       )
       .subscribe();
   }
@@ -454,6 +566,7 @@ export class ArtifactVersionsComponent {
   public syncArtifact(artifact: ArtifactWithTags): void {
     if (this.syncing()) return;
     this.syncing.set(true);
+    this.syncSkippedTags.set(undefined);
     this.artifacts
       .syncArtifact(artifact.id)
       .pipe(
@@ -464,7 +577,18 @@ export class ArtifactVersionsComponent {
           }
           return NEVER;
         }),
-        tap(() => this.toast.success('Sync completed'))
+        tap(({skippedTags = []}) => {
+          this.toast.success('Sync completed');
+          if (skippedTags.length > 0) {
+            const listed = skippedTags.slice(0, listedSkippedTagsCount);
+            this.syncSkippedTags.set({
+              artifactId: artifact.id,
+              count: skippedTags.length,
+              listed: listed.join(', '),
+              unlistedCount: skippedTags.length - listed.length,
+            });
+          }
+        })
       )
       .subscribe({complete: () => this.syncing.set(false)});
   }

@@ -1,6 +1,7 @@
 import {HttpClient} from '@angular/common/http';
 import {inject, Injectable} from '@angular/core';
 import {concat, map, Observable, of, switchMap, tap} from 'rxjs';
+import {SelectableVersioningStrategy} from '../../util/versions';
 import {ReactiveList} from './cache';
 
 export interface HasDownloads {
@@ -20,6 +21,7 @@ export interface BaseArtifact {
   id: string;
   name: string;
   imageUrl?: string;
+  titleImageUrl?: string;
 }
 
 export interface BaseArtifactVersion {
@@ -37,10 +39,22 @@ export interface ArtifactUpstreamAuth {
 
 export interface Artifact extends BaseArtifact, HasDownloads {
   public: boolean;
+  featured: boolean;
+  versioningStrategy: SelectableVersioningStrategy;
   upstreamUrl?: string;
   lastSyncedAt?: string;
   lastSyncError?: string;
   upstreamAuthType?: UpstreamAuthType;
+  /** Only set for a customer. */
+  lastPull?: ArtifactLastPull;
+}
+
+export interface ArtifactLastPull {
+  versionName: string;
+  createdAt: string;
+  pulledByName?: string;
+  pulledByImageUrl?: string;
+  deploymentTargetName?: string;
 }
 
 export interface TaggedArtifactVersion extends HasDownloads {
@@ -61,11 +75,23 @@ export interface PatchArtifactRequest {
   upstreamUrl?: string | null;
   auth?: ArtifactUpstreamAuth | null;
   public?: boolean;
+  featured?: boolean;
+  versioningStrategy?: SelectableVersioningStrategy;
+  /** Confirms that switching to semver deletes the tags that are not SemVer versions. */
+  deleteNonSemverTags?: boolean;
 }
+
+export interface SyncArtifactResponse extends ArtifactWithTags {
+  /** The upstream tags the sync skipped because the versioning strategy of the artifact does not allow them. */
+  skippedTags?: string[];
+}
+
+export type DeleteArtifactTagResponse = {artifactDeleted: true} | {artifactDeleted: false; artifact: ArtifactWithTags};
 
 class ArtifactsReactiveList extends ReactiveList<ArtifactWithTags> {
   protected override identify = (a: ArtifactWithTags) => a.id;
-  protected override sortAttr = (a: ArtifactWithTags) => a.versions?.[0]?.createdAt ?? '';
+  protected override sortAttr = (a: ArtifactWithTags) =>
+    a.versions?.reduce((newest, v) => (v.createdAt > newest ? v.createdAt : newest), '') ?? '';
   protected override sortInverted = true;
 }
 
@@ -107,6 +133,12 @@ export class ArtifactsService {
       .pipe(tap((it) => this.cache.save(it)));
   }
 
+  public patchTitleImage(artifactId: string, imageId: string) {
+    return this.http
+      .patch<ArtifactWithTags>(`${this.artifactsUrl}/${artifactId}/title-image`, {imageId})
+      .pipe(tap((it) => this.cache.save(it)));
+  }
+
   public deleteArtifact(artifactId: string): Observable<void> {
     return this.http.delete<void>(`${this.artifactsUrl}/${artifactId}`).pipe(
       tap(() => {
@@ -131,15 +163,23 @@ export class ArtifactsService {
       .pipe(tap((it) => this.cache.save(it)));
   }
 
-  public syncArtifact(id: string): Observable<ArtifactWithTags> {
+  public syncArtifact(id: string): Observable<SyncArtifactResponse> {
     return this.http
-      .post<ArtifactWithTags>(`${this.artifactsUrl}/${id}/sync`, {})
-      .pipe(tap((it) => this.cache.save(it)));
+      .post<SyncArtifactResponse>(`${this.artifactsUrl}/${id}/sync`, {})
+      .pipe(tap(({skippedTags, ...artifact}) => this.cache.save(artifact)));
   }
 
-  public deleteArtifactTag(artifact: ArtifactWithTags, tagName: string): Observable<void> {
+  public deleteArtifactTag(artifact: ArtifactWithTags, tagName: string): Observable<DeleteArtifactTagResponse> {
     return this.http
-      .delete<void>(`${this.artifactsUrl}/${artifact.id}/tags/${encodeURIComponent(tagName)}`)
-      .pipe(switchMap(() => this.get(artifact.id).pipe(map(() => undefined))));
+      .delete<DeleteArtifactTagResponse>(`${this.artifactsUrl}/${artifact.id}/tags/${encodeURIComponent(tagName)}`)
+      .pipe(
+        tap((res) => {
+          if (res.artifactDeleted) {
+            this.cache.remove(artifact);
+          } else {
+            this.cache.save(res.artifact);
+          }
+        })
+      );
   }
 }

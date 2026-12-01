@@ -122,6 +122,22 @@ func main() {
 		}
 	}()
 
+	// The liveness probe would restart the controller while it waits for the lease.
+	health.Heartbeat()
+	logger.Info("waiting for controller lease")
+	leaderCtx, releaseLease, err := acquireLease(ctx)
+	if err != nil {
+		if !errors.Is(err, context.Canceled) {
+			logger.Error("could not acquire controller lease", zap.Error(err))
+		}
+		return
+	}
+	defer releaseLease()
+	logger.Info("acquired controller lease")
+	ctx, stopLoop := context.WithCancel(ctx)
+	defer stopLoop()
+	context.AfterFunc(leaderCtx, stopLoop)
+
 	var logsWatcher *logsWatcher
 	var logsGoroutine *util.ToggleableGoroutine
 	metricsGoroutine := util.NewToggleableGoroutine(watchMetrics)
@@ -193,6 +209,7 @@ func main() {
 					logger.Warn("could not delete old ControllerDeployment resource", zap.Error(err))
 				}
 				registryAuthErrors.Delete(existing.ID)
+				chartCache.Forget(existing.ID)
 			}
 		}
 
@@ -221,7 +238,13 @@ func main() {
 				}
 			}
 
-			runInstallOrUpgrade(ctx, res.Namespace, deployment, currentDeployment)
+			if ctx.Err() != nil {
+				break
+			}
+			// A shutdown signal must not cancel a Helm operation, which leaves a failed release that the controller
+			// could no longer record, and the revision skew would then block every later upgrade. Helm's own timeout
+			// bounds the operation instead. Losing the lease does cancel it, since another controller takes over.
+			runInstallOrUpgrade(leaderCtx, res.Namespace, deployment, currentDeployment)
 		}
 	}
 
@@ -454,8 +477,12 @@ func ensureImagePullSecret(ctx context.Context, namespace string, deployment api
 	// However, be aware that this will not work when running the controller locally when a docker credential helper
 	// is installed.
 	dockerConfigPath := controllerauth.DockerConfigPath(deployment)
+	// The config only exists after a login, and the secret has to exist without one, since the chart values
+	// reference it.
 	dockerConfigData, err := os.ReadFile(dockerConfigPath)
-	if err != nil {
+	if errors.Is(err, os.ErrNotExist) {
+		dockerConfigData = []byte(`{"auths":{}}`)
+	} else if err != nil {
 		return fmt.Errorf("failed to read docker config from %v: %w", dockerConfigPath, err)
 	}
 	secretName := PullSecretName(deployment.ReleaseName)

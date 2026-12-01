@@ -126,7 +126,7 @@ func createHelloDistrApp(ctx context.Context) (*types.Application, error) {
 	}
 
 	version := types.ApplicationVersion{
-		Name:             "0.4.19", // renovate: datasource=github-releases depName=distr-sh/hello-distr
+		Name:             "0.4.38", // renovate: datasource=github-releases depName=distr-sh/hello-distr
 		LinkTemplate:     "{{ .Env.HELLO_DISTR_PROTOCOL }}://{{ .Env.HELLO_DISTR_HOST }}",
 		ComposeFileData:  composeFileData,
 		TemplateFileData: templateFileData,
@@ -197,7 +197,7 @@ func createHelloDistrDeploymentAndRevision(ctx context.Context, appVersionID uui
 		return err
 	} else {
 		deploymentRequest.ValuesHash = hash[:]
-		if _, err := db.CreateDeploymentRevision(ctx, deploymentRequest); err != nil {
+		if _, err := db.CreateDeploymentRevision(ctx, deploymentRequest, nil); err != nil {
 			return err
 		}
 		return nil

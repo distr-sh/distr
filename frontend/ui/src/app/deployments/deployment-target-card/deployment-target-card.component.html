@@ -3,18 +3,22 @@
     <div class="min-w-0 items-center justify-between sm:flex">
       <div class="mb-2 flex min-w-0 items-center gap-3 md:mb-0">
         <div class="shrink-0">
-          <img
-            [ngSrc]="'/' + deploymentTarget().type + '.png'"
-            [alt]="deploymentTarget().type"
-            class="size-10 max-w-none rounded-sm"
-            height="199"
-            width="199" />
+          @if (deploymentTarget().customerOrganization?.imageUrl; as imageUrl) {
+            <img [attr.src]="imageUrl | secureImage | async" alt="" class="size-10 max-w-none rounded-sm" />
+          } @else {
+            <img
+              [ngSrc]="'/' + deploymentTarget().type + '.png'"
+              [alt]="deploymentTarget().type"
+              class="size-10 max-w-none rounded-sm"
+              height="199"
+              width="199" />
+          }
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <h3 class="truncate font-bold break-all" [title]="deploymentTarget().name">
+            <h3 class="truncate font-bold break-all" [title]="ownerName()">
               <a [routerLink]="['/deployments', deploymentTarget().id]" class="hover:underline">
-                {{ deploymentTarget().name }}
+                {{ ownerName() }}
               </a>
             </h3>
             @if (deploymentTarget().reconnectPending) {
@@ -25,14 +29,9 @@
               </span>
             }
           </div>
-          <div class="flex flex-col items-start lg:flex-row lg:items-center lg:gap-2">
-            <dl class="inline-flex gap-1 text-sm">
-              <dt class="text-gray-500 dark:text-gray-400">Created:</dt>
-              <dd>
-                {{ deploymentTarget().createdAt | date: 'short' }}
-              </dd>
-            </dl>
-          </div>
+          <p class="truncate text-sm text-gray-500 dark:text-gray-400" [title]="deploymentTarget().name">
+            {{ deploymentTarget().name }}
+          </p>
         </div>
       </div>
     </div>
@@ -428,8 +427,7 @@
 
     <p>
       Update {{ deploymentTarget().name }} controller from
-      <code>{{ controllerUpdateFromVersion() ?? 'unknown' }}</code> to <code>{{ controllerUpdateToVersion() }}</code
-      >?
+      <code>{{ controllerUpdateFromVersion() ?? 'unknown' }}</code> to <code>{{ controllerUpdateToVersion() }}</code>?
     </p>
 
     <div>
@@ -474,11 +472,7 @@
 
     <p class="text-xs text-gray-500 dark:text-gray-400">
       Visit our
-      <a
-        [href]="websiteUrl + '/changelog/'"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="text-primary-700 hover:underline dark:text-primary-400">
+      <a [href]="websiteUrl + '/changelog/'" target="_blank" rel="noopener noreferrer" class="distr-link">
         changelog page
       </a>
       to read the release notes of our latest releases.
@@ -547,7 +541,7 @@
     animate.enter="animate-fly-in-right"
     animate.leave="animate-fly-out-right"
     id="manage-deployment-target-drawer"
-    class="h-screen w-80 overflow-y-auto bg-white p-4 dark:bg-gray-800"
+    class="h-screen w-160 overflow-y-auto bg-white p-4 dark:bg-gray-800"
     tabindex="-1"
     aria-labelledby="drawer-right-label">
     <h5
@@ -614,10 +608,7 @@
               Metrics reporting is not available for a namespace scoped controller.
             </p>
           }
-          <p class="text-xs text-gray-500 dark:text-gray-400">
-            Changing metrics reporting requires the controller to reconnect. Metrics reporting is not supported on
-            macOS.
-          </p>
+          <p class="text-xs text-gray-500 dark:text-gray-400">Metrics reporting is not supported on macOS.</p>
         </div>
 
         <div class="space-y-1">
@@ -743,10 +734,6 @@
               </p>
             }
           </div>
-
-          @if (editForm.controls.dockerEndpoint.dirty) {
-            <app-alert type="info">Changes to the Docker endpoint are only applied after a reconnect!</app-alert>
-          }
         }
 
         @if (editForm.controls.customResources.enabled) {
@@ -759,7 +746,9 @@
         }
 
         @if (editForm.controls.resources.enabled) {
-          <ng-container formGroupName="resources">
+          <div
+            formGroupName="resources"
+            class="grid grid-cols-2 gap-4 rounded-md border border-gray-300 p-4 dark:border-gray-700">
             <div>
               <label for="cpuRequest" class="distr-label mb-2">CPU Request</label>
               <input type="text" id="cpuRequest" formControlName="cpuRequest" class="distr-input" />
@@ -811,11 +800,36 @@
                 </p>
               }
             </div>
-          </ng-container>
+          </div>
+        }
 
-          @if (editForm.controls.resources.dirty) {
-            <app-alert type="info">Changes in the resource requirements are only applied after a reconnect!</app-alert>
-          }
+        @if (editForm.controls.customPodScheduling.enabled) {
+          <div class="flex items-center">
+            <input
+              id="custom-pod-scheduling"
+              type="checkbox"
+              formControlName="customPodScheduling"
+              class="distr-checkbox" />
+            <label for="custom-pod-scheduling" class="ms-2 text-sm font-medium text-gray-900 dark:text-gray-300">
+              Set pod annotations, node selector and tolerations for the Distr controller
+            </label>
+          </div>
+        }
+
+        @if (editForm.controls.podScheduling.enabled) {
+          <app-pod-scheduling-fields [group]="editForm.controls.podScheduling" />
+        }
+
+        @if (
+          (deploymentTarget().type === 'docker' && editForm.controls.metricsEnabled.dirty) ||
+          editForm.controls.customDockerEndpoint.dirty ||
+          editForm.controls.dockerEndpoint.dirty ||
+          editForm.controls.customResources.dirty ||
+          editForm.controls.resources.dirty ||
+          editForm.controls.customPodScheduling.dirty ||
+          editForm.controls.podScheduling.dirty
+        ) {
+          <app-alert type="info">Some of your changes are only applied after the controller reconnects.</app-alert>
         }
       </div>
       <div class="mt-8 flex w-full justify-center space-x-4 pb-4 sm:mt-0">

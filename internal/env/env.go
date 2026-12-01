@@ -61,6 +61,7 @@ var (
 	turnstileSiteKey                      *string
 	turnstileSecret                       *string
 	supportEmail                          *string
+	registrationLegalText                 *string
 	registryEnabled                       bool
 	registryS3Config                      S3Config
 	registryScratchDir                    *string
@@ -117,6 +118,7 @@ var (
 	supportBundleLogTailLines             int
 	supportBundleResourceMaxBytes         int
 	supportBundleScriptTimeout            time.Duration
+	supportCollectorDownloadURLOverride   *string
 	lokiURL                               string
 	lokiBearerToken                       *string
 	lokiBasicAuthUsername                 *string
@@ -193,6 +195,9 @@ func Initialize() {
 	}
 	if email := envutil.GetEnv("SUPPORT_EMAIL"); email != "" {
 		supportEmail = &email
+	}
+	if text := envutil.GetEnv("REGISTRATION_LEGAL_TEXT"); text != "" {
+		registrationLegalText = &text
 	}
 	inviteTokenValidDuration = envutil.GetEnvParsedOrDefault(
 		"INVITE_TOKEN_VALID_DURATION", envparse.PositiveDuration, 24*time.Hour,
@@ -385,6 +390,7 @@ func Initialize() {
 	supportBundleScriptTimeout = envutil.GetEnvParsedOrDefault(
 		"SUPPORT_BUNDLE_SCRIPT_TIMEOUT", envparse.PositiveDuration, time.Minute,
 	)
+	supportCollectorDownloadURLOverride = envutil.GetEnvOrNil("SUPPORT_COLLECTOR_DOWNLOAD_URL")
 
 	lokiURL = envutil.RequireEnv("LOKI_URL")
 	lokiBearerToken = envutil.GetEnvOrNil("LOKI_BEARER_TOKEN")
@@ -584,6 +590,10 @@ func TurnstileSecret() *string {
 
 func SupportEmail() *string {
 	return supportEmail
+}
+
+func RegistrationLegalText() *string {
+	return registrationLegalText
 }
 
 func RegistryEnabled() bool {
@@ -811,6 +821,12 @@ func SupportBundleResourceMaxBytes() int {
 // before the collect script kills it. Rounded up to whole seconds when rendered.
 func SupportBundleScriptTimeout() time.Duration {
 	return supportBundleScriptTimeout
+}
+
+// SupportCollectorDownloadURLOverride replaces the GitHub release the Kubernetes collect script
+// downloads the support collector from, e.g. with a mirror of its assets.
+func SupportCollectorDownloadURLOverride() *string {
+	return supportCollectorDownloadURLOverride
 }
 
 // LokiURL is the base URL of the Loki instance storing deployment and deployment

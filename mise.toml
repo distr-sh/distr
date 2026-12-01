@@ -4,14 +4,14 @@ task.output = "prefix"
 
 [tools]
 node = "26"
-go = "1.27.3"
+go = "1.27.4"
 golangci-lint = "2.15.0"
-helm = "4.3.1"
+helm = "4.3.2"
 helm-docs = "1.14.2"
-"github:losisin/helm-values-schema-json" = "2.6.0"
+"github:losisin/helm-values-schema-json" = "2.6.1"
 watchexec = "2.8.0"
-pnpm = "12.16.1"
-stripe = "1.55.6"
+pnpm = "12.23.0"
+stripe = "1.55.15"
 "go:github.com/go-delve/delve/cmd/dlv" = "1.27.2"
 git-lfs = "3.8.1"
 
@@ -81,12 +81,24 @@ sources = [
   "{{config_root}}/CHANGELOG.md",
 ]
 
+[tasks."build:skill"]
+description = 'Build the skill archives, discovery index and Claude marketplace into dist/skill'
+run = 'go run ./skills "$VERSION"'
+
 [tasks."build:controller:docker"]
 run = 'go build -ldflags="{{vars.ldflags}}" -o dist/docker-controller ./cmd/controller/docker'
 depends = ["go-tidy"]
 
 [tasks."build:controller:kubernetes"]
 run = 'go build -ldflags="{{vars.ldflags}}" -o dist/kubernetes-controller ./cmd/controller/kubernetes'
+depends = ["go-tidy"]
+
+[tasks."build:support-collector"]
+run = [
+  'go build -ldflags="{{vars.ldflags}}" -o dist/support-collector ./cmd/support-collector',
+  'hack/package-support-collector.sh',
+]
+env = { CGO_ENABLED = "0" }
 depends = ["go-tidy"]
 
 [tasks."lint:go"]
@@ -103,6 +115,10 @@ run = 'hack/validate-migrations.sh'
 run = 'pnpm lint'
 dir = "website"
 
+[tasks."lint:skill"]
+description = 'Validate the skill against the Agent Skills specification'
+run = 'gh skill publish --dry-run'
+
 [tasks."lint:app"]
 run = { tasks = ["lint:go", "lint:frontend", "lint:migrations"] }
 description = 'Lint Distr and the controllers, without the website'
@@ -113,7 +129,7 @@ description = "Lint the renovate.json config file"
 sources = ["renovate.json"]
 
 [tasks.lint]
-run = { tasks = ["lint:app", "lint:website"] }
+run = { tasks = ["lint:app", "lint:website", "lint:skill"] }
 
 [tasks."test:go"]
 run = 'go test ./...'
@@ -148,9 +164,19 @@ description = "Generate values.schema.json from values.yaml and its helm-docs co
 run = 'schema'
 dir = "deploy/charts/distr"
 
+[tasks."build:third-party-licenses"]
+description = "Generate THIRD_PARTY_LICENSES.md and NOTICE from the Go modules, the npm packages and the bundled components"
+run = [
+  "mkdir -p dist",
+  "pnpm licenses list --prod --json > dist/npm-licenses.json",
+  "go -C hack/third-party-licenses run . --npm ../../dist/npm-licenses.json",
+]
+
 [tasks."format:frontend"]
 run = ['pnpm dedupe', 'pnpm format']
 depends = ["build:helm-docs", "build:helm-schema"]
+# after pnpm dedupe, which can still change the lockfile the npm licenses are read from
+depends_post = ["build:third-party-licenses"]
 
 [tasks."format:website"]
 run = ['pnpm dedupe', 'pnpm format']
@@ -176,12 +202,14 @@ Try "mise run distr help" to explore the available commands.
 Protip: "mise watch -r distr serve" to auto-reload on code changes.
 """
 depends = ["go-tidy", "build:frontend:dev"]
+env = { SUPPORT_COLLECTOR_DOWNLOAD_URL = 'file://{{config_root}}/dist/support-collector-release' }
 # sources are what "mise watch" reacts to. The empty outputs keep mise from
 # skipping the task as up-to-date when they have not changed since the last run.
 sources = ["api/**/*.go", "cmd/**/*.go", "internal/**/*.go"]
 outputs = []
 
 [tasks.serve]
+alias = "start"
 run = {tasks = ["distr serve"]}
 description = "Shorthand for 'mise run distr serve'"
 
@@ -191,15 +219,26 @@ run = 'go run -ldflags="{{vars.ldflags}}" ./cmd/controller/docker/ run'
 [tasks."run:controller:kubernetes"]
 run = 'go run -ldflags="{{vars.ldflags}}" ./cmd/controller/kubernetes/ run'
 
+[tasks."run:support-collector"]
+run = 'go run -ldflags="{{vars.ldflags}}" ./cmd/support-collector/'
+
 [tasks."docker-build:distr"]
-depends = "build:distr:enterprise"
+depends = ["build:distr:enterprise", "build:third-party-licenses"]
 run = 'cp dist/distr dist/distr-$(go env GOARCH) && docker build -f Dockerfile.distr --tag ghcr.io/distr-sh/distr:$VERSION .'
 
 [tasks."docker-build:controller:docker"]
-run = 'docker build -f Dockerfile.docker-controller --tag ghcr.io/distr-sh/distr/docker-controller:$VERSION --build-arg VERSION=$VERSION --build-arg COMMIT=$COMMIT --network host .'
+run = [
+  'GOOS=linux go build -ldflags="{{vars.ldflags}}" -o dist/docker-controller-$(go env GOARCH) ./cmd/controller/docker',
+  'docker build -f Dockerfile.docker-controller --tag ghcr.io/distr-sh/distr/docker-controller:$VERSION --network host .',
+]
+depends = ["go-tidy"]
 
 [tasks."docker-build:controller:kubernetes"]
-run = 'docker build -f Dockerfile.kubernetes-controller --tag ghcr.io/distr-sh/distr/kubernetes-controller:$VERSION --build-arg VERSION=$VERSION --build-arg COMMIT=$COMMIT --network host .'
+run = [
+  'GOOS=linux go build -ldflags="{{vars.ldflags}}" -o dist/kubernetes-controller-$(go env GOARCH) ./cmd/controller/kubernetes',
+  'docker build -f Dockerfile.kubernetes-controller --tag ghcr.io/distr-sh/distr/kubernetes-controller:$VERSION --network host .',
+]
+depends = ["go-tidy"]
 
 [tasks."docker-build:docker-autoheal"]
 run = 'docker build --tag ghcr.io/distr-sh/distr/docker-autoheal:$VERSION --network host docker-autoheal'

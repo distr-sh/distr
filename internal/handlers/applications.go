@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"regexp"
 	"slices"
+	"strings"
 
 	"github.com/distr-sh/distr/api"
 	"github.com/distr-sh/distr/internal/auth"
@@ -75,6 +76,13 @@ func ApplicationsRouter(r chiopenapi.Router) {
 							api.PatchImageRequest
 						}{})).
 						With(option.Response(http.StatusOK, api.ApplicationResponse{}))
+					r.Patch("/title-image", respond.Handler(patchTitleImageApplication)).
+						With(option.Description("Update the application title image shown on the Customer Portal home page")).
+						With(option.Request(struct {
+							ApplicationRequest
+							api.PatchImageRequest
+						}{})).
+						With(option.Response(http.StatusOK, api.ApplicationResponse{}))
 				})
 		})
 
@@ -88,11 +96,15 @@ func ApplicationsRouter(r chiopenapi.Router) {
 						With(middleware.RequireReadWriteOrAdmin).
 						With(middleware.BlockSuperAdmin).
 						Post("/", respond.Handler(createApplicationVersion)).
-						With(option.Description("Create a new application version")).
+						With(option.Description("Create a new application version from a multipart form. " +
+							"The applicationversion field holds the version as JSON, for example {\"name\":\"1.0.0\"}. " +
+							"Helm versions also need chartType, chartUrl and chartVersion, and chartName for a " +
+							"repository chart. Each file part is limited to 100 KiB and needs a YAML or JSON content type, " +
+							"for example curl -F 'composefile=@compose.yaml;type=application/yaml'.")).
 						With(option.Request(struct {
 							ApplicationRequest
-							api.CreateApplicationVersionRequest
-						}{})).
+							api.CreateApplicationVersionFormRequest
+						}{}, option.ContentType("multipart/form-data"))).
 						With(option.Response(http.StatusOK, api.ApplicationVersionResponse{}))
 				})
 			r.Route("/{applicationVersionId}", func(r chiopenapi.Router) {
@@ -117,6 +129,13 @@ func ApplicationsRouter(r chiopenapi.Router) {
 						api.UpdateApplicationVersionRequest
 					}{})).
 					With(option.Response(http.StatusOK, api.ApplicationVersionResponse{}))
+				r.With(middleware.RequireVendor).
+					With(middleware.RequireReadWriteOrAdmin).
+					With(middleware.BlockSuperAdmin).
+					With(respond.Middleware(applicationMiddleware)).
+					Delete("/", respond.Handler(deleteApplicationVersion)).
+					With(option.Description("Delete an application version that no deployment uses")).
+					With(option.Request(ApplicationVersionRequest{}))
 				r.Get("/compose-file", respond.Handler(getApplicationVersionComposeFile)).
 					With(option.Description("Get application version compose file")).
 					With(option.Request(ApplicationVersionRequest{})).
@@ -318,30 +337,34 @@ func patchApplication(r *http.Request) (respond.Responder, error) {
 
 func getApplications(r *http.Request) (respond.Responder, error) {
 	ctx := r.Context()
-	auth := auth.Authentication.Require(ctx)
-
-	org := auth.CurrentOrg()
-	var err error
-	var applications []types.Application
-	if org.HasFeature(types.FeatureLicensing) && auth.CurrentCustomerOrgID() != nil {
-		// Get applications based on entitlement owner ID only if there is at least one entitlement in the parent organization
-		entitlements, err1 := db.GetApplicationEntitlementsWithOrganizationID(ctx, *auth.CurrentOrgID(), nil)
-		if err1 != nil {
-			return nil, fmt.Errorf("failed to get application entitlements: %w", err1)
-		} else if len(entitlements) > 0 {
-			applications, err = db.GetApplicationsWithEntitlementOwnerID(ctx, *auth.CurrentCustomerOrgID())
-		} else {
-			applications, err = db.GetApplicationsByOrgID(ctx, *auth.CurrentOrgID())
-		}
-	} else {
-		applications, err = db.GetApplicationsByOrgID(ctx, *auth.CurrentOrgID())
-	}
-
-	if err != nil {
+	if applications, err := visibleApplications(ctx); err != nil {
 		return nil, fmt.Errorf("failed to get applications: %w", err)
 	} else {
 		return respond.JSON(mapping.List(applications, applicationMapper(ctx))), nil
 	}
+}
+
+// visibleApplications returns the applications the current user may see, of which a customer sees only
+// the entitled versions. Entitlements restrict a customer only once the vendor has created any.
+func visibleApplications(ctx context.Context) ([]types.Application, error) {
+	auth := auth.Authentication.Require(ctx)
+	if entitled, err := applicationEntitlementsApply(ctx); err != nil {
+		return nil, err
+	} else if entitled && auth.CurrentCustomerOrgID() != nil {
+		return db.GetApplicationsWithEntitlementOwnerID(ctx, *auth.CurrentCustomerOrgID())
+	} else {
+		return db.GetApplicationsByOrgID(ctx, *auth.CurrentOrgID())
+	}
+}
+
+// applicationEntitlementsApply reports whether application entitlements restrict customers, which they do
+// only with licensing enabled and once the vendor has created any.
+func applicationEntitlementsApply(ctx context.Context) (bool, error) {
+	auth := auth.Authentication.Require(ctx)
+	if !auth.CurrentOrg().HasFeature(types.FeatureLicensing) {
+		return false, nil
+	}
+	return db.HasAnyApplicationEntitlement(ctx, *auth.CurrentOrgID())
 }
 
 func getApplication(r *http.Request) (respond.Responder, error) {
@@ -672,10 +695,59 @@ func deleteApplication(r *http.Request) (respond.Responder, error) {
 	}
 }
 
+func deleteApplicationVersion(r *http.Request) (respond.Responder, error) {
+	ctx := r.Context()
+	application := internalctx.GetApplication(ctx)
+	if versionID, err := uuid.Parse(r.PathValue("applicationVersionId")); err != nil {
+		return applicationVersionNotFound, nil
+	} else if !slices.ContainsFunc(application.Versions, func(v types.ApplicationVersion) bool {
+		return v.ID == versionID
+	}) {
+		return applicationVersionNotFound, nil
+	} else if resp, err := runTx(ctx, func(ctx context.Context) (respond.Responder, error) {
+		// Entitlement edits take the same lock, so none can remove the other versions of an entitlement
+		// between the check and the delete.
+		if err := db.LockApplicationExclusive(ctx, application.ID); err != nil {
+			return nil, err
+		} else if names, err := db.GetApplicationEntitlementNamesRestrictedToVersion(ctx, versionID); err != nil {
+			return nil, fmt.Errorf("failed to get application entitlements: %w", err)
+		} else if len(names) > 0 {
+			return respond.Conflict(fmt.Sprintf(
+				"This version is the only version of these entitlements: %s. "+
+					"Add another version to them or delete them first.",
+				strings.Join(names, ", "),
+			)), nil
+		} else if err := db.DeleteApplicationVersion(ctx, versionID); errors.Is(err, distrerr.ErrConflict) {
+			return respond.Conflict("This version cannot be deleted because a deployment uses it."), nil
+		} else if errors.Is(err, distrerr.ErrNotFound) {
+			return applicationVersionNotFound, nil
+		} else if err != nil {
+			return nil, fmt.Errorf("could not delete application version: %w", err)
+		} else {
+			return nil, nil
+		}
+	}); resp != nil || err != nil {
+		return resp, err
+	} else {
+		return respond.NoContent(), nil
+	}
+}
+
 func patchImageApplication(r *http.Request) (respond.Responder, error) {
-	return patchImage(r, func(ctx context.Context, body api.PatchImageRequest) (any, error) {
-		application := internalctx.GetApplication(ctx)
+	application := internalctx.GetApplication(r.Context())
+	return patchImage(r, &application.OrganizationID, func(ctx context.Context, body api.PatchImageRequest) (any, error) {
 		if err := db.UpdateApplicationImage(ctx, application, body.ImageID); err != nil {
+			return nil, err
+		} else {
+			return applicationMapper(ctx)(*application), nil
+		}
+	})
+}
+
+func patchTitleImageApplication(r *http.Request) (respond.Responder, error) {
+	application := internalctx.GetApplication(r.Context())
+	return patchImage(r, &application.OrganizationID, func(ctx context.Context, body api.PatchImageRequest) (any, error) {
+		if err := db.UpdateApplicationTitleImage(ctx, application, body.ImageID); err != nil {
 			return nil, err
 		} else {
 			return applicationMapper(ctx)(*application), nil

@@ -40,7 +40,8 @@ var (
 		o.kubernetes_post_connect_script,
 		` + organizationStripeSecret.Value("o") + `,
 		` + organizationStripeSecret.IsSetValue("o") + `,
-		o.controller_image_repository
+		o.controller_image_repository,
+		o.registry_redirect_enabled
 	`
 	organizationWithUserRoleOutputExpr = organizationOutputExpr + `,
 		j.user_role,
@@ -352,6 +353,25 @@ func GetOrganizationByID(ctx context.Context, orgID uuid.UUID) (*types.Organizat
 	result, err := pgx.CollectExactlyOneRow(rows, pgx.RowToStructByPos[types.Organization])
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, fmt.Errorf("%w: organization %v", distrerr.ErrNotFound, orgID)
+	} else if err != nil {
+		return nil, err
+	} else {
+		return &result, nil
+	}
+}
+
+func GetOrganizationBySlug(ctx context.Context, slug string) (*types.Organization, error) {
+	db := internalctx.GetDb(ctx)
+	rows, err := db.Query(ctx,
+		"SELECT "+organizationOutputExpr+" FROM Organization o WHERE slug = @slug AND o.deleted_at IS NULL",
+		pgx.NamedArgs{"slug": slug},
+	)
+	if err != nil {
+		return nil, err
+	}
+	result, err := pgx.CollectExactlyOneRow(rows, pgx.RowToStructByPos[types.Organization])
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, fmt.Errorf("%w: organization %v", distrerr.ErrNotFound, slug)
 	} else if err != nil {
 		return nil, err
 	} else {

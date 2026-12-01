@@ -6,8 +6,6 @@ on:
   push:
     branches:
       - 'main'
-    tags:
-      - '*'
     paths-ignore:
       - 'website/**'
       - 'docker-autoheal/**'
@@ -21,13 +19,20 @@ on:
       - 'sdk/**'
       - 'deploy/charts/**'
       - 'frontend/**'
+  workflow_call:
 
+# github.workflow is the caller's name in a called workflow, so it cannot tell the builds of a release apart.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
+  group: build-controllers-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
   cancel-in-progress: true
+
+env:
+  CGO_ENABLED: '0'
 
 jobs:
   build-controller:
+    # The release pull request only bumps versions of what main has already checked.
+    if: ${{ github.head_ref != 'release-please--branches--main' }}
     timeout-minutes: 30
     runs-on: ${{ matrix.platform.runner }}
     permissions:
@@ -40,20 +45,41 @@ jobs:
           - kubernetes-controller
         platform:
           - arch: linux/amd64
+            goarch: amd64
             runner: ubuntu-latest
           - arch: linux/arm64
+            goarch: arm64
             runner: ubuntu-24.04-arm
     env:
       REGISTRY_IMAGE: ghcr.io/distr-sh/distr/${{ matrix.controller }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Go
+        uses: ./.github/actions/setup-go
+        with:
+          cache-name: ${{ matrix.controller }}
       - name: Generate commit hash
         id: generate
         run: echo "sha_short=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
+      - name: Build controller
+        run: go build -ldflags="$LDFLAGS" -o "dist/$CONTROLLER-$GOARCH" "./cmd/controller/${CONTROLLER%-controller}/"
+        env:
+          CONTROLLER: ${{ matrix.controller }}
+          GOARCH: ${{ matrix.platform.goarch }}
+          LDFLAGS: >-
+            -s -w
+            -X github.com/distr-sh/distr/internal/buildconfig.version=${{ github.ref_name }}
+            -X github.com/distr-sh/distr/internal/buildconfig.commit=${{ steps.generate.outputs.sha_short }}
+      - name: Save Go cache
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+        uses: ./.github/actions/save-go-cache
+      - name: Get current date
+        id: date
+        run: echo "date=$(date -u +%F)" >> "$GITHUB_OUTPUT"
       - name: Login to GitHub Container Registry
         if: ${{ startsWith(github.ref, 'refs/tags/') }}
-        uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -65,20 +91,23 @@ jobs:
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ${{ env.REGISTRY_IMAGE }}
+          labels: |
+            org.opencontainers.image.licenses=Apache-2.0
+          annotations: |
+            org.opencontainers.image.licenses=Apache-2.0
       - name: Docker build (push only for tag)
         id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           platforms: ${{ matrix.platform.arch }}
+          context: .
           file: Dockerfile.${{ matrix.controller }}
           build-args: |
-            COMMIT=${{ steps.generate.outputs.sha_short }}
-            VERSION=${{ github.ref_name }}
+            APK_UPGRADE_DATE=${{ steps.date.outputs.date }}
           tags: ${{ env.REGISTRY_IMAGE }}
           labels: ${{ steps.meta.outputs.labels }}
+          annotations: ${{ steps.meta.outputs.annotations }}
           outputs: type=image,push-by-digest=true,name-canonical=true,push=${{ startsWith(github.ref, 'refs/tags/') }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
           sbom: true
           provenance: mode=max
       - name: Prepare for export
@@ -121,14 +150,14 @@ jobs:
           path: ${{ runner.temp }}/digests
           pattern: digests-${{ matrix.controller }}-*
           merge-multiple: true
-      - uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Login to Distr Registry (non-rc tag only)
         if: ${{ !contains(github.ref_name, '-rc.') }}
-        uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: registry.distr.sh
           username: ${{ github.actor }}
@@ -143,8 +172,6 @@ jobs:
             ${{ env.REGISTRY_IMAGE }}
             ${{ !contains(github.ref_name, '-rc.') && format('registry.distr.sh/distr/{0}', matrix.controller) || '' }}
           tags: |
-            type=ref,event=branch
-            type=sha,event=branch
             type=semver,pattern={{version}}
           flavor: |
             latest=false
@@ -155,13 +182,14 @@ jobs:
         working-directory: ${{ runner.temp }}/digests
         run: |
           docker buildx imagetools create $(jq -cr '.tags | map("-t " + .) | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON") \
+            --annotation index:org.opencontainers.image.licenses=Apache-2.0 \
             $(printf '${{ env.REGISTRY_IMAGE }}@sha256:%s ' *)
       - name: Get digest of the created image
         id: digest
         run: |
           DIGEST=$(docker buildx imagetools inspect ${{ env.REGISTRY_IMAGE }}:${{ steps.meta.outputs.version }} --format "{{ print .Manifest.Digest }}")
           echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
-      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - name: Sign the images with GitHub OIDC Token
         env:
           DIGEST: ${{ steps.digest.outputs.digest }}

@@ -7,6 +7,7 @@ import {
   DestroyRef,
   effect,
   inject,
+  input,
   OnInit,
   output,
   signal,
@@ -22,8 +23,7 @@ import {
   DeploymentType,
 } from '@distr-sh/distr-sdk';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
-import {faDocker} from '@fortawesome/free-brands-svg-icons';
-import {faAddressBook, faCircleCheck, faDharmachakra, faShip, faXmark} from '@fortawesome/free-solid-svg-icons';
+import {faAddressBook, faCircleCheck, faShip, faXmark} from '@fortawesome/free-solid-svg-icons';
 import {combineLatest, distinctUntilChanged, firstValueFrom, map, of, switchMap, take} from 'rxjs';
 import {getFormDisplayedError} from '../../../util/errors';
 import {SecureImagePipe} from '../../../util/secureImage';
@@ -33,7 +33,9 @@ import {
   KUBERNETES_RESOURCE_NAME_REGEX,
   RESOURCE_QUANTITY_REGEX,
 } from '../../../util/validation';
+import {ClosableDialog} from '../../components/confirm-dialog/closable-dialog';
 import {ConnectInstructionsComponent} from '../../components/connect-instructions/connect-instructions.component';
+import {DeploymentTypeBadgeComponent} from '../../components/deployment-type-badge.component';
 import {SpinnerComponent} from '../../components/spinner/spinner.component';
 import {AutotrimDirective} from '../../directives/autotrim.directive';
 import {ApplicationEntitlementsService} from '../../services/application-entitlements.service';
@@ -45,7 +47,11 @@ import {FeatureFlagService} from '../../services/feature-flag.service';
 import {OrganizationBrandingService} from '../../services/organization-branding.service';
 import {OrganizationService} from '../../services/organization.service';
 import {ToastService} from '../../services/toast.service';
+import {UNLIMITED_QTY} from '../../types/subscription';
 import {DeploymentFormComponent, mapToDeploymentRequest} from '../deployment-form/deployment-form.component';
+import {podSchedulingFormGroup, podSchedulingFromForm} from '../pod-scheduling-fields/pod-scheduling';
+import {PodSchedulingFieldsComponent} from '../pod-scheduling-fields/pod-scheduling-fields.component';
+import {DeploymentQuotaComponent} from './deployment-quota.component';
 import {DeploymentWizardStepperComponent} from './deployment-wizard-stepper.component';
 
 @Component({
@@ -62,14 +68,15 @@ import {DeploymentWizardStepperComponent} from './deployment-wizard-stepper.comp
     AutotrimDirective,
     SecureImagePipe,
     DeploymentFormComponent,
+    DeploymentTypeBadgeComponent,
     SpinnerComponent,
+    PodSchedulingFieldsComponent,
+    DeploymentQuotaComponent,
   ],
 })
-export class DeploymentWizardComponent implements OnInit {
+export class DeploymentWizardComponent extends ClosableDialog implements OnInit {
   protected readonly faXmark = faXmark;
   protected readonly faShip = faShip;
-  protected readonly faDocker = faDocker;
-  protected readonly faDharmachakra = faDharmachakra;
   protected readonly faAddressBook = faAddressBook;
   protected readonly faCircleCheck = faCircleCheck;
 
@@ -87,6 +94,7 @@ export class DeploymentWizardComponent implements OnInit {
 
   private readonly stepper = viewChild<CdkStepper>('stepper');
 
+  readonly customerOrganizationId = input<string>();
   readonly closed = output<void>();
 
   // Step 1: Customer Selection (optional)
@@ -137,6 +145,8 @@ export class DeploymentWizardComponent implements OnInit {
         validators: [Validators.required, Validators.pattern(RESOURCE_QUANTITY_REGEX)],
       }),
     }),
+    customPodScheduling: new FormControl<boolean>(false, {nonNullable: true}),
+    podScheduling: podSchedulingFormGroup(),
     scope: new FormControl<DeploymentTargetScope>('cluster', {nonNullable: true}),
   });
 
@@ -163,11 +173,24 @@ export class DeploymentWizardComponent implements OnInit {
     this.customerForm.controls.customerOrganizationId.valueChanges
   );
   protected readonly selectedDeploymentTarget = signal<DeploymentTarget | undefined>(undefined);
-  protected readonly internalDeploymentCount = toSignal(
-    this.deploymentTargets
-      .list()
-      .pipe(map((targets) => targets.filter((it) => it.customerOrganization === undefined).length)),
-    {initialValue: 0}
+  private readonly existingDeploymentTargets = toSignal(this.deploymentTargets.list(), {initialValue: []});
+  protected readonly deploymentLimit = toSignal(
+    this.currentOrganization$.pipe(map((org) => org.subscriptionLimits.maxDeploymentsPerCustomerOrganization)),
+    {initialValue: UNLIMITED_QTY}
+  );
+  protected readonly internalDeploymentCount = computed(
+    () => this.existingDeploymentTargets().filter((it) => it.customerOrganization === undefined).length
+  );
+  protected readonly selectedCustomerDeploymentCount = computed(() => {
+    const customerOrganizationId = this.selectedCustomerOrganizationId();
+    return this.existingDeploymentTargets().filter((it) => it.customerOrganization?.id === customerOrganizationId)
+      .length;
+  });
+  protected readonly isSelectedCustomerQuotaShown = computed(
+    () =>
+      !this.showCustomerStep() &&
+      this.selectedCustomerOrganizationId() !== undefined &&
+      this.deploymentLimit() !== UNLIMITED_QTY
   );
 
   // Filter applications based on customer entitlements
@@ -192,7 +215,7 @@ export class DeploymentWizardComponent implements OnInit {
 
   // Computed properties
   protected readonly showCustomerStep = computed(() => {
-    return this.auth.isVendor() || this.auth.isPartner();
+    return (this.auth.isVendor() || this.auth.isPartner()) && !this.customerOrganizationId();
   });
 
   protected readonly selectedDeploymentType = computed<DeploymentType>(() => {
@@ -239,6 +262,7 @@ export class DeploymentWizardComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
+    super();
     this.refreshCachedLists();
     // Initialize deployment form with initial data reactively
     effect(() => {
@@ -261,6 +285,7 @@ export class DeploymentWizardComponent implements OnInit {
       const licensingEnabled = await firstValueFrom(this.featureFlags.isLicensingEnabled$);
       await Promise.all([
         this.applications.refresh(),
+        this.deploymentTargets.refresh(),
         ...(licensingEnabled ? [this.applicationEntitlements.refresh()] : []),
         ...(this.showCustomerStep() ? [this.customerOrganizations.refresh()] : []),
       ]);
@@ -275,8 +300,11 @@ export class DeploymentWizardComponent implements OnInit {
   }
 
   ngOnInit() {
-    // If user is a customer, auto-select their own customer organization
-    if (this.auth.isCustomer()) {
+    const customerOrganizationId = this.customerOrganizationId();
+    if (customerOrganizationId) {
+      this.customerForm.controls.customerOrganizationId.setValue(customerOrganizationId);
+    } else if (this.auth.isCustomer()) {
+      // If user is a customer, auto-select their own customer organization
       this.currentOrganization$
         .pipe(take(1))
         .subscribe((org) => this.customerForm.controls.customerOrganizationId.setValue(org.customerOrganizationId!));
@@ -315,6 +343,16 @@ export class DeploymentWizardComponent implements OnInit {
         }
       });
 
+    this.deploymentTargetForm.controls.customPodScheduling.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => {
+        if (value) {
+          this.deploymentTargetForm.controls.podScheduling.enable();
+        } else {
+          this.deploymentTargetForm.controls.podScheduling.disable();
+        }
+      });
+
     this.deploymentTargetForm.controls.customDockerEndpoint.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((value) => {
@@ -339,6 +377,12 @@ export class DeploymentWizardComponent implements OnInit {
       } else {
         this.deploymentTargetForm.controls.resources.disable();
       }
+      this.deploymentTargetForm.controls.customPodScheduling.enable();
+      if (this.deploymentTargetForm.controls.customPodScheduling.value) {
+        this.deploymentTargetForm.controls.podScheduling.enable();
+      } else {
+        this.deploymentTargetForm.controls.podScheduling.disable();
+      }
       this.deploymentTargetForm.controls.customDockerEndpoint.disable();
       this.deploymentTargetForm.controls.dockerEndpoint.disable();
     } else if (type === 'docker') {
@@ -349,6 +393,8 @@ export class DeploymentWizardComponent implements OnInit {
       this.deploymentTargetForm.controls.imageCleanupEnabled.enable();
       this.deploymentTargetForm.controls.customResources.disable();
       this.deploymentTargetForm.controls.resources.disable();
+      this.deploymentTargetForm.controls.customPodScheduling.disable();
+      this.deploymentTargetForm.controls.podScheduling.disable();
       this.deploymentTargetForm.controls.customDockerEndpoint.enable();
       if (this.deploymentTargetForm.controls.customDockerEndpoint.value) {
         this.deploymentTargetForm.controls.dockerEndpoint.enable();
@@ -463,6 +509,9 @@ export class DeploymentWizardComponent implements OnInit {
                   memoryRequest: this.deploymentTargetForm.value.resources?.memoryRequest!,
                 }
               : undefined,
+            ...(this.deploymentTargetForm.value.customPodScheduling
+              ? podSchedulingFromForm(this.deploymentTargetForm.controls.podScheduling)
+              : {}),
             dockerEndpoint: this.deploymentTargetForm.value.customDockerEndpoint
               ? this.deploymentTargetForm.value.dockerEndpoint
               : undefined,

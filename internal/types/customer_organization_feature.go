@@ -4,6 +4,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"slices"
+
+	"github.com/distr-sh/distr/internal/openapischema"
+	"github.com/oaswrap/spec/openapi"
 )
 
 var ErrInvalidCustomerOrganizationFeature = fmt.Errorf("invalid customer organization feature")
@@ -18,27 +21,42 @@ const (
 	// of its own users hears about a new application or artifact version.
 	CustomerOrganizationFeatureUpdateNotifications CustomerOrganizationFeature = "update_notifications"
 	CustomerOrganizationFeatureSupportBundles      CustomerOrganizationFeature = "support_bundles"
-	// CustomerOrganizationFeatureOidcProviders lets admins of the customer organization
-	// configure their own portal domain and their own OIDC providers on it.
+	// CustomerOrganizationFeatureSettings gives admins of the customer organization a settings page,
+	// on which they configure e.g. the controller image repository of their deployment targets.
+	CustomerOrganizationFeatureSettings CustomerOrganizationFeature = "settings"
+	// CustomerOrganizationFeatureOidcProviders lets admins of the customer organization configure
+	// their own portal domain and their own OIDC providers on it. It requires
+	// CustomerOrganizationFeatureSettings, since both are configured on the settings page.
 	CustomerOrganizationFeatureOidcProviders CustomerOrganizationFeature = "oidc_providers"
 	// CustomerOrganizationFeatureVulnerabilities shares its name with FeatureVulnerabilities, whose
 	// customer side it gates.
 	CustomerOrganizationFeatureVulnerabilities CustomerOrganizationFeature = "vulnerabilities"
 )
 
-// ProCustomerOrganizationFeatures can only be granted by an organization with a pro subscription, since
-// the routes behind them are gated with middleware.ProFeature.
-var ProCustomerOrganizationFeatures = []CustomerOrganizationFeature{
-	CustomerOrganizationFeatureAlerts,
-	CustomerOrganizationFeatureUpdateNotifications,
-	CustomerOrganizationFeatureSupportBundles,
+func (CustomerOrganizationFeature) OpenAPISchema() *openapi.Schema {
+	return openapischema.StringEnum(
+		CustomerOrganizationFeatureDeploymentTargets,
+		CustomerOrganizationFeatureArtifacts,
+		CustomerOrganizationFeatureAlerts,
+		CustomerOrganizationFeatureUpdateNotifications,
+		CustomerOrganizationFeatureSupportBundles,
+		CustomerOrganizationFeatureSettings,
+		CustomerOrganizationFeatureOidcProviders,
+		CustomerOrganizationFeatureVulnerabilities,
+	)
 }
 
-// BusinessCustomerOrganizationFeatures maps each Business customer feature to the organization
-// feature that unlocks it. The organization feature decides, not the plan.
-var BusinessCustomerOrganizationFeatures = map[CustomerOrganizationFeature]Feature{
-	CustomerOrganizationFeatureVulnerabilities: FeatureVulnerabilities,
-	CustomerOrganizationFeatureOidcProviders:   FeatureCustomOidcProviders,
+// CustomerOrganizationFeatureRequirements maps each customer feature that an organization can only
+// hand out with an organization feature of its own to that feature. The organization feature
+// decides, not the plan. It is mirrored by CUSTOMER_FEATURE_REQUIREMENTS in
+// frontend/ui/src/app/types/customer-features.ts. Change both together.
+var CustomerOrganizationFeatureRequirements = map[CustomerOrganizationFeature]Feature{
+	CustomerOrganizationFeatureAlerts:              FeatureNotifications,
+	CustomerOrganizationFeatureUpdateNotifications: FeatureNotifications,
+	CustomerOrganizationFeatureSupportBundles:      FeatureSupport,
+	CustomerOrganizationFeatureVulnerabilities:     FeatureVulnerabilities,
+	CustomerOrganizationFeatureOidcProviders:       FeatureCustomOidcProviders,
+	CustomerOrganizationFeatureSettings:            FeatureCustomerSettings,
 }
 
 type GrantedCustomerOrganizationFeature struct {
@@ -92,6 +110,8 @@ func ParseCustomerOrganizationFeature(value string) (CustomerOrganizationFeature
 		return CustomerOrganizationFeatureUpdateNotifications, nil
 	case string(CustomerOrganizationFeatureSupportBundles):
 		return CustomerOrganizationFeatureSupportBundles, nil
+	case string(CustomerOrganizationFeatureSettings):
+		return CustomerOrganizationFeatureSettings, nil
 	case string(CustomerOrganizationFeatureOidcProviders):
 		return CustomerOrganizationFeatureOidcProviders, nil
 	case string(CustomerOrganizationFeatureVulnerabilities):

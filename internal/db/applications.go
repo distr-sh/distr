@@ -18,7 +18,7 @@ import (
 const (
 	// The column order is part of the contract with types.Application: this expression is also
 	// selected as a composite row, which pgx scans positionally.
-	applicationOutputExpr = `a.id, a.created_at, a.organization_id, a.name, a.type, a.image_id,
+	applicationOutputExpr = `a.id, a.created_at, a.organization_id, a.name, a.type, a.image_id, a.title_image_id,
 		a.versioning_strategy, a.allow_automatic_updates`
 	applicationVersionCreatorOutputExpr = `av.created_by_user_account_id, u.name AS created_by_name,
 		u.email AS created_by_email, u.image_id AS created_by_image_id`
@@ -163,6 +163,56 @@ func mergeApplications(applications []types.Application) []types.Application {
 	return util.GetValues(applicationMap)
 }
 
+func GetRecentApplicationVersions(
+	ctx context.Context,
+	orgID uuid.UUID,
+	customerOrgID *uuid.UUID,
+	entitledOnly bool,
+	limit int,
+) ([]types.ApplicationVersionEvent, error) {
+	db := internalctx.GetDb(ctx)
+	rows, err := db.Query(ctx,
+		`SELECT av.id, av.created_at, a.id AS application_id, a.name AS application_name, av.name,
+			`+activityUserOutputExpr+` AS created_by
+		FROM Application a
+			JOIN ApplicationVersion av ON av.application_id = a.id
+			`+activityUserJoinExpr("av.created_by_user_account_id", "a.organization_id")+`
+		WHERE a.organization_id = @orgId
+			AND av.archived_at IS NULL
+			AND (NOT @entitledOnly OR EXISTS (
+				SELECT 1 FROM ApplicationEntitlement al
+				WHERE al.application_id = a.id
+					AND al.customer_organization_id = @customerOrgId
+					AND (al.expires_at IS NULL OR al.expires_at > now())
+					AND (
+						NOT EXISTS (
+							SELECT 1 FROM ApplicationEntitlement_ApplicationVersion alav
+							WHERE alav.application_entitlement_id = al.id
+						) OR EXISTS (
+							SELECT 1 FROM ApplicationEntitlement_ApplicationVersion alav
+							WHERE alav.application_entitlement_id = al.id AND alav.application_version_id = av.id
+						)
+					)
+			))
+		ORDER BY av.created_at DESC
+		LIMIT @limit`,
+		pgx.NamedArgs{
+			"orgId":         orgID,
+			"customerOrgId": customerOrgID,
+			"entitledOnly":  entitledOnly && customerOrgID != nil,
+			"limit":         limit,
+		},
+	)
+	if err != nil {
+		return nil, fmt.Errorf("failed to query customer application versions: %w", err)
+	}
+	result, err := pgx.CollectRows(rows, pgx.RowToStructByName[types.ApplicationVersionEvent])
+	if err != nil {
+		return nil, fmt.Errorf("failed to collect customer application versions: %w", err)
+	}
+	return result, nil
+}
+
 func GetApplicationsWithEntitlementOwnerID(
 	ctx context.Context,
 	customerOrganizationID uuid.UUID,
@@ -219,22 +269,23 @@ func LockApplicationExclusive(ctx context.Context, applicationID uuid.UUID) erro
 func GetApplicationWithEntitlementOwnerID(
 	ctx context.Context,
 	customerOrganizationID uuid.UUID,
-	id uuid.UUID,
+	applicationID uuid.UUID,
 ) (*types.Application, error) {
 	db := internalctx.GetDb(ctx)
 	if rows, err := db.Query(ctx, `
 			SELECT DISTINCT `+applicationWithEntitledVersionsOutputExpr+`
 			FROM ApplicationEntitlement al
 				LEFT JOIN Application a ON al.application_id = a.id
-			WHERE al.customer_organization_id = @ownerID AND a.id = @id AND (al.expires_at IS NULL OR al.expires_at > now())
+			WHERE al.customer_organization_id = @customerOrganizationId
+				AND a.id = @applicationId
+				AND (al.expires_at IS NULL OR al.expires_at > now())
 			ORDER BY a.name
-			`, pgx.NamedArgs{"ownerID": customerOrganizationID, "id": id}); err != nil {
+			`, pgx.NamedArgs{"customerOrganizationId": customerOrganizationID, "applicationId": applicationID}); err != nil {
 		return nil, fmt.Errorf("failed to query applications: %w", err)
 	} else if applications, err := pgx.CollectRows(rows, pgx.RowToStructByName[types.Application]); err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, distrerr.ErrNotFound
-		}
 		return nil, fmt.Errorf("failed to get application: %w", err)
+	} else if len(applications) == 0 {
+		return nil, distrerr.ErrNotFound
 	} else {
 		return &mergeApplications(applications)[0], nil
 	}
@@ -342,6 +393,25 @@ func UpdateApplicationVersion(ctx context.Context, applicationVersion *types.App
 	}
 }
 
+// DeleteApplicationVersion fails with distrerr.ErrConflict while a deployment revision references the version.
+func DeleteApplicationVersion(ctx context.Context, id uuid.UUID) error {
+	db := internalctx.GetDb(ctx)
+	cmd, err := db.Exec(ctx, `DELETE FROM ApplicationVersion WHERE id = @id`, pgx.NamedArgs{"id": id})
+	if err != nil {
+		if isStillReferencedError(err) {
+			err = fmt.Errorf("%w: %w", distrerr.ErrConflict, err)
+		}
+	} else if cmd.RowsAffected() == 0 {
+		err = distrerr.ErrNotFound
+	}
+
+	if err != nil {
+		return fmt.Errorf("could not delete ApplicationVersion: %w", err)
+	}
+
+	return nil
+}
+
 func GetApplicationVersion(ctx context.Context, applicationVersionID uuid.UUID) (*types.ApplicationVersion, error) {
 	db := internalctx.GetDb(ctx)
 	rows, err := db.Query(
@@ -422,6 +492,18 @@ func UpdateApplicationImage(ctx context.Context, application *types.Application,
 	)
 	if err := row.Scan(&application.ImageID); err != nil {
 		return fmt.Errorf("could not save image id to application: %w", err)
+	}
+	return nil
+}
+
+func UpdateApplicationTitleImage(ctx context.Context, application *types.Application, imageID uuid.UUID) error {
+	db := internalctx.GetDb(ctx)
+	row := db.QueryRow(ctx,
+		`UPDATE Application SET title_image_id = @imageId WHERE id = @id RETURNING title_image_id`,
+		pgx.NamedArgs{"imageId": imageID, "id": application.ID},
+	)
+	if err := row.Scan(&application.TitleImageID); err != nil {
+		return fmt.Errorf("could not save title image id to application: %w", err)
 	}
 	return nil
 }

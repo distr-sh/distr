@@ -56,7 +56,7 @@
 
     <div class="mt-4">
       <div class="flex items-end pb-1">
-        <label for="description" class="distr-label mb-1 grow">Welcome Page</label>
+        <label for="description" class="distr-label mb-1 grow">Instructions</label>
         <div class="rounded-base inline-flex -space-x-px shadow-xs">
           <button
             type="button"
@@ -87,7 +87,8 @@
         </div>
       }
       <p class="mt-1 mb-3 text-xs font-normal text-gray-500 dark:text-gray-400">
-        Markdown content shown to your customers on the home page of their portal.
+        Markdown content displayed on the home page of the customer portal as long as the customer has neither created a
+        deployment nor pulled an artifact.
       </p>
     </div>
   </div>
@@ -123,11 +124,12 @@
       fallbackSrc="/distr-logo.svg"
       imageClass="h-24 max-w-full p-4"
       fallbackClass="size-24 p-4">
-      Shown in the navigation bar for users and customers of your organization
+      Shown in the navigation bar and in e-mails for users and customers of your organization
       @if (appDomain()) {
         , and on the login page of your custom domain
       }
-      . SVG, PNG, JPG or GIF (recommended height 64px). If not set, the Distr logo will be shown.
+      . SVG, PNG, JPG or GIF (recommended height 64px). Some e-mail clients, including Outlook, do not display SVG
+      images. Use a PNG to make sure your logo shows up in e-mails. If not set, the Distr logo will be shown.
     </app-branding-image-picker>
 
     <app-branding-image-picker

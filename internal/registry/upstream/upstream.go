@@ -2,7 +2,6 @@ package upstream
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -10,7 +9,6 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/containers/image/v5/manifest"
 	"github.com/distr-sh/distr/internal/buildconfig"
 	internalctx "github.com/distr-sh/distr/internal/context"
 	"github.com/distr-sh/distr/internal/db"
@@ -21,6 +19,8 @@ import (
 	"github.com/distr-sh/distr/internal/types"
 	godigest "github.com/opencontainers/go-digest"
 	ocispec "github.com/opencontainers/image-spec/specs-go/v1"
+	"go.opentelemetry.io/otel/attribute"
+	"go.podman.io/image/v5/manifest"
 	"go.uber.org/zap"
 	"golang.org/x/sync/errgroup"
 	"oras.land/oras-go/v2/registry"
@@ -65,28 +65,71 @@ func newUpstreamRepository(artifact *types.Artifact) (*remote.Repository, error)
 
 type Syncer struct{}
 
-func (s *Syncer) SyncArtifactTags(ctx context.Context, artifact *types.Artifact, skipExistingTags bool) error {
+// SyncArtifactTags returns the upstream tags it skipped because the versioning strategy of the artifact does not
+// allow them.
+func (s *Syncer) SyncArtifactTags(
+	ctx context.Context, artifact *types.Artifact, skipExistingTags bool,
+) ([]string, error) {
 	if artifact.UpstreamURL == nil {
-		return nil
+		return nil, nil
 	}
+
+	ctx, span := startSpan(ctx, "upstream sync artifact", attribute.String("artifact.id", artifact.ID.String()))
+	defer span.End()
 
 	log := internalctx.GetLogger(ctx).With(zap.Stringer("artifactId", artifact.ID))
 	log.Debug("upstream sync started")
 
 	repo, err := newUpstreamRepository(artifact)
 	if err != nil {
+		recordSpanError(span, err)
 		syncErr := fmt.Sprintf("failed to create upstream client: %v", err)
-		return db.UpdateArtifactSyncStatus(ctx, artifact.ID, &syncErr)
+		return nil, db.UpdateArtifactSyncStatus(ctx, artifact.ID, &syncErr)
 	}
 
+	existingTags := map[string]struct{}{}
+	if skipExistingTags {
+		if names, err := db.GetArtifactVersionNames(ctx, artifact.ID); err != nil {
+			recordSpanError(span, err)
+			syncErr := fmt.Sprintf("failed to get existing versions: %v", err)
+			return nil, db.UpdateArtifactSyncStatus(ctx, artifact.ID, &syncErr)
+		} else {
+			for _, name := range names {
+				existingTags[name] = struct{}{}
+			}
+		}
+	}
+
+	var skippedTags []string
+	var skippedTagsMu sync.Mutex
+	skipTag := func(tag string) {
+		log.Warn("upstream sync skipped tag that is not allowed by the artifacts versioning strategy",
+			zap.String("tag", tag),
+			zap.String("strategy", string(artifact.VersioningStrategy)))
+		skippedTagsMu.Lock()
+		defer skippedTagsMu.Unlock()
+		skippedTags = append(skippedTags, tag)
+	}
 	g, gCtx := errgroup.WithContext(ctx)
 	g.SetLimit(5)
 	tagsErr := repo.Tags(ctx, "", func(tags []string) error {
 		for _, tag := range tags {
+			if !artifact.VersioningStrategy.AllowsArtifactTag(tag) {
+				skipTag(tag)
+				continue
+			}
+			if _, exists := existingTags[tag]; exists {
+				continue
+			}
 			g.Go(func() error {
+				ctx, span := startSpan(gCtx, "upstream sync tag", attribute.String("artifact.tag", tag))
+				defer span.End()
 				log.Debug("upstream sync tag", zap.String("tag", tag))
-				if err := syncTag(gCtx, repo, artifact, tag, skipExistingTags); err != nil {
+				if isAllowed, err := syncTag(ctx, repo, artifact, tag); err != nil {
+					recordSpanError(span, err)
 					return fmt.Errorf("syncing tag %q: %w", tag, err)
+				} else if !isAllowed {
+					skipTag(tag)
 				}
 				return nil
 			})
@@ -104,32 +147,25 @@ func (s *Syncer) SyncArtifactTags(ctx context.Context, artifact *types.Artifact,
 
 	var errStr *string
 	if firstErr != nil {
+		recordSpanError(span, firstErr)
 		errStr = new(firstErr.Error())
 	}
 
 	log.Debug("upstream sync finished")
 
-	return db.UpdateArtifactSyncStatus(ctx, artifact.ID, errStr)
+	return skippedTags, db.UpdateArtifactSyncStatus(ctx, artifact.ID, errStr)
 }
 
-func syncTag(
-	ctx context.Context, repo *remote.Repository, artifact *types.Artifact, tag string, skipExistingTags bool,
-) error {
-	if skipExistingTags {
-		if _, err := db.GetArtifactVersionByName(ctx, artifact.ID, tag); err == nil {
-			return nil
-		} else if !errors.Is(err, distrerr.ErrNotFound) {
-			return fmt.Errorf("checking if tag exists: %w", err)
-		}
-	}
+// syncTag returns false when the versioning strategy of the artifact no longer allows the tag.
+func syncTag(ctx context.Context, repo *remote.Repository, artifact *types.Artifact, tag string) (bool, error) {
 	desc, rc, err := repo.FetchReference(ctx, tag)
 	if err != nil {
-		return fmt.Errorf("fetching manifest: %w", err)
+		return false, fmt.Errorf("fetching manifest: %w", err)
 	}
 	data, err := io.ReadAll(rc)
 	rc.Close()
 	if err != nil {
-		return fmt.Errorf("reading manifest: %w", err)
+		return false, fmt.Errorf("reading manifest: %w", err)
 	}
 
 	contentType := desc.MediaType
@@ -140,7 +176,7 @@ func syncTag(
 
 	blobs, subManifests, err := parseManifest(data, contentType, d)
 	if err != nil {
-		return fmt.Errorf("parsing manifest: %w", err)
+		return false, fmt.Errorf("parsing manifest: %w", err)
 	}
 
 	tagVersion := &types.ArtifactVersion{
@@ -151,10 +187,6 @@ func syncTag(
 		ManifestData:        data,
 		ArtifactID:          artifact.ID,
 	}
-	if err := db.UpsertArtifactVersionForSync(ctx, tagVersion); err != nil {
-		return err
-	}
-
 	digestVersion := &types.ArtifactVersion{
 		Name:                d.String(),
 		ManifestBlobDigest:  types.Digest(d),
@@ -163,27 +195,39 @@ func syncTag(
 		ManifestData:        data,
 		ArtifactID:          artifact.ID,
 	}
-	if err := db.UpsertArtifactVersionForSync(ctx, digestVersion); err != nil {
-		return err
-	}
 
-	parts := make([]types.ArtifactVersionPart, 0, len(blobs)*2)
-	for _, b := range blobs {
-		parts = append(parts,
-			types.ArtifactVersionPart{
-				ArtifactVersionID:  tagVersion.ID,
-				ArtifactBlobDigest: types.Digest(b.Digest),
-				ArtifactBlobSize:   b.Size,
-			},
-			types.ArtifactVersionPart{
-				ArtifactVersionID:  digestVersion.ID,
-				ArtifactBlobDigest: types.Digest(b.Digest),
-				ArtifactBlobSize:   b.Size,
-			},
-		)
-	}
-	if err := db.BulkUpsertArtifactVersionParts(ctx, parts); err != nil {
-		return err
+	isAllowed := true
+	if err := db.RunTx(ctx, func(ctx context.Context) error {
+		// The strategy may have changed since the sync started, and a switch to semver holds the artifact row lock
+		// while it deletes the tags it does not allow.
+		if strategy, err := db.LockArtifactVersioningStrategy(ctx, artifact.ID); err != nil {
+			return err
+		} else if isAllowed = strategy.AllowsArtifactTag(tag); !isAllowed {
+			return nil
+		}
+		if err := db.UpsertArtifactVersionForSync(ctx, tagVersion); err != nil {
+			return err
+		} else if err := db.UpsertArtifactVersionForSync(ctx, digestVersion); err != nil {
+			return err
+		}
+		parts := make([]types.ArtifactVersionPart, 0, len(blobs)*2)
+		for _, b := range blobs {
+			parts = append(parts,
+				types.ArtifactVersionPart{
+					ArtifactVersionID:  tagVersion.ID,
+					ArtifactBlobDigest: types.Digest(b.Digest),
+					ArtifactBlobSize:   b.Size,
+				},
+				types.ArtifactVersionPart{
+					ArtifactVersionID:  digestVersion.ID,
+					ArtifactBlobDigest: types.Digest(b.Digest),
+					ArtifactBlobSize:   b.Size,
+				},
+			)
+		}
+		return db.BulkUpsertArtifactVersionParts(ctx, parts)
+	}); err != nil || !isAllowed {
+		return isAllowed, err
 	}
 
 	g, ctx := errgroup.WithContext(ctx)
@@ -197,10 +241,10 @@ func syncTag(
 		})
 	}
 	if err := g.Wait(); err != nil {
-		return err
+		return true, err
 	}
 
-	return nil
+	return true, nil
 }
 
 func syncSubManifest(

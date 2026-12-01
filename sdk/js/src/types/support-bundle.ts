@@ -1,6 +1,6 @@
 import {DeploymentType} from './deployment';
 
-export type SupportBundleStatus = 'initialized' | 'created' | 'resolved' | 'canceled';
+export type SupportBundleStatus = 'open' | 'resolved';
 
 export interface SupportBundleConfigurationEnvVar {
   name: string;
@@ -9,6 +9,11 @@ export interface SupportBundleConfigurationEnvVar {
 
 export interface CreateUpdateSupportBundleConfigurationRequest {
   envVars: SupportBundleConfigurationEnvVar[];
+}
+
+export interface SupportBundleKubernetesConfiguration {
+  includeConfigMapData: boolean;
+  includeSecretData: boolean;
 }
 
 export interface SupportBundleConfigurationScript {
@@ -38,15 +43,22 @@ export interface SupportBundle {
   createdByUserAccountId?: string;
   createdByUserName?: string;
   createdByImageUrl?: string;
+  createdByCustomerOrganizationId?: string;
+  createdByPartnerOrganizationId?: string;
+  createdByDeleted?: boolean;
   deploymentType: DeploymentType;
   title: string;
   description?: string;
   status: SupportBundleStatus;
   resourceCount: number;
+  uploadedAt?: string;
   commentCount: number;
   lastCommentAt?: string;
   statusChangedByUserName?: string;
   statusChangedByImageUrl?: string;
+  statusChangedByCustomerOrganizationId?: string;
+  statusChangedByPartnerOrganizationId?: string;
+  statusChangedByDeleted?: boolean;
   statusChangedAt?: string;
 }
 
@@ -82,6 +94,9 @@ export interface SupportBundleComment {
   userAccountId?: string;
   userName?: string;
   userImageUrl?: string;
+  userCustomerOrganizationId?: string;
+  userPartnerOrganizationId?: string;
+  userDeleted?: boolean;
   content: string;
 }
 
@@ -96,5 +111,5 @@ export interface CreateSupportBundleCommentRequest {
 }
 
 export interface UpdateSupportBundleStatusRequest {
-  status: 'resolved' | 'canceled';
+  status: SupportBundleStatus;
 }

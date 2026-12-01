@@ -50,6 +50,7 @@ export class DeploymentLogsTableComponent {
   public readonly after = input<Date>();
   public readonly before = input<Date>();
   public readonly filter = input<string>();
+  public readonly exclusionFilter = input<string>();
   public readonly orderDirection = input<OrderDirection>('DESC');
 
   protected readonly resourceColorMap = computed(() => {
@@ -61,14 +62,21 @@ export class DeploymentLogsTableComponent {
     return map;
   });
 
-  protected readonly source = computed(
-    () =>
-      new RangeTimeseriesSource(
-        (options) => this.svc.get(this.deploymentId(), this.resources(), options),
-        logRecordToTimeseriesEntry,
-        {order: this.orderDirection(), after: this.after(), before: this.before(), filter: this.filter()}
-      )
-  );
+  protected readonly source = computed(() => {
+    const deploymentId = this.deploymentId();
+    const resources = this.resources();
+    return new RangeTimeseriesSource(
+      (options, context) => this.svc.get(deploymentId, resources, options, context),
+      logRecordToTimeseriesEntry,
+      {
+        order: this.orderDirection(),
+        after: this.after(),
+        before: this.before(),
+        filter: this.filter(),
+        exclusionFilter: this.exclusionFilter(),
+      }
+    );
+  });
 
   protected readonly exporter: TimeseriesExporter = {
     export: () =>
@@ -76,6 +84,7 @@ export class DeploymentLogsTableComponent {
         after: this.after(),
         before: this.before(),
         filter: this.filter(),
+        exclusionFilter: this.exclusionFilter(),
       }),
     getFileName: () => `${this.resources().join('_')}.log`,
   };

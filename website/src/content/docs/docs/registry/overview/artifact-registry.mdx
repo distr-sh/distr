@@ -1,6 +1,6 @@
 ---
 title: Artifact Registry
-description: The Artifact Registry is a private, OCI-compliant registry built into Distr for publishing container images, Helm charts, and other artifacts to self-managed environments. It includes tag-based access control, a registry UI, and detailed usage insights per customer.
+description: The Artifact Registry is a private, OCI-compliant registry built into Distr for publishing container images, Helm charts and other artifacts to self-managed environments. It includes tag-based access control, a registry UI and detailed usage insights per customer.
 slug: docs/registry
 sidebar:
   label: Artifact Registry
@@ -11,26 +11,25 @@ import {Aside} from '@astrojs/starlight/components';
 import ThemedImage from '~/components/util/ThemedImage.astro';
 import lightModeRegistry from '~/assets/docs/registry/overview/light-mode-registry.png';
 import darkModeRegistry from '~/assets/docs/registry/overview/dark-mode-registry.png';
-import artifactsListLight from '~/assets/docs/registry/overview/artifacts-list-light.png';
-import artifactsListDark from '~/assets/docs/registry/overview/artifacts-list-dark.png';
-import artifactDetailsLight from '~/assets/docs/registry/overview/artifact-details-light.png';
-import artifactDetailsDark from '~/assets/docs/registry/overview/artifact-details-dark.png';
-import dashboardArtifactViewLight from '~/assets/docs/registry/overview/dashboard-artifact-view-light.png';
-import dashboardArtifactViewDark from '~/assets/docs/registry/overview/dashboard-artifact-view-dark.png';
+import artifactsListLight from '~/assets/docs/registry/overview/artifacts-list-light.webp';
+import artifactsListDark from '~/assets/docs/registry/overview/artifacts-list-dark.webp';
+import artifactDetailsLight from '~/assets/docs/registry/overview/artifact-details-light.webp';
+import artifactDetailsDark from '~/assets/docs/registry/overview/artifact-details-dark.webp';
+import customerArtifactPullsLight from '~/assets/docs/registry/overview/customer-artifact-pulls-light.webp';
+import customerArtifactPullsDark from '~/assets/docs/registry/overview/customer-artifact-pulls-dark.webp';
 
 The Distr Artifact Registry is a built-in, [OCI-compliant](/glossary/oci-container-artifact-registry/) registry designed for AI and software companies
 to distribute Docker images and [Helm Charts](/glossary/helm-chart/), [SBOMs](/glossary/sbom-software-bill-of-materials/) and other OCI artifacts to [self-managed](/glossary/self-hosted-software/) and [BYOC](/glossary/byoc-definition/) environments.
-It also includes tag-based access and licensing controls.
+It includes tag-based access and licensing controls.
 The registry also provides detailed download analytics that let you monitor which versions of your software are being used by each customer.
 
-Use it to publish versioned artifacts, enforce entitlement rules, and track consumption across your customer base.
+Use it to publish versioned artifacts, enforce entitlement rules and track consumption across your customer base.
 
 <Aside type="note">
-  The Distr Artifact registry is private by default, meaning that only
+  The Distr Artifact registry is private by default: only users
   [authenticated](/docs/registry/configuration/#2-authenticate-with-a-personal-access-token)
-  users via PAT can push and pull artifacts. Unauthenticated users will not be
-  able to access your artifacts, unless you mark an artifact as
-  [public](#public-artifacts).
+  with a PAT can push and pull artifacts. Unauthenticated users cannot access
+  your artifacts unless you mark an artifact as [public](#public-artifacts).
 </Aside>
 
 <ThemedImage
@@ -42,7 +41,7 @@ Use it to publish versioned artifacts, enforce entitlement rules, and track cons
 
 ### Core capabilities
 
-- **Multi-artifact support**: Distribute Docker Images, Helm Charts, Terraform Modules, [Zarf packages](/docs/integrations/zarf/), and any OCI-compliant artifact
+- **Multi-artifact support**: Distribute Docker Images, Helm Charts, Terraform Modules, [Zarf packages](/docs/integrations/zarf/) and any OCI-compliant artifact
 - **Software supply chain security**: Store SBOMs and signatures for image verification
 - **Visibility**: Get insights into which customers are using which artifacts and versions
 - **Open standards**: Built on the OCI specification and compatible with existing tooling (Docker, ORAS, Helm, etc.)
@@ -51,12 +50,12 @@ Use it to publish versioned artifacts, enforce entitlement rules, and track cons
 ## Getting started
 
 <Aside type="note">
-  If you haven’t set up your registry yet, start with the [in-platform
+  If you haven't set up your registry yet, start with the [in-platform
   tutorials](/docs/quickstart/#getting-started-with-platform-tutorials) or
   follow the [Quickstart Guide](/docs/registry/configuration/).
 </Aside>
 
-Want a quick overview of how it works? Watch this short walkthrough:
+This short walkthrough gives an overview of how it works:
 
 <iframe
   width="560"
@@ -73,22 +72,22 @@ Want a quick overview of how it works? Watch this short walkthrough:
 
 ### Artifact List
 
-The Artifact List page lets you view all artifacts stored in your registry. It provides an overview of pull counts across all tags, along with insights into which users and customers are using each artifact.
+Click **Registry** in the sidebar to view all artifacts stored in your registry. The list shows the pull count of each artifact across all tags, along with the users and customers who pulled it, and marks [pull-through cache](/docs/registry/pull-through-cache/) and [public](#public-artifacts) artifacts.
 
 <ThemedImage
   lightSrc={artifactsListLight}
   darkSrc={artifactsListDark}
-  alt="Registry artifacts view"
+  alt="Registry page of the Distr Vendor Portal listing all artifacts with their pull counts"
 />
 
 ### Artifact Details
 
-The artifact details page gives you a complete view of all tags associated with a specific artifact. You can see the OCI URL, upload date, and artifact size, along with pull counts for each tag.
+The artifact details page shows all tags associated with a specific artifact. You can see the command to pull it, the upload date and size of every version, along with pull counts and the users and customers who pulled each one.
 
 <ThemedImage
   lightSrc={artifactDetailsLight}
   darkSrc={artifactDetailsDark}
-  alt="Registry artifacts view"
+  alt="Artifact details page with the pull command and the versions of the artifact"
 />
 
 <Aside type="note">
@@ -96,14 +95,29 @@ The artifact details page gives you a complete view of all tags associated with 
   once a tag is pushed to the registry it can't be associated with another
   digest. We believe immutable tags are a safer and more secure default, as they
   guarantee that a given tag always refers to the exact same content. If you
-  need to overwrite existing tags, mutable tags can be enabled on the
-  organization settings page ("Artifact versions are mutable").
+  need to overwrite existing tags, enable **Artifact versions are mutable** in
+  **Settings** under **General**.
 </Aside>
+
+## Versioning Strategy
+
+Every artifact has a versioning strategy, which determines how its versions are sorted on the artifact details page and which tag counts as the newest:
+
+- **Chronological versioning** orders versions by the time they were pushed, whatever their tags are named. It is the default and accepts any tag.
+- **Semantic versioning** orders versions by [SemVer](https://semver.org/) precedence, so `1.10.0` is newer than `1.9.0` and `2.0.0` is newer than `2.0.0-rc.1`. A version with several tags is ranked by its highest one.
+
+Under semantic versioning, every tag has to be a SemVer version with exactly three numbers, optionally prefixed with `v`: `1.2.3`, `v1.2.3` and `1.2.3-rc.1` are accepted, `1.2`, `latest` and `main` are not.
+The registry rejects a push of any other tag with `403 Forbidden` and the error code `DENIED`.
+Signature and attestation tags (`sha256-<digest>.sig`, `.att`, `.sbom` and `.cosign`) are exempt, so signing an image with cosign keeps working.
+
+Change the strategy on the artifact details page. Switching an artifact that holds tags that are not SemVer versions to semantic versioning deletes those tags, after Distr has named them and you have confirmed.
+Their pull history is deleted with them, and pushed tags cannot be restored.
+The switch is refused if one of them cannot be deleted, for example because an entitlement grants exactly that version, and if none of the artifact's tags is a SemVer version.
 
 ## Public Artifacts
 
 A single artifact can be made public, so anyone who knows its name can pull it without credentials.
-This is meant for what you want to hand out freely, an installer image, a CLI, an agent chart or a
+This is meant for what you want to hand out freely, such as an installer image, a CLI, an agent chart or a
 public demo, while everything else in the registry stays private.
 
 Open the artifact details page and pick **Make public** from the menu in the top right. The artifact
@@ -143,21 +157,22 @@ a client that holds a PAT authenticates with it and pulls on, and a customer who
 the limit only has to log in. The answer is a 401 rather than `429 Too Many Requests` because
 OCI clients send their credentials only once they have seen a 401, so a 429 would lock out a
 customer whose credentials are sitting unused in the client's config file. Self-hosted instances can
-change the limits, see the [`REGISTRY_ANONYMOUS_*`
+change the limits with the [`REGISTRY_ANONYMOUS_*`
 variables](/docs/self-hosting/configuration/#oci-registry).
 
 Every anonymous pull is recorded in the [download
 analytics](/docs/registry/analytics/) like any other pull, marked as
 **Anonymous** since there is no user or customer behind it.
 
-## Global Dashboard Artifact View
+## Artifact Pulls per Customer
 
-The main Distr dashboard also provides a global view of which artifacts each end customer has consumed, including version details and a health status.
+To see which artifacts and versions a single customer has pulled, open the customer on the **Customers** page and switch to the **Registry** tab.
+It lists every pull of that customer with the user or deployment that pulled, the IP address, the artifact and the version, and offers the CSV export and the filters of the [Downloads page](/docs/registry/analytics/) except the customer filter and the anonymous user option, since every pull in it belongs to that customer.
 
 <ThemedImage
-  lightSrc={dashboardArtifactViewLight}
-  darkSrc={dashboardArtifactViewDark}
-  alt="Registry artifacts view"
+  lightSrc={customerArtifactPullsLight}
+  darkSrc={customerArtifactPullsDark}
+  alt="Registry tab of a customer listing the artifact pulls of that customer"
 />
 
 ## Artifact Deletion
@@ -166,21 +181,28 @@ The Distr registry protects artifacts and tags that are referenced in entitlemen
 
 ### Deleting Artifact Tags
 
-You can delete individual tags from an artifact through the API and UI. However, the system enforces several validation rules to prevent breaking customer access.
+You can delete individual tags from an artifact through the API, the UI and the registry itself (`DELETE /v2/<name>/manifests/<tag>`). However, the system enforces several validation rules to prevent breaking customer access.
+
+Only named tags such as `v1.0.0` can be deleted. A digest reference (`sha256:…`) is rejected with `400 Bad Request`, which also affects clients that resolve a tag to its digest before deleting it.
 
 #### When Tag Deletion is Allowed
 
 Tag deletion succeeds when all of these conditions are met:
 
-- The tag exists, and at least one other tag remains for the artifact
+- The tag exists
 - No [artifact entitlement](/docs/platform/artifact-entitlements/) grants all versions of the artifact
 - If an entitlement grants exactly the version the tag points at, another tag must point at that version as well
+- If it is the last tag of the artifact, no entitlement references the artifact at all
+
+Deleting the last tag of an artifact deletes the entire artifact, as described in [Deleting Artifacts](#deleting-artifacts).
+When this happens through the registry API, the response carries a `Warning` header saying so.
+A [pull-through cache](/docs/registry/pull-through-cache/) artifact is the exception: its last tag cannot be deleted, and the next sync restores a deleted tag unless it has been removed from the upstream repository.
 
 <Aside type="tip">
   The system distinguishes between regular tags (like `v1.0.0`, `latest`) and
-  SHA digest tags (like `sha256:abc123...`). As artifact version access is
-  always checked by the underlying digest, it is possible to untag a licensed
-  version, if multiple tags point to it.
+  SHA digest tags (like `sha256:abc123...`). Because artifact version access is
+  always checked by the underlying digest, you can untag a licensed version if
+  multiple tags point to it.
 </Aside>
 
 #### What Deleting a Tag Removes
@@ -206,25 +228,25 @@ instance has to schedule.
 > License: References sha256:abc123 (v1.0.0's digest)
 >
 > Action: Delete tag "v1.0.1"
-> Result: Success - v1.0.1 is not licensed and not the last tag
+> Result: Success, v1.0.1 is not licensed
 
-**Scenario 2: Blocked deletion - licensed digest**
+**Scenario 2: Blocked deletion of a licensed digest**
 
 > Artifact: myapp
 > Tags: v1.0.0 (points to sha256:abc123)
 > License: References sha256:abc123
 >
 > Action: Delete tag "v1.0.0"
-> Result: Blocked (400) - Cannot delete last non-SHA tag for licensed digest
+> Result: Blocked (400), cannot delete the last non-SHA tag of a licensed digest
 
-**Scenario 3: Blocked deletion - last tag**
+**Scenario 3: Last tag deletes the artifact**
 
 > Artifact: myapp
 > Tags: v1.0.0 (only tag remaining)
 > No licenses
 >
 > Action: Delete tag "v1.0.0"
-> Result: Blocked (409) - At least one tag must remain
+> Result: Success, the artifact myapp is deleted as well
 
 ### Deleting Artifacts
 
@@ -237,7 +259,7 @@ Artifacts can be deleted when they are not referenced in any entitlement, includ
 
 <Aside type="caution">
   Deleting an artifact is a cascade operation that automatically removes all
-  associated artifact versions, tags, and parts. This action cannot be undone.
+  associated artifact versions, tags and parts. This action cannot be undone.
   Ensure the artifact is not referenced in any entitlements before deletion.
 </Aside>
 
@@ -245,5 +267,5 @@ Artifacts can be deleted when they are not referenced in any entitlement, includ
 
 - **Check entitlements first**: Before deleting artifacts or tags, verify they are not referenced in customer entitlements
 - **Use caution with tags**: Deleting tags can affect customer access if not done carefully
-- **Monitor usage**: Review the Downloads section to understand which artifacts and versions are actively used
-- **Keep at least one tag**: The system requires at least one non-SHA tag per artifact to maintain discoverability
+- **Monitor usage**: Review the Downloads page to understand which artifacts and versions are actively used
+- **Mind the last tag**: Deleting the last tag of an artifact deletes the artifact with it

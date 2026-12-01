@@ -38,6 +38,7 @@ Durations use Go's duration syntax (e.g. `5s`, `10m`, `24h`) and cron values use
 | `ENABLE_QUERY_LOGGING`                | no       | `false`   | Logs all database queries. Intended for debugging only.                                                                                                                 |
 | `MAINTENANCE_MODE`                    | no       | `false`   | Answers every API and registry request with 503, see below. The frontend keeps being served.                                                                            |
 | `SUPPORT_EMAIL`                       | no       | —         | Address users can contact for help, offered as a `mailto:` link where the frontend mentions support. Unset means support is mentioned without a link.                   |
+| `REGISTRATION_LEGAL_TEXT`             | no       | —         | Markdown shown below the sign-up buttons on the registration page, e.g. links to your terms. Links open in a new tab.                                                   |
 
 ### Sign-up modes
 
@@ -98,7 +99,7 @@ See [Security & Encryption](/docs/self-hosting/security#key-management-service) 
 ## Bot Protection
 
 Registrations can optionally be protected with a [Cloudflare Turnstile](https://www.cloudflare.com/products/turnstile/)
-widget, which blocks automated sign-ups without asking users to solve a puzzle. It is disabled unless **both**
+widget, which blocks automated sign-ups without asking users to solve a puzzle. It is disabled unless both
 variables below are set: the site key renders the widget in the browser and the secret verifies its token on the
 server, so a half-configured widget could only ever reject valid registrations. Distr logs a warning and stays
 unprotected when just one of them is present.
@@ -204,11 +205,12 @@ their own once a record is fixed. Serving requests on a domain does not depend o
 
 ## Support Bundles
 
-| Variable                            | Required | Default   | Description                                                                                                                                          |
-| ----------------------------------- | -------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SUPPORT_BUNDLE_RESOURCE_MAX_BYTES` | no       | `1048576` | Maximum size of a single resource collected by the support bundle collect script, e.g. the logs of one container or the output of one script.        |
-| `SUPPORT_BUNDLE_LOG_TAIL_LINES`     | no       | `1000`    | Number of container log lines collected per container. The most recent lines are kept, and `SUPPORT_BUNDLE_RESOURCE_MAX_BYTES` still applies on top. |
-| `SUPPORT_BUNDLE_SCRIPT_TIMEOUT`     | no       | `1m`      | How long a single custom script may run on the customer's host before the collect script stops it. Must be greater than `0`.                         |
+| Variable                            | Required | Default   | Description                                                                                                                                                                                                                                                                                                            |
+| ----------------------------------- | -------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SUPPORT_BUNDLE_RESOURCE_MAX_BYTES` | no       | `1048576` | Maximum size of a single resource collected by the support bundle collect script, e.g. the logs of one container or the output of one script.                                                                                                                                                                          |
+| `SUPPORT_BUNDLE_LOG_TAIL_LINES`     | no       | `1000`    | Number of container log lines collected per container. The most recent lines are kept, and `SUPPORT_BUNDLE_RESOURCE_MAX_BYTES` still applies on top.                                                                                                                                                                   |
+| `SUPPORT_BUNDLE_SCRIPT_TIMEOUT`     | no       | `1m`      | How long a single custom script may run on the customer's host before the collect script stops it. Must be greater than `0`.                                                                                                                                                                                           |
+| `SUPPORT_COLLECTOR_DOWNLOAD_URL`    | no       | —         | URL the Kubernetes collect script downloads the support collector from, in place of the GitHub release of this Distr version. It has to serve the release assets `support-collector-<os>-<arch>.tar.gz` and `support-collector-checksums.txt` under their names, e.g. a mirror for customers that cannot reach GitHub. |
 
 ## Log Processing (Loki)
 
@@ -341,7 +343,7 @@ These values are injected into the compiled frontend at runtime.
 | Variable                            | Required | Default | Description                                       |
 | ----------------------------------- | -------- | ------- | ------------------------------------------------- |
 | `FRONTEND_SENTRY_DSN`               | no       | —       | Sentry DSN for frontend error reporting.          |
-| `FRONTEND_SENTRY_TRACE_SAMPLE_RATE` | no       | —       | Frontend trace sample rate (`0.0`–`1.0`).         |
+| `FRONTEND_SENTRY_TRACE_SAMPLE_RATE` | no       | —       | Frontend trace sample rate (`0.0` to `1.0`).      |
 | `FRONTEND_POSTHOG_TOKEN`            | no       | —       | PostHog project API token for frontend analytics. |
 | `FRONTEND_POSTHOG_API_HOST`         | no       | —       | PostHog API host.                                 |
 | `FRONTEND_POSTHOG_UI_HOST`          | no       | —       | PostHog UI host.                                  |

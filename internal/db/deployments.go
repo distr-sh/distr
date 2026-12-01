@@ -27,15 +27,38 @@ const (
 		d.id, d.created_at, d.deployment_target_id, d.release_name, d.application_entitlement_id, d.docker_type,
 		d.automatic_application_updates_enabled
 	`
-	deploymentWithLatestRevisionFromExpr = `
-		Deployment d
-			JOIN DeploymentRevision dr ON dr.id = d.latest_deployment_revision_id
-			JOIN ApplicationVersion av ON dr.application_version_id = av.id
-			JOIN Application a ON av.application_id = a.id
-			LEFT JOIN DeploymentRevision dr_current ON dr_current.id = d.current_deployment_revision_id
-			LEFT JOIN ApplicationVersion av_current ON av_current.id = dr_current.application_version_id
-	`
+	// deploymentRevisionCreatorOutputExpr has to list the fields of types.DeploymentRevisionCreator in order.
+	deploymentRevisionCreatorOutputExpr = `
+		CASE WHEN creator.id IS NOT NULL THEN (
+			creator.id,
+			creator.name,
+			creator.email,
+			creator.image_id,
+			creator_membership.customer_organization_id,
+			creator_membership.partner_organization_id,
+			creator_membership.user_account_id IS NULL
+		) END`
 )
+
+// deploymentRevisionCreatorJoinExpr joins the creator of dr and their membership in the organization of the
+// deployment target, which orgIDExpr has to select.
+func deploymentRevisionCreatorJoinExpr(orgIDExpr string) string {
+	return `
+		LEFT JOIN UserAccount creator ON creator.id = dr.created_by_user_account_id
+		LEFT JOIN Organization_UserAccount creator_membership
+			ON creator_membership.user_account_id = creator.id
+				AND creator_membership.organization_id = ` + orgIDExpr + `
+	`
+}
+
+var deploymentWithLatestRevisionFromExpr = `
+	Deployment d
+		JOIN DeploymentRevision dr ON dr.id = d.latest_deployment_revision_id
+		JOIN ApplicationVersion av ON dr.application_version_id = av.id
+		JOIN Application a ON av.application_id = a.id
+		LEFT JOIN DeploymentRevision dr_current ON dr_current.id = d.current_deployment_revision_id
+		LEFT JOIN ApplicationVersion av_current ON av_current.id = dr_current.application_version_id
+` + deploymentRevisionCreatorJoinExpr("a.organization_id")
 
 var deploymentWithLatestRevisionOutputExpr = deploymentOutputExpr + `,
 	dr.application_version_id AS application_version_id,
@@ -53,6 +76,7 @@ var deploymentWithLatestRevisionOutputExpr = deploymentOutputExpr + `,
 		dr.helm_options_cleanup_on_failure,
 		dr.helm_options_force_conflicts
 	) END AS helm_options,
+	dr.chart_digest AS chart_digest,
 	a.id AS application_id,
 	a.name AS application_name,
 	(` + applicationOutputExpr + `) AS application,
@@ -72,7 +96,8 @@ var deploymentWithLatestRevisionOutputExpr = deploymentOutputExpr + `,
 		dr_current.status_message
 	) END AS current_status,
 	dr_current.application_version_id AS current_application_version_id,
-	av_current.name AS current_application_version_name
+	av_current.name AS current_application_version_name,
+	` + deploymentRevisionCreatorOutputExpr + ` AS deployment_revision_created_by
 `
 
 func GetDeployment(
@@ -325,9 +350,9 @@ func UpdateDeploymentUnsetEntitlementIDWithOrganizationID(ctx context.Context, o
 	return nil
 }
 
-func UpdateDeploymentUnsetEntitlementIDWithOrganizationSubscriptionType(
+func UpdateDeploymentUnsetEntitlementIDWithoutOrganizationFeature(
 	ctx context.Context,
-	subscriptionType []types.SubscriptionType,
+	feature types.Feature,
 ) error {
 	db := internalctx.GetDb(ctx)
 	_, err := db.Exec(
@@ -337,9 +362,9 @@ func UpdateDeploymentUnsetEntitlementIDWithOrganizationSubscriptionType(
 		WHERE deployment_target_id IN (
 			SELECT dt.id FROM DeploymentTarget dt
 				JOIN Organization o ON dt.organization_id = o.id
-			WHERE o.subscription_type = ANY(@subscriptionType)
+			WHERE NOT @feature::FEATURE = ANY(o.features)
 		)`,
-		pgx.NamedArgs{"subscriptionType": subscriptionType},
+		pgx.NamedArgs{"feature": feature},
 	)
 	if err != nil {
 		return fmt.Errorf("could not update Deployment: %w", err)
@@ -359,7 +384,11 @@ func DeleteDeploymentWithID(ctx context.Context, id uuid.UUID) error {
 	return nil
 }
 
-func CreateDeploymentRevision(ctx context.Context, request *api.DeploymentRequest) (*types.DeploymentRevision, error) {
+func CreateDeploymentRevision(
+	ctx context.Context,
+	request *api.DeploymentRequest,
+	chartDigest *types.Digest,
+) (*types.DeploymentRevision, error) {
 	deploymentID := dbcrypto.ScopeOf(request.DeploymentID)
 	valuesYamlEnc, err := deploymentValuesYaml.EncryptBytes(request.ValuesYaml, deploymentID)
 	if err != nil {
@@ -380,6 +409,7 @@ func CreateDeploymentRevision(ctx context.Context, request *api.DeploymentReques
 		"ignoreRevisionSkew":     request.IgnoreRevisionSkew,
 		"createdByUserAccountId": request.CreatedByUserAccountID,
 		"trigger":                request.Trigger,
+		"chartDigest":            chartDigest,
 	}
 
 	if request.HelmOptions != nil {
@@ -409,7 +439,8 @@ func CreateDeploymentRevision(ctx context.Context, request *api.DeploymentReques
 				helm_options_cleanup_on_failure,
 				helm_options_force_conflicts,
 				created_by_user_account_id,
-				trigger
+				trigger,
+				chart_digest
 			) VALUES (
 				@deploymentId,
 				@applicationVersionId,
@@ -424,7 +455,8 @@ func CreateDeploymentRevision(ctx context.Context, request *api.DeploymentReques
 				@helmOptionsCleanupOnFailure,
 				@helmOptionsForceConflicts,
 				@createdByUserAccountId,
-				@trigger
+				@trigger,
+				@chartDigest
 			) RETURNING
 				dr.id,
 				dr.created_at,
@@ -435,6 +467,7 @@ func CreateDeploymentRevision(ctx context.Context, request *api.DeploymentReques
 				dr.ignore_revision_skew,
 				dr.created_by_user_account_id,
 				dr.trigger,
+				dr.chart_digest,
 				CASE WHEN dr.helm_options_timeout IS NOT NULL THEN (
 					dr.helm_options_timeout,
 					dr.helm_options_wait_strategy,
@@ -511,6 +544,72 @@ func GetLatestDeploymentRevisionIDs(ctx context.Context, deploymentID uuid.UUID,
 	return result, nil
 }
 
+func GetCustomerDeploymentRevisionEvents(
+	ctx context.Context,
+	orgID uuid.UUID,
+	customerOrgIDs []uuid.UUID,
+	limit int,
+) ([]types.DeploymentRevisionEvent, error) {
+	return getDeploymentRevisionEvents(
+		ctx, "dt.customer_organization_id = any(@customerOrgIds)",
+		pgx.NamedArgs{
+			"orgId":          orgID,
+			"customerOrgIds": customerOrgIDs,
+			"limit":          limit,
+		},
+	)
+}
+
+// Only a vendor viewer may see these revisions.
+func GetInternalDeploymentRevisionEvents(
+	ctx context.Context,
+	orgID uuid.UUID,
+	limit int,
+) ([]types.DeploymentRevisionEvent, error) {
+	return getDeploymentRevisionEvents(
+		ctx, "dt.customer_organization_id IS NULL",
+		pgx.NamedArgs{"orgId": orgID, "limit": limit},
+	)
+}
+
+func getDeploymentRevisionEvents(
+	ctx context.Context,
+	customerOrgCondition string,
+	args pgx.NamedArgs,
+) ([]types.DeploymentRevisionEvent, error) {
+	db := internalctx.GetDb(ctx)
+	rows, err := db.Query(ctx,
+		`SELECT
+			dr.id,
+			dr.created_at,
+			dt.customer_organization_id,
+			dt.id AS deployment_target_id,
+			dt.name AS deployment_target_name,
+			a.name AS application_name,
+			av.name AS application_version_name,
+			`+activityUserOutputExpr+` AS created_by
+		FROM DeploymentTarget dt
+			JOIN Deployment d ON d.deployment_target_id = dt.id
+			JOIN DeploymentRevision dr ON dr.deployment_id = d.id
+			JOIN ApplicationVersion av ON av.id = dr.application_version_id
+			JOIN Application a ON a.id = av.application_id
+			`+activityUserJoinExpr("dr.created_by_user_account_id", "dt.organization_id")+`
+		WHERE dt.organization_id = @orgId
+			AND `+customerOrgCondition+`
+		ORDER BY dr.created_at DESC
+		LIMIT @limit`,
+		args,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("failed to query customer deployment revisions: %w", err)
+	}
+	result, err := pgx.CollectRows(rows, pgx.RowToStructByName[types.DeploymentRevisionEvent])
+	if err != nil {
+		return nil, fmt.Errorf("failed to collect customer deployment revisions: %w", err)
+	}
+	return result, nil
+}
+
 func GetDeploymentRevisions(
 	ctx context.Context,
 	deploymentID uuid.UUID,
@@ -537,14 +636,7 @@ func GetDeploymentRevisions(
 					dr.helm_options_force_conflicts
 				) END AS helm_options,
 				dr.trigger AS trigger,
-				u.id AS created_by_id,
-				u.name AS created_by_name,
-				u.email AS created_by_email,
-				u.image_id AS created_by_image_id,
-				j.customer_organization_id AS created_by_customer_organization_id,
-				j.partner_organization_id AS created_by_partner_organization_id,
-				(dr.created_by_user_account_id IS NOT NULL AND j.user_account_id IS NULL)
-					AS created_by_deleted,
+				`+deploymentRevisionCreatorOutputExpr+` AS created_by,
 				CASE WHEN dr.status_type IS NOT NULL THEN (
 					dr.status_created_at,
 					dr.id,
@@ -555,9 +647,7 @@ func GetDeploymentRevisions(
 				JOIN Deployment d ON dr.deployment_id = d.id
 				JOIN DeploymentTarget dt ON d.deployment_target_id = dt.id
 				JOIN ApplicationVersion av ON dr.application_version_id = av.id
-				LEFT JOIN UserAccount u ON dr.created_by_user_account_id = u.id
-				LEFT JOIN Organization_UserAccount j
-					ON j.user_account_id = u.id AND j.organization_id = dt.organization_id
+				`+deploymentRevisionCreatorJoinExpr("dt.organization_id")+`
 			WHERE dr.deployment_id = @deploymentId
 			ORDER BY dr.created_at DESC`,
 		pgx.NamedArgs{"deploymentId": deploymentID},

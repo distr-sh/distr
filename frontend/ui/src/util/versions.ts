@@ -6,12 +6,15 @@ import {
   VersioningStrategy,
 } from '@distr-sh/distr-sdk';
 import {SemVer} from 'semver';
-import {isArchived} from './dates';
+import {ApplicationEntitlement} from '../app/types/application-entitlement';
+import {isArchived, isExpired} from './dates';
 
 export type VersionComparator = (a: ApplicationVersion, b: ApplicationVersion) => number;
 
 /** The strategies an application may be set to. The legacy one only ever applies to existing ones. */
 export type SelectableVersioningStrategy = Exclude<VersioningStrategy, 'legacy'>;
+
+export const selectableVersioningStrategies: SelectableVersioningStrategy[] = ['semver', 'chronological'];
 
 /**
  * Mirrors types.ApplicationVersionComparator in the backend, which decides which version an
@@ -28,7 +31,7 @@ export function applicationVersionComparator(
   const parsed = new Map<string, SemVer>();
   for (const version of versions) {
     try {
-      parsed.set(version.id!, new SemVer(version.name, {loose: true}));
+      parsed.set(version.id!, new SemVer(version.name));
     } catch {
       if (strategy !== 'semver') {
         return compareByCreationDate;
@@ -103,6 +106,56 @@ export function latestApplicationVersion(
       (latest, version) => (latest === undefined || compare(version, latest) > 0 ? version : latest),
       undefined
     );
+}
+
+/**
+ * The newest version the deployment is entitled to. A deployment bound to an entitlement is limited to
+ * its versions, of which none means all of them, and every other deployment to the versions of its
+ * application in `applications`, which a customer receives only the entitled ones of. A deployment bound
+ * to an expired entitlement is entitled to none.
+ */
+export function latestDeploymentVersion(
+  deployment: DeploymentWithLatestRevision,
+  applications: Application[],
+  entitlements: ApplicationEntitlement[]
+): ApplicationVersion | undefined {
+  const application = applications.find((app) => app.id === deployment.application.id);
+  const entitlement = deployment.applicationEntitlementId
+    ? entitlements.find((it) => it.id === deployment.applicationEntitlementId)
+    : undefined;
+  if (entitlement && isExpired(entitlement)) {
+    return undefined;
+  }
+  const candidates = entitlement?.versions?.length ? entitlement.versions : (application?.versions ?? []);
+  return latestApplicationVersion(
+    applicationVersionComparator(application?.versioningStrategy, application?.versions ?? []),
+    candidates
+  );
+}
+
+/**
+ * Whether the version the deployment runs is older than the newest one it is entitled to. A deployment running a
+ * version beyond that is not outdated. A customer receives only the entitled versions, so a version missing from
+ * `applications` counts as outdated unless it is the newest.
+ */
+export function isDeploymentOutdated(
+  deployment: DeploymentWithLatestRevision,
+  applications: Application[],
+  entitlements: ApplicationEntitlement[]
+): boolean {
+  const latest = latestDeploymentVersion(deployment, applications, entitlements);
+  if (latest === undefined) {
+    return false;
+  }
+  const application = applications.find((app) => app.id === deployment.application.id);
+  const runningVersionId = deployment.currentApplicationVersionId ?? deployment.applicationVersionId;
+  const running = application?.versions?.find((version) => version.id === runningVersionId);
+  if (running === undefined) {
+    return latest.id !== runningVersionId;
+  }
+  return (
+    applicationVersionComparator(application?.versioningStrategy, application?.versions ?? [])(running, latest) < 0
+  );
 }
 
 export function allowsAutomaticUpdates(application: Application): boolean {

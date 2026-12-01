@@ -1,6 +1,7 @@
 import {AsyncPipe} from '@angular/common';
 import {Component, computed, input} from '@angular/core';
 import {FaIconComponent, IconDefinition} from '@fortawesome/angular-fontawesome';
+import {initials} from '../../util/initials';
 import {SecureImagePipe} from '../../util/secureImage';
 
 /**
@@ -11,11 +12,16 @@ import {SecureImagePipe} from '../../util/secureImage';
  */
 @Component({
   selector: 'app-avatar',
-  host: {class: 'inline-block shrink-0'},
+  // The image and the fallback have different baselines, so on the baseline the surrounding line would differ in height.
+  host: {class: 'inline-block shrink-0 align-middle'},
   imports: [AsyncPipe, SecureImagePipe, FaIconComponent],
   template: `
-    @if (image()) {
-      <img [attr.src]="image()! | secureImage | async" [alt]="name() ?? ''" class="size-full rounded-[inherit]" />
+    @if (image(); as image) {
+      <img
+        [attr.src]="image | secureImage | async"
+        [alt]="name() ?? ''"
+        class="size-full rounded-[inherit]"
+        [class.object-contain]="imageIsLogo()" />
     } @else if (icon(); as fallbackIcon) {
       <span
         class="flex size-full items-center justify-center rounded-[inherit] bg-gray-400 text-white dark:text-gray-800">
@@ -34,17 +40,12 @@ export class AvatarComponent {
   /** Image UUID or URL. The secureImage pipe resolves a bare UUID to the files endpoint. */
   public readonly image = input<string>();
   public readonly name = input<string | undefined>();
+  /** Fits a non-square image such as an organization logo inside the shape instead of stretching it. */
+  public readonly imageIsLogo = input(false);
   /** Fallback icon. Without it the initials of the name are shown. */
   public readonly icon = input<IconDefinition>();
   public readonly iconClass = input<string>('text-lg');
   public readonly initialsClass = input<string>('text-xs');
 
-  protected readonly initials = computed(() =>
-    this.name()
-      ?.split(' ')
-      .map((part) => part.charAt(0))
-      .join('')
-      .toUpperCase()
-      .substring(0, 2)
-  );
+  protected readonly initials = computed(() => initials(this.name()));
 }

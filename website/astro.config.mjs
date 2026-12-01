@@ -168,9 +168,19 @@ export default defineConfig({
                   ],
                 },
                 {
-                  label: 'Monitoring',
+                  label: 'Notifications',
                   items: [
-                    {autogenerate: {directory: 'docs/controllers/monitoring'}},
+                    {
+                      autogenerate: {
+                        directory: 'docs/controllers/notifications',
+                      },
+                    },
+                  ],
+                },
+                {
+                  label: 'Security',
+                  items: [
+                    {autogenerate: {directory: 'docs/controllers/security'}},
                   ],
                 },
               ],
@@ -220,13 +230,9 @@ export default defineConfig({
                   ],
                 },
                 {
-                  label: 'User Management',
+                  label: 'Settings',
                   items: [
-                    {
-                      autogenerate: {
-                        directory: 'docs/platform/user-management',
-                      },
-                    },
+                    {autogenerate: {directory: 'docs/platform/settings'}},
                   ],
                 },
               ],
@@ -277,18 +283,39 @@ export default defineConfig({
                   ],
                 },
                 {
-                  label: 'API & SDK',
+                  label: 'Remote Access',
+                  items: [
+                    {
+                      label: 'Remote Access Overview',
+                      link: '/docs/integrations/remote-access/',
+                    },
+                    {
+                      label: 'Docker Compose with Tailscale',
+                      link: '/docs/integrations/remote-access/tailscale/',
+                    },
+                    {
+                      label: 'Kubernetes with Cloudflare Tunnel',
+                      link: '/docs/integrations/remote-access/cloudflare-tunnel/',
+                    },
+                  ],
+                },
+                {
+                  label: 'API, Skills & SDK',
                   items: [
                     {label: 'Distr API', link: '/docs/integrations/api/'},
                     {
-                      label: 'API Reference',
-                      link: 'https://app.distr.sh/docs',
-                      attrs: {target: '_blank'},
+                      label: 'Distr Skill',
+                      link: '/docs/integrations/skills/',
                     },
                     {label: 'Distr SDK', link: '/docs/integrations/sdk/'},
                     {
                       label: 'Personal Access Tokens',
                       link: '/docs/integrations/personal-access-token/',
+                    },
+                    {
+                      label: 'API Reference',
+                      link: 'https://app.distr.sh/docs',
+                      attrs: {target: '_blank'},
                     },
                   ],
                 },
@@ -429,6 +456,10 @@ export default defineConfig({
     '/docs/agents/logs-and-metrics/': '/docs/controllers/logs-and-metrics/',
     '/docs/agents/update-notifications/':
       '/docs/controllers/update-notifications/',
+
+    // Controller security redirects
+    '/docs/controllers/security/hardening/':
+      '/docs/controllers/security/configuration/',
 
     // Integration redirects
     '/docs/integrations/mcp/': '/docs/integrations/',

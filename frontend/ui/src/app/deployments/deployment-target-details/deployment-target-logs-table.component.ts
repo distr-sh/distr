@@ -25,16 +25,23 @@ export class DeploymentTargetLogsTableComponent {
   public readonly after = input<Date>();
   public readonly before = input<Date>();
   public readonly filter = input<string>();
+  public readonly exclusionFilter = input<string>();
   public readonly orderDirection = input<OrderDirection>('DESC');
 
-  protected readonly source = computed(
-    () =>
-      new RangeTimeseriesSource(
-        (options) => this.svc.get(this.deploymentTargetId(), options),
-        logRecordToTimeseriesEntry,
-        {order: this.orderDirection(), after: this.after(), before: this.before(), filter: this.filter()}
-      )
-  );
+  protected readonly source = computed(() => {
+    const deploymentTargetId = this.deploymentTargetId();
+    return new RangeTimeseriesSource(
+      (options, context) => this.svc.get(deploymentTargetId, options, context),
+      logRecordToTimeseriesEntry,
+      {
+        order: this.orderDirection(),
+        after: this.after(),
+        before: this.before(),
+        filter: this.filter(),
+        exclusionFilter: this.exclusionFilter(),
+      }
+    );
+  });
 
   protected readonly exporter: TimeseriesExporter = {
     export: () =>
@@ -42,6 +49,7 @@ export class DeploymentTargetLogsTableComponent {
         after: this.after(),
         before: this.before(),
         filter: this.filter(),
+        exclusionFilter: this.exclusionFilter(),
       }),
     getFileName: () => 'controller.log',
   };

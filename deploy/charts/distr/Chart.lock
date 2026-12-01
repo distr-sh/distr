@@ -1,12 +1,12 @@
 dependencies:
 - name: postgresql
   repository: oci://registry-1.docker.io/bitnamicharts
-  version: 18.12.16
+  version: 18.12.30
 - name: rustfs
   repository: https://charts.rustfs.com
-  version: 1.0.4
+  version: 1.0.7
 - name: loki
   repository: oci://ghcr.io/grafana-community/helm-charts
-  version: 19.4.0
-digest: sha256:5e80f0550ac12d0e08601c40f9e14c65fb354a7ce78e0539f3415cae74a9dbf0
-generated: "2026-10-28T15:23:48.986690561+01:00"
+  version: 21.6.4
+digest: sha256:b3dceb262a3599c5202ed1197ac9311b3e5af5f728036d9d8453beb904807005
+generated: "2026-12-01T00:44:27.123339507Z"

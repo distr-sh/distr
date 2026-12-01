@@ -1,6 +1,6 @@
 ---
 title: License Keys
-description: Create and manage License Keys to issue signed JWT tokens your application can verify to enforce usage limits, seat counts, and feature access.
+description: Create and manage License Keys to issue signed JWT tokens your application can verify to enforce usage limits, seat counts and feature access.
 slug: docs/platform/license-keys
 sidebar:
   label: License Keys
@@ -9,13 +9,13 @@ sidebar:
 
 import {Aside} from '@astrojs/starlight/components';
 import ThemedImage from '~/components/util/ThemedImage.astro';
-import licenseKeyFormDark from '~/assets/docs/platform/licenses/license-keys/license-key-form-dark.png';
-import licenseKeyFormLight from '~/assets/docs/platform/licenses/license-keys/license-key-form-light.png';
+import licenseKeyFormDark from '~/assets/docs/platform/licenses/license-keys/license-key-form-dark.webp';
+import licenseKeyFormLight from '~/assets/docs/platform/licenses/license-keys/license-key-form-light.webp';
 
-This guide walks you through how to use License Keys to issue cryptographically signed tokens that your application can verify at runtime to enforce usage limits, seat counts, feature flags, or any other constraint you define.
+Use License Keys to issue cryptographically signed tokens that your application can verify at runtime to enforce usage limits, seat counts, feature flags or any other constraint you define.
 
 <Aside type="note">
-  License Keys are a Pro feature available in Pro, Enterprise, and Pro Trial
+  License Keys are a Pro feature available in Pro, Enterprise and Pro Trial
   plans. Learn more about [License
   Management](/docs/platform/license-management/) and [subscription
   plans](/docs/subscription-management/).
@@ -29,9 +29,9 @@ When you request a token for a license key, Distr generates a signed JWT. Your a
 
 ## Creating a license key
 
-1. Navigate to **Licenses** in the sidebar
-2. Click the customer you want to create a license key for
-3. Select the **License Keys** tab and click **"Create License Key"**
+1. Navigate to **Customers** in the sidebar
+2. Open the customer you want to create a license key for and select the **Licenses** tab
+3. Click **"Create License Key"**
 4. Fill in the form:
    - **Name** (required): must be unique within your organization
    - **Description** (optional)
@@ -43,7 +43,7 @@ When you request a token for a license key, Distr generates a signed JWT. Your a
 <ThemedImage
   lightSrc={licenseKeyFormLight}
   darkSrc={licenseKeyFormDark}
-  alt="License Key create form showing name, description, Not Before and Expires At date pickers, payload JSON editor, and customer field"
+  alt="License Key create form showing name, description, Not Before and Expires At date pickers, payload JSON editor and customer"
 />
 
 <Aside type="note">
@@ -77,7 +77,7 @@ The payload must be a JSON object (not an array or primitive). The following fie
 
 Once a license key exists, you can retrieve the signed JWT at any time:
 
-**Vendor:** Open the license key from the customer's detail view and click the **view** (eye) icon. Distr generates the token and displays it, so you can copy it to deliver to your customer.
+**Vendor:** In the **Licenses** tab of the customer, open the actions menu (⋮) of the license key and choose **View license key**. Distr generates the token and displays it, so you can copy it to deliver to your customer.
 
 **Customer:** In the customer portal, navigate to **Licenses** and click the key. The token is available there directly. Customers can copy and use it in their environment.
 
@@ -134,12 +134,12 @@ Your application is responsible for deciding what to do when verification fails 
 
 You can update the **description** of an existing license key at any time. The name is set at creation and cannot be changed.
 
-If you need to change the **payload**, **Not Before**, or **Expires At**, Distr generates a new license key with the updated values; the original is not modified. You can view all previously generated license keys in the **Revisions** section of the edit view.
+If you need to change the **payload**, **Not Before** or **Expires At**, Distr generates a new license key with the updated values; the original is not modified. You can view all previously generated license keys in the **Revisions** section of the edit view.
 
 If any active deployments reference this license key, Distr will show you which deployment targets are affected before saving.
 Confirming will save the new revision and automatically trigger a redeployment on those targets.
 
-To edit: open the license key from the customer's detail view and click the **edit** (pen) icon.
+To edit: in the **Licenses** tab of the customer, click the license key.
 
 ## Deleting a license key
 
@@ -151,7 +151,7 @@ To edit: open the license key from the customer's detail view and click the **ed
   blocklist checked at verification time).
 </Aside>
 
-To delete: open the license key and click the **delete** (trash) icon, then confirm.
+To delete: open the actions menu (⋮) of the license key, choose **Delete** and confirm.
 
 ## Referencing license keys in deployments
 
@@ -196,7 +196,7 @@ The resolved token is passed into the chart at deploy time.
 
 ### Registry-only deployments
 
-For customers who pull artifacts directly from your Distr registry without using deployment controllers, provide them with the token out-of-band. The customer is responsible for injecting it into their own deployment pipeline, typically as an environment variable, a mounted secret file, or a Kubernetes secret.
+For customers who pull artifacts directly from your Distr registry without using deployment controllers, provide them with the token out-of-band. The customer is responsible for injecting it into their own deployment pipeline, typically as an environment variable, a mounted secret file or a Kubernetes secret.
 
 ## Customer portal view
 

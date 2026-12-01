@@ -1,5 +1,6 @@
-import {HttpClient} from '@angular/common/http';
+import {HttpClient, HttpParams} from '@angular/common/http';
 import {inject, Injectable} from '@angular/core';
+import {map, Observable} from 'rxjs';
 import {
   CreateSupportBundleCommentRequest,
   CreateSupportBundleRequest,
@@ -11,6 +12,7 @@ import {
   SupportBundleConfigurationEnvVar,
   SupportBundleConfigurationScript,
   SupportBundleDetail,
+  SupportBundleKubernetesConfiguration,
   SupportBundleResource,
   UpdateSupportBundleStatusRequest,
 } from '../types/support-bundle';
@@ -44,8 +46,20 @@ export class SupportBundlesService {
     return this.httpClient.get<SupportBundleConfigurationEnvVar[]>(`${baseUrl}/configuration`);
   }
 
+  public hasConfiguration(): Observable<boolean> {
+    return this.getConfiguration().pipe(map((envVars) => envVars.length > 0));
+  }
+
   public updateConfiguration(request: CreateUpdateSupportBundleConfigurationRequest) {
     return this.httpClient.put<SupportBundleConfigurationEnvVar[]>(`${baseUrl}/configuration`, request);
+  }
+
+  public getKubernetesConfiguration() {
+    return this.httpClient.get<SupportBundleKubernetesConfiguration>(`${baseUrl}/configuration/kubernetes`);
+  }
+
+  public updateKubernetesConfiguration(request: SupportBundleKubernetesConfiguration) {
+    return this.httpClient.put<SupportBundleKubernetesConfiguration>(`${baseUrl}/configuration/kubernetes`, request);
   }
 
   public getScripts() {
@@ -64,8 +78,12 @@ export class SupportBundlesService {
     return this.httpClient.delete<void>(`${baseUrl}/configuration/scripts/${id}`);
   }
 
-  public list() {
-    return this.httpClient.get<SupportBundle[]>(baseUrl);
+  public list(customerOrganizationId?: string) {
+    let params = new HttpParams();
+    if (customerOrganizationId) {
+      params = params.set('customerOrganizationId', customerOrganizationId);
+    }
+    return this.httpClient.get<SupportBundle[]>(baseUrl, {params});
   }
 
   public get(id: string) {
@@ -87,7 +105,6 @@ export class SupportBundlesService {
   public updateStatus(id: string, request: UpdateSupportBundleStatusRequest) {
     return this.httpClient.patch<void>(`${baseUrl}/${id}/status`, request);
   }
-
   public delete(id: string) {
     return this.httpClient.delete<void>(`${baseUrl}/${id}`);
   }

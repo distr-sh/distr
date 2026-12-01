@@ -44,6 +44,11 @@ func (r *CreateUpdateSupportBundleConfigurationRequest) Validate() error {
 	return nil
 }
 
+type SupportBundleKubernetesConfiguration struct {
+	IncludeConfigMapData bool `json:"includeConfigMapData"`
+	IncludeSecretData    bool `json:"includeSecretData"`
+}
+
 var scriptNamePattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9 ._-]*$`)
 
 const (
@@ -71,9 +76,7 @@ type CreateUpdateSupportBundleConfigurationScriptRequest struct {
 }
 
 func (r *CreateUpdateSupportBundleConfigurationScriptRequest) Validate() error {
-	if err := validateSupportBundleDeploymentType(&r.DeploymentType); err != nil {
-		return err
-	}
+	defaultSupportBundleDeploymentType(&r.DeploymentType)
 	if r.Name == "" {
 		return validation.NewValidationFailedError("script name must not be empty")
 	}
@@ -104,38 +107,41 @@ func (r *CreateUpdateSupportBundleConfigurationScriptRequest) Validate() error {
 	return nil
 }
 
-// validateSupportBundleDeploymentType treats an omitted deployment type as docker, which was the
-// only one before the field existed.
-func validateSupportBundleDeploymentType(deploymentType *types.DeploymentType) error {
+// defaultSupportBundleDeploymentType treats an omitted deployment type as docker, which was the only
+// one before the field existed.
+func defaultSupportBundleDeploymentType(deploymentType *types.DeploymentType) {
 	if *deploymentType == "" {
 		*deploymentType = types.DeploymentTypeDocker
 	}
-	if *deploymentType != types.DeploymentTypeDocker {
-		return validation.NewValidationFailedError("only Docker support bundles are supported")
-	}
-	return nil
 }
 
 // Bundle
 
 type SupportBundle struct {
-	ID                       uuid.UUID            `json:"id"`
-	CreatedAt                time.Time            `json:"createdAt"`
-	CustomerOrganizationID   uuid.UUID            `json:"customerOrganizationId"`
-	CustomerOrganizationName string               `json:"customerOrganizationName"`
-	CreatedByUserAccountID   *uuid.UUID           `json:"createdByUserAccountId,omitempty"`
-	CreatedByUserName        *string              `json:"createdByUserName,omitempty"`
-	CreatedByImageURL        *string              `json:"createdByImageUrl,omitempty"`
-	DeploymentType           types.DeploymentType `json:"deploymentType"`
-	Title                    string               `json:"title"`
-	Description              *string              `json:"description,omitempty"`
-	Status                   string               `json:"status"`
-	ResourceCount            int64                `json:"resourceCount"`
-	CommentCount             int64                `json:"commentCount"`
-	LastCommentAt            *time.Time           `json:"lastCommentAt,omitempty"`
-	StatusChangedByUserName  *string              `json:"statusChangedByUserName,omitempty"`
-	StatusChangedByImageURL  *string              `json:"statusChangedByImageUrl,omitempty"`
-	StatusChangedAt          *time.Time           `json:"statusChangedAt,omitempty"`
+	ID                                    uuid.UUID            `json:"id"`
+	CreatedAt                             time.Time            `json:"createdAt"`
+	CustomerOrganizationID                uuid.UUID            `json:"customerOrganizationId"`
+	CustomerOrganizationName              string               `json:"customerOrganizationName"`
+	CreatedByUserAccountID                *uuid.UUID           `json:"createdByUserAccountId,omitempty"`
+	CreatedByUserName                     *string              `json:"createdByUserName,omitempty"`
+	CreatedByImageURL                     *string              `json:"createdByImageUrl,omitempty"`
+	CreatedByCustomerOrganizationID       *uuid.UUID           `json:"createdByCustomerOrganizationId,omitempty"`
+	CreatedByPartnerOrganizationID        *uuid.UUID           `json:"createdByPartnerOrganizationId,omitempty"`
+	CreatedByDeleted                      bool                 `json:"createdByDeleted,omitempty"`
+	DeploymentType                        types.DeploymentType `json:"deploymentType"`
+	Title                                 string               `json:"title"`
+	Description                           *string              `json:"description,omitempty"`
+	Status                                string               `json:"status"`
+	ResourceCount                         int64                `json:"resourceCount"`
+	UploadedAt                            *time.Time           `json:"uploadedAt,omitempty"`
+	CommentCount                          int64                `json:"commentCount"`
+	LastCommentAt                         *time.Time           `json:"lastCommentAt,omitempty"`
+	StatusChangedByUserName               *string              `json:"statusChangedByUserName,omitempty"`
+	StatusChangedByImageURL               *string              `json:"statusChangedByImageUrl,omitempty"`
+	StatusChangedByCustomerOrganizationID *uuid.UUID           `json:"statusChangedByCustomerOrganizationId,omitempty"`
+	StatusChangedByPartnerOrganizationID  *uuid.UUID           `json:"statusChangedByPartnerOrganizationId,omitempty"`
+	StatusChangedByDeleted                bool                 `json:"statusChangedByDeleted,omitempty"`
+	StatusChangedAt                       *time.Time           `json:"statusChangedAt,omitempty"`
 }
 
 type SupportBundleDetail struct {
@@ -152,9 +158,7 @@ type CreateSupportBundleRequest struct {
 }
 
 func (r *CreateSupportBundleRequest) Validate() error {
-	if err := validateSupportBundleDeploymentType(&r.DeploymentType); err != nil {
-		return err
-	}
+	defaultSupportBundleDeploymentType(&r.DeploymentType)
 	if r.Title == "" {
 		return validation.NewValidationFailedError("title is required")
 	}
@@ -188,12 +192,15 @@ type SupportBundleResource struct {
 // Comment
 
 type SupportBundleComment struct {
-	ID            uuid.UUID  `json:"id"`
-	CreatedAt     time.Time  `json:"createdAt"`
-	UserAccountID *uuid.UUID `json:"userAccountId,omitempty"`
-	UserName      *string    `json:"userName,omitempty"`
-	UserImageURL  *string    `json:"userImageUrl,omitempty"`
-	Content       string     `json:"content"`
+	ID                         uuid.UUID  `json:"id"`
+	CreatedAt                  time.Time  `json:"createdAt"`
+	UserAccountID              *uuid.UUID `json:"userAccountId,omitempty"`
+	UserName                   *string    `json:"userName,omitempty"`
+	UserImageURL               *string    `json:"userImageUrl,omitempty"`
+	UserCustomerOrganizationID *uuid.UUID `json:"userCustomerOrganizationId,omitempty"`
+	UserPartnerOrganizationID  *uuid.UUID `json:"userPartnerOrganizationId,omitempty"`
+	UserDeleted                bool       `json:"userDeleted,omitempty"`
+	Content                    string     `json:"content"`
 }
 
 type CreateSupportBundleCommentRequest struct {

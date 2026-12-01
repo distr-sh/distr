@@ -189,32 +189,32 @@ var (
 	RequireAdmin            = RequireAnyUserRole(types.UserRoleAdmin)
 )
 
-// ForbidSubscriptionTypes blocks the given subscription types. Gating is expressed as a
-// denylist of the lower plans instead of an allowlist of the higher ones, so a newly
-// introduced plan has access by default.
-func ForbidSubscriptionTypes(forbidden ...types.SubscriptionType) func(http.Handler) http.Handler {
-	names := make([]string, len(forbidden))
-	for i, t := range forbidden {
-		names[i] = string(t)
-	}
-	forbiddenSubscription := respond.Forbidden(
-		"this operation can not be performed on an organization with one of the following subscription types: " +
-			strings.Join(names, ", "),
-	)
+var (
+	subscriptionExpired = respond.Forbidden("the subscription of your organization has expired")
+	portalUnavailable   = respond.Forbidden("this portal is currently unavailable")
+)
 
-	return guard(func(r *http.Request) (respond.Responder, error) {
-		if auth, err := auth.Authentication.Get(r.Context()); err != nil {
-			return nil, err
-		} else if auth.CurrentOrg() == nil {
-			return respond.Forbidden("inadequate access token"), nil
-		} else if slices.Contains(forbidden, auth.CurrentOrg().SubscriptionType) {
-			return forbiddenSubscription, nil
-		}
-		return nil, nil
-	})
+// CheckActiveSubscription returns the rejection of [RequireActiveSubscription], or nil if the request may pass,
+// for the endpoints that reject only part of their requests and therefore cannot apply the middleware.
+func CheckActiveSubscription(auth authinfo.AuthInfoWithUserAndOrganization) respond.Responder {
+	if org := auth.CurrentOrg(); org == nil || org.HasActiveSubscription() || auth.IsSuperAdmin() {
+		return nil
+	} else if auth.CurrentCustomerOrgID() != nil || auth.CurrentPartnerOrgID() != nil {
+		return portalUnavailable
+	} else {
+		return subscriptionExpired
+	}
 }
 
-var ProFeature = ForbidSubscriptionTypes(types.NonProSubscriptionTypes...)
+// RequireActiveSubscription rejects every request of an organization whose subscription has expired, except
+// those of super admins, who stay able to look into it. Customers and partners are not told why.
+var RequireActiveSubscription = guard(func(r *http.Request) (respond.Responder, error) {
+	if auth, err := auth.Authentication.Get(r.Context()); err != nil {
+		return nil, err
+	} else {
+		return CheckActiveSubscription(auth), nil
+	}
+})
 
 var RequireVendor = guard(func(r *http.Request) (respond.Responder, error) {
 	if auth, err := auth.Authentication.Get(r.Context()); err != nil {
@@ -393,7 +393,9 @@ func FeatureFlagMiddleware(feature types.Feature) func(handler http.Handler) htt
 	return guard(func(r *http.Request) (respond.Responder, error) {
 		if auth, err := auth.Authentication.Get(r.Context()); err != nil {
 			return nil, err
-		} else if !auth.CurrentOrg().HasFeature(feature) {
+		} else if org := auth.CurrentOrg(); org == nil {
+			return respond.Forbidden("inadequate access token"), nil
+		} else if !org.HasFeature(feature) {
 			return featureNotEnabled, nil
 		}
 		return nil, nil
@@ -431,6 +433,7 @@ var (
 	)
 	SupportBundlesCustomerFeatureMiddleware  = CustomerFeatureMiddleware(types.CustomerOrganizationFeatureSupportBundles)
 	VulnerabilitiesCustomerFeatureMiddleware = CustomerFeatureMiddleware(types.CustomerOrganizationFeatureVulnerabilities)
+	SettingsCustomerFeatureMiddleware        = CustomerFeatureMiddleware(types.CustomerOrganizationFeatureSettings)
 )
 
 var (
@@ -442,6 +445,10 @@ var (
 	CustomEmailsFeatureMiddleware         = FeatureFlagMiddleware(types.FeatureCustomEmails)
 	CustomOidcProvidersFeatureMiddleware  = FeatureFlagMiddleware(types.FeatureCustomOidcProviders)
 	AutoUpdatesFeatureMiddleware          = FeatureFlagMiddleware(types.FeatureAutoUpdates)
+	CustomerSettingsFeatureMiddleware     = FeatureFlagMiddleware(types.FeatureCustomerSettings)
+	SupportFeatureMiddleware              = FeatureFlagMiddleware(types.FeatureSupport)
+	NotificationsFeatureMiddleware        = FeatureFlagMiddleware(types.FeatureNotifications)
+	UserRolesFeatureMiddleware            = FeatureFlagMiddleware(types.FeatureUserRoles)
 )
 
 // RequireCustomDomainsConfigured rejects requests unless the instance itself is set up for custom
@@ -457,9 +464,9 @@ var RequireCustomDomainsConfigured = guard(func(r *http.Request) (respond.Respon
 func SetRequestPattern(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		next.ServeHTTP(w, r)
-		if r.Pattern == "" {
-			r.Pattern = chi.RouteContext(r.Context()).RoutePattern()
-		}
+		// chi sets r.Pattern on the request each router level receives, so this one only holds the pattern up
+		// to the mount point, while the route context holds the full pattern once routing has finished.
+		r.Pattern = chi.RouteContext(r.Context()).RoutePattern()
 	})
 }
 

@@ -335,9 +335,9 @@ func UpdateAllUserAccountOrganizationAssignmentsWithOrganizationID(
 	}
 }
 
-func UpdateAllUserAccountOrganizationAssignmentsWithOrganizationSuscriptionType(
+func UpdateAllUserAccountOrganizationAssignmentsWithoutOrganizationFeature(
 	ctx context.Context,
-	subscriptionType []types.SubscriptionType,
+	feature types.Feature,
 	role types.UserRole,
 ) error {
 	db := internalctx.GetDb(ctx)
@@ -345,11 +345,11 @@ func UpdateAllUserAccountOrganizationAssignmentsWithOrganizationSuscriptionType(
 		`UPDATE Organization_UserAccount
 		SET user_role = @role
 		WHERE organization_id IN (
-			SELECT id FROM Organization WHERE subscription_type = ANY(@subscriptionType)
+			SELECT id FROM Organization WHERE NOT @feature::FEATURE = ANY(features)
 		)`,
 		pgx.NamedArgs{
-			"subscriptionType": subscriptionType,
-			"role":             role,
+			"feature": feature,
+			"role":    role,
 		},
 	)
 	if err != nil {
@@ -630,7 +630,7 @@ func GetCustomerAndOrgForDeploymentTarget(
 				(`+organizationOutputExpr+`) AS organization,
 				CASE WHEN b.id IS NOT NULL THEN (`+organizationBrandingOutputExpr+`) END AS branding
 			FROM DeploymentTarget dt
-			JOIN Organization o ON o.id = dt.organization_id
+			JOIN Organization o ON o.id = dt.organization_id AND o.deleted_at IS NULL
 			LEFT JOIN CustomerOrganization co ON co.id = dt.customer_organization_id
 			LEFT JOIN OrganizationBranding b ON b.organization_id = o.id
 			WHERE dt.id = @id`,

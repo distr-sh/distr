@@ -81,22 +81,27 @@ func TestUserRoleRankPanicsOnUnknown(t *testing.T) {
 func TestFeaturesForSubscriptionType(t *testing.T) {
 	g := NewWithT(t)
 
+	proFeatures := []Feature{FeatureLicensing, FeatureSupport, FeatureNotifications, FeatureUserRoles}
 	businessFeatures := []Feature{
 		FeatureLicensing,
+		FeatureSupport,
+		FeatureNotifications,
+		FeatureUserRoles,
 		FeaturePartnerManagement,
 		FeatureCustomDomains,
 		FeatureVulnerabilities,
 		FeatureCustomEmails,
 		FeatureCustomOidcProviders,
 		FeatureAutoUpdates,
+		FeatureCustomerSettings,
 	}
 	cases := []struct {
 		subscriptionType SubscriptionType
 		expected         []Feature
 	}{
 		{SubscriptionTypeCommunity, []Feature{}},
-		{SubscriptionTypeTrial, []Feature{FeatureLicensing}},
-		{SubscriptionTypePro, []Feature{FeatureLicensing}},
+		{SubscriptionTypeTrial, proFeatures},
+		{SubscriptionTypePro, proFeatures},
 		{SubscriptionTypeBusiness, businessFeatures},
 		{SubscriptionTypeEnterprise, businessFeatures},
 	}
@@ -117,12 +122,16 @@ func TestPlanManagedFeatures(t *testing.T) {
 
 	g.Expect(PlanManagedFeatures).To(ConsistOf(
 		FeatureLicensing,
+		FeatureSupport,
+		FeatureNotifications,
+		FeatureUserRoles,
 		FeaturePartnerManagement,
 		FeatureCustomDomains,
 		FeatureVulnerabilities,
 		FeatureCustomEmails,
 		FeatureCustomOidcProviders,
 		FeatureAutoUpdates,
+		FeatureCustomerSettings,
 	))
 
 	for _, st := range AllSubscriptionTypes() {

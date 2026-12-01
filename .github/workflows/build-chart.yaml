@@ -29,6 +29,8 @@ concurrency:
 jobs:
   build-chart:
     name: Build
+    # The release pull request only bumps versions of what main has already checked.
+    if: ${{ github.head_ref != 'release-please--branches--main' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -38,7 +40,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install mise
-        uses: jdx/mise-action@6be3c7ed4c21d4f76b208d351d95aac273ebb76d # v5.2.4
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           install_args: 'helm github:losisin/helm-values-schema-json'
       - name: Check that the values schema is up to date
@@ -63,19 +65,19 @@ jobs:
           done
       - name: Login to GitHub Container Registry (tag or manual only)
         if: ${{ startsWith(github.ref, 'refs/tags/') || inputs.publish }}
-        uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Login to Distr Registry (non-rc tag or manual only)
         if: ${{ (startsWith(github.ref, 'refs/tags/') || inputs.publish) && !contains(github.ref_name, '-rc.') }}
-        uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: registry.distr.sh
           username: ${{ github.actor }}
           password: ${{ secrets.DISTR_TOKEN }}
-      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         if: ${{ startsWith(github.ref, 'refs/tags/') || inputs.publish }}
       - name: Push and sign helm chart (tag or manual only)
         if: ${{ startsWith(github.ref, 'refs/tags/') || inputs.publish }}
