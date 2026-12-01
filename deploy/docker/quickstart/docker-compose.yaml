@@ -1,4 +1,4 @@
-name: distr
+name: distr-quickstart
 
 x-logging: &default-logging
   driver: 'json-file'
