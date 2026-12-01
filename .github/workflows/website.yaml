@@ -76,6 +76,8 @@ jobs:
         run: pnpm run check
       - name: Build website
         run: pnpm run build
+      - name: Generate redirect map
+        run: node scripts/generate-redirect-map.mjs > "$RUNNER_TEMP/redirect-map.txt"
       - uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         if: github.ref == 'refs/heads/main'
         with:
@@ -128,7 +130,7 @@ jobs:
               --cache-control "max-age=60, public, must-revalidate" \
               --acl=public-read \
               --only-show-errors
-          done < s3-redirects.txt
+          done < "$RUNNER_TEMP/redirect-map.txt"
       - name: Invalidate cache
         if: github.ref == 'refs/heads/main'
         run: >-
