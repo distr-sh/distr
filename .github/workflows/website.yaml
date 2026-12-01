@@ -120,12 +120,13 @@ jobs:
           --cache-control "max-age=60, public, must-revalidate"
           --acl=public-read
       # S3 drops an object's website redirect whenever sync uploads it again,
-      # so it has to be set after every sync.
+      # so it has to be set after every sync. Targets are made absolute, since
+      # S3 behind CloudFront does not know the public host.
       - name: Set redirects
         if: github.ref == 'refs/heads/main'
         shell: bash
         run: |
-          jq -r 'to_entries[] | "\(.key | ltrimstr("/") | rtrimstr("/"))/index.html \(.value)"' src/redirects.json |
+          jq -r 'to_entries[] | "\(.key[1:])index.html https://distr.sh\(.value)"' src/redirects.json |
             while read -r key target; do
               aws s3 cp "dist/$key" "s3://distr.sh/$key" \
                 --website-redirect "$target" \
