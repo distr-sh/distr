@@ -19,6 +19,10 @@ interface CustomerFrontmatter extends EntryFrontmatter {
   caseStudy?: {pageTitle: string; pageDescription: string};
 }
 
+interface CompareFrontmatter extends Frontmatter {
+  faqs?: {question: string; answer: string}[];
+}
+
 const promote = [
   'docs',
   'docs/core-concepts',
@@ -40,17 +44,19 @@ function readContentPages<T extends EntryFrontmatter = Frontmatter>(
   const dir = new URL(`../content/${collectionDir}/`, import.meta.url);
   return globSync(pattern, {cwd: fileURLToPath(dir)})
     .map(file => {
-      const data = parseFrontmatter(readFileSync(new URL(file, dir), 'utf8'))
-        .frontmatter as T;
+      const {frontmatter, content} = parseFrontmatter(
+        readFileSync(new URL(file, dir), 'utf8'),
+      );
+      const data = frontmatter as T;
       const id =
         data.slug ?? file.replace(/\.mdx?$/, '').replace(/\/index$/, '');
-      return {id, data};
+      return {id, data, content};
     })
     .filter(page => !page.data.draft);
 }
 
 export const comparePages = () =>
-  readContentPages('compare', '*.{md,mdx}').sort((a, b) =>
+  readContentPages<CompareFrontmatter>('compare', '*.{md,mdx}').sort((a, b) =>
     collator.compare(a.id, b.id),
   );
 
