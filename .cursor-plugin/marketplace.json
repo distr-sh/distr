@@ -10,15 +10,6 @@
     {
       "name": "distr",
       "source": "./skills/distr",
-      "description": "Use the Distr API and prepare and ship applications for self-hosted delivery with Distr, whether on-premises or BYOC.",
-      "author": {
-        "name": "Distr"
-      },
-      "homepage": "https://distr.sh/docs/integrations/skills/",
-      "repository": "https://github.com/distr-sh/distr",
-      "license": "Apache-2.0",
-      "keywords": ["distr", "self-hosted", "on-prem", "byoc", "docker", "docker-compose", "helm", "kubernetes"],
-      "logo": "https://raw.githubusercontent.com/distr-sh/distr/main/frontend/ui/public/distr-logo.svg",
       "category": "devops"
     }
   ]
