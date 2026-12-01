@@ -110,12 +110,12 @@ func readSkill(tag string) []file {
 func pluginFiles(name string, skill []file) []file {
 	manifest := types.PluginManifest{
 		Name:        name,
-		Description: "Use the Distr API and prepare applications for self-managed delivery with Distr.",
+		Description: "Use the Distr API and prepare applications for self-hosted delivery with Distr, whether on-premises or BYOC.",
 		Author:      distrAuthor,
 		Homepage:    "https://distr.sh/docs/integrations/skills/",
 		Repository:  "https://github.com/distr-sh/distr",
 		License:     "Apache-2.0",
-		Keywords:    []string{"distr", "self-managed", "on-prem", "helm", "docker-compose"},
+		Keywords:    []string{"distr", "self-hosted", "on-prem", "helm", "docker-compose"},
 	}
 	files := make([]file, 0, len(skill)+1)
 	files = append(files, file{".claude-plugin/plugin.json", marshal(manifest)})
