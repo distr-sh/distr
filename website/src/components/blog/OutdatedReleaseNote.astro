@@ -1,0 +1,22 @@
+---
+import {Aside} from '@astrojs/starlight/components';
+
+interface Props {
+  version?: string;
+  released: string;
+}
+
+const {version, released} = Astro.props;
+const title = version
+  ? `This post describes Distr ${version} from ${released} and is outdated`
+  : `This post is from ${released} and is outdated`;
+---
+
+<Aside type="caution" title={title}>
+  <slot />
+  <p>
+    See the <a href="/docs/">documentation</a> and the{' '}
+    <a href="https://github.com/distr-sh/distr/releases">release notes</a> for
+    how Distr works today.
+  </p>
+</Aside>

@@ -2,7 +2,7 @@
 title: 'Introducing Distr v4'
 description: 'Distr v4 drops the "Hub" name for the server, encrypts the sensitive columns of its database at rest and replaces the access token format with one that is not stored in plaintext.'
 publishDate: 2026-09-17
-lastUpdated: 2026-09-25
+lastUpdated: 2026-12-01
 slug: 'distr-v4-release'
 authors:
   - name: 'Philip Miglinci'
@@ -16,7 +16,10 @@ tags:
 ---
 
 import {Aside} from '@astrojs/starlight/components';
+import OutdatedReleaseNote from '~/components/blog/OutdatedReleaseNote.astro';
 import TestimonialCTA from '~/components/cta/TestimonialCTA.astro';
+
+<OutdatedReleaseNote version="v4" released="September 2026" />
 
 I am Philip, co-founder of Distr, which helps software and AI companies distribute their applications to self-hosted environments.
 Our Open Source Software Distribution platform is available on GitHub ([`github.com/distr-sh/distr`](https://github.com/distr-sh/distr)).
