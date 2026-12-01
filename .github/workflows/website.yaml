@@ -76,8 +76,8 @@ jobs:
         run: pnpm run check
       - name: Build website
         run: pnpm run build
-      - name: Generate redirect map
-        run: node scripts/generate-redirect-map.mjs > "$RUNNER_TEMP/redirect-map.txt"
+      - name: Validate redirects
+        run: jq length src/redirects.json
       - uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         if: github.ref == 'refs/heads/main'
         with:
@@ -123,14 +123,16 @@ jobs:
       # so it has to be set after every sync.
       - name: Set redirects
         if: github.ref == 'refs/heads/main'
+        shell: bash
         run: |
-          while read -r key target; do
-            aws s3 cp "dist/$key" "s3://distr.sh/$key" \
-              --website-redirect "$target" \
-              --cache-control "max-age=60, public, must-revalidate" \
-              --acl=public-read \
-              --only-show-errors
-          done < "$RUNNER_TEMP/redirect-map.txt"
+          jq -r 'to_entries[] | "\(.key | ltrimstr("/") | rtrimstr("/"))/index.html \(.value)"' src/redirects.json |
+            while read -r key target; do
+              aws s3 cp "dist/$key" "s3://distr.sh/$key" \
+                --website-redirect "$target" \
+                --cache-control "max-age=60, public, must-revalidate" \
+                --acl=public-read \
+                --only-show-errors
+            done
       - name: Invalidate cache
         if: github.ref == 'refs/heads/main'
         run: >-

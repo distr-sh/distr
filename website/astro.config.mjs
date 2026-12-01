@@ -12,7 +12,7 @@ import starlightLinksValidator from 'starlight-links-validator';
 import starlightLlmsTxt from 'starlight-llms-txt';
 import starlightSidebarTopics from 'starlight-sidebar-topics';
 import {llmsTxtOptions} from './src/llms-txt/options';
-import {redirects} from './src/redirects.mjs';
+import redirects from './src/redirects.json' with {type: 'json'};
 
 const site = 'https://distr.sh';
 
