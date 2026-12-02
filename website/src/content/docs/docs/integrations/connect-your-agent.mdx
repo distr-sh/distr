@@ -19,8 +19,8 @@ Once it is connected, it can check the status of every customer deployment, read
 
 1. **Create a personal access token.**
    Open [Personal Access Tokens](https://app.distr.sh/settings/access-tokens) from the user menu in the top right corner of the Vendor Portal and click **Create token**, as described in [Creating a Personal Access Token](/docs/integrations/personal-access-token/).
-   For debugging, pick the `read_only` role: the token can read deployments, their status and their logs but cannot change anything.
-   Create a token with the `read_write` role once the agent should also publish versions or update deployments.
+   For debugging, set **Role** to **Viewer**: the token can read deployments, their status and their logs but cannot change anything.
+   Create a token with the **User** role once the agent should also publish versions or update deployments.
 
 2. **Store the token in an environment file.**
    Create `~/.config/distr/cloud.env` and make it readable by your user alone with `chmod 600`:
