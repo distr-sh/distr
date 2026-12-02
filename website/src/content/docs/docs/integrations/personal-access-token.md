@@ -34,14 +34,14 @@ Remember, anybody that has access to this token can authenticate with the Distr 
 
 ## Scoping a token's permissions
 
-By default, a Personal Access Token operates with the same role you have in the organization. You can lower this when creating the token: the role dropdown only lets you pick a role equal to or below your own (`admin`, `read_write`, `read_only`).
+By default, **Role** is set to **Inherit** and a Personal Access Token operates with the same role you have in the organization. You can lower this when creating the token: the dropdown only lets you pick a role equal to or below your own (**Administrator**, **User**, **Viewer**).
 
 The effective role on each request is the lower of the PAT's role and your current role in the organization. That means:
 
-- A `read_only` token issued by an `admin` user can only read. It cannot push artifacts to the registry or change deployments, even though the user could.
-- If your own role is later downgraded (for example from `admin` to `read_write`), every token you issued is automatically capped at the new lower role on the next request. You do not need to revoke and reissue tokens after a demotion.
+- A **Viewer** token issued by an **Administrator** can only read. It cannot push artifacts to the registry or change deployments, even though the user could.
+- If your own role is later downgraded (for example from **Administrator** to **User**), every token you issued is automatically capped at the new lower role on the next request. You do not need to revoke and reissue tokens after a demotion.
 
-We recommend creating dedicated lower-privilege tokens for automation that does not need write access, for example a `read_only` token for a CI job that only pulls artifacts from the registry.
+We recommend creating dedicated lower-privilege tokens for automation that does not need write access, for example a **Viewer** token for a CI job that only pulls artifacts from the registry.
 
 ## A token's page
 
