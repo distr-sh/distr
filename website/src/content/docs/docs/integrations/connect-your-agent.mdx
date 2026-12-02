@@ -1,0 +1,89 @@
+---
+title: Connect Your Agent to Distr
+description: Connect Claude Code, Cursor, Codex or another coding agent to your Distr organization with a personal access token and the Distr skill, so it can read deployment status and logs, debug customer deployments and automate releases through the Distr API.
+slug: docs/integrations/connect-your-agent
+sidebar:
+  label: Connect Your Agent
+  order: 0
+---
+
+import {Aside, Code, Steps} from '@astrojs/starlight/components';
+import cloudEnv from './connect-your-agent/cloud.env?raw';
+
+A coding agent such as Claude Code, Cursor or Codex works with Distr through the [Distr API](/docs/integrations/api/), the same API the Vendor Portal uses.
+Once it is connected, it can check the status of every customer deployment, read container and controller logs and create applications, versions and deployments for you.
+
+## Connect your agent
+
+<Steps>
+
+1. **Create a personal access token.**
+   Open [Personal Access Tokens](https://app.distr.sh/settings/access-tokens) from the user menu in the top right corner of the Vendor Portal and click **Create token**, as described in [Creating a Personal Access Token](/docs/integrations/personal-access-token/).
+   For debugging, pick the `read_only` role: the token can read deployments, their status and their logs but cannot change anything.
+   Create a token with the `read_write` role once the agent should also publish versions or update deployments.
+
+2. **Store the token in an environment file.**
+   Create `~/.config/distr/cloud.env` and make it readable by your user alone with `chmod 600`:
+
+   <Code code={cloudEnv} lang="dotenv" title="~/.config/distr/cloud.env" />
+
+   Paste the token after `DISTR_API_TOKEN=` yourself rather than into the chat with your agent.
+   On a self-hosted instance, set `DISTR_HOST` and `DISTR_REGISTRY_HOST` to its hosts.
+   A token only works in the organization it was created in, so create one file per instance and organization, for example `cloud.env` and `staging.env`.
+
+3. **Install the Distr skill.**
+   The [Distr skill](/docs/integrations/skills/) tells your agent where to find the environment file, how to send the token without printing it and where to look up the endpoints of your instance:
+
+   ```shell
+   npx skills add https://distr.sh --skill distr --global
+   ```
+
+   The [skill documentation](/docs/integrations/skills/) covers the other installation methods, such as the GitHub CLI and the Claude Code plugin.
+
+4. **Ask your agent.**
+   Start a new session so the agent loads the skill and ask it something about your deployments, for example:
+
+   ```text
+   Which customer deployments in Distr are failing right now, and why?
+   ```
+
+</Steps>
+
+## Without the skill
+
+If your agent cannot load skills, add the following to its instructions, such as `AGENTS.md`, `CLAUDE.md` or a Cursor rule:
+
+- The API is served on `$DISTR_HOST/api/v1` and described by the OpenAPI specification on `$DISTR_HOST/docs/openapi.json`.
+- Every request carries the header `Authorization: AccessToken $DISTR_API_TOKEN`.
+- Load `DISTR_HOST` and `DISTR_API_TOKEN` from `~/.config/distr/cloud.env`, and never print the token or write it into the project.
+
+## Debug a customer deployment
+
+These are the endpoints an agent reads to find out why a customer deployment fails:
+
+| What it returns                                                      | Endpoint                                                   |
+| -------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Every deployment target with its deployments and their latest status | `GET /api/v1/deployment-targets`                           |
+| The names of the containers or resources that have logs              | `GET /api/v1/deployments/{deploymentId}/logs/resources`    |
+| The container logs of a deployment                                   | `GET /api/v1/deployments/{deploymentId}/logs`              |
+| The logs of the Distr Controller                                     | `GET /api/v1/deployment-targets/{deploymentTargetId}/logs` |
+| The revisions of a deployment with the latest status of each         | `GET /api/v1/deployments/{deploymentId}/revisions`         |
+| The latest CPU, memory and log size of each container                | `GET /api/v1/deployments/{deploymentId}/metrics`           |
+
+The latest status message often names the cause already, such as an image the controller may not pull or a container that fails to start.
+For everything else, the logs are where to look:
+
+- **Container logs** need at least one `resource` parameter. Take the names from `logs/resources`, which lists them as `active` and `archived`, and repeat the parameter to read several at once.
+- **Order and paging:** records come newest first, 25 per request by default and at most 100 with `limit`. Narrow them down with `before` and `after`, both inclusive RFC 3339 timestamps, and set `order=asc` together with `after` to read forward from a point in time.
+- **Filtering:** `filter` keeps the records whose body matches an RE2 regular expression and `exclusionFilter` drops them, for example `filter=(?i)error|panic`.
+- **Multiline output** such as a stack trace arrives as one record per line, so read it oldest first to follow it.
+- **Larger windows:** `logs/export` on both log endpoints takes the same parameters without `limit` and returns plain text.
+
+Container logs exist only when [log collection is enabled](/docs/controllers/logs-and-metrics/#container-logs) for the deployment target, while controller logs are always collected.
+How far back the logs go depends on your plan, as [Logs & Metrics](/docs/controllers/logs-and-metrics/#log-viewer) describes.
+
+<Aside type="caution" title="Revisions contain configuration">
+  The revisions of a deployment include the environment file and the Helm values
+  it was deployed with, which may hold credentials. Anything that can read
+  revisions with your token can read them too.
+</Aside>

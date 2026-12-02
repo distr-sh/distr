@@ -13,6 +13,8 @@ It is the same API used by the Distr Vendor and Customer Portals.
 If you prefer to interact with the API on a higher level of abstraction, you can use our [first-party SDKs](/docs/integrations/sdk/)
 that handle authentication and error handling for you, and provide types.
 
+To let a coding agent such as Claude Code, Cursor or Codex use the API on your behalf, follow [Connect Your Agent to Distr](/docs/integrations/connect-your-agent/).
+
 ## Base URL
 
 Every Distr instance, no matter if self-managed or the SaaS version, exposes this API under the `/api/v1` path.

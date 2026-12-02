@@ -302,6 +302,10 @@ export default defineConfig({
                 {
                   label: 'API, Skills & SDK',
                   items: [
+                    {
+                      label: 'Connect Your Agent',
+                      link: '/docs/integrations/connect-your-agent/',
+                    },
                     {label: 'Distr API', link: '/docs/integrations/api/'},
                     {
                       label: 'Distr Skill',
