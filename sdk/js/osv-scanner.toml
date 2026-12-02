@@ -2,3 +2,7 @@
 id = "CVE-2026-118764"
 ignoreUntil = 2027-05-09
 reason = "Glob pattern amplification in minimatch, fixed in 11.0.1 only. typedoc requires minimatch 10.x and only matches the entry points of our own typedoc.json when it builds the docs, which do not ship with the SDK."
+[[IgnoredVulns]]
+id = "CVE-2026-140006"
+ignoreUntil = 2027-06-02
+reason = "minimatch.escape() can return a pattern that matches more or less than the literal input, fixed in 11.0.8 only. typedoc 0.28.20 requires minimatch ^10.2.5, imports only the Minimatch class to match the entry points of our own typedoc.json when it builds the docs and never calls escape(), and the SDK ships with semver as its only runtime dependency."
