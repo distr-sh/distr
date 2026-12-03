@@ -223,16 +223,16 @@ Everything the log viewer and the revision history show is also available throug
 
 Both log endpoints accept the same query parameters:
 
-| Parameter         | Description                                                                                                                                                             |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `after`           | Inclusive start as an RFC 3339 timestamp, e.g. `2026-12-03T08:00:00Z`. Defaults to the start of the [log availability](#log-viewer) of your plan and must not be older. |
-| `before`          | Inclusive end as an RFC 3339 timestamp. Defaults to now.                                                                                                                |
-| `filter`          | RE2 regular expression of at most 200 characters that the log line has to match, e.g. `(?i)error\|fail`.                                                                |
-| `exclusionFilter` | RE2 regular expression of at most 200 characters that the log line must not match.                                                                                      |
-| `limit`           | Number of entries to return, from 1 to 100. Defaults to 25.                                                                                                             |
-| `order`           | `ASC` returns the oldest entries first. It only takes effect together with `after`, otherwise the newest entries come first.                                            |
+| Parameter         | Description                                                                                                                                                                                                |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `after`           | Inclusive start as an RFC 3339 timestamp, e.g. `2026-12-03T08:00:00Z`. Defaults to the start of the [log availability](#log-viewer) of your plan. An explicit value may reach up to 24 hours further back. |
+| `before`          | Inclusive end as an RFC 3339 timestamp. Defaults to now.                                                                                                                                                   |
+| `filter`          | RE2 regular expression of at most 200 characters that the log line has to match, e.g. `(?i)error\|fail`.                                                                                                   |
+| `exclusionFilter` | RE2 regular expression of at most 200 characters that the log line must not match.                                                                                                                         |
+| `limit`           | Number of entries to return, from 1 to 100. Defaults to 25.                                                                                                                                                |
+| `order`           | `ASC` returns the oldest entries first. It only takes effect together with `after`, otherwise the newest entries come first.                                                                               |
 
-URL-encode the parameters, since a timezone offset like `+01:00` or a regular expression contains characters that a URL does not allow. To page back through older entries, pass the `timestamp` of the oldest entry you received as `before`. Since `before` is inclusive, the next page starts with that entry again, so skip the entries whose `id` you already have. To download a whole time range at once, use the `/logs/export` variant of either endpoint, which accepts the same parameters except `limit` and `order` and returns plain text like [Export all](#exporting-logs).
+URL-encode the parameters, since a timezone offset like `+01:00` or a regular expression contains characters that a URL does not allow. To page back through older entries, pass the `timestamp` of the oldest entry you received as `before`. Since `before` is inclusive, the next page starts with that entry again, so skip the entries whose `id` you already have. Paging cannot get past a full page of entries that share one timestamp, which happens when the clock of a controller runs ahead of Distr, since Distr then stores its entries at the time they arrive. To download a time range, use the `/logs/export` variant of either endpoint, which accepts the same parameters except `limit` and `order` and returns plain text like [Export all](#exporting-logs), capped at 1,000,000 lines with a truncation note when the limit is reached.
 
 ## Troubleshooting: Stale Status
 

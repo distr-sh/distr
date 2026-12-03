@@ -29,8 +29,8 @@ type TimeseriesRequest struct {
 // TimeseriesRangeRequest are the parameters that select a subset of a timeseries. Exports
 // accept them too, but no limit.
 type TimeseriesRangeRequest struct {
-	Before          *time.Time `query:"before" description:"Inclusive RFC 3339 end, defaults to now. To page back, pass the oldest timestamp received and skip known ids."` //nolint:lll
-	After           *time.Time `query:"after" description:"Inclusive RFC 3339 start, defaults to the start of the log retention period of the plan and must not be older."` //nolint:lll
+	Before          *time.Time `query:"before" description:"Inclusive RFC 3339 end, defaults to now. To page back, pass the oldest timestamp received and skip known ids."`                           //nolint:lll
+	After           *time.Time `query:"after" description:"Inclusive RFC 3339 start, defaults to the start of the plan's log query window. An explicit value may reach up to 24 hours further back."` //nolint:lll
 	Filter          *string    `query:"filter" maxLength:"200" description:"RE2 regex that a record body has to match"`
 	ExclusionFilter *string    `query:"exclusionFilter" maxLength:"200" description:"RE2 regex that a record body must not match"` //nolint:lll
 }
