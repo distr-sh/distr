@@ -91,7 +91,7 @@ func DeploymentTargetsRouter(r chiopenapi.Router) {
 		// These are read-only, controller-pushed logs that are safe to serve from the read-only db.
 		r.With(middleware.UseReadonlyDB).Group(func(r chiopenapi.Router) {
 			r.Get("/logs", respond.Handler(getDeploymentTargetLogRecordsHandler)).
-				With(option.Description("Get logs for this deployment target")).
+				With(option.Description("Get the logs of the controller of this deployment target")).
 				With(option.Request(DeploymentTargetTimeseriesRequest{})).
 				With(option.Response(http.StatusOK, []api.DeploymentTargetLogRecord{}))
 			r.Get("/logs/export", respond.Handler(exportDeploymentTargetLogRecordsHandler)).

@@ -49,7 +49,8 @@ func DeploymentsRouter(r chiopenapi.Router) {
 		}
 
 		r.Get("/revisions", respond.Handler(getDeploymentRevisions)).
-			With(option.Description("Get deployment revisions")).
+			With(option.Description("Get the revisions of a deployment, newest first, " +
+				"each with the latest status its controller reported")).
 			With(option.Request(DeploymentIDRequest{})).
 			With(option.Response(http.StatusOK, []api.DeploymentRevisionResponse{}))
 		// These are read-only, controller-pushed timeseries that are safe to serve from the read-only db.
@@ -59,14 +60,15 @@ func DeploymentsRouter(r chiopenapi.Router) {
 				With(option.Request(DeploymentIDRequest{})).
 				With(option.Response(http.StatusOK, api.DeploymentResourceMetrics{}))
 			r.Get("/logs", respond.Handler(getDeploymentLogsHandler)).
-				With(option.Description("Get deployment logs")).
+				With(option.Description("Get the container logs of a deployment")).
 				With(option.Request(struct {
 					DeploymentTimeseriesRequest
 					ResourceRequest
 				}{})).
 				With(option.Response(http.StatusOK, []api.DeploymentLogRecord{}))
 			r.Get("/logs/resources", respond.Handler(getDeploymentLogsResourcesHandler)).
-				With(option.Description("Get deployment log resources")).
+				With(option.Description("Get the containers or Kubernetes resources " +
+					"that have logs, for the resource parameter of GET logs")).
 				With(option.Request(DeploymentIDRequest{})).
 				With(option.Response(http.StatusOK, api.DeploymentLogRecordResourcesResponse{}))
 			r.Get("/logs/export", respond.Handler(exportDeploymentLogsHandler)).

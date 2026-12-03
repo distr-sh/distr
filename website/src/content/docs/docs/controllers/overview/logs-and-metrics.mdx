@@ -211,6 +211,29 @@ If you no longer need the new command, for example because it was shared with th
 
 Distr deletes the pending secret, so the command issued with it stops working, and the **Reconnect pending** badge disappears. The current secret stays valid, so the running controller keeps working.
 
+## Debugging through the API
+
+Everything the log viewer and the revision history show is also available through the [Distr API](/docs/integrations/api/), so a script or an AI agent can debug a deployment without the web interface. Work through these steps in order and stop once you have found the cause:
+
+1. **Find the failing deployment.** `GET /api/v1/deployment-targets?customerOrganizationId=<id>` returns the deployment targets of a customer with their deployments. The `latestStatus` of each deployment holds the [status](#deployment-status) and the message the controller reported last, which often names the cause already.
+2. **Read the revision history.** `GET /api/v1/deployments/{deploymentId}/revisions` returns the revisions of the deployment, newest first, each with its application version, the user who created it and the latest status the controller reported for it. The controller reports the health of the revision it last applied successfully. When the newest revision shows an error while an older one keeps receiving status reports, the update failed and the older version is still running.
+3. **Compare with the last working version.** When the deployment worked before, take the newest revision in the history that was healthy and the oldest one after it that failed, and compare their application versions. `GET /api/v1/applications/{applicationId}/versions/{applicationVersionId}/compose-file` returns the Docker Compose file of a version and `/values-file` the Helm values of a chart version, whose chart URL and version `GET /api/v1/applications/{applicationId}` lists. Look for a new image, above all a new major version of a database that keeps its data in a volume, a changed volume or a chart pulled from another source. A change the customer made shows up in the `valuesYaml` and `envFileData` of the two revisions instead, both base64 encoded.
+4. **Read the controller logs.** `GET /api/v1/deployment-targets/{deploymentTargetId}/logs` returns the [controller logs](#controller-logs), for example failed image pulls or errors from Helm or Docker Compose.
+5. **Read the container logs.** `GET /api/v1/deployments/{deploymentId}/logs/resources` lists the containers or Kubernetes resources of the deployment that have logs, split into `active` and `archived`. Pass one or more of these names as `resource` to `GET /api/v1/deployments/{deploymentId}/logs` to read their [container logs](#container-logs).
+
+Both log endpoints accept the same query parameters:
+
+| Parameter         | Description                                                                                                                                                                                                |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `after`           | Inclusive start as an RFC 3339 timestamp, e.g. `2026-12-03T08:00:00Z`. Defaults to the start of the [log availability](#log-viewer) of your plan. An explicit value may reach up to 24 hours further back. |
+| `before`          | Inclusive end as an RFC 3339 timestamp. Defaults to now.                                                                                                                                                   |
+| `filter`          | RE2 regular expression of at most 200 characters that the log line has to match, e.g. `(?i)error\|fail`.                                                                                                   |
+| `exclusionFilter` | RE2 regular expression of at most 200 characters that the log line must not match.                                                                                                                         |
+| `limit`           | Number of entries to return, from 1 to 100. Defaults to 25.                                                                                                                                                |
+| `order`           | `ASC` returns the oldest entries first. It only takes effect together with `after`, otherwise the newest entries come first.                                                                               |
+
+URL-encode the parameters, since a timezone offset like `+01:00` or a regular expression contains characters that a URL does not allow. To page back through older entries, pass the `timestamp` of the oldest entry you received as `before`. Since `before` is inclusive, the next page starts with that entry again, so skip the entries whose `id` you already have. Paging cannot get past a full page of entries that share one timestamp, which happens when the clock of a controller runs ahead of Distr, since Distr then stores its entries at the time they arrive. To download a time range, use the `/logs/export` variant of either endpoint, which accepts the same parameters except `limit` and `order` and returns plain text like [Export all](#exporting-logs), capped at 1,000,000 lines with a truncation note when the limit is reached.
+
 ## Troubleshooting: Stale Status
 
 A **Stale** deployment target means the controller was previously connected but has not reported its health in the last 60 seconds. It does **not** mean your deployment is broken. Your application may still be running normally. Distr has simply lost contact with the controller.
@@ -237,3 +260,17 @@ If you do not have direct access to the deployment host, ask the customer to rec
   controller has connected with the new one. New instances launched with the old
   command then fail to connect.
 </Aside>
+
+## Troubleshooting: Entitlement Required
+
+A deployment in **Error** whose status message or controller logs contain `403: denied: access denied: entitlement required` references an artifact in your Distr registry that its customer is not entitled to pull. For a Helm chart, the update fails before anything changes and the previous version keeps running. For a container image, the containers or pods fail to start with an image pull error.
+
+The URL in the message names the artifact, e.g. `https://<registry-host>/v2/<registry-slug>/charts/podinfo/manifests/...` for the artifact `charts/podinfo`. A version that worked before can pull its chart or images from a different source than the one that fails, which [comparing the two versions](#debugging-through-the-api) reveals.
+
+Fix it in one of these ways:
+
+- Add the artifact to an [artifact entitlement](/docs/platform/artifact-entitlements/) of the customer, with all tags or with the tags of the version you deploy. If the customer already has one for it, check whether it has expired.
+- Make the artifact [public](/docs/registry/#public-artifacts) if every customer may pull it.
+- Turn on **Controllers bypass artifact entitlements when pulling** in **Settings** under **General** so that controllers can pull every artifact of your organization.
+
+The controller retries on its own, so the deployment recovers on its next attempt without a new revision.
