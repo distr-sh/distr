@@ -286,7 +286,7 @@ published by their authors and verified against the checksums in [`go.sum`](go.s
 | github.com/santhosh-tekuri/jsonschema/v6 | v6.0.3 | [Apache-2.0](https://pkg.go.dev/github.com/santhosh-tekuri/jsonschema/v6@v6.0.3?tab=licenses) |
 | github.com/secure-systems-lab/go-securesystemslib | v0.11.1 | [MIT](https://pkg.go.dev/github.com/secure-systems-lab/go-securesystemslib@v0.11.1?tab=licenses) |
 | github.com/shibumi/go-pathspec | v1.3.0 | [Apache-2.0](https://pkg.go.dev/github.com/shibumi/go-pathspec@v1.3.0?tab=licenses) |
-| github.com/shirou/gopsutil/v4 | v4.26.10 | [BSD-3-Clause](https://pkg.go.dev/github.com/shirou/gopsutil/v4@v4.26.10?tab=licenses) |
+| github.com/shirou/gopsutil/v4 | v4.26.11 | [BSD-3-Clause](https://pkg.go.dev/github.com/shirou/gopsutil/v4@v4.26.11?tab=licenses) |
 | github.com/shopspring/decimal | v1.5.0 | [MIT](https://pkg.go.dev/github.com/shopspring/decimal@v1.5.0?tab=licenses) |
 | github.com/sirupsen/logrus | v1.10.2 | [MIT](https://pkg.go.dev/github.com/sirupsen/logrus@v1.10.2?tab=licenses) |
 | github.com/spf13/cast | v1.10.0 | [MIT](https://pkg.go.dev/github.com/spf13/cast@v1.10.0?tab=licenses) |
