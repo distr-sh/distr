@@ -277,7 +277,7 @@ importers:
         version: 18.4.0
       posthog-js:
         specifier: ^1.407.3
-        version: 1.453.3
+        version: 1.456.6
       rxjs:
         specifier: ~7.8.2
         version: 7.8.2
@@ -1442,14 +1442,14 @@ packages:
     resolution: {integrity: sha512-7FNeNl8NCE7aINx7WXiKQrPYZWC/hvrTsmk6zmxbI7LTXE7hVek/n8AfVgpe2y82zl3w0HvCHN0bVKMBoJcC0w==}
     engines: {node: '>= 10.0.0'}
 
-  '@posthog/browser-common@0.12.2':
-    resolution: {integrity: sha512-ZfqE1ntvsFPaD5I1IRh/wRL6JPW6Zlo8NDTOc0s5OtK7JeER9jE/byLjSHQ1/cKZk3MD8JG7F1hANUhnos6dOg==}
+  '@posthog/browser-common@0.15.1':
+    resolution: {integrity: sha512-3Gkcfm6m4yHz1VHl8ypJP16kiFJ0/9fNpcrAwj4PJGTmOB71bPtbsxCBi41h9lLs9UeOCDDPn1TBc6uH2erYpQ==}
 
-  '@posthog/core@1.69.2':
-    resolution: {integrity: sha512-toMfPKklwLW+a4ZY3/EzM3GNMVXmk2ylGb8NPJXRH4igXMoI8wgNL2jqXOiglWAXqFBLZGYFN1oQx6LVmUTxTg==}
+  '@posthog/core@1.69.9':
+    resolution: {integrity: sha512-MX4mYFHDSd7axg10IqcK3ZNrFis2U+ESdEupM+aGxhYgUhf/gNKdWzZWEbkl4oqJhx1rZBF+/rmt+exuqx/cKQ==}
 
-  '@posthog/types@1.427.1':
-    resolution: {integrity: sha512-Kx9hWf6Au64CrBLafscANAeswkRFUMs4zlU9/gwB2Hf/9ggU9YNjbw/MQA5tt7cbzTCkh+4fNIPjQeJz7/j63w==}
+  '@posthog/types@1.428.0':
+    resolution: {integrity: sha512-L/sVni5NqCy1bgXvHPQo5bQiTRY5OHMxKU2m4dN8GyrjoHn1+c/zpQXauS7kBhVjVgr4F6kHfBTx3WKSnQnfrQ==}
 
   '@rolldown/binding-android-arm-eabi@1.2.19':
     resolution: {integrity: sha512-e+Ebe0WT+9tbXmNKPIiC8YrWAHYwug3m6i4p3rZGGulfZri1jtI4HslT+OZnFf/OIHowWF71DTlHwXBP2SiA7A==}
@@ -2124,8 +2124,8 @@ packages:
     resolution: {integrity: sha512-gYzvtM72ZtxQO0T048kd6HWSbbGCNOUwcnfQ01cqIJ4X2IYKFFHZ5mKvrQETcFXxsRObZulDaKmy//R7TPtsBg==}
     engines: {node: '>=20.19.0'}
 
-  dompurify@3.4.17:
-    resolution: {integrity: sha512-B/pSlYVHQ58kqISD/yDjuJ1yfzI34m1gF4lAod2bwSRhiN4K5Cl3H8Af7hqB2PmTL911tdEudnnXn5FnhRoz0w==}
+  dompurify@3.5.0:
+    resolution: {integrity: sha512-LYC0ZkE8P1V42JsRYTwMdme/2ET8SpOc5AA2eOFjP/IadvRd2fwiT4TVz5vkfy0XUx12aS2UaRkTnfVPNOv9vw==}
 
   domutils@4.0.2:
     resolution: {integrity: sha512-qI4JLRKnSzqFqr7hAlS5xQDusBCjKSEG4t4+7aNrIQMHBcsC2TGEhuyABJdYkgSewL57PNLYEiibY2iPKhKpaA==}
@@ -2600,8 +2600,8 @@ packages:
     resolution: {integrity: sha512-P1Qzj0XXZjMda74C7qiVnBG90UKNbyNUAOeQRBW8X63RsIMV57gevRqjnkELdwtZ/S2/uQFksJhmwuN8xShLPw==}
     engines: {node: ^10 || ^12 || >=14}
 
-  posthog-js@1.453.3:
-    resolution: {integrity: sha512-WSG9TPjfpX0o25mMUkhGSk6xs5rDgfZZ077CjDbdC4T8p+eCpd1ceS/3L3LPeOTouVmbSxZjOnAr/22fTXZlOw==}
+  posthog-js@1.456.6:
+    resolution: {integrity: sha512-H4LTF4m5Pjawksa9BJpC2dtc1rcwIjIA6btz158aeRxKKAAYMKGVhl6Bfj/PAZ1AJlnSDuLssd0WLJeMgsQZLQ==}
     peerDependencies:
       '@types/react': '>=16.8.0'
       react: '>=16.8.0'
@@ -4159,20 +4159,21 @@ snapshots:
       '@parcel/watcher-win32-arm64': 2.6.0
       '@parcel/watcher-win32-x64': 2.6.0
 
-  '@posthog/browser-common@0.12.2':
+  '@posthog/browser-common@0.15.1':
     dependencies:
-      '@posthog/core': 1.69.2
-      '@posthog/types': 1.427.1
-      dompurify: 3.4.17
+      '@posthog/core': 1.69.9
+      '@posthog/types': 1.428.0
+      dompurify: 3.5.0
+      fflate: 0.4.9
       preact: 10.29.7
     transitivePeerDependencies:
       - preact-render-to-string
 
-  '@posthog/core@1.69.2':
+  '@posthog/core@1.69.9':
     dependencies:
-      '@posthog/types': 1.427.1
+      '@posthog/types': 1.428.0
 
-  '@posthog/types@1.427.1': {}
+  '@posthog/types@1.428.0': {}
 
   '@rolldown/binding-android-arm-eabi@1.2.19':
     optional: true
@@ -4708,7 +4709,7 @@ snapshots:
     dependencies:
       domelementtype: 3.0.0
 
-  dompurify@3.4.17:
+  dompurify@3.5.0:
     optionalDependencies:
       '@types/trusted-types': 2.0.7
 
@@ -5184,13 +5185,13 @@ snapshots:
       picocolors: 1.1.1
       source-map-js: 1.2.4
 
-  posthog-js@1.453.3:
+  posthog-js@1.456.6:
     dependencies:
-      '@posthog/browser-common': 0.12.2
-      '@posthog/core': 1.69.2
-      '@posthog/types': 1.427.1
+      '@posthog/browser-common': 0.15.1
+      '@posthog/core': 1.69.9
+      '@posthog/types': 1.428.0
       core-js: 3.49.0
-      dompurify: 3.4.17
+      dompurify: 3.5.0
       fflate: 0.4.9
       preact: 10.29.7
       query-selector-shadow-dom: 1.0.1
