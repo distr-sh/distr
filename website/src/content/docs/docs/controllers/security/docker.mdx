@@ -73,9 +73,9 @@ Distr sets `<project>` as the `name` of the Compose file it sends. The controlle
 
 The controller applies a deployment when Distr sends a revision it has not applied yet, and again on every cycle while the last apply failed or did not finish. A running deployment is not applied again.
 
-First it logs in to the Distr registry with its current login token and to the registries of the deployment's [application entitlements](/docs/platform/application-entitlements/#oci-registry-authentication) with their credentials, the equivalent of `docker login`. It stores these credentials in `<docker-config>` and uses that directory for every command of the deployment that needs one of these logins.
+First it logs in to the Distr registry with its current login token and to the registries of the deployment's [application entitlements](/docs/platform/application-entitlements/#oci-registry-authentication) with their credentials, the equivalent of `docker login`. It stores these credentials in `<docker-config>`. A deployment with images from the Distr registry or with entitlement credentials uses that directory for all of its commands, so the credentials of the host's Docker config are not available to it.
 
-Every other command uses `<host-config>`. Before each apply, the controller copies the host's Docker config there without its credential helpers (`credsStore` and `credHelpers`) and its current Docker context. Their programs and context files do not exist in the controller container, and a helper the Docker CLI cannot run would fail every pull.
+Every other deployment uses `<host-config>`. Before each apply, the controller copies the host's Docker config there without its credential helpers (`credsStore` and `credHelpers`) and its current Docker context. Their programs and context files do not exist in the controller container, and a helper the Docker CLI cannot run would fail every pull.
 
 It then runs:
 
