@@ -18,8 +18,8 @@ Distr is the open-source platform to ship self-hosted software. Start simple, sc
 [![Artifact Hub](https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/distr)](https://artifacthub.io/packages/helm/distr/distr)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/distr-sh/distr/raw/refs/heads/main/.github/assets/readme-deployments-dark.webp">
-  <img alt="Distr deployment overview: status dashboard with logs across customer environments" src="https://github.com/distr-sh/distr/raw/refs/heads/main/.github/assets/readme-deployments-light.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/distr-sh/distr/raw/refs/heads/main/.github/assets/readme-home-dark.webp">
+  <img alt="Distr Vendor Portal home page with attention cards for deployments, updates, licenses, support and security, the activity feed and the customers that need attention" src="https://github.com/distr-sh/distr/raw/refs/heads/main/.github/assets/readme-home-light.webp">
 </picture>
 
 <hr>
@@ -30,12 +30,14 @@ Distr is the open-source platform to ship self-hosted software. Start simple, sc
 
 - **Deployment controllers:** Prebuilt Docker Compose, Docker Swarm and Helm controllers install and update your application in customer environments and report status, logs and metrics back.
 - **Infrastructure controllers:** The [OpenTofu controller](https://github.com/distr-sh/distr-infrastructure-controllers) provisions and reconciles the cloud infrastructure of BYOC and other Terraform installations, deployed as a regular Distr application.
-- **OCI registry:** Distribute Docker images, Helm charts, Zarf packages, and any OCI artifact, with per-customer tag access control, pull-through caching, and download analytics.
+- **OCI registry:** Distribute Docker images, Helm charts, Zarf packages and any OCI artifact, with per-customer tag access control, pull-through caching and download analytics.
 - **Licensing:** Application and artifact entitlements per customer, plus signed JWT license keys your application verifies offline with no call back to Distr.
-- **Remote diagnostics:** Container logs, live metrics, deployment status, alerts, and customer-initiated support bundles, without access to their infrastructure.
-- **Customer portal:** White-labeled install instructions, artifact downloads, credentials, and version control per customer organization.
+- **Remote diagnostics:** Container logs, live metrics, deployment status, alerts and customer-initiated support bundles, without access to their infrastructure.
+- **Vulnerability management:** Record a security advisory, mark the versions it affects, see which customers deployed or downloaded them and publish the advisory to their portal.
+- **Customer portal:** White-labeled install instructions, artifact downloads, credentials and version control per customer organization.
+- **Partner management:** Resellers and distribution partners onboard, license and deploy for the customers you assign to them.
 - **Air-gapped:** Build a Zarf package in CI, publish it to Distr, transfer it across the gap, deploy offline.
-- **Self-hostable:** Apache-2.0. One Go binary plus Postgres 18+, object storage, and Loki. Paid plans run self-hosted too.
+- **Self-hostable:** Apache-2.0. One Go binary plus Postgres 18+, object storage and Loki. Paid plans run self-hosted too.
 - Automate everything through the [REST API](#distr-api) and the [SDK](#distr-sdk).
 
 Community Edition is free and Apache-2.0. Paid plans start at $80/month on Distr Cloud, or fully self-hosted with a license key. See https://distr.sh/pricing/.
@@ -44,7 +46,7 @@ Check out the hosted version at https://distr.sh/onboarding/.
 
 ## Why Distr
 
-Shipping into customer-controlled environments starts with a Helm chart or a Compose file. It ends with license keys, per-customer artifact entitlements, version tracking across every install, update orchestration, and a way to debug a deployment you cannot SSH into. Distr is that layer, running today in GovCloud and defense, regulated banking, health tech, manufacturing, enterprise AI and developer tools.
+Shipping into customer-controlled environments starts with a Helm chart or a Compose file. It ends with license keys, per-customer artifact entitlements, version tracking across every install, update orchestration and a way to debug a deployment you cannot SSH into. Distr is that layer, running today in GovCloud and defense, regulated banking, health tech, manufacturing, enterprise AI and developer tools.
 
 Vendors running Distr in production include [Ozgar AI](https://distr.sh/case-studies/ozgar-ai/) (enterprise AI), [Weave](https://distr.sh/case-studies/weave/) (AI engineering intelligence) and [Basedash](https://distr.sh/case-studies/basedash/) (developer tools). More stories are collected in the [case studies](https://distr.sh/case-studies/).
 
@@ -89,7 +91,7 @@ architecture-beta
 
 ## Self-hosting
 
-In case you get stuck, have questions, or need help, we're happy to support you,
+In case you get stuck, have questions or need help, we're happy to support you,
 join our [community forum](https://github.com/distr-sh/distr/discussions).
 
 ### Docker
