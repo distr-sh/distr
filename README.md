@@ -17,7 +17,10 @@ Distr is the open-source platform to ship self-hosted software. Start simple, sc
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![Artifact Hub](https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/distr)](https://artifacthub.io/packages/helm/distr/distr)
 
-<img alt="Distr Vendor Portal home page with attention cards for deployments, updates, licenses, support and security, the activity feed and the customers that need attention" src="https://github.com/distr-sh/distr/raw/refs/heads/main/.github/assets/readme-home-dark.webp">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/distr-sh/distr/raw/refs/heads/main/.github/assets/readme-home-dark.webp">
+  <img alt="Distr Vendor Portal home page with attention cards for deployments, updates, licenses, support and security, the activity feed and the customers that need attention" src="https://github.com/distr-sh/distr/raw/refs/heads/main/.github/assets/readme-home-light.webp">
+</picture>
 
 <hr>
 
