@@ -96,7 +96,7 @@ func ApplyControllerComposeFile(ctx context.Context, manifest map[string]any) er
 	}
 
 	if err := WriteDockerConfig(); err != nil {
-		return err
+		logger.Warn("could not refresh the docker config for the self-update", zap.Error(err))
 	}
 
 	// I tried using something like "echo ... | base64 -d | docker compose ...", but I kept getting
