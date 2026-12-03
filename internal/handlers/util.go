@@ -14,6 +14,7 @@ import (
 	"github.com/distr-sh/distr/internal/contenttype"
 	"github.com/distr-sh/distr/internal/db"
 	"github.com/distr-sh/distr/internal/respond"
+	"github.com/distr-sh/distr/internal/types"
 	"github.com/distr-sh/distr/internal/validation"
 )
 
@@ -21,16 +22,17 @@ const maxFilterLength = 200
 
 type TimeseriesRequest struct {
 	TimeseriesRangeRequest
-	Limit *int `query:"limit"`
+	Limit *int                  `query:"limit" minimum:"1" maximum:"100" default:"25"`
+	Order *types.OrderDirection `query:"order" enum:"ASC,DESC" description:"ASC returns the oldest records first, only together with after. Otherwise the newest come first."` //nolint:lll
 }
 
 // TimeseriesRangeRequest are the parameters that select a subset of a timeseries. Exports
 // accept them too, but no limit.
 type TimeseriesRangeRequest struct {
-	Before          *time.Time `query:"before"`
-	After           *time.Time `query:"after"`
-	Filter          *string    `query:"filter" description:"RE2 regex that a record body has to match"`
-	ExclusionFilter *string    `query:"exclusionFilter" description:"RE2 regex that a record body must not match"`
+	Before          *time.Time `query:"before" description:"Inclusive RFC 3339 end, defaults to now. To page back, pass the oldest timestamp received and skip known ids."` //nolint:lll
+	After           *time.Time `query:"after" description:"Inclusive RFC 3339 start, defaults to the start of the log retention period of the plan and must not be older."` //nolint:lll
+	Filter          *string    `query:"filter" maxLength:"200" description:"RE2 regex that a record body has to match"`
+	ExclusionFilter *string    `query:"exclusionFilter" maxLength:"200" description:"RE2 regex that a record body must not match"` //nolint:lll
 }
 
 // timeseriesRange is the raw range selection of a timeseries read or export request.
