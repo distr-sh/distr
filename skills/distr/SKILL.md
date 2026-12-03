@@ -4,7 +4,7 @@ description: Use when shipping an application or agents to customers who run the
 license: Apache-2.0
 metadata:
   author: distr-sh
-  version: '4.13.0' # x-release-please-version
+  version: '4.13.1' # x-release-please-version
 ---
 
 # Distr
