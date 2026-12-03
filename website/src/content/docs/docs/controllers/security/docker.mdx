@@ -36,12 +36,12 @@ The controller opens every connection to Distr itself, over HTTPS, so the host n
 
 The Compose file that installs the controller runs two containers as root, the controller and the [autoheal](/docs/controllers/docker-controller/#autoheal) service. Autoheal only mounts the Docker socket, the controller mounts:
 
-| Mount (default)              | Purpose                                                                                                                                                  | Optional                     | Changed by                                                                                                           |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `/var/run/docker.sock`       | Manage containers through the Docker API                                                                                                                 | No                           | Deployment target editor, as a [custom Docker endpoint](/docs/controllers/docker-controller/#custom-docker-endpoint) |
-| `${HOME}/.docker`, read-only | Reuse the host's registry credentials, see [Authentication with OCI Registries](/docs/controllers/docker-controller/#authentication-with-oci-registries) | No                           | Host administrator, with `HOST_DOCKER_CONFIG_DIR`                                                                    |
-| `/` as `/hostfs`, read-only  | Read the mount table and the size of container log files for [metrics](/docs/controllers/logs-and-metrics/#metrics)                                      | Yes, on by default in the UI | Deployment target editor, with **Report Metrics**                                                                    |
-| `scratch` volume             | Keep the Compose and env files of the deployments and the files of self-updates                                                                          | No                           | Not configurable                                                                                                     |
+| Mount (default)              | Purpose                                                                                                                                                 | Optional                     | Changed by                                                                                                           |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `/var/run/docker.sock`       | Manage containers through the Docker API                                                                                                                | No                           | Deployment target editor, as a [custom Docker endpoint](/docs/controllers/docker-controller/#custom-docker-endpoint) |
+| `${HOME}/.docker`, read-only | Copy the host's registry credentials, see [Authentication with OCI Registries](/docs/controllers/docker-controller/#authentication-with-oci-registries) | No                           | Host administrator, with `HOST_DOCKER_CONFIG_DIR`                                                                    |
+| `/` as `/hostfs`, read-only  | Read the mount table and the size of container log files for [metrics](/docs/controllers/logs-and-metrics/#metrics)                                     | Yes, on by default in the UI | Deployment target editor, with **Report Metrics**                                                                    |
+| `scratch` volume             | Keep the Compose and env files of the deployments, the copy of the host's Docker config and the files of self-updates                                   | No                           | Not configurable                                                                                                     |
 
 A deployment target editor is a user with the `read_write` or `admin` role in the vendor organization or in the customer organization the deployment target belongs to. The API only enables metrics when a request sets `metricsEnabled`.
 
@@ -65,6 +65,7 @@ The controller talks to the Docker engine only through the mounted socket. It ru
 | `<project>`       | The Compose project of the deployment, `distr-` followed by the first 8 characters of its ID          |
 | `<dir>`           | The project directory of the deployment, `/scratch/projects/<deployment-id>` in the `scratch` volume  |
 | `<docker-config>` | The registry credentials of the deployment, `/tmp/<deployment-id>/docker` in the controller container |
+| `<host-config>`   | The copy of the host's Docker config, `/scratch/docker-config` in the `scratch` volume                |
 
 Distr sets `<project>` as the `name` of the Compose file it sends. The controller writes that file to `<dir>/docker-compose.yaml` and, when the deployment has an env file, that file to `<dir>/.env`. Both are readable by root only. A deployment without an env file has no `.env`: the controller deletes one left by an earlier revision, because Compose reads a `.env` in the project directory on its own.
 
@@ -72,7 +73,9 @@ Distr sets `<project>` as the `name` of the Compose file it sends. The controlle
 
 The controller applies a deployment when Distr sends a revision it has not applied yet, and again on every cycle while the last apply failed or did not finish. A running deployment is not applied again.
 
-First it logs in to the Distr registry with its current login token and to the registries of the deployment's [application entitlements](/docs/platform/application-entitlements/#oci-registry-authentication) with their credentials, the equivalent of `docker login`. It stores these credentials in `<docker-config>` and uses that directory instead of the host's Docker config for every command of the deployment that needs one of these logins.
+First it logs in to the Distr registry with its current login token and to the registries of the deployment's [application entitlements](/docs/platform/application-entitlements/#oci-registry-authentication) with their credentials, the equivalent of `docker login`. It stores these credentials in `<docker-config>`. A deployment with images from the Distr registry or with entitlement credentials uses that directory for all of its commands, so the credentials of the host's Docker config are not available to it.
+
+Every other deployment uses `<host-config>`. Before each apply, the controller copies the host's Docker config there without its credential helpers (`credsStore` and `credHelpers`) and its current Docker context. Their programs and context files do not exist in the controller container, and a helper the Docker CLI cannot run would fail every pull.
 
 It then runs:
 
@@ -127,12 +130,13 @@ docker run --detach --rm --name distr-controller-update \
   --entrypoint /usr/local/bin/docker-entrypoint.sh \
   --env HOST_DOCKER_CONFIG_DIR=<host-docker-config-dir> \
   --env DOCKER_HOST=unix:///var/run/docker.sock \
+  --env DOCKER_CONFIG=<host-config> \
   --volumes-from <controller-container-id> \
   <controller-image>:<new-version> \
   docker compose -f /scratch/distr-update.yaml up -d
 ```
 
-`--volumes-from` gives the update container the mounts of the controller, including the Docker socket. The update recreates the controller and autoheal containers of the `distr` project and removes itself when it is done.
+`--volumes-from` gives the update container the mounts of the controller, including the Docker socket. The controller refreshes `<host-config>` before the update, and both the pull of the new image and the `docker compose up` of the update use it. The update recreates the controller and autoheal containers of the `distr` project and removes itself when it is done.
 
 ### Reading State, Logs and Metrics
 
@@ -164,3 +168,4 @@ Anything else that runs comes from the Compose file of a deployment, such as its
 - The target secret is part of the controller's environment, so anyone who can inspect the controller container can read it. During a self-update it is also written to `/scratch/distr-update.yaml`. [Authentication](/docs/controllers/security/network/#authentication) explains how to replace it.
 - The env files of the deployments, with their [secrets](/docs/controllers/secrets/) filled in, are kept in `<dir>/.env` in the `scratch` volume, readable by root only.
 - The registry credentials of every deployment, including the controller's login token for the Distr registry, are kept in `<docker-config>/config.json` in the temporary directory of the controller container.
+- The registry credentials stored in the host's Docker config are copied to `<host-config>/config.json` in the `scratch` volume, readable by root only. Credentials kept by a credential helper are not copied.

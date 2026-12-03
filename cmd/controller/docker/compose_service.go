@@ -35,7 +35,7 @@ func DockerCLIForDeployment(deployment api.ControllerDeployment) (dockercommand.
 }
 
 func DockerCLIOpts(deployment api.ControllerDeployment) *dockerflags.ClientOptions {
-	var opts dockerflags.ClientOptions
+	opts := dockerflags.ClientOptions{ConfigDir: DockerConfigDir()}
 	if len(deployment.RegistryAuth) > 0 || hasRegistryImages(deployment) {
 		opts.ConfigDir = controllerauth.DockerConfigDir(deployment)
 	}

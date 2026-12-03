@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"maps"
 	"net/http"
+	"os"
 	"os/signal"
 	"slices"
 	"sync/atomic"
@@ -23,6 +24,7 @@ import (
 	"github.com/distr-sh/distr/internal/types"
 	"github.com/distr-sh/distr/internal/util"
 	dockercommand "github.com/docker/cli/cli/command"
+	dockerconfig "github.com/docker/cli/cli/config"
 	"github.com/docker/cli/cli/flags"
 	composeapi "github.com/docker/compose/v5/pkg/api"
 	"github.com/docker/compose/v5/pkg/compose"
@@ -60,7 +62,11 @@ func init() {
 	if controllerenv.ControllerVersionID == "" {
 		logger.Warn("DISTR_CONTROLLER_VERSION_ID is not set. self updates will be disabled")
 	}
-	util.Must(dockerCli.Initialize(flags.NewClientOptions()))
+	if err := WriteDockerConfig(); err != nil {
+		logger.Warn("docker config of the host is not available", zap.Error(err))
+	}
+	util.Must(os.Setenv(dockerconfig.EnvOverrideConfigDir, DockerConfigDir()))
+	util.Must(dockerCli.Initialize(&flags.ClientOptions{ConfigDir: DockerConfigDir()}))
 	composeService = util.Require(compose.NewComposeService(dockerCli))
 }
 
@@ -183,6 +189,10 @@ func applyDeployment(
 			}
 		}
 		return
+	}
+
+	if err := WriteDockerConfig(); err != nil {
+		logger.Warn("could not refresh the docker config", zap.Error(err))
 	}
 
 	if _, err := controllerauth.EnsureAuth(ctx, client.RawToken(), deployment); err != nil {
