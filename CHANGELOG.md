@@ -1,5 +1,40 @@
 # Changelog
 
+## [4.13.1](https://github.com/distr-sh/distr/compare/4.13.0...4.13.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **deps:** update module github.com/go-mailx/mailx-ses to v1.1.9 ([#4160](https://github.com/distr-sh/distr/issues/4160)) ([80768d8](https://github.com/distr-sh/distr/commit/80768d8af9aed69583ab46de081aea0aa50cf9f7))
+* **deps:** update module github.com/shirou/gopsutil/v4 to v4.26.11 ([#4161](https://github.com/distr-sh/distr/issues/4161)) ([46a387b](https://github.com/distr-sh/distr/commit/46a387bd48356274b90f3bc0561512ffd66c5fe0))
+* **docker-controller:** ignore docker credential helpers ([#4172](https://github.com/distr-sh/distr/issues/4172)) ([ffa2622](https://github.com/distr-sh/distr/commit/ffa26223b22be81197e0b461c910d5f327e39789))
+
+
+### Other
+
+* **deps:** ignore not applicable vulnerabilities ([#4152](https://github.com/distr-sh/distr/issues/4152)) ([079fa6c](https://github.com/distr-sh/distr/commit/079fa6c2e9598a12201a43d58a34c3140f9395e7))
+* **deps:** update angular monorepo to v22.3.2 ([#4158](https://github.com/distr-sh/distr/issues/4158)) ([c058c8b](https://github.com/distr-sh/distr/commit/c058c8b6e7537c45a9e313d48d0a92873fca5e98))
+* **deps:** update axllent/mailpit docker tag to v1.34.1 ([#4149](https://github.com/distr-sh/distr/issues/4149)) ([ba8954f](https://github.com/distr-sh/distr/commit/ba8954f6647b048a7e5be78398b8dcea5f731121))
+* **deps:** update dependency helm-docs to v1.15.1 ([#4162](https://github.com/distr-sh/distr/issues/4162)) ([14e3812](https://github.com/distr-sh/distr/commit/14e3812af30241ef28fa4202924fe3250a6399fa))
+* **deps:** update dependency marked to v18.4.0 ([#4163](https://github.com/distr-sh/distr/issues/4163)) ([d48622c](https://github.com/distr-sh/distr/commit/d48622c1ea3b3d83b166c82a9b5d8d8b58b741c7))
+* **deps:** update dependency posthog-js to v1.456.6 ([#4164](https://github.com/distr-sh/distr/issues/4164)) ([864e1cb](https://github.com/distr-sh/distr/commit/864e1cb2978a200d536872087a39e942f26d68e7))
+* **deps:** update dependency stripe to v1.55.17 ([#4150](https://github.com/distr-sh/distr/issues/4150)) ([358171f](https://github.com/distr-sh/distr/commit/358171f4f1e08a02bb6299bf8e18ca8fa690e578))
+* **deps:** update loki docker tag to v21.6.5 ([#4154](https://github.com/distr-sh/distr/issues/4154)) ([23b3075](https://github.com/distr-sh/distr/commit/23b3075fe0e7bd44006368b2aa3f8aab067e8123))
+* **deps:** update pnpm to v12.25.1 ([#4165](https://github.com/distr-sh/distr/issues/4165)) ([c641543](https://github.com/distr-sh/distr/commit/c641543cdc1e43473a7acfc9569e5f976215d8f5))
+* **deps:** update postgresql docker tag to v18.12.31 ([#4151](https://github.com/distr-sh/distr/issues/4151)) ([21b3c79](https://github.com/distr-sh/distr/commit/21b3c79517bb6fbe3736892ad9ec5c7f1237f0c4))
+* **deps:** update sentry-javascript monorepo to v11.22.0 ([#4166](https://github.com/distr-sh/distr/issues/4166)) ([9eb5fff](https://github.com/distr-sh/distr/commit/9eb5fff80fca7c33674fd139a1dc30f6aa69811c))
+
+
+### Docs
+
+* document deployment debugging through the API ([#4171](https://github.com/distr-sh/distr/issues/4171)) ([aee1998](https://github.com/distr-sh/distr/commit/aee1998f4d78e0b10f401f844dde60ba6896eb28))
+* show the vendor home page in the readme and list vulnerability and partner management ([#4155](https://github.com/distr-sh/distr/issues/4155)) ([5f790a9](https://github.com/distr-sh/distr/commit/5f790a9f1f72f6ff2cd09113c2e04f9b6d7d8833))
+* **skills:** add marketplace manifests ([#4143](https://github.com/distr-sh/distr/issues/4143)) ([102f721](https://github.com/distr-sh/distr/commit/102f72182afe4105edd446bc960e92bfa2592f06))
+* **skills:** keep the token in a per-environment file ([#4144](https://github.com/distr-sh/distr/issues/4144)) ([a272b1e](https://github.com/distr-sh/distr/commit/a272b1ef4b75dcb2b5704c2f18072a587e1fc3df))
+* **website:** blog posts and glossry pages shouldn't show up in pagefind ([#4147](https://github.com/distr-sh/distr/issues/4147)) ([3ae3151](https://github.com/distr-sh/distr/commit/3ae315104fb0b6c529d60abcf810c820176a48f8))
+* **website:** mark release posts other than the latest as outdated ([#4145](https://github.com/distr-sh/distr/issues/4145)) ([0e958ce](https://github.com/distr-sh/distr/commit/0e958cea1f66ff800d6f769c18d261480ff4ff0c))
+* **website:** use the role names of the token form on the personal access token page ([#4157](https://github.com/distr-sh/distr/issues/4157)) ([80b719a](https://github.com/distr-sh/distr/commit/80b719a049f59acebbde68fad54ad73576930a90))
+
 ## [4.13.0](https://github.com/distr-sh/distr/compare/4.12.0...4.13.0) (2026-12-01)
 
 
