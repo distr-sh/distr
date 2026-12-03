@@ -1,6 +1,6 @@
 ---
 title: Run Distr Controllers on macOS
-description: To run Distr controllers on macOS, configure Docker Desktop and reset the Docker context to default. Docker Swarm deployments also need a change to your Docker config.
+description: To run Distr controllers on macOS, configure Docker Desktop and reset the Docker context to default. Deployments that need a registry login from your Mac also need a change to your Docker config.
 slug: docs/controllers/distr-on-macos
 sidebar:
   label: Run on macOS
@@ -88,12 +88,15 @@ Instead of switching contexts, you can tell the controller which socket to use. 
   `unix:///Users/you/.socktainer/container.sock`.
 </Aside>
 
-### 3. Docker Swarm only: disable `credsStore`
+### 3. Registry logins from your Mac only: disable `credsStore`
 
-Docker Compose deployments pull images with credentials the Distr controller keeps itself, so they need no change here.
-Restarting a Docker Swarm service, however, reads your Docker config, which on macOS points to the macOS credential
-manager (`credsStore`) that the controller cannot reach.
-For Docker Swarm, remove the `credsStore` entry, so that Docker keeps registry credentials in the config file instead.
+Deployments that pull images from the Distr registry or with the credentials of an application entitlement need no
+change here, since the Distr controller keeps those credentials itself.
+Docker Desktop, however, keeps the logins you make with `docker login` in the macOS keychain (`credsStore`), which the
+controller cannot reach, so it [ignores the keychain](/docs/controllers/docker-controller/#authentication-with-oci-registries)
+and pulls from those registries anonymously.
+If a deployment needs one of these logins, remove the `credsStore` entry and log in again, so that Docker keeps the
+registry credentials in the config file instead.
 
 **Open the config file in a text editor**
 
@@ -122,6 +125,15 @@ After editing, your file should look something like this:
 ```
 
 Remember to save and close the file.
+
+**Log in again**
+
+Removing the line does not move existing credentials out of the keychain, so log in to each registry the deployment
+needs once more:
+
+```shell
+docker login <registry>
+```
 
 ### 4. Test the Setup
 

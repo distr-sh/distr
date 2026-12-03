@@ -92,7 +92,9 @@ Each deployment maps to one Docker Compose project on the host, named `distr-<sh
 
 If a deployment uses images from the Distr registry, the controller authenticates automatically, so the customer needs no extra steps. The authentication secret is stored in a temporary directory inside the controller container.
 
-For any other authenticated OCI registry, the controller mounts the host's Docker config directory so existing credentials are reused. Any registry accessible from the host is also accessible to the controller.
+For any other authenticated OCI registry, the controller mounts the host's Docker config directory so the credentials stored in its `config.json` are reused. A `docker login` on the host takes effect with the next deployment, without restarting the controller.
+
+The controller ignores the credential helpers of the host's Docker config (`credsStore` and `credHelpers`), since their programs, such as the macOS keychain helper of Docker Desktop, do not exist in the controller container. A configured helper therefore does not block pulls or [self-updates](#controller-self-updates), but the controller pulls anonymously from a registry whose credentials are only kept by a helper. To make such a registry available, remove the helper from the host's Docker config and run `docker login` again, so that the credentials are stored in the file, or provide them through an application entitlement.
 
 You can also provide credentials via an [application entitlement](/docs/platform/application-entitlements/#oci-registry-authentication) (Pro feature). When a deployment is created with that entitlement, the controller logs in to the specified registry using the provided credentials.
 

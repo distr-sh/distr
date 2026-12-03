@@ -43,7 +43,7 @@ func EnsureAuth(
 	} else {
 		opts := credentials.StoreOptions{
 			AllowPlaintextPut:        true,
-			DetectDefaultNativeStore: true,
+			DetectDefaultNativeStore: false,
 		}
 		if s, err := credentials.NewStore(DockerConfigPath(deployment), opts); err != nil {
 			return nil, fmt.Errorf("could not create credentials store: %w", err)

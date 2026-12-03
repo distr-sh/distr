@@ -95,6 +95,10 @@ func ApplyControllerComposeFile(ctx context.Context, manifest map[string]any) er
 		return fmt.Errorf("could not determine own container ID: %w", err)
 	}
 
+	if err := WriteDockerConfig(); err != nil {
+		return err
+	}
+
 	// I tried using something like "echo ... | base64 -d | docker compose ...", but I kept getting
 	// "filename too long" errors with that approach.
 	// It is therefore necessary to write the docker-compose.yaml data to a file instead.
@@ -124,6 +128,7 @@ func ApplyControllerComposeFile(ctx context.Context, manifest map[string]any) er
 		"--entrypoint", "/usr/local/bin/docker-entrypoint.sh",
 		"--env", "HOST_DOCKER_CONFIG_DIR="+os.Getenv("HOST_DOCKER_CONFIG_DIR"),
 		"--env", "DOCKER_HOST="+os.Getenv("DOCKER_HOST"),
+		"--env", "DOCKER_CONFIG="+DockerConfigDir(),
 		"--volumes-from", containerID,
 		imageName,
 		"docker", "compose", "-f", file.Name(), "up", "-d",
