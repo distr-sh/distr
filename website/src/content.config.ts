@@ -167,7 +167,6 @@ export const FrontpageSectionSchema = z.discriminatedUnion('kind', [
       z.object({section: reference('frontpage'), text: z.string()}),
     ),
     quote: frontpageQuote.optional(),
-    command: z.string(),
   }),
 ]);
 

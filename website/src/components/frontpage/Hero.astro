@@ -3,8 +3,11 @@
 // The stage comes in with the first step showing the cube; the story starts there.
 import {render} from 'astro:content';
 import {titleId, type SectionOf} from '~/utils/frontpage';
+import {images} from '~/assets/index';
 import Ctas from '~/components/frontpage/Ctas.astro';
 import PortalReplay from '~/components/frontpage/PortalReplay.astro';
+import LogoSlider from '~/components/sections/LogoSlider.astro';
+import ThemedImage from '~/components/util/ThemedImage.astro';
 
 interface Props {
   section: SectionOf<'hero'>;
@@ -36,6 +39,28 @@ const titleParts = d.title.split(/(\S+-\S+)/);
     <Content />
   </div>
   <Ctas />
+  <div class="mt-12 flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
+    <a
+      href="https://www.ycombinator.com/companies/glasskube"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="flex flex-none items-center gap-3 no-underline transition-opacity hover:opacity-80">
+      <span class="distr-text-muted text-sm font-medium">Backed by</span>
+      <ThemedImage
+        lightSrc={images.yc.badgeLight}
+        darkSrc={images.yc.badge}
+        alt="Y Combinator"
+        class="w-32"
+        dropShadow={false}
+      />
+    </a>
+    <span
+      class="hidden h-8 w-px flex-none bg-gray-200 sm:block dark:bg-gray-700"
+      aria-hidden="true"></span>
+    <div class="min-w-0 flex-1">
+      <LogoSlider compact />
+    </div>
+  </div>
   <div class="product">
     <PortalReplay alt={d.portal.alt} />
   </div>

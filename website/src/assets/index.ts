@@ -1,4 +1,5 @@
 // YC Badge
+import ycBadgeLight from './yc/yc-light.svg';
 import ycBadge from './yc/yc.svg';
 
 // Distr Screenshots
@@ -16,6 +17,7 @@ import distrSecurityLight from './screenshots/distr/distr-security-light.webp';
 export const images = {
   yc: {
     badge: ycBadge,
+    badgeLight: ycBadgeLight,
   },
   distr: {
     artifacts: {
