@@ -84,20 +84,36 @@ function setup(root: HTMLElement) {
     for (const [k, v] of Object.entries(state)) app.dataset[k] = v;
   };
 
-  // time that only passes while playing
+  const playing = () => !paused && onScreen && !document.hidden;
+  const parked = new Set<() => void>();
+  const resume = () => {
+    if (!playing()) return;
+    for (const wake of parked) wake();
+    parked.clear();
+  };
+
+  // time that only passes while playing; no frames are requested while it does not
   const wait = (ms: number, id: number) =>
     new Promise<void>((resolve, reject) => {
       let left = ms * PACE;
       let last = performance.now();
+      const schedule = () => {
+        if (playing()) requestAnimationFrame(tick);
+        else
+          parked.add(() => {
+            last = performance.now();
+            requestAnimationFrame(tick);
+          });
+      };
       const tick = (now: number) => {
         if (id !== run) return reject(new Aborted());
-        // browsers stop animation frames in a hidden tab, so a long gap is a pause
-        if (!paused && onScreen) left -= Math.min(now - last, 100);
+        // some browsers throttle frames instead of stopping them, so a long gap is a pause
+        left -= Math.min(now - last, 100);
         last = now;
         if (left <= 0) resolve();
-        else requestAnimationFrame(tick);
+        else schedule();
       };
-      requestAnimationFrame(tick);
+      schedule();
     });
 
   const target = (name: string) =>
@@ -107,6 +123,11 @@ function setup(root: HTMLElement) {
   const point = async (name: string, ms: number, id: number) => {
     const el = target(name);
     if (!el) return;
+    // a target the layout hides (the side nav on narrow screens) has no box to point at
+    if (!el.getClientRects().length) {
+      cursor.classList.remove('is-on');
+      return wait(ms, id);
+    }
     const s = scale();
     const a = app.getBoundingClientRect();
     const r = el.getBoundingClientRect();
@@ -226,11 +247,15 @@ function setup(root: HTMLElement) {
   pause.addEventListener('click', () => {
     paused = !paused;
     pause.setAttribute('aria-pressed', String(paused));
+    resume();
   });
 
   new IntersectionObserver(entries => {
     onScreen = entries.some(e => e.isIntersecting);
+    resume();
   }).observe(root);
+
+  document.addEventListener('visibilitychange', resume);
 
   reduced.addEventListener('change', () => {
     pause.hidden = reduced.matches;
