@@ -50,23 +50,6 @@ export const docsMenu: MenuItem[] = [
   },
 ];
 
-export const pricingMenu: MenuItem[] = [
-  {
-    title: 'Pricing',
-    description:
-      'Flexible pricing plans for teams of all sizes, from startups to enterprises',
-    value: 'credit-card',
-    href: '/pricing/',
-  },
-  {
-    title: 'Contact',
-    description:
-      'Get in touch with our team for custom solutions and enterprise support',
-    value: 'mail',
-    href: '/contact/',
-  },
-];
-
 export const resourcesMenu: MenuItem[] = [
   {
     title: 'Blog',

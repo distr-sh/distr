@@ -24,8 +24,6 @@ export const links: NavigationLink[] = [
   {
     title: 'Pricing',
     value: '/pricing/',
-    isMegaMenu: true,
-    megaMenuType: 'pricing',
   },
   {
     title: 'Resources',
