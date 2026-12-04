@@ -1,263 +1,73 @@
 ---
 import {Icon} from '@astrojs/starlight/components';
-import AskAi from '~/components/AskAi.astro';
-import distr from '~/assets/distr.svg';
 import {Image} from 'astro:assets';
+import distr from '~/assets/distr.svg';
+import AskAi from '~/components/AskAi.astro';
+import {footerColumns, footerSocials} from '~/data/footer';
 
 const currentYear = new Date().getFullYear();
 ---
 
-<footer class="border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
-  <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-    {/* Main footer content */}
-    <div class="grid grid-cols-2 gap-8 lg:grid-cols-7">
-      {/* Logo and description */}
-      <div class="col-span-2 lg:col-span-2">
-        <div class="flex items-center gap-3 mb-4">
-          <Image src={distr} alt="Distr Logo" class="h-10 w-10" />
-          <span class="text-2xl font-semibold text-gray-900 dark:text-white">
+<footer class="not-content border-t border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
+  <div class="mx-auto w-full max-w-screen-xl px-4 py-12 lg:py-16">
+    <div class="grid grid-cols-2 gap-8 md:grid-cols-3 lg:grid-cols-7">
+      <div class="col-span-2 md:col-span-3 lg:col-span-2">
+        <a href="/" class="flex items-center gap-3 no-underline">
+          <Image src={distr} alt="" class="size-9" />
+          <span class="font-display text-2xl font-semibold text-gray-900 dark:text-white">
             Distr
           </span>
-        </div>
-        <p class="text-sm text-gray-500 dark:text-gray-400 max-w-xs leading-relaxed">
-          The Open Source platform for distributing
-          <br />
-          self-hosted software to your customers.
-          <br />
+        </a>
+        <p class="mt-4 max-w-xs text-sm text-gray-500 dark:text-gray-400">
+          The open source platform for distributing self-hosted software to your
+          customers.
         </p>
       </div>
-
-      {/* Product */}
-      <div>
-        <h3 class="text-sm font-medium text-gray-900 dark:text-white mb-4">
-          Product
-        </h3>
-        <ul class="space-y-3 text-sm list-none pl-0">
-          <li>
-            <a
-              href="/docs/vendor-portal/"
-              class="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors no-underline">
-              Vendor Portal
-            </a>
-          </li>
-          <li>
-            <a
-              href="/docs/platform/customer-portal/"
-              class="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors no-underline">
-              Customer Portal
-            </a>
-          </li>
-          <li>
-            <a
-              href="/docs/registry/"
-              class="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors no-underline">
-              Registry
-            </a>
-          </li>
-          <li>
-            <a
-              href="/pricing/"
-              class="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors no-underline">
-              Pricing
-            </a>
-          </li>
-        </ul>
-      </div>
-
-      {/* Resources */}
-      <div>
-        <h3 class="text-sm font-medium text-gray-900 dark:text-white mb-4">
-          Resources
-        </h3>
-        <ul class="space-y-3 text-sm list-none pl-0">
-          <li>
-            <a
-              href="/blog/"
-              class="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors no-underline">
-              Blog
-            </a>
-          </li>
-          <li>
-            <a
-              href="/case-studies/"
-              class="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors no-underline">
-              Case Studies
-            </a>
-          </li>
-          <li>
-            <a
-              href="/white-paper/building-blocks/"
-              class="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors no-underline">
-              White Paper
-            </a>
-          </li>
-          <li>
-            <a
-              href="/glossary/"
-              class="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors no-underline">
-              Glossary
-            </a>
-          </li>
-          <li>
-            <a
-              href="/cyber-resilience-act/"
-              class="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors no-underline">
-              Cyber Resilience Act
-            </a>
-          </li>
-          <li>
-            <a
-              href="/changelog/"
-              class="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors no-underline">
-              Changelog
-            </a>
-          </li>
-        </ul>
-      </div>
-
-      {/* Compare */}
-      <div>
-        <h3 class="text-sm font-medium text-gray-900 dark:text-white mb-4">
-          Compare
-        </h3>
-        <ul class="space-y-3 text-sm list-none pl-0">
-          <li>
-            <a
-              href="/compare/replicated/"
-              class="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors no-underline">
-              Distr vs Replicated
-            </a>
-          </li>
-          <li>
-            <a
-              href="/compare/nuon/"
-              class="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors no-underline">
-              Distr vs Nuon
-            </a>
-          </li>
-        </ul>
-      </div>
-
-      {/* Company */}
-      <div>
-        <h3 class="text-sm font-medium text-gray-900 dark:text-white mb-4">
-          Company
-        </h3>
-        <ul class="space-y-3 text-sm list-none pl-0">
-          <li>
-            <a
-              href="/about/"
-              class="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors no-underline">
-              About
-            </a>
-          </li>
-          <li>
-            <a
-              href="https://www.workatastartup.com/companies/glasskube"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors no-underline">
-              Careers
-            </a>
-          </li>
-          <li>
-            <a
-              href="/contact/"
-              class="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors no-underline">
-              Contact
-            </a>
-          </li>
-          <li>
-            <a
-              href="https://github.com/distr-sh/distr/discussions"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors no-underline">
-              Community forum
-            </a>
-          </li>
-          <li>
-            <a
-              href="/privacy-policy/"
-              rel="noopener noreferrer"
-              class="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors no-underline">
-              Privacy Policy
-            </a>
-          </li>
-        </ul>
-      </div>
-
-      {/* Legal & Status */}
-      <div>
-        <h3 class="text-sm font-medium text-gray-900 dark:text-white mb-4">
-          Partner
-        </h3>
-        <ul class="space-y-3 text-sm list-none pl-0">
-          <li>
-            <a
-              href="https://www.ycombinator.com/companies/glasskube"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors no-underline">
-              Y Combinator
-            </a>
-          </li>
-        </ul>
-
-        <h3 class="text-sm font-medium text-gray-900 dark:text-white mb-4 mt-8">
-          Distr Status page
-        </h3>
-        <ul class="space-y-3 text-sm list-none pl-0">
-          <li>
-            <a
-              href="https://distrstatus.com/"
-              target="_blank"
-              class="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors no-underline">
-              distrstatus.com
-            </a>
-          </li>
-        </ul>
-      </div>
+      {footerColumns.map(groups => (
+        <div class="flex flex-col gap-8">
+          {groups.map(group => (
+            <div>
+              <h2 class="mb-4 text-sm font-semibold text-gray-900 uppercase dark:text-white">
+                {group.title}
+              </h2>
+              <ul class="flex flex-col gap-3 text-sm">
+                {group.links.map(link => (
+                  <li>
+                    <a
+                      href={link.href}
+                      target={link.external ? '_blank' : undefined}
+                      rel={link.external ? 'noopener noreferrer' : undefined}
+                      class="text-gray-500 no-underline hover:text-gray-900 hover:underline dark:text-gray-400 dark:hover:text-white">
+                      {link.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      ))}
     </div>
 
-    {/* Ask AI */}
-    <AskAi class="items-center text-center mt-20" />
+    <AskAi class="mt-16 items-center text-center" />
 
-    {/* Bottom section */}
-    <div class="mt-8">
-      <div class="flex flex-col-reverse sm:flex-row justify-between items-center">
-        {/* Copyright */}
-        <p class="text-sm text-gray-500 dark:text-gray-400 mt-4 sm:mt-0">
-          © {currentYear} Glasskube, Inc.
-        </p>
+    <hr class="my-8 border-gray-200 dark:border-gray-700" />
 
-        {/* Social Links */}
-        <div class="flex space-x-6">
+    <div class="flex flex-col-reverse items-center gap-4 sm:flex-row sm:justify-between">
+      <span class="text-sm text-gray-500 dark:text-gray-400">
+        © {currentYear} Glasskube, Inc.
+      </span>
+      <div class="flex gap-5">
+        {footerSocials.map(social => (
           <a
-            href="https://x.com/glasskube"
+            href={social.href}
             target="_blank"
             rel="noopener noreferrer"
-            class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors">
-            <span class="sr-only">X (Twitter)</span>
-            <Icon name="x.com" class="w-5 h-5" />
+            class="text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">
+            <Icon name={social.icon} class="size-5" />
+            <span class="sr-only">{social.title}</span>
           </a>
-          <a
-            href="https://github.com/distr-sh/distr"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors">
-            <span class="sr-only">GitHub</span>
-            <Icon name="github" class="w-5 h-5" />
-          </a>
-          <a
-            href="https://linkedin.com/company/glasskube"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors">
-            <span class="sr-only">LinkedIn</span>
-            <Icon name="linkedin" class="w-5 h-5" />
-          </a>
-        </div>
+        ))}
       </div>
     </div>
   </div>
