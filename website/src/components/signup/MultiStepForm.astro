@@ -28,6 +28,7 @@ const {
   successMessage,
   submitButtonText,
 } = Astro.props;
+const hasStart = Astro.slots.has('start');
 
 // Inline all form data
 const signupSteps = [
@@ -41,11 +42,11 @@ const signupSteps = [
 const features = [
   {
     title: 'Centralized Management',
-    text: 'View and manage all deployments, artifacts, connected controllers, self-hosted and BYOC customers.',
+    text: 'Manage deployments, artifacts and controllers for self-hosted and BYOC customers.',
   },
   {
-    title: 'Deployment Automation',
-    text: 'Helm and Docker controllers manage deployments and collect logs and metrics for remote troubleshooting.',
+    title: 'Guided Installation and Updates',
+    text: 'One-command installs with pre-flight checks and automatic updates for Helm and Docker.',
   },
   {
     title: 'White-Label Customer Portal',
@@ -53,11 +54,15 @@ const features = [
   },
   {
     title: 'Container Registry',
-    text: 'Distribute OCI-compatible artifacts (Docker images, Helm charts, Terraform modules) with built-in granular access control and analytics.',
+    text: 'Distribute Docker images, Helm charts and Terraform modules with granular access control.',
   },
   {
     title: 'License Management',
     text: 'Distribute specific versions of your application to specific customers.',
+  },
+  {
+    title: 'Logs and Troubleshooting',
+    text: 'Collect logs, metrics and support bundles to troubleshoot customer environments remotely.',
   },
 ];
 ---
@@ -109,15 +114,17 @@ const features = [
   }
 </style>
 
-<div class="bg-gray-50 dark:bg-gray-900 py-16 sm:py-24">
+<div class="bg-gray-50 dark:bg-gray-900 py-16 sm:py-24 has-[#step0:not(.hidden)]:py-8">
   <div class="container mx-auto px-4 max-w-[1200px]">
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+    <div class="group grid grid-cols-1 lg:grid-cols-2 gap-12 has-[#step0:not(.hidden)]:gap-6">
       <!-- Left Column: Features -->
-      <div id="leftColumn" class="lg:col-span-1">
-        <div class="flex flex-col items-start mb-8">
+      <div
+        id="leftColumn"
+        class="lg:col-span-1 lg:group-has-[#step0:not(.hidden)]:col-span-2">
+        <div class="flex flex-col items-start mb-8 group-has-[#step0:not(.hidden)]:mb-0">
           <img src={distrBrandLogo.src} alt="Distr" class="h-12 w-auto" />
         </div>
-        <ul class="list-none space-y-5">
+        <ul class="list-none space-y-5 group-has-[#step0:not(.hidden)]:hidden">
           {features.map(feature => (
             <li class="flex gap-3">
               <Icon
@@ -138,8 +145,10 @@ const features = [
       </div>
 
       <!-- Right Column: Form -->
-      <div id="rightColumn" class="lg:col-span-1">
-        <div class="distr-panel lg:p-10">
+      <div
+        id="rightColumn"
+        class="lg:col-span-1 lg:group-has-[#step0:not(.hidden)]:col-span-2">
+        <div class="distr-panel lg:p-10 lg:group-has-[#step0:not(.hidden)]:p-8">
           <!-- Step Indicators -->
           <div id="stepIndicators" class="mb-8 hidden">
             <div class="flex items-center">
@@ -166,9 +175,47 @@ const features = [
             </div>
           </div>
 
+          {hasStart && (
+            <div id="step0" class="step-content">
+              <slot name="start" />
+              <div class="mt-8 border-t border-gray-200 pt-6 dark:border-gray-700">
+                <p class="text-sm font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">
+                  Included in every trial
+                </p>
+                <ul class="mt-4 grid list-none gap-x-8 gap-y-4 md:grid-cols-2 lg:grid-cols-3">
+                  {features.map(feature => (
+                    <li class="flex gap-3">
+                      <Icon
+                        name="lucide:check-circle"
+                        class="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5"
+                      />
+                      <div class="flex flex-col">
+                        <h6 class="text-sm font-semibold text-gray-900 dark:text-white m-0">
+                          {feature.title}
+                        </h6>
+                        <p class="text-gray-600 dark:text-gray-400 text-sm m-0">
+                          {feature.text}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          )}
+
           <!-- Step 1: Basic Info (Initial Signup) -->
-          <div id="step1" class="step-content">
+          <div id="step1" class:list={['step-content', {hidden: hasStart}]}>
             <div class="mb-6">
+              {hasStart && (
+                <button
+                  type="button"
+                  class="distr-link mb-4 inline-flex cursor-pointer items-center gap-1.5 text-sm"
+                  data-show-step="0">
+                  <Icon name="lucide:arrow-left" class="size-4" />
+                  All options
+                </button>
+              )}
               {eyebrow && (
                 <p class="mb-2 text-sm font-semibold tracking-wider text-primary-700 uppercase dark:text-primary-400">
                   {eyebrow}
@@ -1026,6 +1073,21 @@ const features = [
       showStep(event.state.step);
     }
   });
+
+  for (const button of document.querySelectorAll('[data-show-step]')) {
+    button.addEventListener('click', () => {
+      const step = Number(button.dataset.showStep);
+      if (step === 1) {
+        window.posthog?.capture('onboarding_option_selected', {option: 'call'});
+      }
+      showStep(step);
+    });
+  }
+  for (const button of document.querySelectorAll('#step0 [data-copy]')) {
+    button.addEventListener('click', () =>
+      window.posthog?.capture('onboarding_option_selected', {option: 'agent'}),
+    );
+  }
 
   // Global callback for reCAPTCHA v2
   window.reCaptchaSubmit = token => {
