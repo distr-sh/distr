@@ -3,50 +3,80 @@ import StandaloneLayout from '~/layouts/StandaloneLayout.astro';
 import MultiStepForm from '~/components/signup/MultiStepForm.astro';
 import Code from '~/components/frontpage/Code.astro';
 
-const pageTitle = 'Onboarding - Book a Meeting | Distr';
+const pageTitle = 'Start your free trial | Distr';
 const pageDescription =
-  'Complete our onboarding questionnaire to help us understand your needs and schedule a personalized demo of the Distr platform.';
+  'Start your 30-day Distr trial: let your coding agent onboard you with the Distr skill, or book a guided onboarding call with the Distr team.';
 ---
 
 <StandaloneLayout title={pageTitle} description={pageDescription}>
   <MultiStepForm
     flowType="onboarding"
-    eyebrow="30-day free trial"
-    heading="Ship self-hosted agents"
+    heading="Book your onboarding call"
+    subheading="A Distr engineer guides you through setup and first steps."
     requirePassword={false}
     successTitle="Finalize onboarding"
     successMessage="Thank you for your interest! We will personally guide you through the platform and provide you access to Distr in a short onboarding call."
-    submitButtonText="Schedule onboarding"
-  />
-  <section class="container mx-auto max-w-[1200px] px-4 pb-16 sm:pb-24">
-    <div class="distr-panel p-6 sm:p-8">
-      <p class="text-sm font-semibold tracking-wider text-primary-700 uppercase dark:text-primary-400">
-        Agentic self-onboarding
+    submitButtonText="Schedule onboarding">
+    <div slot="start">
+      <p class="mb-2 text-sm font-semibold tracking-wider text-primary-700 uppercase dark:text-primary-400">
+        30-day free trial
       </p>
-      <h2 class="mt-2 text-2xl font-bold text-gray-900 dark:text-white">
-        Let your coding agent onboard you
-      </h2>
-      <p class="mt-3 text-gray-600 dark:text-gray-400">
-        Prefer your terminal over a call? Install the Distr skill and ask your
-        coding agent to bring your application to Distr. It checks whether your
-        project fits, guides you through registering and creating a personal
-        access token, then packages your application and ships the first version
-        for you.
-      </p>
-      <Code
-        code={{
-          kind: 'command',
-          lines: ['npx skills add https://distr.sh --skill distr --global'],
-        }}
-        fullWidth
-      />
-      <p class="mt-4 text-sm text-gray-600 dark:text-gray-400">
-        Works with Claude Code, Cursor, Codex, GitHub Copilot and most other
-        agents.
-        <a href="/docs/integrations/skills/" class="distr-link">
-          Learn more about the Distr skill
-        </a>
-      </p>
+      <h3 class="text-2xl font-bold text-gray-900 dark:text-white">
+        How do you want to get started?
+      </h3>
+
+      <div class="mt-6 grid gap-6 md:grid-cols-2">
+        <div class="distr-card row-span-3 grid grid-rows-subgrid gap-0 p-6">
+          <div class="flex flex-wrap items-center gap-2">
+            <h4 class="text-lg font-semibold text-gray-900 dark:text-white">
+              Agentic self-onboarding
+            </h4>
+            <span class="distr-badge distr-badge-success">No call needed</span>
+          </div>
+          <p class="mt-2 text-gray-600 dark:text-gray-400">
+            Install the Distr skill and your coding agent registers you,
+            packages your application and ships its first version.
+          </p>
+          <div class="mt-6 [&>.cmd]:mt-0">
+            <Code
+              code={{
+                kind: 'command',
+                lines: [
+                  'npx skills add https://distr.sh --skill distr --global',
+                ],
+              }}
+              fullWidth
+            />
+            <p class="distr-text-muted mt-3 text-sm">
+              Works with Claude Code, Cursor, Codex and GitHub Copilot.{' '}
+              <a href="/docs/integrations/skills/" class="distr-link">
+                How it works
+              </a>
+            </p>
+          </div>
+        </div>
+
+        <div class="distr-card row-span-3 grid grid-rows-subgrid gap-0 p-6">
+          <div class="flex flex-wrap items-center gap-2">
+            <h4 class="text-lg font-semibold text-gray-900 dark:text-white">
+              Guided onboarding call
+            </h4>
+            <span class="distr-badge">With a Distr engineer</span>
+          </div>
+          <p class="mt-2 text-gray-600 dark:text-gray-400">
+            A Distr engineer guides you through setting up Distr and shipping
+            your first version on a call.
+          </p>
+          <div class="mt-6 flex items-center justify-center">
+            <button
+              type="button"
+              class="distr-btn-primary cursor-pointer px-8 py-3"
+              data-show-step="1">
+              Book an onboarding call
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
-  </section>
+  </MultiStepForm>
 </StandaloneLayout>
