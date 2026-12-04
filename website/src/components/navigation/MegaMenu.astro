@@ -7,7 +7,7 @@ interface Props {
   title: string;
   href: string;
   items: (MenuItem | Product)[];
-  columns: 1 | 2 | 3;
+  columns: 2 | 3;
 }
 
 const {title, href, items, columns} = Astro.props;
@@ -35,7 +35,6 @@ const entries = items.map(item =>
       class:list={[
         'distr-dropdown-panel grid gap-0.5 border border-gray-200 dark:border-gray-600',
         {
-          'w-80 grid-cols-1': columns === 1,
           'w-[36rem] grid-cols-2': columns === 2,
           'w-[54rem] grid-cols-3': columns === 3,
         },
