@@ -465,6 +465,10 @@ const plans = ['community', 'pro', 'business', 'enterprise'] as const;
     tr.section-row td:first-child {
       @apply bg-gray-100 dark:bg-gray-950;
     }
+
+    tr:not(.section-row):hover td:first-child {
+      @apply bg-gray-50 dark:bg-gray-800;
+    }
   }
 
   tr:not(.section-row):hover {
