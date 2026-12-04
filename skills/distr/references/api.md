@@ -30,7 +30,7 @@ DISTR_API_TOKEN=distr-...
 
 List the directory to find the environments and ask the user which one to use when there is more than one.
 
-When the file is missing, create it readable by the user alone with the hosts of the instance and an empty `DISTR_API_TOKEN=`, and ask the user to paste their token after the `=` themselves. Never ask for the token in the conversation. When the user has no token yet, point them to [Creating a Personal Access Token](https://distr.sh/docs/integrations/personal-access-token/).
+When the file is missing, create it readable by the user alone with the hosts of the instance and an empty `DISTR_API_TOKEN=`, and ask the user to paste their token after the `=` themselves. Never ask for the token in the conversation. When the user has no token yet, have them open https://app.distr.sh/settings/access-tokens, or `/settings/access-tokens` on their own host for a self-hosted instance, which is also **Personal Access Tokens** in the menu behind their photo or user icon in the top right corner. There they click **Create token** and copy the token, which is shown only once. Suggest the **Viewer** role for a task that only reads, such as debugging a deployment, and **User** for one that publishes versions or updates deployments. [Creating a Personal Access Token](https://distr.sh/docs/integrations/personal-access-token/) covers expiry and rotation.
 
 ```shell
 env_file="${XDG_CONFIG_HOME:-$HOME/.config}/distr/cloud.env"
