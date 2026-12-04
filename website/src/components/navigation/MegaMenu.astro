@@ -19,7 +19,8 @@ const entries = items.map(item =>
 );
 ---
 
-<div class="group relative">
+<!-- The three-column panel is wider than the room left of its trigger, so it centers on the nav instead. -->
+<div class:list={['group', {relative: columns === 2}]}>
   <a
     href={href}
     class="flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 no-underline group-hover:bg-gray-100 group-hover:text-gray-900 dark:text-gray-300 dark:group-hover:bg-gray-700 dark:group-hover:text-white">
