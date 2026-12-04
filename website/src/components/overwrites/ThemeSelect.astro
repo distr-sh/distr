@@ -1,119 +1,84 @@
 ---
-import {Icon} from '@astrojs/starlight/components';
+import {Icon} from 'astro-icon/components';
 ---
 
-<script>
-  class ThemeSwitcher extends HTMLElement {
-    constructor() {
-      super();
-      const storedTheme =
-        typeof localStorage !== 'undefined' &&
-        localStorage.getItem('starlight-theme');
-      const themeMode = storedTheme || 'auto';
-      const theme =
-        themeMode === 'auto'
-          ? window.matchMedia('(prefers-color-scheme: light)').matches
-            ? 'light'
-            : 'dark'
-          : themeMode;
-      document.documentElement.dataset.theme = theme;
-      document.documentElement.dataset.themeMode = themeMode;
-      this.handleClick = this.handleClick.bind(this);
-    }
-    connectedCallback() {
-      this.addEventListener('click', this.handleClick);
-    }
-    disconnectedCallback() {
-      this.removeEventListener('click', this.handleClick);
-    }
-    private handleClick() {
-      const currentTheme = localStorage.getItem('starlight-theme') || 'auto';
-      let newTheme: string;
-
-      if (currentTheme === 'light') {
-        newTheme = 'dark';
-      } else if (currentTheme === 'dark') {
-        newTheme = 'auto';
-      } else {
-        newTheme = 'light';
-      }
-
-      const actualTheme =
-        newTheme === 'auto'
-          ? window.matchMedia('(prefers-color-scheme: light)').matches
-            ? 'light'
-            : 'dark'
-          : newTheme;
-
-      document.documentElement.dataset.theme = actualTheme;
-      document.documentElement.dataset.themeMode = newTheme;
-      localStorage.setItem(
-        'starlight-theme',
-        newTheme === 'auto' ? '' : newTheme,
-      );
-    }
-  }
-  customElements.define('theme-switcher', ThemeSwitcher);
+<theme-toggle class="group" data-mode="auto">
+  <button
+    type="button"
+    title="Color scheme: System"
+    class="inline-flex size-10 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 focus:ring-4 focus:ring-gray-200 focus:outline-none dark:text-gray-400 dark:hover:bg-gray-700 dark:focus:ring-gray-700">
+    <Icon
+      name="lucide:sun"
+      class="hidden size-5 group-data-[mode=light]:block"
+      aria-hidden="true"
+    />
+    <Icon
+      name="lucide:moon"
+      class="hidden size-5 group-data-[mode=dark]:block"
+      aria-hidden="true"
+    />
+    <Icon
+      name="lucide:monitor"
+      class="hidden size-5 group-data-[mode=auto]:block"
+      aria-hidden="true"
+    />
+    <span class="sr-only">Switch color scheme</span>
+  </button>
+</theme-toggle>
+<script is:inline>
+  // Module scripts run deferred, so the stored mode is set here to show the right icon on first paint
+  (toggle => {
+    const mode = localStorage.getItem('starlight-theme');
+    if (mode === 'light' || mode === 'dark') toggle.dataset.mode = mode;
+  })(document.currentScript.previousElementSibling);
 </script>
 
-<theme-switcher class="sl-flex">
-  <Icon name="sun" class="theme-selector-light" />
-  <Icon name="moon" class="theme-selector-dark" />
-  <Icon name="laptop" class="theme-selector-auto" />
-</theme-switcher>
+<script>
+  type Mode = 'light' | 'dark' | 'auto';
 
-<style>
-  theme-switcher {
-    align-items: center;
+  // The key and values ThemeProvider reads before the first paint, an empty string meaning auto
+  const storageKey = 'starlight-theme';
+  const nextMode: Record<Mode, Mode> = {
+    light: 'dark',
+    dark: 'auto',
+    auto: 'light',
+  };
+  const labels: Record<Mode, string> = {
+    light: 'Light',
+    dark: 'Dark',
+    auto: 'System',
+  };
+  const systemLight = matchMedia('(prefers-color-scheme: light)');
+
+  function loadMode(): Mode {
+    const mode = localStorage.getItem(storageKey);
+    return mode === 'light' || mode === 'dark' ? mode : 'auto';
   }
-  .theme-selector-light,
-  .theme-selector-dark,
-  .theme-selector-auto {
-    user-select: none;
-    z-index: 999999;
-    position: relative;
-    cursor: pointer;
+
+  function applyMode(mode: Mode) {
+    document.documentElement.dataset['theme'] =
+      mode === 'auto' ? (systemLight.matches ? 'light' : 'dark') : mode;
+    document.querySelectorAll<HTMLElement>('theme-toggle').forEach(toggle => {
+      toggle.dataset['mode'] = mode;
+      toggle
+        .querySelector('button')
+        ?.setAttribute('title', `Color scheme: ${labels[mode]}`);
+    });
   }
-  .theme-selector-light:hover,
-  .theme-selector-dark:hover,
-  .theme-selector-auto:hover {
-    color: var(--sl-color-accent-high);
-  }
-  :root[data-theme-mode='light'] {
-    .theme-selector-light {
-      display: inline-block;
-    }
-    .theme-selector-dark {
-      display: none;
-    }
-    .theme-selector-auto {
-      display: none;
-    }
-  }
-  :root[data-theme-mode='dark'] {
-    .theme-selector-light {
-      display: none;
-    }
-    .theme-selector-dark {
-      display: inline-block;
-    }
-    .theme-selector-auto {
-      display: none;
-    }
-  }
-  :root[data-theme-mode='auto'],
-  :root:not([data-theme-mode]) {
-    .theme-selector-light {
-      display: none;
-    }
-    .theme-selector-dark {
-      display: none;
-    }
-    .theme-selector-auto {
-      display: inline-block;
+
+  systemLight.addEventListener('change', () => {
+    if (loadMode() === 'auto') applyMode('auto');
+  });
+
+  class ThemeToggle extends HTMLElement {
+    connectedCallback() {
+      applyMode(loadMode());
+      this.querySelector('button')?.addEventListener('click', () => {
+        const mode = nextMode[loadMode()];
+        localStorage.setItem(storageKey, mode === 'auto' ? '' : mode);
+        applyMode(mode);
+      });
     }
   }
-  :root[data-theme='light'] .theme-selector-light:hover {
-    color: var(--sl-color-accent);
-  }
-</style>
+  customElements.define('theme-toggle', ThemeToggle);
+</script>
