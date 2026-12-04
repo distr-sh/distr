@@ -17,7 +17,7 @@ export const products: Product[] = [
     value: 'rocket',
     href: '/docs/controllers/',
     caption: 'Docker and Helm deployments on VMs or Kubernetes.',
-    keyframe: 'feature-01',
+    keyframe: 'product-controllers',
   },
   {
     title: 'Automatic Updates',
@@ -26,7 +26,7 @@ export const products: Product[] = [
     value: 'refresh-cw',
     href: '/docs/controllers/deployment/#automatic-updates',
     caption: 'Deployments stay on the latest eligible version.',
-    keyframe: 'feature-02',
+    keyframe: 'product-updates',
   },
   {
     title: 'Customer Portal',
@@ -35,7 +35,7 @@ export const products: Product[] = [
     value: 'circle-user',
     href: '/docs/platform/customer-portal/',
     caption: 'Where customers download artifacts and manage applications.',
-    keyframe: 'feature-03',
+    keyframe: 'product-portal',
   },
   {
     title: 'Artifact Registry',
@@ -44,7 +44,7 @@ export const products: Product[] = [
     value: 'package',
     href: '/docs/registry/',
     caption: 'OCI registry for images, charts and LLM models.',
-    keyframe: 'feature-04',
+    keyframe: 'product-registry',
   },
   {
     title: 'License Management',
@@ -53,7 +53,7 @@ export const products: Product[] = [
     value: 'key',
     href: '/docs/platform/license-management/',
     caption: 'Time-based entitlements for applications and artifacts.',
-    keyframe: 'feature-05',
+    keyframe: 'product-licenses',
   },
   {
     title: 'Alerts',
@@ -62,7 +62,7 @@ export const products: Product[] = [
     value: 'bell',
     href: '/docs/controllers/alerts/',
     caption: 'Know when a deployment errors or goes stale.',
-    keyframe: 'feature-06',
+    keyframe: 'product-alerts',
   },
   {
     title: 'Update Notifications',
@@ -71,7 +71,7 @@ export const products: Product[] = [
     value: 'megaphone',
     href: '/docs/controllers/update-notifications/',
     caption: 'Emails selected users about new versions.',
-    keyframe: 'feature-07',
+    keyframe: 'product-notifications',
   },
   {
     title: 'Logs and Metrics',
@@ -80,7 +80,7 @@ export const products: Product[] = [
     value: 'chart-line',
     href: '/docs/controllers/logs-and-metrics/',
     caption: 'Live logs and metrics, downloadable as a bundle.',
-    keyframe: 'feature-08',
+    keyframe: 'product-logs',
   },
   {
     title: 'Remote Access',
@@ -89,7 +89,7 @@ export const products: Product[] = [
     value: 'square-terminal',
     href: '/docs/integrations/remote-access/',
     caption: 'Debug through a tunnel the customer approves.',
-    keyframe: 'feature-09',
+    keyframe: 'product-remote',
   },
   {
     title: 'Compatibility Matrix',
@@ -98,7 +98,7 @@ export const products: Product[] = [
     value: 'check-circle',
     href: '/docs/platform/kubernetes-compatibility-matrix/',
     caption: 'Test your app across a matrix of environments.',
-    keyframe: 'feature-10',
+    keyframe: 'product-matrix',
   },
   {
     title: 'Pre-flight Checks',
@@ -107,7 +107,7 @@ export const products: Product[] = [
     value: 'clipboard-check',
     href: '/docs/controllers/preflight-checks/',
     caption: 'Check resources, run pre and post install scripts.',
-    keyframe: 'feature-11',
+    keyframe: 'product-preflight',
   },
   {
     title: 'Vulnerability Scanning',
@@ -116,7 +116,7 @@ export const products: Product[] = [
     value: 'shield-check',
     href: '/docs/platform/vulnerability-scanning/',
     caption: 'Scan dependencies and images, share reports with customers.',
-    keyframe: 'feature-12',
+    keyframe: 'product-scanning',
   },
   {
     title: 'Secrets',
@@ -125,7 +125,7 @@ export const products: Product[] = [
     value: 'lock',
     href: '/docs/controllers/secrets/',
     caption: 'Store sensitive values once, reference them in deployments.',
-    keyframe: 'feature-13',
+    keyframe: 'product-secrets',
   },
   {
     title: 'BYOC & Terraform',
@@ -135,7 +135,7 @@ export const products: Product[] = [
     href: '/docs/use-cases/byoc-bring-your-own-cloud/',
     caption:
       'Provision customer cloud infrastructure from OpenTofu or Terraform.',
-    keyframe: 'feature-14',
+    keyframe: 'product-byoc',
   },
   {
     title: 'Air-gapped',
@@ -144,6 +144,6 @@ export const products: Product[] = [
     value: 'server-off',
     href: '/docs/integrations/zarf/',
     caption: 'Ship air-gapped bundles into isolated environments.',
-    keyframe: 'feature-15',
+    keyframe: 'product-airgap',
   },
 ];

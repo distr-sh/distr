@@ -2460,7 +2460,7 @@
     );
     HERO.forEach(function (hp, i) {
       kfs.push(
-        kf('feature-' + String(i + 1).padStart(2, '0'), {
+        kf('product-' + hp[2], {
           step: '07 / PRODUCT',
           headline: 'Everything in the cube.',
           beat:

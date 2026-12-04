@@ -40,7 +40,7 @@ const smooth = (e0: number, e1: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 const interactive = (name: string) =>
-  name === 'logo' || name === 'finale' || name.startsWith('feature-');
+  name === 'logo' || name === 'finale' || name.startsWith('product-');
 const docTop = (el: Element) => el.getBoundingClientRect().top + window.scrollY;
 
 // ---------- DOM ----------
