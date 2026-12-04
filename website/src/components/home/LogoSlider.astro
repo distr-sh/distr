@@ -39,6 +39,8 @@ const strip = Array.from({length: repeats}).flatMap(() => customers);
               class="block opacity-70 transition-opacity hover:opacity-100">
               <img
                 src={customer.logo.src}
+                width={customer.logo.width}
+                height={customer.logo.height}
                 alt={`${customer.name} case study`}
                 class="h-8 w-auto max-w-none md:h-10 dark:invert"
                 loading="lazy"
