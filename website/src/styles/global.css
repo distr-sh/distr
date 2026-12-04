@@ -144,8 +144,8 @@
 
   /* Starlight's <Steps> renders an ol.sl-steps that draws its own numbers */
   .sl-markdown-content {
-    ul,
-    ol:not(.sl-steps) {
+    ul:not(:where(.not-content *)),
+    ol:not(.sl-steps, :where(.not-content *)) {
       @apply space-y-1;
 
       li {
@@ -154,11 +154,11 @@
       }
     }
 
-    ul {
+    ul:not(:where(.not-content *)) {
       @apply list-disc;
     }
 
-    ol:not(.sl-steps) {
+    ol:not(.sl-steps, :where(.not-content *)) {
       @apply list-decimal;
     }
   }
@@ -178,6 +178,14 @@
         @apply ps-1;
         @apply list-outside;
       }
+    }
+
+    ul {
+      @apply list-disc;
+    }
+
+    ol {
+      @apply list-decimal;
     }
   }
 

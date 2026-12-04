@@ -1,0 +1,30 @@
+/* Loaded only without JavaScript (a <noscript> in the head of the frontpage): there is no stage,
+   so the copy takes the middle and every section shows its own still. Nothing ticks or counts, so
+   the beats show as done and the copy buttons are hidden. Component styles are scoped (more
+   specific), hence !important. */
+.stage-col,
+.copy-btn,
+.progress {
+  display: none !important;
+}
+
+.main {
+  grid-template-columns: minmax(0, 640px) !important;
+}
+
+.beats li {
+  color: var(--sl-color-white) !important;
+}
+
+.beats .mark {
+  border-color: var(--sl-color-accent) !important;
+  color: var(--sl-color-accent) !important;
+}
+
+.pinned {
+  position: static !important;
+}
+
+.spacer {
+  display: none !important;
+}
