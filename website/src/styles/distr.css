@@ -16,6 +16,14 @@
     }
   }
 
+  .distr-radio {
+    @apply size-4 border-gray-300 bg-gray-100 text-blue-600 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:ring-offset-gray-800 dark:focus:ring-blue-600;
+  }
+
+  .distr-radio-card {
+    @apply flex cursor-pointer items-start gap-3 rounded-lg border border-gray-200 bg-gray-50 p-4 hover:bg-gray-100 has-checked:border-primary-600 has-checked:ring-1 has-checked:ring-primary-600 has-disabled:cursor-not-allowed has-disabled:opacity-60 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700 dark:has-checked:border-primary-500 dark:has-checked:ring-primary-500;
+  }
+
   .distr-label {
     @apply block text-sm font-medium text-gray-900 dark:text-white;
   }

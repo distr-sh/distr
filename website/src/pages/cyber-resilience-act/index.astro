@@ -260,13 +260,13 @@ const head: StarlightPageProps['frontmatter']['head'] = [
 
       <div class="relative md:pt-10">
         {/* Connector line (desktop) */}
-        <div class="hidden md:block absolute top-[3.5rem] left-[12.5%] right-[12.5%] h-0.5 bg-gray-200 dark:bg-slate-700"></div>
+        <div class="hidden md:block absolute top-[3.5rem] left-[12.5%] right-[12.5%] h-0.5 bg-gray-200 dark:bg-gray-700"></div>
         <div
           class="hidden md:block absolute top-[3.5rem] left-[12.5%] h-0.5 bg-blue-600 dark:bg-blue-500"
           style={`width: ${progressPct - 12.5}%`}></div>
         {/* "You are here": dot exactly on the line at today's position */}
         <div
-          class="hidden md:block absolute z-10 w-3 h-3 rounded-full bg-blue-600 dark:bg-blue-500 ring-4 ring-white dark:ring-slate-900"
+          class="hidden md:block absolute z-10 w-3 h-3 rounded-full bg-blue-600 dark:bg-blue-500 ring-4 ring-white dark:ring-gray-900"
           style={`left: ${progressPct}%; top: calc(3.5rem - 0.3125rem); transform: translateX(-50%)`}></div>
         <div
           class="hidden md:flex absolute z-10 flex-col items-center"
@@ -293,9 +293,9 @@ const head: StarlightPageProps['frontmatter']['head'] = [
                     m.state === 'past' &&
                       'bg-blue-600 border-blue-600 dark:bg-blue-500 dark:border-blue-500',
                     m.state === 'next' &&
-                      'bg-white dark:bg-slate-900 border-blue-600 dark:border-blue-500 animate-pulse',
+                      'bg-white dark:bg-gray-900 border-blue-600 dark:border-blue-500 animate-pulse',
                     m.state === 'future' &&
-                      'bg-white dark:bg-slate-900 border-gray-300 dark:border-slate-600',
+                      'bg-white dark:bg-gray-900 border-gray-300 dark:border-gray-600',
                   ]}>
                   {m.state === 'past' && (
                     <svg
@@ -321,7 +321,7 @@ const head: StarlightPageProps['frontmatter']['head'] = [
                     'inline-block rounded-full px-3 py-1 text-xs font-bold mb-2',
                     m.state === 'next'
                       ? 'bg-blue-600 text-white dark:bg-blue-500'
-                      : 'bg-gray-100 text-gray-700 dark:bg-slate-800 dark:text-gray-300',
+                      : 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300',
                   ]}>
                   {m.dateLabel}
                 </span>
@@ -343,12 +343,12 @@ const head: StarlightPageProps['frontmatter']['head'] = [
   </div>
 
   {/* Guides */}
-  <div class="bg-gradient-to-br from-accent-400 to-accent-600 dark:from-accent-600 dark:to-accent-950 py-12 sm:py-16">
+  <div class="py-12 sm:py-16">
     <div class="mx-auto max-w-5xl px-6 sm:px-8 lg:px-10">
-      <h2 class="text-2xl font-bold text-white mb-2 text-center">
+      <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-2 text-center">
         Cyber Resilience Act Content Hub
       </h2>
-      <p class="text-white opacity-90 text-center mb-10 max-w-2xl mx-auto">
+      <p class="distr-text-muted text-center mb-10 max-w-2xl mx-auto">
         Written for vendors, checked against the regulation text, and kept
         current as the Commission guidance evolves.
       </p>
@@ -356,11 +356,11 @@ const head: StarlightPageProps['frontmatter']['head'] = [
         {guides.map(g => (
           <a
             href={`/cyber-resilience-act/${g.data.slug}/`}
-            class="block p-6 bg-white/10 hover:bg-white/20 rounded-xl border border-white/20 hover:border-white/40 transition-colors no-underline text-white">
-            <h3 class="text-xl font-semibold text-white mb-2">
+            class="distr-card distr-card-clickable p-6 no-underline">
+            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">
               {g.data.title}
             </h3>
-            <p class="text-sm text-white opacity-90">{g.data.teaser}</p>
+            <p class="distr-text-muted text-sm">{g.data.teaser}</p>
           </a>
         ))}
       </div>

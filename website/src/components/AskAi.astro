@@ -50,7 +50,7 @@ const assistants = [
           href={assistant.href}
           target="_blank"
           rel="noopener noreferrer"
-          class="text-accent-600 hover:text-accent-700 dark:text-accent-200 dark:hover:text-accent-300 transition-colors no-underline">
+          class="text-primary-600 hover:text-primary-800 dark:text-primary-500 dark:hover:text-primary-400 transition-colors no-underline">
           <span class="sr-only">Ask {assistant.name} about Distr</span>
           <Icon name={assistant.icon} class="w-5 h-5" />
         </a>
@@ -59,9 +59,7 @@ const assistants = [
   </ul>
   <p class="text-xs text-gray-500 dark:text-gray-400 m-0">
     Using your own agent? Point it at{' '}
-    <a
-      href="/llms.txt"
-      class="text-accent-600 hover:text-accent-700 dark:text-accent-200 dark:hover:text-accent-300 transition-colors">
+    <a href="/llms.txt" class="distr-link">
       llms.txt
     </a>
   </p>

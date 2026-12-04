@@ -45,9 +45,6 @@ const head = [
     }),
   },
 ];
-
-const link =
-  'text-accent-600 underline hover:text-accent-900 dark:text-accent-300 dark:hover:text-accent-200';
 ---
 
 <StarlightLayout title={TITLE} description={DESCRIPTION} head={head}>
@@ -65,7 +62,7 @@ const link =
         Distr is built by Glasskube, a company backed by Y Combinator and based
         in Vienna, Austria and Chicago, US. The platform and both deployment
         controllers are open source under the Apache 2.0 license on{' '}
-        <a href="https://github.com/distr-sh/distr" class={link}>
+        <a href="https://github.com/distr-sh/distr" class="distr-link">
           GitHub
         </a>
         .
@@ -134,7 +131,7 @@ const link =
         Teams at Artifact, Basedash, Candor, Lerian, Ozgar AI, Trelent and Weave
         use Distr to ship their software to self-hosted customers. Read how in
         our{' '}
-        <a href="/case-studies/" class={link}>
+        <a href="/case-studies/" class="distr-link">
           case studies
         </a>
         .
@@ -145,11 +142,13 @@ const link =
       <p class="text-gray-600 dark:text-gray-300 mb-6">
         Distr is developed in the open. Browse the code, open an issue or join
         the discussion on{' '}
-        <a href="https://github.com/distr-sh/distr/discussions" class={link}>
+        <a
+          href="https://github.com/distr-sh/distr/discussions"
+          class="distr-link">
           GitHub
         </a>
         . For anything else,{' '}
-        <a href="/contact/" class={link}>
+        <a href="/contact/" class="distr-link">
           get in touch
         </a>{' '}
         with our team.
