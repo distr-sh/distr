@@ -2,7 +2,6 @@
 import {Icon} from 'astro-icon/components';
 import distrBrandLogo from '~/assets/distr-brand.svg';
 import CalComIFrame from '~/components/booking/CalComIFrame.astro';
-import {metrics} from '~/data/metrics';
 import {BOOKING_FLOW_STORAGE_KEY} from '~/utils/analytics';
 
 const formsServerBaseUrl = import.meta.env.FORMS_SERVER;
@@ -10,9 +9,9 @@ const reCaptchaKeyV2 = import.meta.env.RE_CAPTCHA_KEY_v2;
 
 interface Props {
   flowType: string;
+  eyebrow?: string;
   heading: string;
-  subheading: string;
-  ctaNote: string;
+  subheading?: string;
   requirePassword: boolean;
   successTitle: string;
   successMessage: string;
@@ -21,9 +20,9 @@ interface Props {
 
 const {
   flowType,
+  eyebrow,
   heading,
   subheading,
-  ctaNote,
   requirePassword,
   successTitle,
   successMessage,
@@ -37,6 +36,29 @@ const signupSteps = [
   {step: 3, label: 'Application'},
   {step: 4, label: 'Discovery'},
   {step: 5, label: 'Timeline'},
+];
+
+const features = [
+  {
+    title: 'Centralized Management',
+    text: 'View and manage all deployments, artifacts, connected controllers, self-hosted and BYOC customers.',
+  },
+  {
+    title: 'Deployment Automation',
+    text: 'Helm and Docker controllers manage deployments and collect logs and metrics for remote troubleshooting.',
+  },
+  {
+    title: 'White-Label Customer Portal',
+    text: 'Let your customers control their deployments or download your artifacts.',
+  },
+  {
+    title: 'Container Registry',
+    text: 'Distribute OCI-compatible artifacts (Docker images, Helm charts, Terraform modules) with built-in granular access control and analytics.',
+  },
+  {
+    title: 'License Management',
+    text: 'Distribute specific versions of your application to specific customers.',
+  },
 ];
 ---
 
@@ -96,113 +118,22 @@ const signupSteps = [
           <img src={distrBrandLogo.src} alt="Distr" class="h-12 w-auto" />
         </div>
         <ul class="list-none space-y-5">
-          <li class="flex gap-3">
-            <Icon
-              name="lucide:check-circle"
-              class="w-6 h-6 text-green-600 flex-shrink-0 mt-1"
-            />
-            <div class="flex flex-col">
-              <h6 class="font-semibold text-gray-900 dark:text-white m-0">
-                Centralized Management
-              </h6>
-              <p class="text-gray-600 dark:text-gray-400 text-sm m-0">
-                View & manage all deployments, artifacts, connected controllers,
-                self-hosted & BYOC customers.
-              </p>
-            </div>
-          </li>
-          <li class="flex gap-3">
-            <Icon
-              name="lucide:check-circle"
-              class="w-6 h-6 text-green-600 flex-shrink-0 mt-1"
-            />
-            <div class="flex flex-col">
-              <h6 class="font-semibold text-gray-900 dark:text-white m-0">
-                Deployment Automation
-              </h6>
-              <p class="text-gray-600 dark:text-gray-400 text-sm m-0">
-                Helm and Docker controllers manage deployments and collect logs
-                and metrics for remote troubleshooting.
-              </p>
-            </div>
-          </li>
-          <li class="flex gap-3">
-            <Icon
-              name="lucide:check-circle"
-              class="w-6 h-6 text-green-600 flex-shrink-0 mt-1"
-            />
-            <div class="flex flex-col">
-              <h6 class="font-semibold text-gray-900 dark:text-white m-0">
-                White-label customer portal
-              </h6>
-              <p class="text-gray-600 dark:text-gray-400 text-sm m-0">
-                Let your customers control their deployments or download your
-                artifacts.
-              </p>
-            </div>
-          </li>
-          <li class="flex gap-3">
-            <Icon
-              name="lucide:check-circle"
-              class="w-6 h-6 text-green-600 flex-shrink-0 mt-1"
-            />
-            <div class="flex flex-col">
-              <h6 class="font-semibold text-gray-900 dark:text-white m-0">
-                Container registry
-              </h6>
-              <p class="text-gray-600 dark:text-gray-400 text-sm m-0">
-                Distribute OCI-compatible artifacts (Docker images, Helm charts,
-                Terraform modules) with built-in granular access control and
-                analytics.
-              </p>
-            </div>
-          </li>
-          <li class="flex gap-3">
-            <Icon
-              name="lucide:check-circle"
-              class="w-6 h-6 text-green-600 flex-shrink-0 mt-1"
-            />
-            <div class="flex flex-col">
-              <h6 class="font-semibold text-gray-900 dark:text-white m-0">
-                License Management
-              </h6>
-              <p class="text-gray-600 dark:text-gray-400 text-sm m-0">
-                Distribute specific versions of your application to specific
-                customers.
-              </p>
-            </div>
-          </li>
-          <li class="flex gap-3">
-            <Icon
-              name="lucide:check-circle"
-              class="w-6 h-6 text-green-600 flex-shrink-0 mt-1"
-            />
-            <div class="flex flex-col">
-              <h6 class="font-semibold text-gray-900 dark:text-white m-0">
-                API & SDK
-              </h6>
-              <p class="text-gray-600 dark:text-gray-400 text-sm m-0">
-                Programmatically integrate external systems or embed Distr into
-                your own application.
-              </p>
-            </div>
-          </li>
-          <li class="flex gap-3">
-            <Icon
-              name="lucide:check-circle"
-              class="w-6 h-6 text-green-600 flex-shrink-0 mt-1"
-            />
-            <div class="flex flex-col">
-              <h6 class="font-semibold text-gray-900 dark:text-white m-0">
-                Trusted by teams worldwide
-              </h6>
-              <p class="text-gray-600 dark:text-gray-400 text-sm m-0">
-                {metrics
-                  .map(metric => `${metric.value} ${metric.label}`)
-                  .join(', ')}
-              </p>
-            </div>
-          </li>
+          {features.map(feature => (
+            <li class="flex gap-3">
+              <Icon
+                name="lucide:check-circle"
+                class="w-6 h-6 text-green-600 flex-shrink-0 mt-1"
+              />
+              <div class="flex flex-col">
+                <h6 class="font-semibold text-gray-900 dark:text-white m-0">
+                  {feature.title}
+                </h6>
+                <p class="text-gray-600 dark:text-gray-400 text-sm m-0">
+                  {feature.text}
+                </p>
+              </div>
+            </li>
+          ))}
         </ul>
       </div>
 
@@ -237,14 +168,20 @@ const signupSteps = [
 
           <!-- Step 1: Basic Info (Initial Signup) -->
           <div id="step1" class="step-content">
-            <div>
-              <h3 class="mb-4 text-gray-900 dark:text-white">{heading}</h3>
-              <div class="text-gray-600 dark:text-gray-400 mb-2">
-                {subheading}
-              </div>
-              <div class="text-center text-sm italic text-gray-500 dark:text-gray-500 mb-6">
-                {ctaNote}
-              </div>
+            <div class="mb-6">
+              {eyebrow && (
+                <p class="mb-2 text-sm font-semibold tracking-wider text-primary-700 uppercase dark:text-primary-400">
+                  {eyebrow}
+                </p>
+              )}
+              <h3 class="text-2xl font-bold text-gray-900 dark:text-white">
+                {heading}
+              </h3>
+              {subheading && (
+                <p class="mt-2 text-gray-600 dark:text-gray-400">
+                  {subheading}
+                </p>
+              )}
             </div>
             <form id="signup" class="space-y-4">
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -370,11 +307,13 @@ const signupSteps = [
                   </div>
                 </div>
               )}
-              <div
-                class="g-recaptcha"
-                data-sitekey={reCaptchaKeyV2}
-                data-action={flowType}
-                data-callback="reCaptchaSubmit"></div>
+              <div id="signup-captcha" class="hidden">
+                <div
+                  class="g-recaptcha"
+                  data-sitekey={reCaptchaKeyV2}
+                  data-action={flowType}
+                  data-callback="reCaptchaSubmit"></div>
+              </div>
 
               <button
                 type="submit"
@@ -403,7 +342,9 @@ const signupSteps = [
           <!-- Step 2: Details -->
           <div id="step2" class="step-content hidden">
             <div class="mb-6">
-              <h3 class="mb-2 text-gray-900 dark:text-white">Tell us more</h3>
+              <h3 class="mb-2 text-2xl font-bold text-gray-900 dark:text-white">
+                Tell us more
+              </h3>
               <div class="text-gray-600 dark:text-gray-400">
                 Help us understand your deployment needs
               </div>
@@ -541,7 +482,7 @@ const signupSteps = [
           <!-- Step 3: Application -->
           <div id="step3" class="step-content hidden">
             <div class="mb-6 text-center">
-              <h3 class="mb-2 text-gray-900 dark:text-white">
+              <h3 class="mb-2 text-2xl font-bold text-gray-900 dark:text-white">
                 Tell us about your application
               </h3>
               <div class="text-gray-600 dark:text-gray-400">
@@ -652,7 +593,7 @@ const signupSteps = [
           <!-- Step 4: Discovery -->
           <div id="step4" class="step-content hidden">
             <div class="mb-6 text-center">
-              <h3 class="mb-2 text-gray-900 dark:text-white">
+              <h3 class="mb-2 text-2xl font-bold text-gray-900 dark:text-white">
                 How did you discover us?
               </h3>
               <div class="text-gray-600 dark:text-gray-400">
@@ -793,7 +734,7 @@ const signupSteps = [
           <!-- Step 5: Timeline -->
           <div id="step5" class="step-content hidden">
             <div class="mb-6 text-center">
-              <h3 class="mb-2 text-gray-900 dark:text-white">
+              <h3 class="mb-2 text-2xl font-bold text-gray-900 dark:text-white">
                 When do you want to get started?
               </h3>
               <div class="text-gray-600 dark:text-gray-400">
@@ -1101,6 +1042,11 @@ const signupSteps = [
 
     // Step 1: Basic signup
     const signupForm = document.getElementById('signup');
+    const showCaptcha = () =>
+      document.getElementById('signup-captcha')?.classList.remove('hidden');
+    // autofill can fill the fields without focusing them
+    signupForm?.addEventListener('focusin', showCaptcha, {once: true});
+    signupForm?.addEventListener('input', showCaptcha, {once: true});
     signupForm?.addEventListener('submit', async e => {
       e.preventDefault();
 
