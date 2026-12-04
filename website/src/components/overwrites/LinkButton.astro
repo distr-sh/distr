@@ -23,8 +23,8 @@ const {
 const Tag = href ? 'a' : 'span';
 
 const variants = {
-  primary: 'distr-btn-primary px-4 py-2',
-  secondary: 'distr-btn-secondary px-4 py-2 text-sm font-medium',
+  primary: 'distr-btn-primary px-4 py-2 no-underline',
+  secondary: 'distr-btn-secondary px-4 py-2 text-sm font-medium no-underline',
   minimal: 'distr-link',
 };
 
@@ -38,7 +38,7 @@ const iconClass = `h-4 w-4 shrink-0 transition-transform duration-300 ${
 <Tag
   href={href}
   class:list={[
-    'link-button group/link-button not-prose inline-flex items-center gap-2 whitespace-nowrap text-sm no-underline',
+    'link-button group/link-button not-prose inline-flex items-center gap-2 whitespace-nowrap text-sm',
     variants[variant],
     className,
   ]}
