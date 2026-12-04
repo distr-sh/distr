@@ -5,6 +5,9 @@
 @import 'tailwindcss/utilities.css' layer(utilities);
 
 @import 'tailwindcss';
+@import './distr.css';
+
+@plugin 'flowbite/plugin';
 
 @theme {
   /*Configure your Tailwind theme that will be used by Starlight.*/
@@ -22,17 +25,34 @@
     var(--font-poppins), var(--font-inter), 'system-ui', 'sans-serif';
   --font-mono: monospace;
 
-  /* Distr.sh color palette - Accent colors */
-  --color-accent-200: #92d1fe;
-  --color-accent-300: #6cbdf7;
-  --color-accent-400: #3ea0e0;
-  --color-accent-600: #0073aa;
-  --color-accent-700: #005580;
-  --color-accent-800: #00466a;
-  --color-accent-900: #003653;
-  --color-accent-950: #00273d;
+  /* The primary palette of frontend/ui/src/styles/tailwind.css. Starlight reads its
+     colors from accent. */
+  --color-primary-50: #eff6ff;
+  --color-primary-100: #dbeafe;
+  --color-primary-200: #bfdbfe;
+  --color-primary-300: #93c5fd;
+  --color-primary-400: #60a5fa;
+  --color-primary-500: #3b82f6;
+  --color-primary-600: #2563eb;
+  --color-primary-700: #1d4ed8;
+  --color-primary-800: #1e40af;
+  --color-primary-900: #1e3a8a;
+  --color-primary-950: #172554;
+
+  --color-accent-50: var(--color-primary-50);
+  --color-accent-100: var(--color-primary-100);
+  --color-accent-200: var(--color-primary-200);
+  --color-accent-300: var(--color-primary-300);
+  --color-accent-400: var(--color-primary-400);
+  --color-accent-500: var(--color-primary-500);
+  --color-accent-600: var(--color-primary-600);
+  --color-accent-700: var(--color-primary-700);
+  --color-accent-800: var(--color-primary-800);
+  --color-accent-900: var(--color-primary-900);
+  --color-accent-950: var(--color-primary-950);
 
   /* Distr.sh color palette - Gray colors */
+  --color-gray-50: oklch(98.5% 0.002 247.839);
   --color-gray-100: oklch(96.7% 0.003 264.542);
   --color-gray-200: oklch(92.8% 0.006 264.531);
   --color-gray-300: oklch(87.2% 0.01 258.338);
@@ -42,16 +62,19 @@
   --color-gray-700: oklch(37.3% 0.034 259.733);
   --color-gray-800: oklch(27.8% 0.033 256.848);
   --color-gray-900: oklch(21% 0.034 264.665);
+  --color-gray-950: oklch(13% 0.028 261.692);
 }
 
 /*Add additional Tailwind styles to this file:*/
 /*https://tailwindcss.com/docs/adding-custom-styles#using-custom-css*/
 
 @layer distr {
+  /* Poppins is loaded in 600 only, so any other weight would be faked by the browser */
   h1,
   h2,
   h3 {
     font-family: var(--font-display);
+    font-weight: 600;
   }
 
   /* Show the header logo slightly larger than the Starlight default
@@ -66,6 +89,57 @@
 
   .distr-content {
     --sl-content-gap-y: 0 !important;
+  }
+
+  /* Starlight's asides in the colors of the distr-alert-* classes: note is info, tip success,
+     caution warning and danger error */
+  .starlight-aside {
+    @apply rounded-lg border;
+    border-color: var(--sl-color-asides-border);
+  }
+
+  .starlight-aside--note {
+    --sl-color-asides-text-accent: var(--color-blue-800);
+    --sl-color-asides-border: var(--color-blue-800);
+    @apply bg-blue-50 dark:bg-transparent;
+
+    @variant dark {
+      --sl-color-asides-text-accent: var(--color-blue-400);
+      --sl-color-asides-border: var(--color-blue-400);
+    }
+  }
+
+  .starlight-aside--tip {
+    --sl-color-asides-text-accent: var(--color-green-800);
+    --sl-color-asides-border: var(--color-green-800);
+    @apply bg-green-50 dark:bg-transparent;
+
+    @variant dark {
+      --sl-color-asides-text-accent: var(--color-green-400);
+      --sl-color-asides-border: var(--color-green-400);
+    }
+  }
+
+  .starlight-aside--caution {
+    --sl-color-asides-text-accent: var(--color-yellow-800);
+    --sl-color-asides-border: var(--color-yellow-800);
+    @apply bg-yellow-50 dark:bg-transparent;
+
+    @variant dark {
+      --sl-color-asides-text-accent: var(--color-yellow-300);
+      --sl-color-asides-border: var(--color-yellow-300);
+    }
+  }
+
+  .starlight-aside--danger {
+    --sl-color-asides-text-accent: var(--color-red-800);
+    --sl-color-asides-border: var(--color-red-800);
+    @apply bg-red-50 dark:bg-transparent;
+
+    @variant dark {
+      --sl-color-asides-text-accent: var(--color-red-400);
+      --sl-color-asides-border: var(--color-red-400);
+    }
   }
 
   /* Starlight's <Steps> renders an ol.sl-steps that draws its own numbers */
