@@ -1,0 +1,168 @@
+---
+// The sticky stage. It comes in with the first step, below the hero, showing the cube (the
+// engine's first keyframe as inline SVG, rendered at build time). src/scripts/frontpage/stage.ts
+// hands the canvas to the render worker, fades the live tiles in over the SVG and plays the story.
+import logoSvg from '~/frontpage-flow/logo.svg?raw';
+import PauseButton from '~/components/frontpage/PauseButton.astro';
+---
+
+<div class="stage-col">
+  <div class="stage-frame">
+    <div
+      class="stage rounded-2xl border border-gray-200 bg-white shadow-md dark:border-gray-700 dark:bg-gray-900"
+      data-stage
+      data-at="hero">
+      <div class="stills" aria-hidden="true">
+        <div class="still on" data-still-svg set:html={logoSvg} />
+      </div>
+      <canvas aria-hidden="true"></canvas>
+      <svg
+        class="labels"
+        data-labels
+        viewBox="0 0 1000 1000"
+        aria-hidden="true"></svg>
+      <PauseButton label="Pause the product slideshow" />
+    </div>
+  </div>
+</div>
+
+<script>
+  import '~/scripts/frontpage/stage';
+</script>
+
+<style>
+  @reference '../../styles/global.css';
+
+  .stage-col {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  .stage-frame {
+    position: sticky;
+    top: var(--header);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    height: calc(100svh - var(--header));
+  }
+
+  /* The stills are rendered on white and on the engine's near-black, which gray-900 matches
+     closest; a gray-800 panel would show their edges in dark mode. */
+  .stage {
+    position: relative;
+    flex: none;
+    width: min(100%, calc(100svh - var(--header) - 32px));
+    aspect-ratio: 1;
+    overflow: hidden;
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .stage.is-pointing {
+    cursor: pointer;
+  }
+
+  .stills,
+  canvas,
+  .labels {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .stills {
+    transition: opacity 0.35s ease;
+  }
+
+  .stills > :global(*) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .stills > :global(.on) {
+    opacity: 1;
+  }
+
+  .stills :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+
+  canvas {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .labels {
+    pointer-events: none;
+  }
+
+  .stage.is-live canvas {
+    opacity: 1;
+  }
+
+  .stage.is-live .stills {
+    opacity: 0;
+  }
+
+  .stage :global(.pause) {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.3s,
+      visibility 0s 0.3s;
+  }
+
+  .stage.is-products :global(.pause) {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.3s;
+  }
+
+  /* The engine's labels in board px (the board is 1000 wide) */
+  .labels :global(.l-sans) {
+    font-family: var(--font-sans);
+  }
+
+  .labels :global(.l-display) {
+    font-family: var(--font-display);
+  }
+
+  .labels :global(.l-mono) {
+    font-family: var(--font-mono);
+  }
+
+  /* Below 1000 px the stage becomes a sticky band above the text */
+  @media (max-width: 999px) {
+    .stage-col {
+      position: sticky;
+      top: var(--header);
+      z-index: 20;
+      height: 42svh;
+      margin: 0 calc(-1 * var(--gutter));
+      padding: 10px var(--gutter);
+      @apply border-b border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-900;
+    }
+
+    .stage-frame {
+      position: static;
+      justify-content: center;
+      height: 100%;
+    }
+
+    .stage {
+      height: 100%;
+      width: auto;
+    }
+  }
+</style>

@@ -1,0 +1,30 @@
+---
+// The head of a chapter (a step, the products, the finale): "NN / Label", the headline and the
+// section's text
+import {render} from 'astro:content';
+import {titleId, type Section} from '~/utils/frontpage';
+
+interface Props {
+  section: Section;
+  size?: 'lg';
+}
+
+const {section, size} = Astro.props;
+const d = section.data;
+const {Content} = await render(section);
+---
+
+<p class="text-sm font-semibold tracking-wider text-primary-600 uppercase dark:text-primary-500">
+  <span class="text-gray-900 dark:text-white">{d.number}</span> / {d.label}
+</p>
+<h2
+  id={titleId(section)}
+  class:list={[
+    'mt-4 font-semibold tracking-tight text-balance text-gray-900 dark:text-white',
+    size === 'lg' ? 'text-4xl xl:text-5xl' : 'text-3xl xl:text-4xl',
+  ]}>
+  {d.title}
+</h2>
+<div class="distr-text-muted mt-4 max-w-[34em] text-lg">
+  <Content />
+</div>

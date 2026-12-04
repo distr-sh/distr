@@ -378,6 +378,8 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+    // The frontpage's render worker is an ES module (new Worker(url, {type: 'module'}))
+    worker: {format: 'es'},
   },
   redirects,
 });

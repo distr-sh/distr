@@ -1,0 +1,48 @@
+---
+import {Image} from 'astro:assets';
+import {entry, type QuoteData} from '~/utils/frontpage';
+
+interface Props {
+  quote: QuoteData;
+}
+
+const {quote} = Astro.props;
+const customer = await entry(quote.customer);
+const c = customer.data;
+---
+
+<figure class="distr-card mt-10 h-auto max-w-[34em] p-6">
+  <blockquote>
+    <p class="text-base/relaxed text-pretty text-gray-900 dark:text-white">
+      “{quote.text}”
+    </p>
+  </blockquote>
+  <figcaption class="mt-4 flex items-center gap-3">
+    <Image
+      src={c.person.image}
+      alt=""
+      width={44}
+      height={44}
+      densities={[1, 2]}
+      fit="cover"
+      loading="lazy"
+      class="size-11 rounded-full bg-gray-100 object-cover dark:bg-gray-700"
+    />
+    <span class="flex flex-col text-sm/snug">
+      <strong class="font-semibold text-gray-900 dark:text-white">
+        {c.person.name}
+      </strong>
+      <span class="distr-text-muted">
+        {c.person.role}, {c.company}
+      </span>
+    </span>
+    {c.caseStudy && (
+      <a
+        class="distr-link ms-auto text-sm whitespace-nowrap no-underline"
+        href={`/case-studies/${customer.id}/`}>
+        Case study<span class="sr-only">: {c.company}</span>{' '}
+        <span aria-hidden="true">→</span>
+      </a>
+    )}
+  </figcaption>
+</figure>

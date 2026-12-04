@@ -1,0 +1,21 @@
+---
+import {entry, type ImpactData} from '~/utils/frontpage';
+
+interface Props {
+  impact: ImpactData;
+}
+
+const {impact} = Astro.props;
+const customer = await entry(impact.customer);
+---
+
+<div class="mt-4 max-w-[34em] border-s-2 border-primary-600 ps-5 pt-4 dark:border-primary-500">
+  <p class="text-xs font-semibold tracking-wider text-primary-600 uppercase dark:text-primary-500">
+    Business impact{' '}
+    <span class="distr-text-muted">· {customer.data.company}</span>
+  </p>
+  <p class="mt-1.5 font-display text-2xl font-semibold tracking-tight text-gray-900 dark:text-white">
+    {impact.figure}
+  </p>
+  <p class="distr-text-muted mt-1.5 text-sm/relaxed">{impact.text}</p>
+</div>

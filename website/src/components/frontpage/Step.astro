@@ -1,0 +1,81 @@
+---
+// A step of the story. A step with several keyframes (sub-steps: Deliver, License, Operate) pins
+// its header, text and checklist while the stage plays the sub-steps: invisible spacers give each
+// sub-step its scroll room and mark where it starts (data-stop). Then the pin releases and the
+// quote and impact follow.
+import {titleId, type SectionOf} from '~/utils/frontpage';
+import Beats from '~/components/frontpage/Beats.astro';
+import Code from '~/components/frontpage/Code.astro';
+import Impact from '~/components/frontpage/Impact.astro';
+import Quote from '~/components/frontpage/Quote.astro';
+import SectionHead from '~/components/frontpage/SectionHead.astro';
+import Still from '~/components/frontpage/Still.astro';
+
+interface Props {
+  section: SectionOf<'step'>;
+}
+
+const {section} = Astro.props;
+const d = section.data;
+const pinned = d.keyframes.length > 1;
+---
+
+<section
+  id={section.id}
+  class="scene step chapter"
+  data-scene={d.keyframes.join(' ')}
+  aria-labelledby={titleId(section)}>
+  <div>
+    <div class:list={[{'pinned bg-gray-50 dark:bg-gray-900': pinned}]}>
+      <SectionHead section={section} />
+      {d.code && <Code code={d.code} />}
+      <Beats beats={d.beats} />
+    </div>
+    {pinned &&
+      d.keyframes
+        .slice(1)
+        .map(k => <div class="spacer" data-stop={k} aria-hidden="true" />)}
+  </div>
+  <Still keyframes={d.keyframes} alt={d.alt} />
+  {d.quote && <Quote quote={d.quote} />}
+  {d.impact && <Impact impact={d.impact} />}
+</section>
+
+<style>
+  .step {
+    --pad: 16vh;
+    padding: var(--pad) 0 14vh;
+  }
+
+  .pinned {
+    position: sticky;
+    top: calc(var(--header) + var(--pad));
+    padding-bottom: 8px;
+  }
+
+  .spacer {
+    height: 52vh;
+  }
+
+  /* Too short to keep it all on screen: no pin, the spacers keep the scroll room */
+  @media (max-height: 760px) {
+    .pinned {
+      position: static;
+    }
+  }
+
+  @media (max-width: 999px) {
+    .step {
+      --pad: 12svh;
+      padding: var(--pad) 0 10svh;
+    }
+
+    .pinned {
+      position: static;
+    }
+
+    .spacer {
+      height: 30svh;
+    }
+  }
+</style>

@@ -1,0 +1,931 @@
+---
+// The hero's product: Atlas AI's customer portal rebuilt in HTML with the markup of Distr itself,
+// with made-up data, playing the flow most customers go through: a new version arrives, they
+// update with one click and the deployment history shows the new revision. Not a screenshot, so it
+// stays sharp at every size and follows the page's theme. src/scripts/frontpage/portal-replay.ts
+// plays it; without JavaScript or with reduced motion it shows a still.
+import {Icon} from 'astro-icon/components';
+import PauseButton from '~/components/frontpage/PauseButton.astro';
+
+interface Props {
+  alt: string;
+}
+
+const {alt} = Astro.props;
+
+// null is the rule above the account pages
+const nav = [
+  {icon: 'house', label: 'Home', page: 'home'},
+  {
+    icon: 'globe',
+    label: 'Deployments',
+    page: 'deployments',
+    target: 'nav-deployments',
+  },
+  {icon: 'package', label: 'Artifacts'},
+  {icon: 'key-round', label: 'Licenses'},
+  {icon: 'bell', label: 'Notifications'},
+  {icon: 'life-buoy', label: 'Support'},
+  {icon: 'shield', label: 'Security'},
+  null,
+  {icon: 'users', label: 'Users'},
+  {icon: 'asterisk', label: 'Secrets'},
+  {icon: 'settings', label: 'Settings'},
+];
+
+// Each deployment follows its own state on [data-app] (data-prod, data-staging): production gets
+// the email and waits for its update ("available"), staging updates itself
+const targets = [
+  {
+    name: 'Production Cluster',
+    key: 'prod',
+    old: 'current available updating',
+    healthy: 'current available updated',
+    notice: true,
+  },
+  {
+    name: 'Staging VM',
+    key: 'staging',
+    old: 'current updating',
+    healthy: 'current updated',
+    notice: false,
+  },
+];
+const show = (key: string, states: string) => ({[`data-${key}-show`]: states});
+---
+
+<figure class="replay" data-replay>
+  <div class="window overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl dark:border-gray-700 dark:bg-gray-800">
+    <div class="bar relative flex h-9 items-center gap-1.5 border-b border-gray-200 px-3.5 dark:border-gray-700">
+      <i
+        class="size-2.5 rounded-full bg-gray-300 dark:bg-gray-600"
+        aria-hidden="true"></i>
+      <i
+        class="size-2.5 rounded-full bg-gray-300 dark:bg-gray-600"
+        aria-hidden="true"></i>
+      <i
+        class="size-2.5 rounded-full bg-gray-300 dark:bg-gray-600"
+        aria-hidden="true"></i>
+      <span
+        class="url absolute left-1/2 -translate-x-1/2 rounded-md bg-gray-100 px-3.5 py-0.5 font-mono text-xs whitespace-nowrap text-gray-500 dark:bg-gray-700 dark:text-gray-400"
+        aria-hidden="true">
+        portal.atlas-ai.example
+      </span>
+      <PauseButton label="Pause the animation" />
+    </div>
+    <div class="screen bg-gray-50 dark:bg-gray-900" aria-hidden="true" inert>
+      <div
+        class="app bg-gray-50 text-sm text-gray-900 dark:bg-gray-900 dark:text-white"
+        data-app
+        data-page="home"
+        data-prod="available"
+        data-staging="updated"
+        data-toast="on"
+        data-modal="off"
+        data-menu="off"
+        data-drawer="off"
+        data-activity="2">
+        <header class="top flex items-center gap-3 border-b border-gray-200 bg-white px-5 dark:border-gray-700 dark:bg-gray-800">
+          <span class="logo size-8 bg-gray-900 text-lg">A</span>
+          <span class="font-display text-xl font-semibold">
+            Atlas AI
+            <small class="ms-2 font-semibold text-gray-500 dark:text-gray-400">
+              Customer Portal
+            </small>
+          </span>
+          <span class="ms-auto flex items-center gap-3.5">
+            <Icon
+              name="lucide:moon"
+              class="size-5 text-gray-500 dark:text-gray-400"
+            />
+            <span class="who grid text-end text-xs/tight">
+              <b class="font-semibold">Dana Weber</b>
+              <small class="text-gray-500 dark:text-gray-400">
+                Globex Bank
+              </small>
+            </span>
+            <span class="grid size-8 place-items-center rounded-full bg-primary-100 text-xs font-semibold text-primary-800 dark:bg-primary-900 dark:text-primary-300">
+              DW
+            </span>
+          </span>
+        </header>
+
+        <nav class="side flex flex-col gap-1 border-e border-gray-200 bg-white px-3 py-2 font-medium dark:border-gray-700 dark:bg-gray-800">
+          {nav.map(n =>
+            n ? (
+              <span
+                class="item flex items-center gap-3 rounded-lg p-2"
+                data-active-on={n.page}
+                data-target={n.target}>
+                <Icon name={`lucide:${n.icon}`} class="size-5 text-gray-400" />
+                {n.label}
+              </span>
+            ) : (
+              <span class="my-3 border-t border-gray-200 dark:border-gray-600" />
+            ),
+          )}
+        </nav>
+
+        <main class="page" data-page-is="home">
+          <h2 class="mb-4 font-display text-2xl font-semibold">Home</h2>
+          <section class="distr-card h-auto">
+            <h3 class="card-title">
+              <Icon name="lucide:globe" class="card-icon" />
+              Deployments
+            </h3>
+            <div class="cols grid grid-cols-2 gap-4 px-4 pb-4">
+              {targets.map(t => (
+                <div>
+                  <h4 class="mb-2 font-semibold">{t.name}</h4>
+                  <div class="flex gap-4">
+                    <span class="grid h-20 w-32 flex-none place-items-center rounded-lg bg-primary-700">
+                      <span class="logo size-11 bg-gray-900 text-2xl">A</span>
+                    </span>
+                    <dl class="grid grid-cols-[5rem_auto] gap-x-2.5 gap-y-1 text-xs">
+                      <dt class="text-gray-500 dark:text-gray-400">
+                        Application
+                      </dt>
+                      <dd class="flex items-center gap-1.5">Atlas AI</dd>
+                      <dt class="text-gray-500 dark:text-gray-400">Version</dt>
+                      <dd class="flex items-center gap-1.5">
+                        <span {...show(t.key, t.old)}>1.0.1</span>
+                        <span {...show(t.key, 'updated')}>1.1.0</span>
+                        {t.notice && (
+                          <span
+                            class="distr-badge"
+                            {...show(t.key, 'available')}>
+                            Update available: 1.1.0
+                          </span>
+                        )}
+                        <span
+                          class="distr-badge distr-badge-success"
+                          {...show(t.key, 'updated')}>
+                          Latest
+                        </span>
+                      </dd>
+                      <dt class="text-gray-500 dark:text-gray-400">
+                        Last update
+                      </dt>
+                      <dd class="flex items-center gap-1.5">
+                        <span {...show(t.key, t.old)}>3 weeks ago</span>
+                        <span {...show(t.key, 'updated')}>just now</span>
+                      </dd>
+                      <dt class="text-gray-500 dark:text-gray-400">Status</dt>
+                      <dd class="flex items-center gap-1.5">
+                        <span
+                          class="items-center gap-1.5"
+                          {...show(t.key, t.healthy)}>
+                          <i class="size-2 rounded-full bg-green-500" />
+                          Healthy
+                        </span>
+                        <span
+                          class="items-center gap-1.5"
+                          {...show(t.key, 'updating')}>
+                          <i class="size-2 animate-pulse rounded-full bg-blue-500" />
+                          Progressing
+                          <span class="distr-badge">Updating</span>
+                        </span>
+                      </dd>
+                    </dl>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+          <div class="cols mt-4 grid grid-cols-[1fr_1.4fr] gap-4">
+            <section class="distr-card h-auto">
+              <h3 class="card-title">
+                <Icon name="lucide:key-round" class="card-icon" />
+                License
+              </h3>
+              <p class="distr-alert-success mx-4 mb-4 flex gap-2.5 rounded-lg px-3.5 py-3 text-xs">
+                <Icon name="lucide:circle-check" class="size-4 flex-none" />
+                <span class="grid">
+                  <b class="font-semibold">Valid</b>Atlas AI 1.x until Nov 6,
+                  2027
+                </span>
+              </p>
+            </section>
+            <section class="distr-card h-auto">
+              <h3 class="card-title">
+                <Icon name="lucide:activity" class="card-icon" />
+                Activity
+              </h3>
+              <ul class="activity grid gap-2 px-4 pb-3.5 text-xs/tight">
+                <li data-activity-min="2">
+                  <Icon name="lucide:refresh-cw" class="card-icon" />
+                  <span class="grid">
+                    Staging VM updated to 1.1.0
+                    <small class="text-gray-500 dark:text-gray-400">
+                      Automatic update · just now
+                    </small>
+                  </span>
+                </li>
+                <li data-activity-min="1">
+                  <Icon name="lucide:tag" class="card-icon" />
+                  <span class="grid">
+                    Atlas AI 1.1.0 released
+                    <small class="text-gray-500 dark:text-gray-400">
+                      Atlas AI · just now
+                    </small>
+                  </span>
+                </li>
+                <li>
+                  <Icon name="lucide:asterisk" class="card-icon" />
+                  <span class="grid">
+                    Secret OPENAI_API_KEY updated
+                    <small class="text-gray-500 dark:text-gray-400">
+                      Dana Weber · 2 days ago
+                    </small>
+                  </span>
+                </li>
+                <li>
+                  <Icon name="lucide:refresh-cw" class="card-icon" />
+                  <span class="grid">
+                    Production Cluster updated to 1.0.1
+                    <small class="text-gray-500 dark:text-gray-400">
+                      Dana Weber · 3 weeks ago
+                    </small>
+                  </span>
+                </li>
+              </ul>
+            </section>
+          </div>
+        </main>
+
+        <main class="page" data-page-is="deployments">
+          <h2 class="mb-4 font-display text-2xl font-semibold">Deployments</h2>
+          <div class="toolbar mb-3.5 flex gap-2.5">
+            <span class="distr-input select search w-72 text-gray-500 dark:text-gray-400">
+              <Icon name="lucide:search" class="size-4" />
+              Filter deployments
+            </span>
+            <span class="distr-input select filter w-40 justify-between text-gray-500 dark:text-gray-400">
+              All applications
+              <Icon name="lucide:chevron-down" class="size-4" />
+            </span>
+            <span class="distr-input select filter w-40 justify-between text-gray-500 dark:text-gray-400">
+              All statuses
+              <Icon name="lucide:chevron-down" class="size-4" />
+            </span>
+            <span class="distr-btn-secondary btn ms-auto">
+              <Icon name="lucide:plus" class="size-4" />
+              New Deployment
+            </span>
+          </div>
+          <div class="cols grid grid-cols-2 items-start gap-4">
+            <section class="distr-card h-auto overflow-visible">
+              <div class="flex items-center gap-2.5 border-b border-gray-200 px-3.5 py-3 dark:border-gray-700">
+                <span class="grid size-9 flex-none place-items-center rounded-lg bg-primary-600 text-white">
+                  <Icon name="lucide:ship-wheel" class="size-5" />
+                </span>
+                <span class="me-auto grid text-sm/tight">
+                  <b class="font-semibold">Production Cluster</b>
+                  <small class="text-xs text-gray-500 dark:text-gray-400">
+                    Kubernetes · Created: 9/30/26
+                  </small>
+                </span>
+                <span class="gauge" style="--v: 36">
+                  <b>36%</b>
+                </span>
+                <span class="gauge" style="--v: 21">
+                  <b>21%</b>
+                </span>
+                <span class="distr-btn-secondary btn">
+                  <Icon name="lucide:plus" class="size-4" />
+                  Deploy App
+                </span>
+                <span class="distr-btn-secondary btn-icon">
+                  <Icon name="lucide:ellipsis-vertical" class="size-4" />
+                </span>
+              </div>
+              <div class="relative flex gap-2.5 px-3.5 py-3">
+                <span class="logo size-7 flex-none bg-primary-800 text-sm">
+                  A
+                </span>
+                <span class="me-auto grid content-start gap-0.5 text-xs">
+                  <b class="text-sm font-semibold">Atlas AI</b>
+                  <small class="text-gray-500 dark:text-gray-400">
+                    <span data-prod-show="current available">1.0.1</span>
+                    <span data-prod-show="updating">1.0.1 → 1.1.0</span>
+                    <span data-prod-show="updated">1.1.0</span>
+                  </small>
+                  <span
+                    class="mt-1.5 items-center gap-1.5"
+                    data-prod-show="current available updated">
+                    <i class="size-2 rounded-full bg-green-500"></i>Healthy
+                  </span>
+                  <span
+                    class="mt-1.5 items-center gap-1.5"
+                    data-prod-show="updating">
+                    <i class="size-2 animate-pulse rounded-full bg-blue-500"></i>
+                    Progressing <span class="distr-badge">Updating</span>
+                  </span>
+                </span>
+                <span class="grid justify-items-end gap-px text-[11px]/tight">
+                  <span class="mb-1.5 flex gap-1.5">
+                    <span class="distr-btn-secondary btn">
+                      <Icon name="lucide:binoculars" class="size-4" />
+                      Inspect
+                    </span>
+                    <span
+                      class="distr-btn-secondary btn relative"
+                      data-target="prod-update">
+                      <Icon name="lucide:refresh-cw" class="size-4" />
+                      Update
+                      <i
+                        class="absolute -end-1 -bottom-1 size-2 rounded-full bg-blue-500 ring-2 ring-white dark:ring-gray-800"
+                        data-prod-show="available"></i>
+                    </span>
+                    <span
+                      class="distr-btn-secondary btn-icon"
+                      data-target="prod-menu">
+                      <Icon name="lucide:ellipsis-vertical" class="size-4" />
+                    </span>
+                  </span>
+                  <small class="text-gray-500 dark:text-gray-400">
+                    Last modified
+                  </small>
+                  <small class="text-gray-500 dark:text-gray-400">
+                    <span data-prod-show="current available updating">
+                      10/21/26, 4:12 PM
+                    </span>
+                    <span data-prod-show="updated">11/10/26, 9:41 AM</span>
+                  </small>
+                </span>
+                <ul class="menu distr-dropdown-panel absolute top-12 right-3.5 w-56">
+                  <li>
+                    <span
+                      class="distr-dropdown-item"
+                      data-target="menu-history">
+                      <Icon name="lucide:history" class="size-4" />
+                      Deployment history
+                    </span>
+                  </li>
+                  <li>
+                    <span class="distr-dropdown-item">
+                      <Icon name="lucide:chart-column" class="size-4" />
+                      Resource metrics
+                    </span>
+                  </li>
+                  <li>
+                    <span class="distr-dropdown-item">
+                      <Icon name="lucide:refresh-cw" class="size-4" />
+                      Enable automatic updates
+                    </span>
+                  </li>
+                  <li class="distr-dropdown-divider"></li>
+                  <li>
+                    <span class="distr-dropdown-item distr-dropdown-item-warning">
+                      <Icon name="lucide:power" class="size-4" />
+                      Force restart workloads
+                    </span>
+                  </li>
+                  <li>
+                    <span class="distr-dropdown-item distr-dropdown-item-danger">
+                      <Icon name="lucide:triangle-alert" class="size-4" />
+                      Undeploy
+                    </span>
+                  </li>
+                </ul>
+              </div>
+            </section>
+            <section class="distr-card h-auto">
+              <div class="flex items-center gap-2.5 border-b border-gray-200 px-3.5 py-3 dark:border-gray-700">
+                <span class="grid size-9 flex-none place-items-center rounded-lg bg-primary-600 text-white">
+                  <Icon name="lucide:container" class="size-5" />
+                </span>
+                <span class="me-auto grid text-sm/tight">
+                  <b class="font-semibold">Staging VM</b>
+                  <small class="text-xs text-gray-500 dark:text-gray-400">
+                    Docker · Created: 9/30/26
+                  </small>
+                </span>
+                <span class="gauge" style="--v: 14">
+                  <b>14%</b>
+                </span>
+                <span class="gauge" style="--v: 29">
+                  <b>29%</b>
+                </span>
+                <span class="distr-btn-secondary btn">
+                  <Icon name="lucide:plus" class="size-4" />
+                  Deploy App
+                </span>
+                <span class="distr-btn-secondary btn-icon">
+                  <Icon name="lucide:ellipsis-vertical" class="size-4" />
+                </span>
+              </div>
+              <div class="flex gap-2.5 px-3.5 py-3">
+                <span class="logo size-7 flex-none bg-primary-800 text-sm">
+                  A
+                </span>
+                <span class="me-auto grid content-start gap-0.5 text-xs">
+                  <b class="text-sm font-semibold">Atlas AI</b>
+                  <small class="text-gray-500 dark:text-gray-400">
+                    <span data-staging-show="current">1.0.1</span>
+                    <span data-staging-show="updating">1.0.1 → 1.1.0</span>
+                    <span data-staging-show="updated">1.1.0</span>
+                  </small>
+                  <span class="mt-1.5 flex items-center gap-1.5">
+                    <span
+                      class="items-center gap-1.5"
+                      data-staging-show="current updated">
+                      <i class="size-2 rounded-full bg-green-500"></i>Healthy
+                    </span>
+                    <span
+                      class="items-center gap-1.5"
+                      data-staging-show="updating">
+                      <i class="size-2 animate-pulse rounded-full bg-blue-500"></i>
+                      Progressing
+                    </span>
+                    <span class="distr-badge distr-badge-success">
+                      Auto-Updates
+                    </span>
+                  </span>
+                </span>
+                <span class="grid justify-items-end gap-px text-[11px]/tight">
+                  <span class="mb-1.5 flex gap-1.5">
+                    <span class="distr-btn-secondary btn">
+                      <Icon name="lucide:binoculars" class="size-4" />
+                      Inspect
+                    </span>
+                    <span class="distr-btn-secondary btn">
+                      <Icon name="lucide:refresh-cw" class="size-4" />
+                      Update
+                    </span>
+                    <span class="distr-btn-secondary btn-icon">
+                      <Icon name="lucide:ellipsis-vertical" class="size-4" />
+                    </span>
+                  </span>
+                  <small class="text-gray-500 dark:text-gray-400">
+                    Last modified
+                  </small>
+                  <small class="text-gray-500 dark:text-gray-400">
+                    11/10/26, 9:38 AM
+                  </small>
+                </span>
+              </div>
+            </section>
+          </div>
+        </main>
+
+        <aside class="toast absolute top-[4.25rem] right-4.5 z-3 flex w-80 gap-3 rounded-lg bg-white p-3.5 text-xs/snug text-gray-500 shadow-lg dark:bg-gray-800 dark:text-gray-400">
+          <span class="inline-flex size-8 flex-none items-center justify-center rounded-lg bg-blue-100 text-blue-500 dark:bg-blue-800 dark:text-blue-200">
+            <Icon name="lucide:mail" class="size-4" />
+          </span>
+          <span class="grid gap-0.5">
+            <b class="text-sm font-semibold text-gray-900 dark:text-white">
+              New version: Atlas AI 1.1.0
+            </b>
+            <span>Production Cluster runs 1.0.1. Update in your portal.</span>
+            <small class="text-[11px] text-gray-400 dark:text-gray-500">
+              Email from Atlas AI · now
+            </small>
+          </span>
+        </aside>
+
+        <div class="shade modal-shade bg-gray-900/50 dark:bg-gray-900/80"></div>
+        <section class="modal absolute top-[4.5rem] left-1/2 z-5 w-[35rem] rounded-lg bg-white shadow-sm dark:bg-gray-700">
+          <div class="flex items-center justify-between border-b border-gray-200 p-5 dark:border-gray-600">
+            <b class="text-lg font-semibold">Update Deployment</b>
+            <Icon name="lucide:x" class="size-4 text-gray-400" />
+          </div>
+          <div class="grid grid-cols-2 gap-x-4 gap-y-3.5 p-5">
+            <label class="distr-label relative grid gap-2">
+              Application
+              <span class="distr-input select justify-between opacity-60">
+                Atlas AI
+                <Icon name="lucide:chevron-down" class="size-4" />
+              </span>
+            </label>
+            <label class="distr-label relative grid gap-2">
+              Version
+              <span
+                class="distr-input select justify-between"
+                data-target="version-select">
+                <span data-modal-show="open select">1.0.1</span>
+                <span data-modal-show="picked">1.1.0</span>
+                <Icon name="lucide:chevron-down" class="size-4" />
+              </span>
+              <ul class="options distr-dropdown-panel absolute top-16 right-0 left-0 font-normal">
+                <li>
+                  <span class="distr-dropdown-item" data-target="option-latest">
+                    1.1.0
+                    <span class="distr-badge distr-badge-success">Latest</span>
+                  </span>
+                </li>
+                <li>
+                  <span class="distr-dropdown-item">
+                    1.0.1
+                    <Icon
+                      name="lucide:check"
+                      class="ms-auto size-4 text-primary-600 dark:text-primary-500"
+                    />
+                  </span>
+                </li>
+                <li>
+                  <span class="distr-dropdown-item">1.0.0</span>
+                </li>
+              </ul>
+            </label>
+            <label class="distr-label col-span-2 grid gap-2">
+              Select License
+              <span class="distr-input select justify-between opacity-60">
+                Globex Bank · Atlas AI 1.x
+                <Icon name="lucide:chevron-down" class="size-4" />
+              </span>
+            </label>
+            <label class="col-span-2 flex items-center gap-2 text-sm font-medium text-gray-900 dark:text-gray-300">
+              <input type="checkbox" class="distr-checkbox" tabindex="-1" />
+              Enable automatic updates
+            </label>
+            <small class="distr-hint col-span-2 -mt-2">
+              This deployment then always runs the latest version of the
+              application, which is why the version cannot be chosen.
+            </small>
+          </div>
+          <div class="flex justify-end px-5 pb-5">
+            <span class="distr-btn-primary" data-target="modal-submit">
+              Update
+            </span>
+          </div>
+        </section>
+
+        <div class="shade drawer-shade bg-gray-900/50 dark:bg-gray-900/80"></div>
+        <section class="drawer absolute inset-y-0 right-0 z-5 w-[25rem] bg-white shadow-lg dark:bg-gray-800">
+          <div class="flex items-center justify-between border-b border-gray-200 px-5 py-4 dark:border-gray-700">
+            <b class="text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">
+              Production Cluster: Atlas AI deployment history
+            </b>
+            <Icon name="lucide:x" class="size-4 text-gray-400" />
+          </div>
+          <ol class="history relative ms-8 mt-5 border-s border-gray-200 dark:border-gray-700">
+            <li class="ms-5 mb-5">
+              <span class="absolute -start-1.5 mt-1 size-3 rounded-full border border-white bg-green-500 dark:border-gray-800"></span>
+              <b class="flex items-center gap-1.5 text-sm font-semibold">
+                1.1.0
+                <span class="font-normal text-gray-500 dark:text-gray-400">
+                  (current)
+                </span>
+                <span class="distr-badge distr-badge-success">Healthy</span>
+              </b>
+              <small class="block text-xs text-gray-500 dark:text-gray-400">
+                Dana Weber, Globex Bank
+              </small>
+              <small class="block text-xs text-gray-400 dark:text-gray-500">
+                11/10/26, 9:41 AM
+              </small>
+            </li>
+            <li class="ms-5 mb-5">
+              <span class="absolute -start-1.5 mt-1 size-3 rounded-full border border-white bg-gray-200 dark:border-gray-800 dark:bg-gray-700"></span>
+              <b class="text-sm font-semibold">1.0.1</b>
+              <small class="block text-xs text-gray-500 dark:text-gray-400">
+                Dana Weber, Globex Bank
+              </small>
+              <small class="block text-xs text-gray-400 dark:text-gray-500">
+                10/21/26, 4:12 PM
+              </small>
+            </li>
+            <li class="ms-5">
+              <span class="absolute -start-1.5 mt-1 size-3 rounded-full border border-white bg-gray-200 dark:border-gray-800 dark:bg-gray-700"></span>
+              <b class="text-sm font-semibold">1.0.0</b>
+              <small class="block text-xs text-gray-500 dark:text-gray-400">
+                Atlas AI
+              </small>
+              <small class="block text-xs text-gray-400 dark:text-gray-500">
+                9/30/26, 11:05 AM
+              </small>
+            </li>
+          </ol>
+        </section>
+
+        <svg
+          class="cursor"
+          data-cursor
+          viewBox="0 0 20 24"
+          width="20"
+          height="24">
+          <path
+            class="fill-gray-900 stroke-white"
+            d="M2 1.5v18.2l4.6-4.4 3 6.9 3.1-1.3-3-6.8h6.5z"
+            stroke-width="1.5"
+            stroke-linejoin="round"></path>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <figcaption class="sr-only">{alt}</figcaption>
+</figure>
+
+<script>
+  import '~/scripts/frontpage/portal-replay';
+</script>
+
+<style>
+  @reference '../../styles/global.css';
+
+  .replay {
+    min-width: 0;
+    /* the design width plus the border: the portal shrinks to fit but never grows past 100% */
+    max-width: 1282px;
+    margin-inline: auto;
+  }
+
+  .window {
+    container-type: inline-size;
+  }
+
+  .bar :global(.pause) {
+    margin-left: auto;
+  }
+
+  /* The portal is laid out at a fixed design size and scaled to the width of the window, like a
+     picture. tan(atan2()) turns the width ratio into a plain number; the script sets the same
+     value for browsers without it. */
+  .screen {
+    --w: 1280;
+    --h: 640;
+    position: relative;
+    aspect-ratio: var(--w) / var(--h);
+    overflow: hidden;
+  }
+
+  .app {
+    --scale: tan(atan2(100cqw, calc(var(--w) * 1px)));
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    grid-template-rows: 56px minmax(0, 1fr);
+    width: calc(var(--w) * 1px);
+    height: calc(var(--h) * 1px);
+    transform: scale(var(--scale));
+    transform-origin: 0 0;
+    text-align: left;
+    user-select: none;
+  }
+
+  .top {
+    grid-column: 1 / -1;
+  }
+
+  .logo {
+    @apply grid place-items-center rounded-lg font-display font-semibold text-white;
+  }
+
+  .card-title {
+    @apply flex items-center gap-2 px-4 py-3 text-base font-semibold;
+  }
+
+  .replay :global(.card-icon) {
+    @apply size-4 flex-none text-gray-500 dark:text-gray-400;
+  }
+
+  .btn {
+    @apply inline-flex h-8 items-center gap-1.5 px-3 text-xs font-medium whitespace-nowrap;
+  }
+
+  .btn-icon {
+    @apply inline-flex size-8 items-center justify-center;
+  }
+
+  .select {
+    @apply flex items-center gap-2 py-2;
+  }
+
+  .app[data-page='home'] [data-active-on='home'],
+  .app[data-page='deployments'] [data-active-on='deployments'] {
+    @apply bg-gray-100 dark:bg-gray-700;
+  }
+
+  .page {
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 0;
+    padding: 20px 28px;
+    overflow: hidden;
+  }
+
+  .app:not([data-page='home']) [data-page-is='home'],
+  .app:not([data-page='deployments']) [data-page-is='deployments'] {
+    display: none;
+  }
+
+  .activity li {
+    display: flex;
+    gap: 10px;
+    animation: rise 0.45s ease both;
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 -6px;
+    }
+  }
+
+  .gauge {
+    --done: var(--color-green-500);
+    --track: var(--color-gray-200);
+    --hole: var(--color-white);
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background:
+      radial-gradient(closest-side, var(--hole) 78%, transparent 80%),
+      conic-gradient(var(--done) calc(var(--v) * 1%), var(--track) 0);
+    font-size: 8.5px;
+
+    @variant dark {
+      --track: var(--color-gray-700);
+      --hole: var(--color-gray-800);
+    }
+  }
+
+  /* ---------- overlays ---------- */
+  .menu,
+  .options {
+    opacity: 0;
+    translate: 0 -4px;
+    transition:
+      opacity 0.15s,
+      translate 0.15s;
+    pointer-events: none;
+  }
+
+  .app[data-menu='on'] .menu,
+  .app[data-modal='select'] .options {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .toast {
+    opacity: 0;
+    translate: 24px 0;
+    transition:
+      opacity 0.35s,
+      translate 0.35s;
+  }
+
+  .app[data-toast='on'] .toast {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .shade {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    opacity: 0;
+    transition: opacity 0.25s;
+    pointer-events: none;
+  }
+
+  .app:not([data-modal='off']) .modal-shade,
+  .app[data-drawer='on'] .drawer-shade {
+    opacity: 1;
+  }
+
+  .modal {
+    opacity: 0;
+    translate: -50% 12px;
+    transition:
+      opacity 0.25s,
+      translate 0.25s;
+  }
+
+  .app:not([data-modal='off']) .modal {
+    opacity: 1;
+    translate: -50% 0;
+  }
+
+  .app[data-modal='select'] [data-target='version-select'] {
+    @apply border-primary-600 ring-1 ring-primary-600 dark:border-primary-500 dark:ring-primary-500;
+  }
+
+  .drawer {
+    translate: 100% 0;
+    transition: translate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .app[data-drawer='on'] .drawer {
+    translate: 0 0;
+  }
+
+  .app[data-drawer='on'] .history li {
+    animation: rise 0.4s ease both;
+  }
+
+  .app[data-drawer='on'] .history li:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+
+  .app[data-drawer='on'] .history li:nth-child(3) {
+    animation-delay: 0.16s;
+  }
+
+  /* ---------- the pointer ---------- */
+  .cursor {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 10;
+    width: 20px;
+    height: 24px;
+    filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.3));
+    opacity: 0;
+    transition-property: translate, opacity, scale;
+    transition-duration: 0.8s, 0.3s, 0.12s;
+    transition-timing-function: cubic-bezier(0.45, 0, 0.2, 1), ease, ease;
+    pointer-events: none;
+  }
+
+  .cursor.is-on {
+    opacity: 1;
+  }
+
+  .cursor.is-down {
+    scale: 0.86;
+  }
+
+  .app :global(.is-pressed) {
+    scale: 0.96;
+  }
+
+  .app :global(.is-hover) {
+    @apply bg-gray-100 dark:bg-gray-600;
+  }
+
+  .app :global(.distr-btn-primary.is-hover) {
+    @apply bg-primary-800 dark:bg-primary-700;
+  }
+
+  /* ---------- state: an element with data-*-show is visible in the listed states only ---------- */
+  /* last and prefixed with .app, so it outweighs the display of every rule above */
+  .app [data-prod-show],
+  .app [data-staging-show],
+  .app [data-modal-show],
+  .app[data-activity='0'] [data-activity-min],
+  .app[data-activity='1'] [data-activity-min='2'] {
+    display: none;
+  }
+
+  .app[data-prod='current'] [data-prod-show~='current'],
+  .app[data-prod='available'] [data-prod-show~='available'],
+  .app[data-prod='updating'] [data-prod-show~='updating'],
+  .app[data-prod='updated'] [data-prod-show~='updated'],
+  .app[data-staging='current'] [data-staging-show~='current'],
+  .app[data-staging='updating'] [data-staging-show~='updating'],
+  .app[data-staging='updated'] [data-staging-show~='updated'],
+  .app[data-modal='open'] [data-modal-show~='open'],
+  .app[data-modal='select'] [data-modal-show~='select'],
+  .app[data-modal='picked'] [data-modal-show~='picked'] {
+    display: inline-flex;
+  }
+
+  /* Narrow windows: no sidebar, everything in one column, a narrower design size */
+  @container (max-width: 720px) {
+    .screen {
+      --w: 640;
+      --h: 880;
+    }
+
+    .url {
+      font-size: 11px;
+    }
+
+    .app {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .side,
+    .who {
+      display: none;
+    }
+
+    .page {
+      grid-column: 1;
+      padding: 18px;
+    }
+
+    .cols {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .filter {
+      display: none;
+    }
+
+    .search {
+      flex: 1;
+      width: auto;
+    }
+
+    .drawer {
+      width: 380px;
+    }
+  }
+</style>

@@ -1,26 +1,141 @@
 ---
-import HeroSection from '~/components/home/HeroSection.astro';
-import CustomerLogosSection from '~/components/home/CustomerLogosSection.astro';
-import FeaturesSection from '~/components/home/FeaturesSection.astro';
-import ProductsSection from '~/components/home/ProductsSection.astro';
-import VideoSection from '~/components/home/VideoSection.astro';
-import TestimonialsSection from '~/components/home/TestimonialsSection.astro';
-import SignUpCta from '~/components/cta/standalone/SignUpCta.astro';
-import NewsletterSection from '~/components/home/NewsletterSection.astro';
-import CraSection from '~/components/home/CraSection.astro';
+// One story, from the first command to the first fix, told twice at once: in the copy column and
+// by the tiles on the sticky stage. The sections come from src/content/frontpage/, in order.
+import Finale from '~/components/frontpage/Finale.astro';
+import Hero from '~/components/frontpage/Hero.astro';
+import Products from '~/components/frontpage/Products.astro';
+import Rail from '~/components/frontpage/Rail.astro';
+import Stage from '~/components/frontpage/Stage.astro';
+import Step from '~/components/frontpage/Step.astro';
 import StarlightLayout from '~/layouts/StarlightLayout.astro';
+import noJs from '~/styles/frontpage-no-js.css?url';
+import {isKind, story} from '~/utils/frontpage';
+
+const {sections, hero, chapters, finale} = await story();
+const ogImage = new URL('/og-frontpage.png', Astro.site).href;
 ---
 
 <StarlightLayout
-  title="Ship self-hosted software - Distr"
-  description="Distr is the open-source platform to ship self-hosted software. Start simple, scale as you go. Onboard to Distr and setup Docker Compose POCs in minutes, Helm and air-gapped when the deal needs it. All the tools you need to succeed with offering self-hosted.">
-  <HeroSection />
-  <CustomerLogosSection />
-  <FeaturesSection />
-  <ProductsSection />
-  <VideoSection />
-  <TestimonialsSection />
-  <SignUpCta />
-  <NewsletterSection />
-  <CraSection />
+  title={hero.data.seo.title}
+  description={hero.data.seo.description}
+  head={[
+    {tag: 'meta', attrs: {property: 'og:image', content: ogImage}},
+    {tag: 'meta', attrs: {property: 'og:image:width', content: '1200'}},
+    {tag: 'meta', attrs: {property: 'og:image:height', content: '630'}},
+    {
+      tag: 'meta',
+      attrs: {
+        property: 'og:image:alt',
+        content:
+          'The Distr cube next to the headline: Ship self-hosted software.',
+      },
+    },
+    {tag: 'noscript', content: `<link rel="stylesheet" href="${noJs}" />`},
+  ]}>
+  <div class="story not-content bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-white">
+    <Rail sections={sections} />
+    <div class="frame">
+      <Hero section={hero} />
+      <div class="main">
+        <Stage />
+        <div class="copy">
+          {chapters.map(s =>
+            isKind(s, 'step') ? (
+              <Step section={s} />
+            ) : isKind(s, 'products') ? (
+              <Products section={s} />
+            ) : null,
+          )}
+        </div>
+      </div>
+      <Finale section={finale} />
+    </div>
+  </div>
 </StarlightLayout>
+
+<style>
+  @reference '../styles/global.css';
+
+  /* The rail lives in the left margin, outside the content frame. The frame holds the hero (full
+     width, no stage), the main part (the copy and the sticky stage, which comes in with the first
+     step and leaves after the products) and the finale (full width again). */
+  .story {
+    --header: var(--sl-nav-height);
+    --gutter: clamp(20px, 3vw, 32px);
+    --margin: var(--gutter);
+    display: grid;
+    overflow-x: clip;
+    grid-template-columns: minmax(var(--margin), 1fr) minmax(0, 1500px) minmax(
+        var(--margin),
+        1fr
+      );
+  }
+
+  /* the rail's column, mirrored on the right to keep the frame centered */
+  @media (min-width: 1280px) {
+    .story {
+      --margin: 160px;
+    }
+  }
+
+  .frame {
+    grid-column: 2;
+    min-width: 0;
+  }
+
+  .main {
+    display: grid;
+    grid-template-columns: minmax(340px, 460px) minmax(0, 1fr);
+    column-gap: clamp(32px, 3.6vw, 64px);
+  }
+
+  .copy {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  /* The steps, the products and the finale start with a short hairline */
+  .frame :global(.chapter) {
+    --hairline: var(--color-gray-900);
+    position: relative;
+
+    @variant dark {
+      --hairline: var(--color-white);
+    }
+  }
+
+  .frame :global(.chapter)::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 40px;
+    height: 1px;
+    background: var(--hairline);
+  }
+
+  @media (max-width: 1180px) {
+    .main {
+      grid-template-columns: minmax(320px, 390px) minmax(0, 1fr);
+      column-gap: 32px;
+    }
+  }
+
+  /* Below 1000 px the stage becomes a sticky band above the text */
+  @media (max-width: 999px) {
+    .story,
+    .main {
+      display: block;
+    }
+
+    .frame {
+      padding: 0 var(--gutter);
+    }
+
+    .copy {
+      max-width: 620px;
+      margin: 0 auto;
+    }
+  }
+</style>

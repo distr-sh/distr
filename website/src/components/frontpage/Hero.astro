@@ -1,0 +1,99 @@
+---
+// The hero: the headline and, below it, the product itself (the customer portal, played in HTML).
+// The stage comes in with the first step showing the cube; the story starts there.
+import {render} from 'astro:content';
+import {titleId, type SectionOf} from '~/utils/frontpage';
+import Ctas from '~/components/frontpage/Ctas.astro';
+import PortalReplay from '~/components/frontpage/PortalReplay.astro';
+
+interface Props {
+  section: SectionOf<'hero'>;
+}
+
+const {section} = Astro.props;
+const d = section.data;
+const {Content} = await render(section);
+// a headline never breaks inside a hyphenated word ("self-hosted")
+const titleParts = d.title.split(/(\S+-\S+)/);
+---
+
+<section
+  id={section.id}
+  class="scene hero"
+  data-scene={d.keyframes.join(' ')}
+  aria-labelledby={titleId(section)}>
+  <p class="text-sm font-semibold tracking-wider text-primary-600 uppercase dark:text-primary-500">
+    {d.eyebrow}
+  </p>
+  <h1
+    id={titleId(section)}
+    class="mt-5 text-5xl/none font-semibold tracking-tight text-gray-900 md:text-6xl/none xl:text-7xl/none dark:text-white">
+    {titleParts.map(p =>
+      p.includes('-') ? <span class="whitespace-nowrap">{p}</span> : p,
+    )}
+  </h1>
+  <div class="distr-text-muted mt-6 max-w-[32em] text-lg text-pretty lg:text-xl">
+    <Content />
+  </div>
+  <Ctas />
+  <div class="product">
+    <PortalReplay alt={d.portal.alt} />
+  </div>
+  <p class="bridge distr-text-muted flex items-center gap-3.5 text-sm font-medium">
+    <span
+      class="h-11 w-px flex-none bg-linear-to-b from-transparent to-primary-600 dark:to-primary-500"
+      aria-hidden="true"></span>
+    {d.bridge}
+  </p>
+</section>
+
+<style>
+  @reference '../../styles/global.css';
+
+  .hero {
+    --dot: var(--color-gray-300);
+    position: relative;
+    isolation: isolate;
+    padding-top: 8vh;
+
+    @variant dark {
+      --dot: color-mix(in oklab, var(--color-gray-700) 60%, transparent);
+    }
+  }
+
+  /* spans the whole page width; .story clips the overflow of 100vw, which includes the scrollbar */
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(50% - 50vw);
+    z-index: -1;
+    background-image: radial-gradient(var(--dot) 1px, transparent 1.5px);
+    background-size: 24px 24px;
+    background-position: center top;
+    mask-image: radial-gradient(
+      ellipse 70% 900px at 50% 0,
+      #000 20%,
+      transparent 100%
+    );
+    pointer-events: none;
+  }
+
+  .product {
+    margin-top: clamp(48px, 7vh, 80px);
+    min-width: 0;
+  }
+
+  .bridge {
+    padding: 10vh 0 4vh;
+  }
+
+  @media (max-width: 999px) {
+    .hero {
+      padding-top: 8svh;
+    }
+
+    .product {
+      margin-top: 40px;
+    }
+  }
+</style>
