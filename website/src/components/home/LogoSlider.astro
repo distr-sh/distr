@@ -65,7 +65,7 @@ const strip = Array.from({length: repeats}).flatMap(() => customers);
     animation: logo-slide linear infinite;
   }
 
-  .logo-slider:hover .logo-slider-track {
+  .logo-slider:is(:hover, :focus-within) .logo-slider-track {
     animation-play-state: paused;
   }
 
