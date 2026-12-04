@@ -271,7 +271,7 @@ export default function ContactForm({
         <button
           type="submit"
           disabled={isSubmitting || !reCaptchaVerified}
-          class="distr-btn-primary w-full md:w-80 cursor-pointer">
+          class="distr-btn-primary w-full md:w-80 cursor-pointer disabled:cursor-not-allowed">
           {isSubmitting ? 'Submitting...' : 'Submit'}
         </button>
       </div>
