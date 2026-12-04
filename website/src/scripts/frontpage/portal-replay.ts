@@ -91,7 +91,8 @@ function setup(root: HTMLElement) {
       let last = performance.now();
       const tick = (now: number) => {
         if (id !== run) return reject(new Aborted());
-        if (!paused && onScreen) left -= now - last;
+        // browsers stop animation frames in a hidden tab, so a long gap is a pause
+        if (!paused && onScreen) left -= Math.min(now - last, 100);
         last = now;
         if (left <= 0) resolve();
         else requestAnimationFrame(tick);

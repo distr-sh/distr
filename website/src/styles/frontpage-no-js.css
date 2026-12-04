@@ -10,6 +10,7 @@
 
 .main {
   grid-template-columns: minmax(0, 640px) !important;
+  justify-content: center;
 }
 
 .beats li {
