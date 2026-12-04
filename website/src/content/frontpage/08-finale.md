@@ -19,9 +19,8 @@ checklist:
   - section: 'scale'
     text: '1.1.0 at all twelve customers'
 quote:
-  customer: 'artifact'
-  text: 'Distr gives us a clean way to deploy and update our software in GovCloud without breaking security or adding operational overhead.'
-command: 'npx skills add https://distr.sh --skill distr --global'
+  customer: 'boring-radiology'
+  text: "Distr lets us confidently deploy into hospitals. It only connects outbound, so there's no VPN or firewall request for hospital IT to approve. That alone takes weeks out of an install."
 ---
 
 Package, deliver, license, operate, scale: one platform under all of it. Your customers only saw your brand. Distr is open source. Use Distr Cloud or run it on your own servers.
