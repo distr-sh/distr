@@ -1,6 +1,12 @@
 ---
-import StarlightLayout from '~/layouts/StarlightLayout.astro';
+import {images} from '~/assets/index';
+import FeaturesSection from '~/components/home/FeaturesSection.astro';
+import LogoSlider from '~/components/home/LogoSlider.astro';
 import MetricsSection from '~/components/home/MetricsSection.astro';
+import ProductsSection from '~/components/home/ProductsSection.astro';
+import TestimonialsSection from '~/components/home/TestimonialsSection.astro';
+import VideoSection from '~/components/home/VideoSection.astro';
+import StarlightLayout from '~/layouts/StarlightLayout.astro';
 
 const TITLE = 'About Distr';
 const DESCRIPTION =
@@ -55,7 +61,7 @@ const link =
         license keys, logs and metrics.
       </p>
 
-      <p class="text-gray-600 dark:text-gray-300 mb-10">
+      <p class="text-gray-600 dark:text-gray-300 mb-8">
         Distr is built by Glasskube, a company backed by Y Combinator and based
         in Vienna, Austria and Chicago, US. The platform and both deployment
         controllers are open source under the Apache 2.0 license on{' '}
@@ -64,9 +70,23 @@ const link =
         </a>
         .
       </p>
+
+      <a
+        href="https://www.ycombinator.com/companies/glasskube"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-block mb-10 rounded-lg bg-gray-900 px-4 py-3 transition-opacity hover:opacity-80">
+        <img
+          src={images.yc.badge.src}
+          alt="Glasskube backed by Y Combinator"
+          class="h-8 md:h-10"
+        />
+      </a>
     </article>
 
-    <MetricsSection />
+    <div class="container mx-auto max-w-7xl px-4 py-6 md:py-10">
+      <LogoSlider />
+    </div>
 
     <article class="max-w-3xl mx-auto px-4 text-lg">
       <h2 class="text-2xl font-bold mt-10 mb-4">Why we built Distr</h2>
@@ -79,13 +99,17 @@ const link =
         for them.
       </p>
 
-      <p class="text-gray-600 dark:text-gray-300 mb-6">
+      <p class="text-gray-600 dark:text-gray-300 mb-10">
         We learned quickly that a Helm chart or a Compose file is a great start,
         but not enough to ship software reliably. The hard part comes after the
         first install: maintaining, observing, updating and securing every
         customer environment over time. Solving that is why we built Distr.
       </p>
+    </article>
 
+    <MetricsSection />
+
+    <article class="max-w-3xl mx-auto px-4 text-lg">
       <h2 class="text-2xl font-bold mt-10 mb-4">What we believe</h2>
 
       <ul class="list-disc pl-6 mb-6 space-y-2 text-gray-600 dark:text-gray-300">
@@ -131,15 +155,19 @@ const link =
         with our team.
       </p>
     </article>
+
+    <div class="mt-10 md:mt-14">
+      <VideoSection />
+      <FeaturesSection />
+      <ProductsSection />
+      <TestimonialsSection />
+    </div>
   </div>
 </StarlightLayout>
 
 <style>
   .not-content {
     max-width: none;
-  }
-  .about-page {
-    padding-bottom: 3rem;
   }
   .about-page li {
     list-style-position: outside;
