@@ -4,14 +4,19 @@ import type {CodeData} from '~/utils/frontpage';
 
 interface Props {
   code: CodeData;
+  fullWidth?: boolean;
 }
 
-const {code} = Astro.props;
+const {code, fullWidth = false} = Astro.props;
 const text = code.lines.join('\n');
 ---
 
 {code.kind === 'command' ? (
-  <div class="cmd mt-7 flex max-w-[34em] items-start gap-3 rounded-lg bg-gray-900 py-3 ps-4 pe-3 text-gray-100 dark:border dark:border-gray-700 dark:bg-gray-800">
+  <div
+    class:list={[
+      'cmd mt-7 flex items-start gap-3 rounded-lg bg-gray-900 py-3 ps-4 pe-3 text-gray-100 dark:border dark:border-gray-700 dark:bg-gray-800',
+      {'max-w-[34em]': !fullWidth},
+    ]}>
     <code class="min-w-0 flex-1 font-mono text-sm/relaxed wrap-break-word whitespace-pre-wrap">
       <span class="me-2.5 text-primary-400 select-none" aria-hidden="true">
         $
