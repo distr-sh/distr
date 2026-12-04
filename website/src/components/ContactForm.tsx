@@ -146,9 +146,7 @@ export default function ContactForm({
       {/* First Name and Last Name */}
       <div class="grid md:grid-cols-2 gap-4">
         <div>
-          <label
-            for="firstName"
-            class="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-200">
+          <label for="firstName" class="distr-label mb-2">
             First Name*
           </label>
           <input
@@ -159,13 +157,11 @@ export default function ContactForm({
             value={formData.firstName}
             onInput={handleChange}
             required
-            class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:border-accent-600 dark:focus:border-accent-400 focus:ring-2 focus:ring-accent-600/20 dark:focus:ring-accent-400/20 focus:outline-none transition-colors"
+            class="distr-input"
           />
         </div>
         <div>
-          <label
-            for="lastName"
-            class="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-200">
+          <label for="lastName" class="distr-label mb-2">
             Last Name*
           </label>
           <input
@@ -176,7 +172,7 @@ export default function ContactForm({
             value={formData.lastName}
             onInput={handleChange}
             required
-            class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:border-accent-600 dark:focus:border-accent-400 focus:ring-2 focus:ring-accent-600/20 dark:focus:ring-accent-400/20 focus:outline-none transition-colors"
+            class="distr-input"
           />
         </div>
       </div>
@@ -184,9 +180,7 @@ export default function ContactForm({
       {/* Email and Phone */}
       <div class="grid md:grid-cols-2 gap-4">
         <div>
-          <label
-            for="email"
-            class="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-200">
+          <label for="email" class="distr-label mb-2">
             Work Email*
           </label>
           <input
@@ -197,13 +191,11 @@ export default function ContactForm({
             value={formData.email}
             onInput={handleChange}
             required
-            class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:border-accent-600 dark:focus:border-accent-400 focus:ring-2 focus:ring-accent-600/20 dark:focus:ring-accent-400/20 focus:outline-none transition-colors"
+            class="distr-input"
           />
         </div>
         <div>
-          <label
-            for="phone"
-            class="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-200">
+          <label for="phone" class="distr-label mb-2">
             Work Phone
           </label>
           <input
@@ -213,7 +205,7 @@ export default function ContactForm({
             placeholder="Work Phone"
             value={formData.phone}
             onInput={handleChange}
-            class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:border-accent-600 dark:focus:border-accent-400 focus:ring-2 focus:ring-accent-600/20 dark:focus:ring-accent-400/20 focus:outline-none transition-colors"
+            class="distr-input"
           />
         </div>
       </div>
@@ -221,9 +213,7 @@ export default function ContactForm({
       {/* Job Title and Company Name */}
       <div class="grid md:grid-cols-2 gap-4">
         <div>
-          <label
-            for="jobTitle"
-            class="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-200">
+          <label for="jobTitle" class="distr-label mb-2">
             Job title*
           </label>
           <input
@@ -234,13 +224,11 @@ export default function ContactForm({
             value={formData.jobTitle}
             onInput={handleChange}
             required
-            class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:border-accent-600 dark:focus:border-accent-400 focus:ring-2 focus:ring-accent-600/20 dark:focus:ring-accent-400/20 focus:outline-none transition-colors"
+            class="distr-input"
           />
         </div>
         <div>
-          <label
-            for="companyName"
-            class="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-200">
+          <label for="companyName" class="distr-label mb-2">
             Company Name*
           </label>
           <input
@@ -251,16 +239,14 @@ export default function ContactForm({
             value={formData.companyName}
             onInput={handleChange}
             required
-            class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:border-accent-600 dark:focus:border-accent-400 focus:ring-2 focus:ring-accent-600/20 dark:focus:ring-accent-400/20 focus:outline-none transition-colors"
+            class="distr-input"
           />
         </div>
       </div>
 
       {/* Use Case */}
       <div>
-        <label
-          for="useCase"
-          class="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-200">
+        <label for="useCase" class="distr-label mb-2">
           Use case*
         </label>
         <textarea
@@ -271,7 +257,7 @@ export default function ContactForm({
           onInput={handleChange}
           required
           rows={5}
-          class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:border-accent-600 dark:focus:border-accent-400 focus:ring-2 focus:ring-accent-600/20 dark:focus:ring-accent-400/20 focus:outline-none transition-colors resize-y"
+          class="distr-input resize-y"
         />
       </div>
 
@@ -285,7 +271,7 @@ export default function ContactForm({
         <button
           type="submit"
           disabled={isSubmitting || !reCaptchaVerified}
-          class="w-full md:w-80 px-8 py-4 text-lg font-medium text-white bg-accent-600 hover:bg-accent-700 disabled:bg-gray-400 disabled:cursor-not-allowed rounded-lg transition-colors cursor-pointer">
+          class="distr-btn-primary w-full md:w-80 cursor-pointer">
           {isSubmitting ? 'Submitting...' : 'Submit'}
         </button>
       </div>

@@ -351,10 +351,7 @@ const sections: Section[] = [
   },
 ];
 
-const cellClass = (value: Cell) =>
-  `p-3.5 text-center align-middle text-sm border-b border-gray-100 dark:border-gray-800${
-    value === '✓' ? ' text-green-600 font-bold text-lg' : ''
-  }`;
+const plans = ['community', 'pro', 'business', 'enterprise'] as const;
 ---
 
 <section class="py-8 md:py-16">
@@ -377,19 +374,19 @@ const cellClass = (value: Cell) =>
                 Open Source
                 <br />
                 (Community)
-                <div class="absolute bottom-0 left-[15%] right-[15%] h-[3px] rounded-full bg-gray-500"></div>
+                <div class="absolute bottom-0 left-[15%] right-[15%] h-[3px] rounded-full bg-gray-400 dark:bg-gray-500"></div>
               </th>
               <th class="plan-header bg-white dark:bg-gray-900 font-semibold text-center p-5 border-b border-gray-200 dark:border-gray-700 text-base">
                 Pro
-                <div class="absolute bottom-0 left-[15%] right-[15%] h-[3px] rounded-full bg-[#10b981]"></div>
+                <div class="absolute bottom-0 left-[15%] right-[15%] h-[3px] rounded-full bg-primary-400"></div>
               </th>
               <th class="plan-header bg-white dark:bg-gray-900 font-semibold text-center p-5 border-b border-gray-200 dark:border-gray-700 text-base">
                 Business
-                <div class="absolute bottom-0 left-[15%] right-[15%] h-[3px] rounded-full bg-accent-600"></div>
+                <div class="absolute bottom-0 left-[15%] right-[15%] h-[3px] rounded-full bg-primary-600"></div>
               </th>
               <th class="plan-header rounded-tr-xl bg-white dark:bg-gray-900 font-semibold text-center p-5 border-b border-gray-200 dark:border-gray-700 text-base">
                 Enterprise
-                <div class="absolute bottom-0 left-[15%] right-[15%] h-[3px] rounded-full bg-[#8b5cf6]"></div>
+                <div class="absolute bottom-0 left-[15%] right-[15%] h-[3px] rounded-full bg-primary-800 dark:bg-primary-300"></div>
               </th>
             </tr>
           </thead>
@@ -406,17 +403,24 @@ const cellClass = (value: Cell) =>
                 {section.rows.map(row => (
                   <tr>
                     <td
-                      class={`p-3.5 text-left font-medium text-sm border-b border-gray-100 dark:border-gray-800${
-                        row.indent
-                          ? ' pl-7 text-gray-500 dark:text-gray-400'
-                          : ''
-                      }`}>
+                      class:list={[
+                        'p-3.5 text-left font-medium text-sm border-b border-gray-100 dark:border-gray-800',
+                        {'pl-7 text-gray-500 dark:text-gray-400': row.indent},
+                      ]}>
                       {row.label}
                     </td>
-                    <td class={cellClass(row.community)}>{row.community}</td>
-                    <td class={cellClass(row.pro)}>{row.pro}</td>
-                    <td class={cellClass(row.business)}>{row.business}</td>
-                    <td class={cellClass(row.enterprise)}>{row.enterprise}</td>
+                    {plans.map(plan => (
+                      <td
+                        class:list={[
+                          'p-3.5 text-center align-middle text-sm border-b border-gray-100 dark:border-gray-800',
+                          {
+                            'text-green-600 font-bold text-lg dark:text-green-500':
+                              row[plan] === '✓',
+                          },
+                        ]}>
+                        {row[plan]}
+                      </td>
+                    ))}
                   </tr>
                 ))}
               </>
@@ -429,6 +433,8 @@ const cellClass = (value: Cell) =>
 </section>
 
 <style>
+  @reference '../../styles/global.css';
+
   /* Starlight styles content tables as display:block with overflow:auto,
      which would trap the sticky header inside the table. Horizontal
      scrolling on small screens is handled by the wrapper div instead. */
@@ -451,31 +457,17 @@ const cellClass = (value: Cell) =>
     td:first-child {
       position: sticky;
       left: 0;
-      background-color: white;
       z-index: 1;
-      box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
-    }
-
-    :global([data-theme='dark']) th:first-child,
-    :global([data-theme='dark']) td:first-child {
-      background-color: rgb(17, 24, 39);
-      color: white;
+      box-shadow: 2px 0 5px --alpha(var(--color-gray-900) / 10%);
+      @apply bg-white dark:bg-gray-900 dark:text-white;
     }
 
     tr.section-row td:first-child {
-      background-color: rgb(243, 244, 246);
-    }
-
-    :global([data-theme='dark']) tr.section-row td:first-child {
-      background-color: rgb(3, 7, 18);
+      @apply bg-gray-100 dark:bg-gray-950;
     }
   }
 
   tr:not(.section-row):hover {
-    background-color: rgba(0, 0, 0, 0.01);
-  }
-
-  :global([data-theme='dark']) tr:not(.section-row):hover {
-    background-color: rgba(255, 255, 255, 0.03);
+    @apply bg-gray-50 dark:bg-gray-800;
   }
 </style>

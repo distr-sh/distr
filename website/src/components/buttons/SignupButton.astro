@@ -8,6 +8,9 @@ const {class: className = ''} = Astro.props;
 
 <a
   href="/onboarding/"
-  class={`distr-btn-primary inline-flex items-center justify-center border border-transparent no-underline ${className}`}>
+  class:list={[
+    'distr-btn-primary inline-flex items-center justify-center border border-transparent no-underline',
+    className,
+  ]}>
   Start free trial
 </a>
