@@ -2104,7 +2104,7 @@
         c: C.fill,
         ts: sv[0] === 'worker' ? 12.5 : 15,
       });
-      status(x + 92, y - 22, 'ok', sv[0]);
+      status(x + 87, y - 17, 'ok', sv[0]);
     });
 
     // K5: step 04, license: entitlements plus a signed license key, verified offline
@@ -2169,7 +2169,7 @@
         c: C.fill,
         ts: sv[0] === 'worker' ? 12.5 : 15,
       });
-      status(x + 92, y - 22, 'ok', sv[0]);
+      status(x + 87, y - 17, 'ok', sv[0]);
     });
 
     kfs.push(
@@ -2228,11 +2228,11 @@
         backendOk ? ['status', 'status'] : ['error', 'error'],
       );
       SERVICES.forEach(function (sv, i) {
-        var x = i % 2 ? 830 : 715,
+        var x = i % 2 ? 834 : 712,
           y = i < 2 ? 250 : 316,
           ok = sv[0] !== 'backend' || backendOk;
-        chip(sv[0], x, y, sv[1], sv[0], {w: 104});
-        status(x + 46, y - 16, ok ? 'ok' : 'err', sv[0]);
+        chip(sv[0], x, y, sv[1], sv[0], {w: 110});
+        status(x + 43, y - 10, ok ? 'ok' : 'err', sv[0]);
       });
     }
     kfs.push(
@@ -2438,11 +2438,11 @@
         g: 'glyph:env:' + k,
         z: 115,
       });
-      label(env[0], x - w / 2 + 34, y + 4, {
+      label(env[0], x - w / 2 + 34, y + 6, {
         size: env[0].length > 22 ? 10.5 : 11.5,
         weight: 600,
       });
-      if (!gap) status(x + w / 2 - 10, y - 15, 'ok', 'env:' + k);
+      if (!gap) status(x + w / 2 - 11, y - 12, 'ok', 'env:' + k);
     });
     label('12 of 12 on 1.1.0 · 2 by bundle', 500, 850, {
       font: 'mono',
