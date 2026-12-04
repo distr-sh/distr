@@ -413,7 +413,7 @@ pinned in [`pnpm-lock.yaml`](pnpm-lock.yaml).
 
 | Package | Version | License |
 | --- | --- | --- |
-| [@angular/cdk](https://github.com/angular/components#readme) | 22.3.0 | MIT |
+| [@angular/cdk](https://github.com/angular/components#readme) | 22.3.2 | MIT |
 | [@angular/common](https://github.com/angular/angular#readme) | 22.3.2 | MIT |
 | [@angular/compiler](https://github.com/angular/angular#readme) | 22.3.2 | MIT |
 | [@angular/core](https://github.com/angular/angular#readme) | 22.3.2 | MIT |
