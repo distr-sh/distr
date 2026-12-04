@@ -217,7 +217,7 @@ published by their authors and verified against the checksums in [`go.sum`](go.s
 | github.com/lann/builder | v0.0.0-20180802200727-47ae307949d0 | [MIT](https://pkg.go.dev/github.com/lann/builder@v0.0.0-20180802200727-47ae307949d0?tab=licenses) |
 | github.com/lann/ps | v0.0.0-20150810152359-62de8c46ede0 | [MIT](https://pkg.go.dev/github.com/lann/ps@v0.0.0-20150810152359-62de8c46ede0?tab=licenses) |
 | github.com/lestrrat-go/dsig | v1.4.0 | [MIT](https://pkg.go.dev/github.com/lestrrat-go/dsig@v1.4.0?tab=licenses) |
-| github.com/lestrrat-go/jwx/v4 | v4.7.0 | [MIT](https://pkg.go.dev/github.com/lestrrat-go/jwx/v4@v4.7.0?tab=licenses) |
+| github.com/lestrrat-go/jwx/v4 | v4.7.1 | [MIT](https://pkg.go.dev/github.com/lestrrat-go/jwx/v4@v4.7.1?tab=licenses) |
 | github.com/lestrrat-go/option/v3 | v3.0.0-alpha1 | [MIT](https://pkg.go.dev/github.com/lestrrat-go/option/v3@v3.0.0-alpha1?tab=licenses) |
 | github.com/lib/pq | v1.12.3 | [MIT](https://pkg.go.dev/github.com/lib/pq@v1.12.3?tab=licenses) |
 | github.com/liggitt/tabwriter | v0.0.0-20181228230101-89fcab3d43de | [BSD-3-Clause](https://pkg.go.dev/github.com/liggitt/tabwriter@v0.0.0-20181228230101-89fcab3d43de?tab=licenses) |
