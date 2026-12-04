@@ -15,6 +15,9 @@ It follows the [Agent Skills](https://agentskills.io) format, so Claude Code, Cu
 The skill itself is [`SKILL.md`](https://github.com/distr-sh/distr/blob/main/skills/distr/SKILL.md).
 It helps your agent interact with Distr and prepare, ship, debug and update your application for self-hosted and BYOC customers.
 
+The skill calls the Distr API with a [personal access token](/docs/integrations/personal-access-token/).
+On first use, your agent tells you how to create one and asks you to paste it into a file it creates, so the token never appears in the chat.
+
 ## Releases
 
 The skill is released together with Distr.
