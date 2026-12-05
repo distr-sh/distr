@@ -113,7 +113,7 @@ published by their authors and verified against the checksums in [`go.sum`](go.s
 | github.com/containerd/typeurl/v2 | v2.3.0 | [Apache-2.0](https://pkg.go.dev/github.com/containerd/typeurl/v2@v2.3.0?tab=licenses) |
 | github.com/containers/libtrust | v0.0.0-20230121012942-c1716e8a8d01 | [Apache-2.0](https://pkg.go.dev/github.com/containers/libtrust@v0.0.0-20230121012942-c1716e8a8d01?tab=licenses) |
 | github.com/containers/ocicrypt/spec | v1.3.2 | [Apache-2.0](https://pkg.go.dev/github.com/containers/ocicrypt/spec@v1.3.2?tab=licenses) |
-| github.com/coreos/go-oidc/v3/oidc | v3.21.0 | [Apache-2.0](https://pkg.go.dev/github.com/coreos/go-oidc/v3/oidc@v3.21.0?tab=licenses) |
+| github.com/coreos/go-oidc/v3/oidc | v3.22.0 | [Apache-2.0](https://pkg.go.dev/github.com/coreos/go-oidc/v3/oidc@v3.22.0?tab=licenses) |
 | github.com/cyphar/filepath-securejoin | v0.7.0 | [BSD-3-Clause AND MPL-2.0](https://pkg.go.dev/github.com/cyphar/filepath-securejoin@v0.7.0?tab=licenses) |
 | github.com/davecgh/go-spew/spew | v1.1.2-0.20180830191138-d8f796af33cc | [ISC](https://pkg.go.dev/github.com/davecgh/go-spew/spew@v1.1.2-0.20180830191138-d8f796af33cc?tab=licenses) |
 | github.com/DefangLabs/secret-detector/pkg | v1.1.0 | [Apache-2.0](https://pkg.go.dev/github.com/DefangLabs/secret-detector/pkg@v1.1.0?tab=licenses) |
@@ -150,8 +150,8 @@ published by their authors and verified against the checksums in [`go.sum`](go.s
 | github.com/go-co-op/gocron/v2 | v2.23.2 | [MIT](https://pkg.go.dev/github.com/go-co-op/gocron/v2@v2.23.2?tab=licenses) |
 | github.com/go-errors/errors | v1.5.1 | [MIT](https://pkg.go.dev/github.com/go-errors/errors@v1.5.1?tab=licenses) |
 | github.com/go-gorp/gorp/v3 | v3.1.0 | [MIT](https://pkg.go.dev/github.com/go-gorp/gorp/v3@v3.1.0?tab=licenses) |
-| github.com/go-jose/go-jose/v4 | v4.1.6 | [Apache-2.0](https://pkg.go.dev/github.com/go-jose/go-jose/v4@v4.1.6?tab=licenses) |
-| github.com/go-jose/go-jose/v4/json | v4.1.6 | [BSD-3-Clause](https://pkg.go.dev/github.com/go-jose/go-jose/v4/json@v4.1.6?tab=licenses) |
+| github.com/go-jose/go-jose/v4 | v4.1.8 | [Apache-2.0](https://pkg.go.dev/github.com/go-jose/go-jose/v4@v4.1.8?tab=licenses) |
+| github.com/go-jose/go-jose/v4/json | v4.1.8 | [BSD-3-Clause](https://pkg.go.dev/github.com/go-jose/go-jose/v4/json@v4.1.8?tab=licenses) |
 | github.com/go-logr/logr | v1.4.4 | [Apache-2.0](https://pkg.go.dev/github.com/go-logr/logr@v1.4.4?tab=licenses) |
 | github.com/go-logr/stdr | v1.2.2 | [Apache-2.0](https://pkg.go.dev/github.com/go-logr/stdr@v1.2.2?tab=licenses) |
 | github.com/go-logr/zapr | v1.3.0 | [Apache-2.0](https://pkg.go.dev/github.com/go-logr/zapr@v1.3.0?tab=licenses) |
