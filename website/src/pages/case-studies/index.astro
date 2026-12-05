@@ -34,18 +34,20 @@ const customers = (await getCollection('customers')).sort((a, b) =>
         {customers.map(customer => {
           const caseStudy = customer.data.caseStudy;
           const Wrapper = caseStudy ? 'a' : 'div';
-          const cardClass = `bg-white dark:bg-gray-900 rounded-xl p-6 md:p-8 shadow-md flex flex-col h-full border border-gray-200 dark:border-gray-700 transition-all duration-300${caseStudy ? ' hover:shadow-xl hover:-translate-y-1' : ''}`;
           return (
             <Wrapper
               href={caseStudy ? `/case-studies/${customer.id}/` : undefined}
-              class={cardClass}>
+              class:list={[
+                'bg-white dark:bg-gray-900 rounded-xl p-6 md:p-8 shadow-md flex flex-col h-full border border-gray-200 dark:border-gray-700 transition-all duration-300',
+                {'hover:shadow-xl hover:-translate-y-1': caseStudy},
+              ]}>
               <div class="mb-4">
                 <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">
                   {customer.data.company}
                 </h3>
                 <div class="flex flex-col gap-2 text-sm mb-4">
                   <div>
-                    <span class="text-[#00b5eb] font-semibold uppercase tracking-wide">
+                    <span class="text-primary-600 dark:text-primary-500 font-semibold uppercase tracking-wide">
                       Industry:
                     </span>
                     <span class="text-gray-700 dark:text-gray-300 ml-2">
@@ -53,7 +55,7 @@ const customers = (await getCollection('customers')).sort((a, b) =>
                     </span>
                   </div>
                   <div>
-                    <span class="text-[#00b5eb] font-semibold uppercase tracking-wide">
+                    <span class="text-primary-600 dark:text-primary-500 font-semibold uppercase tracking-wide">
                       Use Case:
                     </span>
                     <span class="text-gray-700 dark:text-gray-300 ml-2">

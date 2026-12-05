@@ -71,7 +71,7 @@ const useThemedLogo = logoLight && logoDark;
         )}
         <div class="flex flex-col gap-2">
           <div class="text-center md:text-left">
-            <div class="text-sm font-semibold text-[#00b5eb] uppercase tracking-wide">
+            <div class="text-sm font-semibold text-primary-600 dark:text-primary-500 uppercase tracking-wide">
               Industry:
             </div>
             <div class="text-base font-medium text-gray-900 dark:text-white">
@@ -79,7 +79,7 @@ const useThemedLogo = logoLight && logoDark;
             </div>
           </div>
           <div class="text-center md:text-left">
-            <div class="text-sm font-semibold text-[#00b5eb] uppercase tracking-wide">
+            <div class="text-sm font-semibold text-primary-600 dark:text-primary-500 uppercase tracking-wide">
               Use Case:
             </div>
             <div class="text-base font-medium text-gray-900 dark:text-white">
@@ -90,7 +90,7 @@ const useThemedLogo = logoLight && logoDark;
       </div>
 
       <!-- Case study narrative (rendered from the customer markdown body) -->
-      <div class="text-base leading-relaxed text-gray-700 dark:text-gray-300 [&>h2:first-child]:mt-0 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:text-[#00b5eb] [&_h2]:uppercase [&_h2]:tracking-wide [&_h2]:mt-8 [&_h2]:mb-3 [&_p]:mb-4 [&_ul]:list-disc [&_ul]:list-inside [&_ul]:space-y-1 [&_ul]:mb-4 [&_a]:text-[#00b5eb] [&_a]:underline">
+      <div class="text-base leading-relaxed text-gray-700 dark:text-gray-300 [&>h2:first-child]:mt-0 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:text-primary-600 dark:[&_h2]:text-primary-500 [&_h2]:uppercase [&_h2]:tracking-wide [&_h2]:mt-8 [&_h2]:mb-3 [&_p]:mb-4 [&_ul]:list-disc [&_ul]:list-inside [&_ul]:space-y-1 [&_ul]:mb-4 [&_a]:font-medium [&_a]:text-primary-600 [&_a]:hover:underline dark:[&_a]:text-primary-500">
         <slot />
       </div>
     </div>

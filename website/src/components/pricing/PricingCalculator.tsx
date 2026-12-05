@@ -202,7 +202,7 @@ export default function PricingCalculator() {
             </div>
             <div class="flex items-center justify-start gap-3 w-full">
               <button
-                class="w-8 h-8 rounded-full border border-gray-400 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-xl flex items-center justify-center cursor-pointer transition-all hover:bg-accent-600 hover:text-white hover:border-accent-600 disabled:opacity-50 disabled:cursor-not-allowed leading-none p-0"
+                class="w-8 h-8 rounded-full border border-gray-400 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-xl flex items-center justify-center cursor-pointer transition-all hover:bg-primary-600 hover:text-white hover:border-primary-600 disabled:opacity-50 disabled:cursor-not-allowed leading-none p-0"
                 onClick={decrementInternalUsers}
                 disabled={internalUsers <= 1}>
                 -
@@ -213,11 +213,11 @@ export default function PricingCalculator() {
                 value={internalUsers}
                 onInput={handleInternalUsersChange}
                 onBlur={handleInternalUsersBlur}
-                class="text-lg font-medium min-w-[4rem] w-16 text-center border border-gray-400 dark:border-gray-600 rounded px-2 py-1 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 focus:outline-none focus:border-accent-600 focus:ring-2 focus:ring-accent-600/20"
+                class="text-lg font-medium min-w-[4rem] w-16 text-center border border-gray-400 dark:border-gray-600 rounded px-2 py-1 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 focus:outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-600/20"
                 style="appearance: textfield; -moz-appearance: textfield; -webkit-appearance: none;"
               />
               <button
-                class="w-8 h-8 rounded-full border border-gray-400 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-xl flex items-center justify-center cursor-pointer transition-all hover:bg-accent-600 hover:text-white hover:border-accent-600 leading-none p-0"
+                class="w-8 h-8 rounded-full border border-gray-400 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-xl flex items-center justify-center cursor-pointer transition-all hover:bg-primary-600 hover:text-white hover:border-primary-600 leading-none p-0"
                 onClick={incrementInternalUsers}>
                 +
               </button>
@@ -234,7 +234,7 @@ export default function PricingCalculator() {
             </div>
             <div class="flex items-center justify-start gap-3 w-full">
               <button
-                class="w-8 h-8 rounded-full border border-gray-400 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-xl flex items-center justify-center cursor-pointer transition-all hover:bg-accent-600 hover:text-white hover:border-accent-600 disabled:opacity-50 disabled:cursor-not-allowed leading-none p-0"
+                class="w-8 h-8 rounded-full border border-gray-400 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-xl flex items-center justify-center cursor-pointer transition-all hover:bg-primary-600 hover:text-white hover:border-primary-600 disabled:opacity-50 disabled:cursor-not-allowed leading-none p-0"
                 onClick={decrementExternalCustomers}
                 disabled={externalCustomers <= 1}>
                 -
@@ -245,11 +245,11 @@ export default function PricingCalculator() {
                 value={externalCustomers}
                 onInput={handleExternalCustomersChange}
                 onBlur={handleExternalCustomersBlur}
-                class="text-lg font-medium min-w-[4rem] w-16 text-center border border-gray-400 dark:border-gray-600 rounded px-2 py-1 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 focus:outline-none focus:border-accent-600 focus:ring-2 focus:ring-accent-600/20"
+                class="text-lg font-medium min-w-[4rem] w-16 text-center border border-gray-400 dark:border-gray-600 rounded px-2 py-1 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 focus:outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-600/20"
                 style="appearance: textfield; -moz-appearance: textfield; -webkit-appearance: none;"
               />
               <button
-                class="w-8 h-8 rounded-full border border-gray-400 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-xl flex items-center justify-center cursor-pointer transition-all hover:bg-accent-600 hover:text-white hover:border-accent-600 leading-none p-0"
+                class="w-8 h-8 rounded-full border border-gray-400 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-xl flex items-center justify-center cursor-pointer transition-all hover:bg-primary-600 hover:text-white hover:border-primary-600 leading-none p-0"
                 onClick={incrementExternalCustomers}>
                 +
               </button>
@@ -291,9 +291,7 @@ export default function PricingCalculator() {
                 onClick={() => setBillingCycle('yearly')}>
                 <span>Yearly</span>
                 {!shouldForceYearly && (
-                  <span class="inline-block bg-accent-600/20 text-accent-900 dark:text-accent-600 px-2 py-0.5 rounded-xl text-[0.7rem] font-semibold whitespace-nowrap leading-tight">
-                    Save 20%
-                  </span>
+                  <span class="distr-badge whitespace-nowrap">Save 20%</span>
                 )}
               </button>
             </div>
@@ -334,10 +332,10 @@ export default function PricingCalculator() {
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-y-0">
           {/* Pro Plan */}
           <div
-            class={`mt-3 flex flex-col lg:grid lg:grid-rows-subgrid lg:row-span-6 bg-white dark:bg-gray-900 rounded-lg shadow-lg border-2 border-accent-600 relative transition-all ${
+            class={`mt-3 flex flex-col lg:grid lg:grid-rows-subgrid lg:row-span-6 bg-white dark:bg-gray-900 rounded-lg shadow-lg border-2 border-primary-600 relative transition-all ${
               shouldBlurPro ? 'opacity-50 blur-sm pointer-events-none' : ''
             }`}>
-            <div class="absolute top-0 left-0 right-0 bg-accent-600 text-white pt-1.5 pb-3.5 text-base font-medium shadow-md text-center w-full rounded-t-md">
+            <div class="absolute top-0 left-0 right-0 bg-primary-600 text-white pt-1.5 pb-3.5 text-base font-medium shadow-md text-center w-full rounded-t-md">
               Most popular
             </div>
             <div class="relative mt-9 rounded-t-lg bg-white dark:bg-gray-900 flex justify-start items-center flex-col px-6 pt-12 pb-6 text-center">
@@ -432,7 +430,7 @@ export default function PricingCalculator() {
             <div class="p-6 pt-2 self-end w-full">
               <a
                 href="/onboarding/"
-                class="inline-block w-full px-6 py-3 bg-accent-600 hover:bg-accent-700 text-white font-medium rounded-lg text-center transition-colors no-underline">
+                class="distr-btn-primary inline-block w-full no-underline">
                 Start free trial →
               </a>
             </div>
@@ -534,7 +532,7 @@ export default function PricingCalculator() {
             <div class="p-6 pt-2 self-end w-full">
               <a
                 href="/onboarding/"
-                class="inline-block w-full px-6 py-3 bg-accent-600 hover:bg-accent-700 text-white font-medium rounded-lg text-center transition-colors no-underline">
+                class="distr-btn-primary inline-block w-full no-underline">
                 Start free trial →
               </a>
             </div>
@@ -624,7 +622,7 @@ export default function PricingCalculator() {
         </div>
 
         {/* Community Edition Info Box */}
-        <div class="mt-20 w-2/3 mx-auto p-6 bg-gradient-to-r from-accent-600/10 to-accent-900/10 dark:from-accent-600/20 dark:to-accent-900/20 rounded-lg border-2 border-accent-600/30 dark:border-accent-600/50">
+        <div class="distr-panel mt-20 w-2/3 mx-auto">
           <h3 class="text-2xl font-bold mb-3 text-gray-900 dark:text-white">
             Just getting started? Try our Community Edition
           </h3>
@@ -634,15 +632,13 @@ export default function PricingCalculator() {
               href="https://github.com/distr-sh/distr"
               target="_blank"
               rel="noopener noreferrer"
-              class="text-accent-600 hover:text-accent-900 dark:text-accent-600 dark:hover:text-accent-200 font-medium underline">
+              class="distr-link">
               Community Edition
             </a>{' '}
             is the perfect option to try Distr locally and to ship your first
             customer installs. Paid plans can be self-hosted as well, with the
             same feature set as on Distr Cloud, so please{' '}
-            <a
-              href="/contact/"
-              class="text-accent-600 hover:text-accent-900 dark:text-accent-600 dark:hover:text-accent-200 font-medium underline">
+            <a href="/contact/" class="distr-link">
               contact us
             </a>
             .

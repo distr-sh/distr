@@ -41,14 +41,14 @@ const signupSteps = [
 ---
 
 <style>
-  @reference 'tailwindcss';
+  @reference '../../styles/global.css';
 
   .step-indicator {
     @apply flex items-center justify-center w-8 h-8 rounded-full text-sm font-medium transition-all duration-300;
   }
 
   .step-indicator.active {
-    @apply bg-blue-600 text-white;
+    @apply bg-primary-600 text-white;
   }
 
   .step-indicator.completed {
@@ -87,7 +87,7 @@ const signupSteps = [
   }
 </style>
 
-<div class="relative overflow-hidden bg-gradient-to-br from-gray-50 via-white to-gray-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 py-16 sm:py-24">
+<div class="bg-gray-50 dark:bg-gray-900 py-16 sm:py-24">
   <div class="container mx-auto px-4 max-w-[1200px]">
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
       <!-- Left Column: Features -->
@@ -208,14 +208,17 @@ const signupSteps = [
 
       <!-- Right Column: Form -->
       <div id="rightColumn" class="lg:col-span-1">
-        <div class="bg-white dark:bg-gray-900 border border-accent-600 rounded-xl p-6 lg:p-10 shadow-2xl">
+        <div class="distr-panel lg:p-10">
           <!-- Step Indicators -->
           <div id="stepIndicators" class="mb-8 hidden">
             <div class="flex items-center">
               {signupSteps.map((s, index) => (
                 <>
                   <div
-                    class={`step-indicator ${index === 0 ? 'active' : 'inactive'}`}
+                    class:list={[
+                      'step-indicator',
+                      index === 0 ? 'active' : 'inactive',
+                    ]}
                     data-step={s.step}>
                     {s.step}
                   </div>
@@ -246,9 +249,7 @@ const signupSteps = [
             <form id="signup" class="space-y-4">
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label
-                    for="firstName"
-                    class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  <label for="firstName" class="distr-label mb-2">
                     First Name*
                   </label>
                   <input
@@ -258,13 +259,11 @@ const signupSteps = [
                     placeholder="First name"
                     autocomplete="given-name"
                     required
-                    class="w-full px-4 py-3 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-accent-600"
+                    class="distr-input"
                   />
                 </div>
                 <div>
-                  <label
-                    for="lastName"
-                    class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  <label for="lastName" class="distr-label mb-2">
                     Last Name*
                   </label>
                   <input
@@ -274,15 +273,13 @@ const signupSteps = [
                     placeholder="Last name"
                     autocomplete="family-name"
                     required
-                    class="w-full px-4 py-3 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-accent-600"
+                    class="distr-input"
                   />
                 </div>
               </div>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label
-                    for="jobTitle"
-                    class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  <label for="jobTitle" class="distr-label mb-2">
                     Job Title*
                   </label>
                   <input
@@ -292,13 +289,11 @@ const signupSteps = [
                     placeholder="Job Title"
                     autocomplete="organization-title"
                     required
-                    class="w-full px-4 py-3 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-accent-600"
+                    class="distr-input"
                   />
                 </div>
                 <div>
-                  <label
-                    for="companyName"
-                    class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  <label for="companyName" class="distr-label mb-2">
                     Company Name*
                   </label>
                   <input
@@ -308,15 +303,13 @@ const signupSteps = [
                     placeholder="Company Name"
                     autocomplete="organization"
                     required
-                    class="w-full px-4 py-3 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-accent-600"
+                    class="distr-input"
                   />
                 </div>
               </div>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label
-                    for="email"
-                    class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  <label for="email" class="distr-label mb-2">
                     Work Email*
                   </label>
                   <input
@@ -326,13 +319,11 @@ const signupSteps = [
                     placeholder="Work Email"
                     autocomplete="email"
                     required
-                    class="w-full px-4 py-3 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-accent-600"
+                    class="distr-input"
                   />
                 </div>
                 <div>
-                  <label
-                    for="phone"
-                    class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  <label for="phone" class="distr-label mb-2">
                     Work Phone
                   </label>
                   <input
@@ -341,16 +332,14 @@ const signupSteps = [
                     name="phone"
                     placeholder="Work Phone"
                     autocomplete="mobile tel"
-                    class="w-full px-4 py-3 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-accent-600"
+                    class="distr-input"
                   />
                 </div>
               </div>
               {requirePassword && (
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label
-                      for="password"
-                      class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    <label for="password" class="distr-label mb-2">
                       Password*
                     </label>
                     <input
@@ -361,13 +350,11 @@ const signupSteps = [
                       autocomplete="new-password"
                       minlength="8"
                       required
-                      class="w-full px-4 py-3 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-accent-600"
+                      class="distr-input"
                     />
                   </div>
                   <div>
-                    <label
-                      for="confirmPassword"
-                      class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    <label for="confirmPassword" class="distr-label mb-2">
                       Confirm Password*
                     </label>
                     <input
@@ -378,7 +365,7 @@ const signupSteps = [
                       autocomplete="new-password"
                       minlength="8"
                       required
-                      class="w-full px-4 py-3 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-accent-600"
+                      class="distr-input"
                     />
                   </div>
                 </div>
@@ -393,7 +380,7 @@ const signupSteps = [
                 type="submit"
                 id="submit-signup"
                 disabled
-                class="w-full mt-4 py-3 px-6 bg-accent-600 hover:bg-accent-900 disabled:bg-gray-400 text-white font-semibold rounded-md transition-colors cursor-pointer">
+                class="distr-btn-primary w-full mt-4 cursor-pointer disabled:cursor-not-allowed">
                 <span id="signup-text">Continue</span>
                 <span id="signup-loading" class="hidden">
                   Submitting...
@@ -405,7 +392,7 @@ const signupSteps = [
                   href="/privacy-policy/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="text-accent-600 hover:text-accent-900 dark:text-accent-600 dark:hover:text-accent-200 font-medium underline">
+                  class="distr-link">
                   Privacy Policy
                 </a>
                 .
@@ -423,16 +410,14 @@ const signupSteps = [
             </div>
             <form id="details" class="space-y-4">
               <div>
-                <label
-                  for="installations"
-                  class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label for="installations" class="distr-label mb-2">
                   How many customer installations do you expect?*
                 </label>
                 <select
                   id="installations"
                   name="installations"
                   required
-                  class="w-full px-4 py-3 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-accent-600">
+                  class="distr-input">
                   <option value="">Select...</option>
                   <option value="0">0</option>
                   <option value="1-4">1-4</option>
@@ -456,7 +441,7 @@ const signupSteps = [
                       name="target"
                       value="aws"
                       required
-                      class="w-4 h-4 mt-0.5 text-accent-600 border-gray-300 rounded focus:ring-accent-600"
+                      class="distr-checkbox mt-0.5"
                     />
                     <span class="text-sm text-gray-700 dark:text-gray-300">
                       Amazon Web Services (AWS)
@@ -468,7 +453,7 @@ const signupSteps = [
                       name="target"
                       value="gcp"
                       required
-                      class="w-4 h-4 mt-0.5 text-accent-600 border-gray-300 rounded focus:ring-accent-600"
+                      class="distr-checkbox mt-0.5"
                     />
                     <span class="text-sm text-gray-700 dark:text-gray-300">
                       Google Cloud (GCP)
@@ -480,7 +465,7 @@ const signupSteps = [
                       name="target"
                       value="azure"
                       required
-                      class="w-4 h-4 mt-0.5 text-accent-600 border-gray-300 rounded focus:ring-accent-600"
+                      class="distr-checkbox mt-0.5"
                     />
                     <span class="text-sm text-gray-700 dark:text-gray-300">
                       Microsoft Azure
@@ -492,7 +477,7 @@ const signupSteps = [
                       name="target"
                       value="onPremise"
                       required
-                      class="w-4 h-4 mt-0.5 text-accent-600 border-gray-300 rounded focus:ring-accent-600"
+                      class="distr-checkbox mt-0.5"
                     />
                     <span class="text-sm text-gray-700 dark:text-gray-300">
                       On-premises
@@ -507,7 +492,7 @@ const signupSteps = [
                       name="target"
                       value="airGapped"
                       required
-                      class="w-4 h-4 mt-0.5 text-accent-600 border-gray-300 rounded focus:ring-accent-600"
+                      class="distr-checkbox mt-0.5"
                     />
                     <span class="text-sm text-gray-700 dark:text-gray-300">
                       Air-gapped
@@ -522,7 +507,7 @@ const signupSteps = [
                       name="target"
                       value="notSure"
                       required
-                      class="w-4 h-4 mt-0.5 text-accent-600 border-gray-300 rounded focus:ring-accent-600"
+                      class="distr-checkbox mt-0.5"
                     />
                     <span class="text-sm text-gray-700 dark:text-gray-300">
                       Not sure yet / depends on the customer
@@ -531,9 +516,7 @@ const signupSteps = [
                 </div>
               </div>
               <div>
-                <label
-                  for="use-case"
-                  class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label for="use-case" class="distr-label mb-2">
                   Use case*
                 </label>
                 <textarea
@@ -541,12 +524,12 @@ const signupSteps = [
                   name="use-case"
                   rows="4"
                   required
-                  class="w-full px-4 py-3 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-accent-600"></textarea>
+                  class="distr-input"></textarea>
               </div>
               <button
                 type="submit"
                 id="submit-details"
-                class="w-full py-3 px-6 bg-accent-600 hover:bg-accent-900 disabled:bg-gray-400 text-white font-semibold rounded-md transition-colors cursor-pointer">
+                class="distr-btn-primary w-full cursor-pointer">
                 <span id="details-text">Continue</span>
                 <span id="details-loading" class="hidden">
                   Saving...
@@ -567,16 +550,14 @@ const signupSteps = [
             </div>
             <form id="application" class="space-y-4">
               <div>
-                <label
-                  for="containerized"
-                  class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label for="containerized" class="distr-label mb-2">
                   Is your application already containerized?*
                 </label>
                 <select
                   id="containerized"
                   name="containerized"
                   required
-                  class="w-full px-4 py-3 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-accent-600">
+                  class="distr-input">
                   <option value="">Select...</option>
                   <option value="fully">Yes, fully</option>
                   <option value="partially">Partially, in progress</option>
@@ -585,16 +566,14 @@ const signupSteps = [
                 </select>
               </div>
               <div>
-                <label
-                  for="dockerCompose"
-                  class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label for="dockerCompose" class="distr-label mb-2">
                   Do you already have a complete Docker Compose file?*
                 </label>
                 <select
                   id="dockerCompose"
                   name="dockerCompose"
                   required
-                  class="w-full px-4 py-3 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-accent-600">
+                  class="distr-input">
                   <option value="">Select...</option>
                   <option value="fully">Yes, fully</option>
                   <option value="partially">Partially, in progress</option>
@@ -603,16 +582,14 @@ const signupSteps = [
                 </select>
               </div>
               <div>
-                <label
-                  for="helmChart"
-                  class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label for="helmChart" class="distr-label mb-2">
                   Do you already have a Helm chart?*
                 </label>
                 <select
                   id="helmChart"
                   name="helmChart"
                   required
-                  class="w-full px-4 py-3 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-accent-600">
+                  class="distr-input">
                   <option value="">Select...</option>
                   <option value="fully">Yes, fully</option>
                   <option value="partially">Partially, in progress</option>
@@ -621,9 +598,7 @@ const signupSteps = [
                 </select>
               </div>
               <div>
-                <label
-                  for="externalServices"
-                  class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label for="externalServices" class="distr-label mb-2">
                   Do your services rely on external SaaS providers (e.g.
                   Supabase, Clerk, OpenAI) that would need refactoring for
                   self-hosted deployments?*
@@ -632,16 +607,14 @@ const signupSteps = [
                   id="externalServices"
                   name="externalServices"
                   required
-                  class="w-full px-4 py-3 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-accent-600">
+                  class="distr-input">
                   <option value="">Select...</option>
                   <option value="yes">Yes</option>
                   <option value="no">No</option>
                   <option value="not-sure">Not sure</option>
                 </select>
                 <div id="external-services-input" class="hidden mt-2">
-                  <label
-                    for="externalServicesText"
-                    class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  <label for="externalServicesText" class="distr-label mb-2">
                     Which external services? Please list them*
                   </label>
                   <textarea
@@ -649,13 +622,11 @@ const signupSteps = [
                     name="externalServicesText"
                     rows="3"
                     placeholder="e.g. Supabase (auth + database), Clerk (auth), OpenAI API..."
-                    class="w-full px-4 py-3 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-accent-600"></textarea>
+                    class="distr-input"></textarea>
                 </div>
               </div>
               <div>
-                <label
-                  for="architecture"
-                  class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label for="architecture" class="distr-label mb-2">
                   Describe your application architecture*
                 </label>
                 <textarea
@@ -664,12 +635,12 @@ const signupSteps = [
                   rows="4"
                   placeholder="e.g. a React frontend, a Go API, a Python worker, a message queue, a Postgres database and a Redis cache..."
                   required
-                  class="w-full px-4 py-3 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-accent-600"></textarea>
+                  class="distr-input"></textarea>
               </div>
               <button
                 type="submit"
                 id="submit-application"
-                class="w-full py-3 px-6 bg-accent-600 hover:bg-accent-900 disabled:bg-gray-400 text-white font-semibold rounded-md transition-colors cursor-pointer">
+                class="distr-btn-primary w-full cursor-pointer">
                 <span id="application-text">Continue</span>
                 <span id="application-loading" class="hidden">
                   Saving...
@@ -696,7 +667,7 @@ const signupSteps = [
                     name="discovery"
                     value="google"
                     required
-                    class="w-4 h-4 text-accent-600 border-gray-300 rounded focus:ring-accent-600"
+                    class="distr-checkbox"
                   />
                   <span class="text-sm text-gray-700 dark:text-gray-300">
                     Google
@@ -708,7 +679,7 @@ const signupSteps = [
                     name="discovery"
                     value="reddit"
                     required
-                    class="w-4 h-4 text-accent-600 border-gray-300 rounded focus:ring-accent-600"
+                    class="distr-checkbox"
                   />
                   <span class="text-sm text-gray-700 dark:text-gray-300">
                     Reddit
@@ -720,7 +691,7 @@ const signupSteps = [
                     name="discovery"
                     value="hackernews"
                     required
-                    class="w-4 h-4 text-accent-600 border-gray-300 rounded focus:ring-accent-600"
+                    class="distr-checkbox"
                   />
                   <span class="text-sm text-gray-700 dark:text-gray-300">
                     Hacker News
@@ -732,7 +703,7 @@ const signupSteps = [
                     name="discovery"
                     value="linkedin"
                     required
-                    class="w-4 h-4 text-accent-600 border-gray-300 rounded focus:ring-accent-600"
+                    class="distr-checkbox"
                   />
                   <span class="text-sm text-gray-700 dark:text-gray-300">
                     LinkedIn
@@ -744,7 +715,7 @@ const signupSteps = [
                     name="discovery"
                     value="twitter"
                     required
-                    class="w-4 h-4 text-accent-600 border-gray-300 rounded focus:ring-accent-600"
+                    class="distr-checkbox"
                   />
                   <span class="text-sm text-gray-700 dark:text-gray-300">
                     Twitter
@@ -756,7 +727,7 @@ const signupSteps = [
                     name="discovery"
                     value="recommendation"
                     required
-                    class="w-4 h-4 text-accent-600 border-gray-300 rounded focus:ring-accent-600"
+                    class="distr-checkbox"
                   />
                   <span class="text-sm text-gray-700 dark:text-gray-300">
                     Recommendation (friend, co-worker, community)
@@ -768,7 +739,7 @@ const signupSteps = [
                     name="discovery"
                     value="llms"
                     required
-                    class="w-4 h-4 text-accent-600 border-gray-300 rounded focus:ring-accent-600"
+                    class="distr-checkbox"
                   />
                   <span class="text-sm text-gray-700 dark:text-gray-300">
                     LLMs (ChatGPT, Claude, etc.)
@@ -780,7 +751,7 @@ const signupSteps = [
                     name="discovery"
                     value="offline-events"
                     required
-                    class="w-4 h-4 text-accent-600 border-gray-300 rounded focus:ring-accent-600"
+                    class="distr-checkbox"
                   />
                   <span class="text-sm text-gray-700 dark:text-gray-300">
                     Offline Events / Meetups
@@ -792,7 +763,7 @@ const signupSteps = [
                     name="discovery"
                     value="other"
                     required
-                    class="w-4 h-4 text-accent-600 border-gray-300 rounded focus:ring-accent-600"
+                    class="distr-checkbox"
                   />
                   <span class="text-sm text-gray-700 dark:text-gray-300">
                     Other
@@ -803,14 +774,14 @@ const signupSteps = [
                     type="text"
                     name="discoveryOtherText"
                     placeholder="Please specify..."
-                    class="w-full px-4 py-3 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-accent-600"
+                    class="distr-input"
                   />
                 </div>
               </div>
               <button
                 type="submit"
                 id="submit-discovery"
-                class="w-full py-3 px-6 bg-accent-600 hover:bg-accent-900 disabled:bg-gray-400 text-white font-semibold rounded-md transition-colors cursor-pointer">
+                class="distr-btn-primary w-full cursor-pointer">
                 <span id="discovery-text">Continue</span>
                 <span id="discovery-loading" class="hidden">
                   Saving...
@@ -831,15 +802,15 @@ const signupSteps = [
             </div>
             <form id="timeline" class="space-y-4">
               <div class="space-y-3">
-                <label class="flex items-start p-4 border-2 border-gray-200 dark:border-gray-600 rounded-lg hover:border-accent-600 dark:hover:border-accent-600 cursor-pointer transition-colors">
+                <label class="distr-radio-card">
                   <input
                     type="radio"
                     name="timeline"
                     value="asap"
                     required
-                    class="w-4 h-4 mt-1 text-accent-600 border-gray-300 focus:ring-accent-600"
+                    class="distr-radio mt-1"
                   />
-                  <div class="ml-3">
+                  <div>
                     <div class="font-semibold text-gray-900 dark:text-white">
                       ASAP
                     </div>
@@ -848,15 +819,15 @@ const signupSteps = [
                     </div>
                   </div>
                 </label>
-                <label class="flex items-start p-4 border-2 border-gray-200 dark:border-gray-600 rounded-lg hover:border-accent-600 dark:hover:border-accent-600 cursor-pointer transition-colors">
+                <label class="distr-radio-card">
                   <input
                     type="radio"
                     name="timeline"
                     value="next-weeks"
                     required
-                    class="w-4 h-4 mt-1 text-accent-600 border-gray-300 focus:ring-accent-600"
+                    class="distr-radio mt-1"
                   />
-                  <div class="ml-3">
+                  <div>
                     <div class="font-semibold text-gray-900 dark:text-white">
                       In the next weeks
                     </div>
@@ -865,15 +836,15 @@ const signupSteps = [
                     </div>
                   </div>
                 </label>
-                <label class="flex items-start p-4 border-2 border-gray-200 dark:border-gray-600 rounded-lg hover:border-accent-600 dark:hover:border-accent-600 cursor-pointer transition-colors">
+                <label class="distr-radio-card">
                   <input
                     type="radio"
                     name="timeline"
                     value="1-3-months"
                     required
-                    class="w-4 h-4 mt-1 text-accent-600 border-gray-300 focus:ring-accent-600"
+                    class="distr-radio mt-1"
                   />
-                  <div class="ml-3">
+                  <div>
                     <div class="font-semibold text-gray-900 dark:text-white">
                       In 1-3 months
                     </div>
@@ -882,15 +853,15 @@ const signupSteps = [
                     </div>
                   </div>
                 </label>
-                <label class="flex items-start p-4 border-2 border-gray-200 dark:border-gray-600 rounded-lg hover:border-accent-600 dark:hover:border-accent-600 cursor-pointer transition-colors">
+                <label class="distr-radio-card">
                   <input
                     type="radio"
                     name="timeline"
                     value="exploring"
                     required
-                    class="w-4 h-4 mt-1 text-accent-600 border-gray-300 focus:ring-accent-600"
+                    class="distr-radio mt-1"
                   />
-                  <div class="ml-3">
+                  <div>
                     <div class="font-semibold text-gray-900 dark:text-white">
                       Not sure yet, just exploring
                     </div>
@@ -903,7 +874,7 @@ const signupSteps = [
               <button
                 type="submit"
                 id="submit-timeline"
-                class="w-full py-3 px-6 bg-accent-600 hover:bg-accent-900 disabled:bg-gray-400 text-white font-semibold rounded-md transition-colors cursor-pointer">
+                class="distr-btn-primary w-full cursor-pointer">
                 <span id="timeline-text">{submitButtonText}</span>
                 <span id="timeline-loading" class="hidden">
                   Completing...
@@ -934,15 +905,10 @@ const signupSteps = [
           <!-- Error Message -->
           <div
             id="errorMessage"
-            class="hidden mt-6 p-4 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-md">
+            class="distr-alert-error hidden mt-6 p-4 rounded-lg">
             <div class="flex items-center">
-              <Icon
-                name="lucide:alert-circle"
-                class="h-5 w-5 text-red-600 mr-2"
-              />
-              <p
-                class="text-sm font-medium text-red-800 dark:text-red-200"
-                id="errorMessageText">
+              <Icon name="lucide:alert-circle" class="size-5 mr-2" />
+              <p class="text-sm font-medium" id="errorMessageText">
                 Something went wrong. Please try again later.
               </p>
             </div>

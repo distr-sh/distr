@@ -35,13 +35,13 @@ export const PricingFAQs: PricingFAQ[] = [
     id: 'internal-user',
     question: 'What is an internal user?',
     answer:
-      'An internal user is a member of your team who operates Distr. Internal users can manage applications, deployments, licenses, customer organizations, and other platform settings. Internal users can be assigned different roles (Administrator, User, or Viewer) with role-based access control (RBAC) to control what they can access and modify. Learn more about <a href="/docs/platform/rbac/" class="text-[#00b5eb] hover:underline">roles and user management</a>.',
+      'An internal user is a member of your team who operates Distr. Internal users can manage applications, deployments, licenses, customer organizations, and other platform settings. Internal users can be assigned different roles (Administrator, User, or Viewer) with role-based access control (RBAC) to control what they can access and modify. Learn more about <a href="/docs/platform/rbac/" class="distr-link">roles and user management</a>.',
   },
   {
     id: 'customer-organization',
     question: 'What is a customer?',
     answer:
-      'A customer represents one of your end customer organizations who will install and use your software in their own environment. Each customer organization gets access to their own Customer Portal where they can view deployments, download artifacts, and manage their installation. Each customer organization can have multiple users with role-based access control. Learn more about <a href="/docs/platform/rbac/" class="text-[#00b5eb] hover:underline">customer roles and user management</a>.',
+      'A customer represents one of your end customer organizations who will install and use your software in their own environment. Each customer organization gets access to their own Customer Portal where they can view deployments, download artifacts, and manage their installation. Each customer organization can have multiple users with role-based access control. Learn more about <a href="/docs/platform/rbac/" class="distr-link">customer roles and user management</a>.',
   },
 
   {
@@ -54,7 +54,7 @@ export const PricingFAQs: PricingFAQ[] = [
     id: 'self-hosting',
     question: 'Can I self-host Distr?',
     answer:
-      'Yes, Distr is fully Open Source and you can self-host it. The free and open source Community Edition is the perfect option to try Distr locally. Paid plans can be self-hosted as well, with the same feature set as on Distr Cloud, and a license key unlocks your plan in your own environment. For details on deployment methods and getting started, see our <a href="/docs/self-hosting/" class="text-[#00b5eb] hover:underline">self-hosting documentation</a>.',
+      'Yes, Distr is fully Open Source and you can self-host it. The free and open source Community Edition is the perfect option to try Distr locally. Paid plans can be self-hosted as well, with the same feature set as on Distr Cloud, and a license key unlocks your plan in your own environment. For details on deployment methods and getting started, see our <a href="/docs/self-hosting/" class="distr-link">self-hosting documentation</a>.',
   },
   {
     id: 'support',
