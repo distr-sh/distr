@@ -1,42 +1,60 @@
 ---
-const logos = [
-  '/src/assets/logos/logo-placeholder.png',
-  '/src/assets/logos/logo-placeholder.png',
-  '/src/assets/logos/logo-placeholder.png',
-  '/src/assets/logos/logo-placeholder.png',
-  '/src/assets/logos/logo-placeholder.png',
+import basedash from '~/assets/customers/basedash/logo-mono.svg';
+import candor from '~/assets/customers/candor/logo-mono.svg';
+import ozgar from '~/assets/customers/ozgar-ai/logo-mono.svg';
+import weave from '~/assets/customers/weave/logo-mono.svg';
+
+const customers = [
+  {name: 'Weave', logo: weave, href: '/case-studies/weave/'},
+  {name: 'Ozgar AI', logo: ozgar, href: '/case-studies/ozgar-ai/'},
+  {name: 'Basedash', logo: basedash, href: '/case-studies/basedash/'},
+  {name: 'Candor', logo: candor, href: '/case-studies/candor/'},
 ];
+
+// A strip with few logos is narrower than a wide screen and leaves a gap as it
+// loops, so it is repeated until it holds at least this many.
+const MIN_LOGOS_PER_STRIP = 12;
+const SECONDS_PER_LOGO = 4;
+
+const repeats = Math.ceil(MIN_LOGOS_PER_STRIP / customers.length);
+const strip = Array.from({length: repeats}).flatMap(() => customers);
 ---
 
-<div class="bg-gray-900 dark:bg-[#174c76] py-8 md:py-12">
-  <div class="overflow-hidden max-w-screen-2xl mx-auto mb-8 md:mb-12">
-    <div class="inline-flex overflow-hidden whitespace-nowrap relative hover:[&>*]:pause">
-      <div class="flex animate-[slide_50s_linear_infinite]">
-        {logos.map(logo => (
-          <img
-            src={logo}
-            width={200}
-            alt="Company logo"
-            class="h-auto max-w-none object-contain ml-12 md:ml-[50px]"
-          />
+<div class="logo-slider not-content overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+  <div class="inline-flex whitespace-nowrap">
+    {[0, 1].map(copyIndex => (
+      <ul
+        class="logo-slider-track m-0 flex list-none items-center p-0"
+        style={`animation-duration:${strip.length * SECONDS_PER_LOGO}s`}
+        aria-hidden={copyIndex !== 0 ? 'true' : undefined}>
+        {strip.map((customer, i) => (
+          <li
+            class="m-0 shrink-0 px-8 md:px-12"
+            aria-hidden={i >= customers.length ? 'true' : undefined}>
+            <a
+              href={customer.href}
+              tabindex={
+                copyIndex === 0 && i < customers.length ? undefined : -1
+              }
+              class="block opacity-70 transition-opacity hover:opacity-100">
+              <img
+                src={customer.logo.src}
+                width={customer.logo.width}
+                height={customer.logo.height}
+                alt={`${customer.name} case study`}
+                class="h-8 w-auto max-w-none md:h-10 dark:invert"
+                loading="lazy"
+              />
+            </a>
+          </li>
         ))}
-      </div>
-      <div class="flex animate-[slide_50s_linear_infinite]" aria-hidden="true">
-        {logos.map(logo => (
-          <img
-            src={logo}
-            width={200}
-            alt="Company logo"
-            class="h-auto max-w-none object-contain ml-12 md:ml-[50px]"
-          />
-        ))}
-      </div>
-    </div>
+      </ul>
+    ))}
   </div>
 </div>
 
 <style>
-  @keyframes slide {
+  @keyframes logo-slide {
     from {
       transform: translateX(0%);
     }
@@ -45,7 +63,35 @@ const logos = [
     }
   }
 
-  .pause {
-    animation-play-state: paused !important;
+  .logo-slider-track {
+    animation: logo-slide linear infinite;
+  }
+
+  .logo-slider:is(:hover, :focus-within) .logo-slider-track {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .logo-slider {
+      mask-image: none;
+    }
+
+    .logo-slider > div {
+      display: flex;
+      justify-content: center;
+      white-space: normal;
+    }
+
+    .logo-slider-track {
+      flex-wrap: wrap;
+      justify-content: center;
+      row-gap: 2rem;
+      animation: none;
+    }
+
+    .logo-slider-track[aria-hidden='true'],
+    .logo-slider-track li[aria-hidden='true'] {
+      display: none;
+    }
   }
 </style>
