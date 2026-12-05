@@ -1,4 +1,4 @@
-FROM alpine:3.24.4
+FROM alpine:3.25.0
 
 # Changes daily, so BuildKit reruns the upgrade instead of reusing a cached layer.
 ARG APK_UPGRADE_DATE
