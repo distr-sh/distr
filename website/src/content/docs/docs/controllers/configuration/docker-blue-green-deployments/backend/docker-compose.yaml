@@ -1,6 +1,6 @@
 services:
   backend:
-    image: 'ghcr.io/distr-sh/hello-distr/backend:1.0.2'
+    image: 'ghcr.io/distr-sh/hello-distr/backend:1.0.3'
     restart: unless-stopped
     environment:
       DB_URL: postgresql://hello-distr:${POSTGRES_PASSWORD}@postgres/hello-distr?sslmode=disable
