@@ -1,6 +1,11 @@
+export type Plan = 'pro' | 'business';
+
 export type Product = {
   title: string;
   description: string;
+  isNew?: boolean;
+  // The lowest plan that includes the product, as granted by types.ProFeatures and types.BusinessFeatures
+  plan?: Plan;
   value: string;
   href: string;
   // One line, under the product on the frontpage stage
@@ -22,7 +27,8 @@ export const products: Product[] = [
   {
     title: 'Automatic Updates',
     description:
-      'New - Keep deployments on the latest eligible version of their application without manual updates',
+      'Keep deployments on the latest eligible version of their application without manual updates',
+    plan: 'business',
     value: 'refresh-cw',
     href: '/docs/controllers/deployment/#automatic-updates',
     caption: 'Deployments stay on the latest eligible version.',
@@ -50,6 +56,7 @@ export const products: Product[] = [
     title: 'License Management',
     description:
       'Time based access control and entitlements for Applications and Artifacts - managed in a central place',
+    plan: 'pro',
     value: 'key',
     href: '/docs/platform/license-management/',
     caption: 'Time-based entitlements for applications and artifacts.',
@@ -59,6 +66,7 @@ export const products: Product[] = [
     title: 'Alerts',
     description:
       'Receive notification in realtime when deployments report an error or go stale',
+    plan: 'pro',
     value: 'bell',
     href: '/docs/controllers/alerts/',
     caption: 'Know when a deployment errors or goes stale.',
@@ -67,7 +75,8 @@ export const products: Product[] = [
   {
     title: 'Update Notifications',
     description:
-      'New - Email selected users when a new version of an application or an artifact is available',
+      'Email selected users when a new version of an application or an artifact is available',
+    plan: 'pro',
     value: 'megaphone',
     href: '/docs/controllers/update-notifications/',
     caption: 'Emails selected users about new versions.',
@@ -85,7 +94,8 @@ export const products: Product[] = [
   {
     title: 'Remote Access',
     description:
-      'New - Debug customer installations through a Tailscale or Cloudflare tunnel that the customer approves and can revoke',
+      'Debug customer installations through a Tailscale or Cloudflare tunnel that the customer approves and can revoke',
+    isNew: true,
     value: 'square-terminal',
     href: '/docs/integrations/remote-access/',
     caption: 'Debug through a tunnel the customer approves.',
@@ -94,7 +104,7 @@ export const products: Product[] = [
   {
     title: 'Compatibility Matrix',
     description:
-      'New - Automatically test if your application is compatible across a matrix of deployment environments',
+      'Automatically test if your application is compatible across a matrix of deployment environments',
     value: 'check-circle',
     href: '/docs/platform/kubernetes-compatibility-matrix/',
     caption: 'Test your app across a matrix of environments.',
@@ -103,7 +113,7 @@ export const products: Product[] = [
   {
     title: 'Pre-flight Checks',
     description:
-      'New - Determine if needed resources are available or execute custom pre and post installation scripts',
+      'Determine if needed resources are available or execute custom pre and post installation scripts',
     value: 'clipboard-check',
     href: '/docs/controllers/preflight-checks/',
     caption: 'Check resources, run pre and post install scripts.',
@@ -112,7 +122,8 @@ export const products: Product[] = [
   {
     title: 'Vulnerability Scanning',
     description:
-      'New - Scan source dependencies and container images for known vulnerabilities and share reports with customers',
+      'Scan source dependencies and container images for known vulnerabilities and share reports with customers',
+    plan: 'business',
     value: 'shield-check',
     href: '/docs/platform/vulnerability-scanning/',
     caption: 'Scan dependencies and images, share reports with customers.',
@@ -130,7 +141,8 @@ export const products: Product[] = [
   {
     title: 'BYOC & Terraform',
     description:
-      'New - Provision customer cloud infrastructure from your OpenTofu or Terraform configuration with our infrastructure controllers',
+      'Provision customer cloud infrastructure from your OpenTofu or Terraform configuration with our infrastructure controllers',
+    isNew: true,
     value: 'workflow',
     href: '/docs/use-cases/byoc-bring-your-own-cloud/',
     caption:
@@ -140,7 +152,7 @@ export const products: Product[] = [
   {
     title: 'Air-gapped',
     description:
-      'Enterprise - Distribute your application with air-gapped bundles into the most isolated environments',
+      'Distribute your application with air-gapped bundles into the most isolated environments',
     value: 'server-off',
     href: '/docs/integrations/zarf/',
     caption: 'Ship air-gapped bundles into isolated environments.',
