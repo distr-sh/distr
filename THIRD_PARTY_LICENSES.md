@@ -86,9 +86,9 @@ published by their authors and verified against the checksums in [`go.sum`](go.s
 | github.com/aws/aws-sdk-go-v2/service/sso | v1.39.8 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/sso@v1.39.8?tab=licenses) |
 | github.com/aws/aws-sdk-go-v2/service/ssooidc | v1.44.8 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/ssooidc@v1.44.8?tab=licenses) |
 | github.com/aws/aws-sdk-go-v2/service/sts | v1.53.3 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/sts@v1.53.3?tab=licenses) |
-| github.com/aws/smithy-go | v1.28.12 | [Apache-2.0](https://pkg.go.dev/github.com/aws/smithy-go@v1.28.12?tab=licenses) |
-| github.com/aws/smithy-go/internal/sync/singleflight | v1.28.12 | [BSD-3-Clause](https://pkg.go.dev/github.com/aws/smithy-go/internal/sync/singleflight@v1.28.12?tab=licenses) |
-| github.com/aws/smithy-go/transport/http/protocol/internal/json/internal/stdlib | v1.28.12 | [BSD-3-Clause](https://pkg.go.dev/github.com/aws/smithy-go/transport/http/protocol/internal/json/internal/stdlib@v1.28.12?tab=licenses) |
+| github.com/aws/smithy-go | v1.28.13 | [Apache-2.0](https://pkg.go.dev/github.com/aws/smithy-go@v1.28.13?tab=licenses) |
+| github.com/aws/smithy-go/internal/sync/singleflight | v1.28.13 | [BSD-3-Clause](https://pkg.go.dev/github.com/aws/smithy-go/internal/sync/singleflight@v1.28.13?tab=licenses) |
+| github.com/aws/smithy-go/transport/http/protocol/internal/json/internal/stdlib | v1.28.13 | [BSD-3-Clause](https://pkg.go.dev/github.com/aws/smithy-go/transport/http/protocol/internal/json/internal/stdlib@v1.28.13?tab=licenses) |
 | github.com/beorn7/perks/quantile | v1.0.1 | [MIT](https://pkg.go.dev/github.com/beorn7/perks/quantile@v1.0.1?tab=licenses) |
 | github.com/blang/semver/v4 | v4.0.0 | [MIT](https://pkg.go.dev/github.com/blang/semver/v4@v4.0.0?tab=licenses) |
 | github.com/boombuler/barcode | v1.0.1-0.20190219062509-6c824513bacc | [MIT](https://pkg.go.dev/github.com/boombuler/barcode@v1.0.1-0.20190219062509-6c824513bacc?tab=licenses) |
