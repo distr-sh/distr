@@ -1,5 +1,26 @@
 # Changelog
 
+## [4.13.2](https://github.com/distr-sh/distr/compare/4.13.1...4.13.2) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** update module github.com/lestrrat-go/jwx/v4 to v4.7.1 ([#4179](https://github.com/distr-sh/distr/issues/4179)) ([25867dc](https://github.com/distr-sh/distr/commit/25867dc79aa3121c7e1054abcb7ad3c27e140621))
+
+
+### Other
+
+* **deps:** update dependency @angular/cdk to v22.3.2 ([#4176](https://github.com/distr-sh/distr/issues/4176)) ([36db428](https://github.com/distr-sh/distr/commit/36db428e16d2f7d7ad5737610d0b5d9da1134f6e))
+* **deps:** update dependency prettier to v3.10.2 ([#4192](https://github.com/distr-sh/distr/issues/4192)) ([d02ea11](https://github.com/distr-sh/distr/commit/d02ea11238328d3fff6f52e204a9345e90a8d815))
+* **deps:** update hello-distr to v1 ([#4180](https://github.com/distr-sh/distr/issues/4180)) ([adaa213](https://github.com/distr-sh/distr/commit/adaa2139fdd5a4b8380c15b02db0a7dee3321f04))
+* **deps:** update pnpm to v12.26.0 ([#4177](https://github.com/distr-sh/distr/issues/4177)) ([bdc97bb](https://github.com/distr-sh/distr/commit/bdc97bb452f105b4ac844c9e9fb7feaf1c5d3302))
+
+
+### Docs
+
+* **skills:** explain where to create a personal access token ([#4173](https://github.com/distr-sh/distr/issues/4173)) ([46fd532](https://github.com/distr-sh/distr/commit/46fd5323d06d271cacb882a65e05db845fff24bc))
+* **website:** mention the personal access token on the skill page ([#4175](https://github.com/distr-sh/distr/issues/4175)) ([ca4f550](https://github.com/distr-sh/distr/commit/ca4f550fe090b87bb3e06481ba531bad54765afd))
+
 ## [4.13.1](https://github.com/distr-sh/distr/compare/4.13.0...4.13.1) (2026-12-03)
 
 
