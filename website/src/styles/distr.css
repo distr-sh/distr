@@ -1,0 +1,116 @@
+/* The classes of the same name in frontend/ui/src/styles/theme.scss, so the website and Distr
+   look alike. Change both together, and copy a class from there before using it here. */
+
+@layer components {
+  .distr-label {
+    @apply block text-sm font-medium text-gray-900 dark:text-white;
+  }
+
+  .distr-hint {
+    @apply text-xs text-gray-500 dark:text-gray-400;
+  }
+
+  .distr-text-muted {
+    @apply text-gray-500 dark:text-gray-400;
+  }
+
+  .distr-link {
+    @apply font-medium text-primary-600 hover:underline dark:text-primary-500;
+  }
+
+  .distr-link-inherit {
+    @apply font-semibold underline;
+  }
+
+  .distr-input {
+    @apply block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 placeholder-gray-500 focus:border-primary-600 focus:ring-primary-600 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 dark:focus:border-primary-500 dark:focus:ring-primary-500;
+
+    &:is(select, button) {
+      @apply not-disabled:hover:bg-gray-100 dark:not-disabled:hover:bg-gray-600;
+    }
+  }
+
+  .distr-btn-primary {
+    @apply rounded-lg bg-primary-700 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800;
+  }
+
+  .distr-btn-secondary {
+    @apply rounded-lg border border-gray-200 bg-white text-gray-900 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-4 focus:ring-gray-200 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700;
+  }
+
+  .distr-hint-warning {
+    @apply text-xs font-normal text-yellow-800 dark:text-yellow-300;
+  }
+
+  .distr-badge {
+    @apply inline-flex items-center gap-1 rounded-sm border border-blue-400 bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-800 has-[>svg:first-child]:ps-1.5 dark:border-blue-700 dark:bg-blue-900 dark:text-blue-300;
+  }
+
+  .distr-badge-neutral {
+    @apply border-gray-300 bg-gray-100 text-gray-800 dark:border-gray-500 dark:bg-gray-600 dark:text-gray-200;
+  }
+
+  .distr-badge-muted {
+    @apply border-gray-400 bg-gray-200 text-gray-500 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400;
+  }
+
+  .distr-badge-success {
+    @apply border-green-400 bg-green-100 text-green-800 dark:border-green-700 dark:bg-green-900 dark:text-green-300;
+  }
+
+  .distr-badge-warning {
+    @apply border-yellow-400 bg-yellow-100 text-yellow-800 dark:border-yellow-700 dark:bg-yellow-900 dark:text-yellow-300;
+  }
+
+  .distr-badge-error {
+    @apply border-red-400 bg-red-100 text-red-800 dark:border-red-700 dark:bg-red-900 dark:text-red-300;
+  }
+
+  .distr-dropdown-panel {
+    @apply z-10 origin-top rounded-lg bg-white p-2 shadow-md dark:bg-gray-700;
+  }
+
+  .distr-dropdown-item {
+    @apply flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm text-gray-700 not-disabled:hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60 dark:text-gray-200 dark:not-disabled:hover:bg-gray-600 dark:not-disabled:hover:text-white;
+  }
+
+  .distr-dropdown-divider {
+    @apply my-1 border-t border-gray-200 dark:border-gray-600;
+  }
+
+  .distr-kbd {
+    @apply rounded-sm border border-gray-200 bg-gray-100 px-1.5 font-sans text-xs text-gray-500 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400;
+  }
+
+  .distr-panel {
+    @apply relative rounded-lg border border-gray-200 bg-white p-6 shadow-md dark:border-gray-700 dark:bg-gray-800;
+  }
+
+  .distr-card-grid {
+    @apply grid grid-cols-[repeat(auto-fill,minmax(min(24rem,100%),1fr))] items-stretch gap-4;
+  }
+
+  .distr-card {
+    @apply flex h-full flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800;
+  }
+
+  .distr-card-clickable {
+    @apply cursor-pointer transition-shadow hover:bg-gray-100 hover:shadow-md dark:hover:bg-gray-700;
+  }
+
+  .distr-alert-success {
+    @apply border border-current text-green-800 not-dark:bg-green-50 dark:text-green-400;
+  }
+
+  .distr-alert-info {
+    @apply border border-current text-blue-800 not-dark:bg-blue-50 dark:text-blue-400;
+  }
+
+  .distr-alert-warning {
+    @apply border border-current text-yellow-800 not-dark:bg-yellow-50 dark:text-yellow-300;
+  }
+
+  .distr-alert-error {
+    @apply border border-current text-red-800 not-dark:bg-red-50 dark:text-red-400;
+  }
+}
