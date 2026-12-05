@@ -1,0 +1,30 @@
+---
+// A section's stage picture: described for screen readers, and shown without JavaScript as its
+// last keyframe, in the system's theme
+interface Props {
+  keyframes: string[];
+  alt: string;
+}
+
+const {keyframes, alt} = Astro.props;
+const name = keyframes[keyframes.length - 1] ?? 'logo';
+---
+
+<p class="sr-only">Illustration: {alt}</p>
+<noscript>
+  <picture>
+    <source
+      srcset={`/stills/dark/${name}.webp`}
+      media="(prefers-color-scheme: dark)"
+    />
+    <img
+      class="mt-8 h-auto w-full rounded-2xl border border-gray-200 dark:border-gray-700"
+      src={`/stills/${name}.webp`}
+      alt=""
+      width="1500"
+      height="1500"
+      loading="lazy"
+      decoding="async"
+    />
+  </picture>
+</noscript>

@@ -1,0 +1,66 @@
+---
+// The 15 products of the mega menu. The stage shows each one as a mosaic of small panes on its
+// own clock; this list is the accessible index (links to the docs) and the remote: pointing at or
+// focusing a product shows it on the stage.
+import {products} from '~/data/products';
+import {titleId, type SectionOf} from '~/utils/frontpage';
+import SectionHead from '~/components/frontpage/SectionHead.astro';
+import Still from '~/components/frontpage/Still.astro';
+
+interface Props {
+  section: SectionOf<'products'>;
+}
+
+const {section} = Astro.props;
+const keyframes = products.map(p => p.keyframe);
+---
+
+<section
+  id={section.id}
+  class="scene products chapter"
+  data-scene={keyframes.join(' ')}
+  data-clock
+  aria-labelledby={titleId(section)}>
+  <SectionHead section={section} />
+
+  <ol
+    class="mt-7 divide-y divide-gray-200 border-y border-gray-200 dark:divide-gray-700 dark:border-gray-700"
+    data-products-list>
+    {products.map((p, i) => (
+      <li>
+        <a
+          class="grid grid-cols-[2.25rem_1fr] px-3 py-2.5 no-underline transition-colors hover:bg-white dark:hover:bg-gray-800"
+          href={p.href}
+          data-product={i}>
+          <span
+            class="num row-span-2 pt-0.5 text-xs font-semibold text-gray-400 dark:text-gray-500"
+            aria-hidden="true">
+            {String(i + 1).padStart(2, '0')}
+          </span>
+          <span class="name font-semibold text-gray-900 dark:text-white">
+            {p.title}
+          </span>
+          <span class="distr-text-muted text-sm">{p.caption}</span>
+        </a>
+      </li>
+    ))}
+  </ol>
+  <Still keyframes={keyframes.slice(0, 1)} alt={section.data.alt} />
+</section>
+
+<style>
+  @reference '../../styles/global.css';
+
+  .products {
+    padding: 16vh 0 20vh;
+  }
+
+  a[aria-current] {
+    @apply bg-white dark:bg-gray-800;
+  }
+
+  a[aria-current] .num,
+  a[aria-current] .name {
+    @apply text-primary-600 dark:text-primary-500;
+  }
+</style>

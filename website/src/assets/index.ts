@@ -8,8 +8,6 @@ import distrArtifactsDark from './screenshots/distr/distr-artifacts-dark.webp';
 import distrArtifactsLight from './screenshots/distr/distr-artifacts-light.webp';
 import distrCustomerPortalDark from './screenshots/distr/distr-customer-portal-dark.webp';
 import distrCustomerPortalLight from './screenshots/distr/distr-customer-portal-light.webp';
-import distrDashboardDark from './screenshots/distr/distr-dashboard-dark.webp';
-import distrDashboardLight from './screenshots/distr/distr-dashboard-light.webp';
 import distrLogViewerDark from './screenshots/distr/distr-log-viewer-dark.webp';
 import distrLogViewerLight from './screenshots/distr/distr-log-viewer-light.webp';
 import distrSecurityDark from './screenshots/distr/distr-security-dark.webp';
@@ -27,10 +25,6 @@ export const images = {
     artifactLicenses: {
       light: distrArtifactLicensesLight,
       dark: distrArtifactLicensesDark,
-    },
-    dashboard: {
-      light: distrDashboardLight,
-      dark: distrDashboardDark,
     },
     customerPortal: {
       light: distrCustomerPortalLight,

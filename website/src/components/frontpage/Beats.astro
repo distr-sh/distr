@@ -1,0 +1,45 @@
+---
+// The beats of a step: a compact checklist. In a step with one keyframe the beats tick off while
+// the picture rests. In a step with several keyframes (Deliver, License, Operate) every beat is one
+// keyframe: it ticks when its picture takes over on the stage (src/scripts/frontpage/stage.ts).
+import {Icon} from 'astro-icon/components';
+
+interface Props {
+  beats: string[];
+}
+
+const {beats} = Astro.props;
+---
+
+<ol class="beats mt-7 flex flex-col gap-2.5">
+  {beats.map(b => (
+    <li
+      class="flex items-start gap-3 text-sm font-medium text-gray-500 transition-colors dark:text-gray-400"
+      data-beat
+      data-state="todo">
+      <span
+        class="mark grid size-5 flex-none place-items-center rounded-full border-2 border-gray-200 bg-white text-transparent transition-colors dark:border-gray-700 dark:bg-gray-800"
+        aria-hidden="true">
+        <Icon name="lucide:check" class="size-3 [&_path]:stroke-[4]" />
+      </span>
+      <span>{b}</span>
+    </li>
+  ))}
+</ol>
+
+<style>
+  @reference '../../styles/global.css';
+
+  li[data-state='active'],
+  li[data-state='done'] {
+    @apply text-gray-900 dark:text-white;
+  }
+
+  li[data-state='active'] .mark {
+    @apply border-primary-600 text-primary-600 dark:border-primary-500 dark:text-primary-500;
+  }
+
+  li[data-state='done'] .mark {
+    @apply border-primary-600 bg-primary-600 text-white dark:border-primary-600 dark:bg-primary-600;
+  }
+</style>
