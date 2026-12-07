@@ -2375,23 +2375,25 @@
       ['Azure · westeurope', 'cloud'],
       ['Air-gapped · defense', 'server-off', true],
       ['GCP · us-central1', 'cloud'],
-      ['AWS GovCloud · us-gov-west-1', 'shield-check'],
+      ['AWS GovCloud · us-gov-west-1', 'shield-check', false, false, 208],
       ['On-prem · VM', 'server', false, true],
       ['Kubernetes · data center', 'ship-wheel'],
       ['AWS · ap-northeast-1', 'cloud'],
       ['Air-gapped · utility', 'server-off', true],
       ['Azure Gov · usgovvirginia', 'shield-check'],
       ['Bare metal · factory', 'server'],
-      ['GCP · southamerica-east1', 'cloud'],
+      ['GCP · southamerica-east1', 'cloud', false, false, 180],
     ];
     ENVS.forEach(function (env, k) {
       var a = rad(-90 + k * 30),
-        x = 500 + 345 * Math.cos(a),
+        w = env[4] || 176,
+        ex = 500 + 345 * Math.cos(a),
+        // a wider chip (a long label) grows away from the hub, so it keeps its gap to the others
+        x = ex + (Math.sign(Math.round(Math.cos(a) * 10)) * (w - 176)) / 2,
         y = 470 + 305 * Math.sin(a),
-        w = 176,
         gap = env[2];
       // connection to the hub: a live link with status traffic or a dashed bundle line for air-gapped sites
-      var x1 = x - Math.cos(a) * 95,
+      var x1 = ex - Math.cos(a) * 95,
         y1 = y - Math.sin(a) * 32,
         x2 = 500 + Math.cos(a) * 92,
         y2 = 470 + Math.sin(a) * 92;
