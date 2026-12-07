@@ -1,0 +1,62 @@
+- id: product
+  title: Product
+  column: 1
+  links:
+    - title: Vendor Portal
+      href: /docs/vendor-portal/
+    - title: Customer Portal
+      href: /docs/platform/customer-portal/
+    - title: Registry
+      href: /docs/registry/
+    - title: Pricing
+      href: /pricing/
+- id: resources
+  title: Resources
+  column: 2
+  links:
+    - title: Blog
+      href: /blog/
+    - title: Case Studies
+      href: /case-studies/
+    - title: White Paper
+      href: /white-paper/building-blocks/
+    - title: Glossary
+      href: /glossary/
+    - title: Cyber Resilience Act
+      href: /cyber-resilience-act/
+    - title: Changelog
+      href: /changelog/
+- id: compare
+  title: Compare
+  column: 3
+  links: compare
+- id: company
+  title: Company
+  column: 4
+  links:
+    - title: About
+      href: /about/
+    - title: Careers
+      href: https://www.workatastartup.com/companies/glasskube
+      external: true
+    - title: Contact
+      href: /contact/
+    - title: Community forum
+      href: https://github.com/distr-sh/distr/discussions
+      external: true
+    - title: Privacy Policy
+      href: /privacy-policy/
+- id: partner
+  title: Partner
+  column: 5
+  links:
+    - title: Y Combinator
+      href: https://www.ycombinator.com/companies/glasskube
+      external: true
+- id: status
+  title: Status
+  column: 5
+  links:
+    - title: distrstatus.com
+      href: https://distrstatus.com/
+      external: true

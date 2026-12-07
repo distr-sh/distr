@@ -5,7 +5,9 @@
 
 import Default from '@astrojs/starlight/components/SiteTitle.astro';
 import {Icon} from '@astrojs/starlight/components';
-import {links} from '~/data/navigation';
+import {getOrderedCollection} from '~/utils/collections';
+
+const links = (await getOrderedCollection('navigation')).map(l => l.data);
 ---
 
 <>
@@ -20,22 +22,7 @@ import {links} from '~/data/navigation';
           Menu
         </option>
         {links.map(link => (
-          <>
-            {link.children ? (
-              <>
-                <option value={link.value} disabled>
-                  {link.title}
-                </option>
-                {link.children.map(child => (
-                  <option value={child.value} style="padding-left: 1rem;">
-                    &nbsp;&nbsp;{child.title}
-                  </option>
-                ))}
-              </>
-            ) : (
-              <option value={link.value} set:html={link.title} />
-            )}
-          </>
+          <option value={link.href}>{link.title}</option>
         ))}
         <option disabled>──────────</option>
         <option value="https://cal.glasskube.eu/team/gk/demo">Book Demo</option>
@@ -144,10 +131,6 @@ import {links} from '~/data/navigation';
   option:disabled {
     font-weight: 600;
     color: var(--sl-color-white);
-  }
-
-  option[style*='padding-left'] {
-    font-size: 0.9em;
   }
 
   @media (min-width: 50rem) {

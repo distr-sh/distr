@@ -1,6 +1,8 @@
 ---
 import {Icon} from 'astro-icon/components';
-import {metrics} from '~/data/metrics';
+import {getOrderedCollection} from '~/utils/collections';
+
+const metrics = (await getOrderedCollection('metrics')).map(m => m.data);
 ---
 
 <section class="py-8 md:py-12 lg:py-16 bg-gray-50 dark:bg-gray-800">

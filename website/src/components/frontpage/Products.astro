@@ -2,7 +2,7 @@
 // The 15 products of the mega menu. The stage shows each one as a mosaic of small panes on its
 // own clock; this list is the accessible index (links to the docs) and the remote: pointing at or
 // focusing a product shows it on the stage.
-import {products} from '~/data/products';
+import {getOrderedCollection} from '~/utils/collections';
 import {titleId, type SectionOf} from '~/utils/frontpage';
 import SectionHead from '~/components/frontpage/SectionHead.astro';
 import Still from '~/components/frontpage/Still.astro';
@@ -12,7 +12,8 @@ interface Props {
 }
 
 const {section} = Astro.props;
-const keyframes = products.map(p => p.keyframe);
+const products = await getOrderedCollection('products');
+const keyframes = products.map(p => `product-${p.id}`);
 ---
 
 <section
@@ -26,7 +27,7 @@ const keyframes = products.map(p => p.keyframe);
   <ol
     class="mt-7 divide-y divide-gray-200 border-y border-gray-200 dark:divide-gray-700 dark:border-gray-700"
     data-products-list>
-    {products.map((p, i) => (
+    {products.map(({data: p}, i) => (
       <li>
         <a
           class="grid grid-cols-[2.25rem_1fr] px-3 py-2.5 no-underline transition-colors hover:bg-white dark:hover:bg-gray-800"

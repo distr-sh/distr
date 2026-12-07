@@ -1,9 +1,26 @@
 ---
 import {Icon} from '@astrojs/starlight/components';
 import {Image} from 'astro:assets';
+import {getCollection} from 'astro:content';
 import distr from '~/assets/distr.svg';
 import AskAi from '~/components/AskAi.astro';
-import {footerColumns, footerSocials} from '~/data/footer';
+import {getOrderedCollection} from '~/utils/collections';
+
+const compareLinks = (await getCollection('compare'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map(({data}) => ({
+    title: `Distr vs ${data.competitor}`,
+    href: `/compare/${data.slug}/`,
+    external: false,
+  }));
+const groups = (await getOrderedCollection('footer')).map(({data}) => ({
+  ...data,
+  links: data.links === 'compare' ? compareLinks : data.links,
+}));
+const columns = [...new Set(groups.map(g => g.column))]
+  .sort((a, b) => a - b)
+  .map(column => groups.filter(g => g.column === column));
+const socials = (await getOrderedCollection('socials')).map(s => s.data);
 
 const currentYear = new Date().getFullYear();
 ---
@@ -23,9 +40,9 @@ const currentYear = new Date().getFullYear();
           customers.
         </p>
       </div>
-      {footerColumns.map(groups => (
+      {columns.map(column => (
         <div class="flex flex-col gap-8">
-          {groups.map(group => (
+          {column.map(group => (
             <div>
               <h2 class="mb-4 text-sm font-semibold text-gray-900 uppercase dark:text-white">
                 {group.title}
@@ -58,7 +75,7 @@ const currentYear = new Date().getFullYear();
         © {currentYear} Glasskube, Inc.
       </span>
       <div class="flex gap-5">
-        {footerSocials.map(social => (
+        {socials.map(social => (
           <a
             href={social.href}
             target="_blank"

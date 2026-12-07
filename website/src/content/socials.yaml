@@ -1,0 +1,12 @@
+- id: x
+  title: X (Twitter)
+  href: https://x.com/glasskube
+  icon: x.com
+- id: github
+  title: GitHub
+  href: https://github.com/distr-sh/distr
+  icon: github
+- id: linkedin
+  title: LinkedIn
+  href: https://linkedin.com/company/glasskube
+  icon: linkedin

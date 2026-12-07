@@ -1,9 +1,14 @@
 ---
-import {PricingFAQs} from '~/data/pricingFaq';
 import FAQ from '~/components/common/FAQ.astro';
+import {getOrderedCollection} from '~/utils/collections';
+
+const faqs = (await getOrderedCollection('pricingFaq')).map(f => ({
+  id: f.id,
+  ...f.data,
+}));
 ---
 
 <FAQ
-  faqs={PricingFAQs}
+  faqs={faqs}
   subtitle="Everything you need to know about Distr pricing and features"
 />
