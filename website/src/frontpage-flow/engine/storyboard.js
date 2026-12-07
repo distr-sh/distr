@@ -1762,11 +1762,17 @@
       color: C.muted,
       anchor: 'middle',
     });
+    // packets run on the line itself, from just past its start to just before the arrowhead
+    var len = Math.hypot(x2 - x1, y2 - y1),
+      ux = (x2 - x1) / len,
+      uy = (y2 - y1) / len,
+      a = {x: x1 + ux * 8, y: y1 + uy * 8},
+      b = {x: x2 - ux * 14, y: y2 - uy * 14};
     (packets || []).forEach(function (p, i) {
       var fwd = p === 'status' || p === 'error';
       var fl = fwd
-        ? {x1: x1 - 8, y1: y1, x2: x2 + 14, y2: y2}
-        : {x1: x2 + 14, y1: y2, x2: x1 - 8, y2: y1};
+        ? {x1: a.x, y1: a.y, x2: b.x, y2: b.y}
+        : {x1: b.x, y1: b.y, x2: a.x, y2: a.y};
       fl.speed = 0.45;
       fl.phase = (i + 0.5) / packets.length;
       tile(mix(fl.x1, fl.x2, fl.phase), mix(fl.y1, fl.y2, fl.phase), 12, 12, {
