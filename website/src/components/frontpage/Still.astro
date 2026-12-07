@@ -1,30 +1,81 @@
 ---
-// A section's stage picture: described for screen readers, and shown without JavaScript as its
-// last keyframe, in the system's theme
+// A section's stage pictures, described for screen readers. They stand in for the stage where it
+// is not shown: below 1000 px and without JavaScript. Several keyframes (sub-steps, products) form
+// a strip that scrolls sideways, the next picture peeking in. Every picture comes in both themes,
+// picked by Starlight's <html data-theme>.
 interface Props {
   keyframes: string[];
   alt: string;
 }
 
 const {keyframes, alt} = Astro.props;
-const name = keyframes[keyframes.length - 1] ?? 'logo';
+const names = keyframes.length ? keyframes : ['logo'];
 ---
 
 <p class="sr-only">Illustration: {alt}</p>
-<noscript>
-  <picture>
-    <source
-      srcset={`/stills/dark/${name}.webp`}
-      media="(prefers-color-scheme: dark)"
-    />
-    <img
-      class="mt-8 h-auto w-full rounded-2xl border border-gray-200 dark:border-gray-700"
-      src={`/stills/${name}.webp`}
-      alt=""
-      width="1500"
-      height="1500"
-      loading="lazy"
-      decoding="async"
-    />
-  </picture>
-</noscript>
+<div class:list={['pictures', {strip: names.length > 1}]} aria-hidden="true">
+  {names.map(name => (
+    <span class="shot">
+      <img
+        class="block dark:hidden"
+        src={`/stills/${name}.webp`}
+        alt=""
+        width="1500"
+        height="1500"
+        loading="lazy"
+        decoding="async"
+      />
+      <img
+        class="hidden dark:block"
+        src={`/stills/dark/${name}.webp`}
+        alt=""
+        width="1500"
+        height="1500"
+        loading="lazy"
+        decoding="async"
+      />
+    </span>
+  ))}
+</div>
+
+<style>
+  @reference '../../styles/global.css';
+
+  /* the stage shows the pictures on wide screens; frontpage-no-js.css shows these at every width */
+  .pictures {
+    display: none;
+    gap: 12px;
+    margin-top: 32px;
+  }
+
+  @media (max-width: 999px) {
+    .pictures {
+      display: flex;
+    }
+  }
+
+  .strip {
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+
+  .shot {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+  }
+
+  .strip .shot {
+    flex-basis: 86%;
+  }
+
+  img {
+    width: 100%;
+    height: auto;
+    @apply rounded-2xl border border-gray-200 dark:border-gray-700;
+  }
+</style>

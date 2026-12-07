@@ -142,27 +142,11 @@ import PauseButton from '~/components/frontpage/PauseButton.astro';
     font-family: var(--font-mono);
   }
 
-  /* Below 1000 px the stage becomes a sticky band above the text */
+  /* too narrow for a stage beside the copy, and a band above it would draw the board at a third of
+     its size: every section shows its own pictures instead (Still.astro) */
   @media (max-width: 999px) {
     .stage-col {
-      position: sticky;
-      top: var(--header);
-      z-index: 20;
-      height: 42svh;
-      margin: 0 calc(-1 * var(--gutter));
-      padding: 10px var(--gutter);
-      @apply border-b border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-900;
-    }
-
-    .stage-frame {
-      position: static;
-      justify-content: center;
-      height: 100%;
-    }
-
-    .stage {
-      height: 100%;
-      width: auto;
+      display: none;
     }
   }
 </style>

@@ -121,6 +121,9 @@ function start(stage: HTMLElement) {
   const products = productSection?.names ?? [];
 
   // ---------- mode ----------
+  // below 1000 px there is no stage (Stage.astro): the sections show their pictures, the worker
+  // waits until the window is wide enough
+  const wide = window.matchMedia('(min-width: 1000px)');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const canWorker =
     typeof Worker !== 'undefined' &&
@@ -141,28 +144,17 @@ function start(stage: HTMLElement) {
   let viewH = window.innerHeight;
   function measure() {
     viewH = window.innerHeight;
-    // the reading line: mid-viewport beside the stage, mid-text below the stage band on small screens
-    const band = window.matchMedia('(max-width: 999px)').matches;
     const header =
       document.querySelector('header.header')?.getBoundingClientRect().height ??
       0;
-    const bandH = (stage.closest<HTMLElement>('.stage-col') ?? stage)
-      .offsetHeight;
-    readLine = band
-      ? header + bandH + (viewH - header - bandH) * 0.4
-      : viewH * 0.5;
-    triggerLine = band
-      ? header + bandH + (viewH - header - bandH) * 0.6
-      : viewH * TRIGGER;
+    readLine = viewH * 0.5;
+    triggerLine = viewH * TRIGGER;
     for (const s of stops) s.y = docTop(s.anchor);
     // the hero has no stage: the stage scrolls in with the first step showing the cube. The first
     // step's picture only takes over once the stage is mostly on screen
     const entry = stops[1];
-    if (entry)
-      entry.trig = band
-        ? header + bandH + (viewH - header - bandH) * 0.25
-        : header + viewH * 0.22;
-    if (mode === 'gl' && worker) {
+    if (entry) entry.trig = header + viewH * 0.22;
+    if (mode === 'gl' && worker && wide.matches) {
       const {width, height} = canvasSize();
       if (width !== sizeW || height !== sizeH) {
         sizeW = width;
@@ -448,7 +440,8 @@ function start(stage: HTMLElement) {
       const n = s.beats.length;
       let active = -1,
         done = -1;
-      if (k < ci) done = n - 1;
+      // without the stage the pictures show every sub-step at once
+      if (k < ci || !wide.matches) done = n - 1;
       else if (k === ci) {
         // sub-steps: one beat per keyframe, active while the stage morphs into its picture and
         // ticked once it arrived; a checklist: the beats tick off while the reading line moves
@@ -493,7 +486,7 @@ function start(stage: HTMLElement) {
     // reload the still in the new palette
     const name = still;
     still = '';
-    if (mode === 'still' || !live) showStill(name);
+    if (wide.matches && (mode === 'still' || !live)) showStill(name);
     wake();
   }).observe(document.documentElement, {attributeFilter: ['data-theme']});
 
@@ -617,9 +610,10 @@ function start(stage: HTMLElement) {
     // scroll picks the target; the products' clock picks the product while that section is the target
     retarget(false);
     const T = stops[target]!;
-    clock.active = T.section.clock;
+    const shown = wide.matches;
+    clock.active = T.section.clock && shown;
     const goal = stopName(T);
-    if (mode === 'still') {
+    if (mode === 'still' || !shown) {
       player.a = player.b = goal;
       player.p = 0;
     } else steer(goal, dt);
@@ -657,7 +651,7 @@ function start(stage: HTMLElement) {
     let again = !settled || player.a !== goal;
     ripples = ripples.filter(r => now / 1000 - r.t < RIPPLE_LIFE);
 
-    if (mode === 'gl') {
+    if (mode === 'gl' && shown) {
       const pointing = now < interactUntil || ripples.length > 0;
       const key = `${a}|${b}|${ff.toFixed(4)}|${strength.toFixed(3)}|${Math.round(pointer.x)},${Math.round(pointer.y)}`;
       const animate = pointing || (alive && visible);
@@ -686,7 +680,7 @@ function start(stage: HTMLElement) {
     }
     // the stills stand in whenever the canvas does not draw: with the animation off and while the
     // worker still builds its keyframes as the visitor already scrolls
-    if (mode === 'still' || !live)
+    if (shown && (mode === 'still' || !live))
       showStill(mode === 'still' ? goal : ff < 0.5 ? a : b);
 
     if (!again && clock.active && autoplay()) {
@@ -722,6 +716,11 @@ function start(stage: HTMLElement) {
   measure();
   retarget(true);
   player.a = player.b = stopName(stops[target]!);
-  if (mode === 'gl') startWorker();
+  if (mode === 'gl' && wide.matches) startWorker();
+  wide.addEventListener('change', () => {
+    if (wide.matches && mode === 'gl' && !worker) startWorker();
+    measure();
+    wake();
+  });
   wake();
 }
