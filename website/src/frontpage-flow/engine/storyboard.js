@@ -2610,7 +2610,13 @@
     return z >>> 0;
   }
 
-  var restKey = p => p.map(v => v.toFixed(2)).join();
+  // a panel fragment's place, size, corners, color and layer: equal keys in two keyframes mean
+  // the fragment does not change between them
+  var fragKey = el =>
+    [el.bx, el.by, el.st.w, el.st.h, el.st.z]
+      .concat(el.st.r, el.st.c)
+      .map(v => v.toFixed(3))
+      .join(',');
 
   // ---------- slots: stable tile identities across keyframes ----------
   function assignSlots(kfs) {
@@ -2620,6 +2626,7 @@
       prevGroups = new Map(),
       prevPos = new Map(),
       prevM = {frag: [], sym: []},
+      prevFrag = new Map(),
       prevActor = [];
     kfs.forEach(function (k) {
       var taken = new Set(),
@@ -2644,27 +2651,25 @@
       var vanish = prevActor.filter(sl => !k.actors[sl[1]]).map(sl => sl[0]),
         curM = {};
       ['frag', 'sym'].forEach(function (gname) {
-        var all = (groups.get(gname) || [])
+        var list = (groups.get(gname) || [])
           .slice()
           .sort(
             (a, b) =>
               morton(k.pos[a].x, k.pos[a].y) - morton(k.pos[b].x, k.pos[b].y),
           );
         groups.delete(gname);
-        curM[gname] = all;
-        // a fragment resting exactly where one rested before keeps its slot, so a panel that is
-        // in both keyframes stays put while the rest of the swarm reorders around it
-        var restingAt = new Map();
-        prevM[gname].forEach(sl => restingAt.set(restKey(prevPos.get(sl)), sl));
-        var list = all.filter(function (j) {
-          var p = k.pos[j],
-            s = restingAt.get(restKey([p.x, p.y, p.area, p.aspect]));
-          if (s == null || taken.has(s)) return true;
-          slots[j] = s;
-          taken.add(s);
-          return false;
-        });
+        curM[gname] = list;
         if (!list.length) return;
+        // a panel that stays where it was (the customer portal from step 03 to 04) keeps its
+        // fragments: they rest while the rest of the scene morphs around them
+        if (gname === 'frag')
+          list = list.filter(function (j) {
+            var s = prevFrag.get(fragKey(k.els[j]));
+            if (s == null || taken.has(s)) return true;
+            slots[j] = s;
+            taken.add(s);
+            return false;
+          });
         // a pool that was empty in the previous keyframe takes over the other pool: the hero's
         // panes stream straight into step 01's fragments
         var prevPool = prevM[gname].length
@@ -2744,6 +2749,8 @@
         frag: curM.frag.map(j => slots[j]),
         sym: curM.sym.map(j => slots[j]),
       };
+      prevFrag = new Map();
+      curM.frag.forEach(j => prevFrag.set(fragKey(k.els[j]), slots[j]));
       prevActor = [];
       k.els.forEach((el, j) => {
         if (el.actor && k.pos[j].front) prevActor.push([slots[j], el.actor]);
@@ -2931,15 +2938,26 @@
       meta: f < 0.5 ? A.meta : B.meta,
     };
   }
+  var near = (u, v) => u.every((x, i) => Math.abs(x - v[i]) < 1e-6);
+  var sameTile = (a, b) =>
+    !a.shade &&
+    !b.shade &&
+    a.s === b.s &&
+    a.z === b.z &&
+    Math.abs(a.w - b.w) < 1e-6 &&
+    Math.abs(a.h - b.h) < 1e-6 &&
+    near(a.p, b.p) &&
+    near(a.q, b.q) &&
+    near(a.r, b.r) &&
+    near(a.c, b.c);
   function interp(a, b, t, slot, moving) {
+    // a tile that is the same in both keyframes rests: no burst, no flight layer
+    if (sameTile(a, b)) return a;
     var d = sub(b.p, a.p),
       len = Math.hypot(d[0], d[1], d[2]),
       p = mix3(a.p, b.p, t),
       sn = Math.sin(Math.PI * t);
-    // a tile that rests in the same place in both keyframes neither bursts nor flies
-    var stays = len < 1e-6 && a.w === b.w && a.h === b.h && a.s === b.s;
-    if (stays) moving = false;
-    var frag = !stays && (a.frag || b.frag),
+    var frag = a.frag || b.frag,
       q = qSlerp(a.q, b.q, t);
     if (frag) {
       // fragments scatter: a burst in a random direction, a spin, then they come together again
