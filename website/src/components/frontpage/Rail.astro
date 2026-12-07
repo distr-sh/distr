@@ -1,0 +1,125 @@
+---
+// The story's sections in the left margin, and the same progress as a segmented bar under the
+// header on small desktops, where the margin has no room for it. Phones and tablets show neither,
+// since they have no stage to follow. src/scripts/frontpage/stage.ts
+// marks the section being read and sets --p, the reader's progress through it.
+import type {Section} from '~/utils/frontpage';
+
+interface Props {
+  sections: Section[];
+}
+
+const {sections} = Astro.props;
+---
+
+<nav class="rail" data-rail aria-label="Story">
+  <ol>
+    {sections.map(s => (
+      <li>
+        <a
+          class="flex items-baseline gap-2.5 py-1.5 ps-4 text-xs font-semibold tracking-wider text-gray-500 uppercase no-underline hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+          href={`#${s.id}`}>
+          <span class="num text-gray-400 tabular-nums dark:text-gray-500">
+            {s.data.number}
+          </span>
+          {s.data.label}
+        </a>
+      </li>
+    ))}
+  </ol>
+</nav>
+<div class="progress" data-progress aria-hidden="true">
+  {sections.map(() => (
+    <i />
+  ))}
+</div>
+
+<style>
+  @reference '../../styles/global.css';
+
+  .rail,
+  .progress {
+    --read: var(--color-primary-600);
+    --unread: var(--color-gray-200);
+
+    @variant dark {
+      --read: var(--color-primary-500);
+      --unread: var(--color-gray-700);
+    }
+  }
+
+  .rail {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: end;
+    padding-right: 32px;
+  }
+
+  /* lines up with the hero's eyebrow on load */
+  ol {
+    position: sticky;
+    top: calc(var(--header) + 8vh);
+    margin-top: 8vh;
+  }
+
+  a {
+    position: relative;
+    transition: color 0.2s;
+  }
+
+  a::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(
+      180deg,
+      var(--read) calc(var(--p, 0) * 100%),
+      var(--unread) 0
+    );
+  }
+
+  a[aria-current] {
+    @apply text-gray-900 dark:text-white;
+  }
+
+  a[aria-current] .num {
+    @apply text-primary-600 dark:text-primary-500;
+  }
+
+  .progress {
+    display: none;
+  }
+
+  @media (max-width: 1279px) {
+    .rail {
+      display: none;
+    }
+  }
+
+  @media (min-width: 1000px) and (max-width: 1279px) {
+    .progress {
+      position: fixed;
+      top: var(--header);
+      left: 0;
+      right: 0;
+      z-index: 30;
+      display: flex;
+      gap: 3px;
+      height: 3px;
+      padding: 0 var(--gutter);
+    }
+
+    .progress i {
+      flex: 1;
+      border-radius: 2px;
+      background: linear-gradient(
+        90deg,
+        var(--read) calc(var(--p, 0) * 100%),
+        var(--unread) 0
+      );
+    }
+  }
+</style>

@@ -2,7 +2,7 @@ import {docsLoader} from '@astrojs/starlight/loaders';
 import {docsSchema} from '@astrojs/starlight/schema';
 import {glob} from 'astro/loaders';
 import {z} from 'astro/zod';
-import {defineCollection, type SchemaContext} from 'astro:content';
+import {defineCollection, reference, type SchemaContext} from 'astro:content';
 
 export const BlogPostConfigSchema = ({image}: SchemaContext) =>
   z.object({
@@ -108,6 +108,68 @@ export const CustomerConfigSchema = ({image}: SchemaContext) =>
       .optional(),
   });
 
+const frontpageKeyframe = z.string().regex(/^[a-z0-9-]+$/);
+const frontpageQuote = z.object({
+  customer: reference('customers'),
+  text: z.string(),
+});
+const frontpageCommon = {
+  number: z.string().regex(/^\d\d$/),
+  // Short name, in the rail and the section's eyebrow
+  label: z.string(),
+  title: z.string(),
+  // The stage's keyframes while the section is read, see buildKeyframes() in src/frontpage-flow/engine/storyboard.js.
+  // The products take theirs from src/data/products.ts.
+  keyframes: z.array(frontpageKeyframe).default([]),
+};
+// What the stage shows while the section is read, for screen readers
+const frontpageAlt = z.string();
+
+// One section of the frontpage story each, in the order of their number
+export const FrontpageSectionSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('hero'),
+    ...frontpageCommon,
+    seo: z.object({title: z.string(), description: z.string()}),
+    eyebrow: z.string(),
+    portal: z.object({alt: z.string()}),
+    bridge: z.string(),
+  }),
+  z.object({
+    kind: z.literal('step'),
+    ...frontpageCommon,
+    alt: frontpageAlt,
+    code: z
+      .object({
+        kind: z.enum(['command', 'prompt', 'log']),
+        lines: z.array(z.string()).min(1),
+      })
+      .optional(),
+    beats: z.array(z.string()).min(1),
+    quote: frontpageQuote.optional(),
+    impact: z
+      .object({
+        customer: reference('customers'),
+        figure: z.string(),
+        text: z.string(),
+      })
+      .optional(),
+  }),
+  z.object({
+    kind: z.literal('products'),
+    ...frontpageCommon,
+    alt: frontpageAlt,
+  }),
+  z.object({
+    kind: z.literal('finale'),
+    ...frontpageCommon,
+    checklist: z.array(
+      z.object({section: reference('frontpage'), text: z.string()}),
+    ),
+    quote: frontpageQuote.optional(),
+  }),
+]);
+
 export const collections = {
   docs: defineCollection({
     loader: docsLoader(),
@@ -137,6 +199,14 @@ export const collections = {
   compare: defineCollection({
     loader: glob({pattern: '**/*.{md,mdx}', base: 'src/content/compare'}),
     schema: CompareConfigSchema,
+  }),
+  frontpage: defineCollection({
+    loader: glob({
+      pattern: '*.md',
+      base: 'src/content/frontpage',
+      generateId: ({entry}) => entry.replace(/^\d+-/, '').replace(/\.md$/, ''),
+    }),
+    schema: FrontpageSectionSchema,
   }),
 };
 

@@ -1,0 +1,10 @@
+---
+// A section's stage picture, described for screen readers
+interface Props {
+  alt: string;
+}
+
+const {alt} = Astro.props;
+---
+
+<p class="sr-only">Illustration: {alt}</p>

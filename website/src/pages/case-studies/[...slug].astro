@@ -3,7 +3,7 @@ import {getCollection, render} from 'astro:content';
 import StarlightLayout from '~/layouts/StarlightLayout.astro';
 import CaseStudyCard from '~/components/case-studies/CaseStudyCard.astro';
 import SignUpCta from '~/components/cta/standalone/SignUpCta.astro';
-import NewsletterSection from '~/components/home/NewsletterSection.astro';
+import NewsletterSection from '~/components/sections/NewsletterSection.astro';
 
 export async function getStaticPaths() {
   const customers = await getCollection('customers', c => !!c.data.caseStudy);

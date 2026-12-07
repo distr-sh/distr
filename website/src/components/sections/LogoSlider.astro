@@ -2,11 +2,28 @@
 import basedash from '~/assets/customers/basedash/logo-mono.svg';
 import candor from '~/assets/customers/candor/logo-mono.svg';
 import ozgar from '~/assets/customers/ozgar-ai/logo-mono.svg';
+import snicketLabs from '~/assets/customers/snicket-labs/logo-mono.svg';
+import trelent from '~/assets/customers/trelent/logo-mono.svg';
 import weave from '~/assets/customers/weave/logo-mono.svg';
 
-const customers = [
+interface Props {
+  compact?: boolean;
+}
+
+const {compact = false} = Astro.props;
+
+// isDense marks a wordmark that fills its whole height and looks heavier than
+// the others at the same height.
+const customers: {
+  name: string;
+  logo: ImageMetadata;
+  href?: string;
+  isDense?: boolean;
+}[] = [
   {name: 'Weave', logo: weave, href: '/case-studies/weave/'},
+  {name: 'Snicket Labs', logo: snicketLabs, isDense: true},
   {name: 'Ozgar AI', logo: ozgar, href: '/case-studies/ozgar-ai/'},
+  {name: 'Trelent', logo: trelent, isDense: true},
   {name: 'Basedash', logo: basedash, href: '/case-studies/basedash/'},
   {name: 'Candor', logo: candor, href: '/case-studies/candor/'},
 ];
@@ -27,22 +44,43 @@ const strip = Array.from({length: repeats}).flatMap(() => customers);
         class="logo-slider-track m-0 flex list-none items-center p-0"
         style={`animation-duration:${strip.length * SECONDS_PER_LOGO}s`}
         inert={copyIndex !== 0}>
-        {strip.map((customer, i) => (
-          <li class="m-0 shrink-0 px-8 md:px-12" inert={i >= customers.length}>
-            <a
-              href={customer.href}
-              class="block opacity-70 transition-opacity hover:opacity-100">
-              <img
-                src={customer.logo.src}
-                width={customer.logo.width}
-                height={customer.logo.height}
-                alt={`${customer.name} case study`}
-                class="h-8 w-auto max-w-none md:h-10 dark:invert"
-                loading="lazy"
-              />
-            </a>
-          </li>
-        ))}
+        {strip.map((customer, i) => {
+          const Wrapper = customer.href ? 'a' : 'span';
+          return (
+            <li
+              class:list={[
+                'm-0 shrink-0',
+                compact ? 'px-6 md:px-8' : 'px-8 md:px-12',
+              ]}
+              inert={i >= customers.length}>
+              <Wrapper
+                href={customer.href}
+                class="block opacity-70 transition-opacity hover:opacity-100">
+                <img
+                  src={customer.logo.src}
+                  width={customer.logo.width}
+                  height={customer.logo.height}
+                  alt={
+                    customer.href
+                      ? `${customer.name} case study`
+                      : customer.name
+                  }
+                  class:list={[
+                    'w-auto max-w-none dark:invert',
+                    compact
+                      ? customer.isDense
+                        ? 'h-4 md:h-5'
+                        : 'h-6 md:h-7'
+                      : customer.isDense
+                        ? 'h-6 md:h-7'
+                        : 'h-8 md:h-10',
+                  ]}
+                  loading="lazy"
+                />
+              </Wrapper>
+            </li>
+          );
+        })}
       </ul>
     ))}
   </div>

@@ -1,0 +1,165 @@
+---
+// The sticky stage. It comes in with the first step, below the hero, showing the cube (the
+// engine's first keyframe as inline SVG, rendered at build time). src/scripts/frontpage/stage.ts
+// hands the canvas to the render worker, fades the live tiles in over the SVG and plays the story.
+// Where the browser cannot render it (no JavaScript, worker, OffscreenCanvas or WebGL2), the cube
+// stays and a notice points to the about page.
+import {Icon} from 'astro-icon/components';
+import logoSvg from '~/frontpage-flow/logo.svg?raw';
+import PauseButton from '~/components/frontpage/PauseButton.astro';
+---
+
+<div class="stage-col">
+  <div class="stage-frame">
+    <div
+      class="stage rounded-2xl border border-gray-200 bg-white shadow-md dark:border-gray-700 dark:bg-gray-900"
+      data-stage
+      data-at="hero">
+      <div class="cover" aria-hidden="true" set:html={logoSvg} />
+      <canvas aria-hidden="true"></canvas>
+      <svg
+        class="labels"
+        data-labels
+        viewBox="0 0 1000 1000"
+        aria-hidden="true"></svg>
+      <PauseButton label="Pause the product slideshow" />
+      <p class="stage-notice distr-alert-warning rounded-lg px-4 py-3 text-sm">
+        <Icon name="lucide:triangle-alert" class="mt-0.5 size-4 flex-none" />
+        <span>
+          Your browser cannot show this page's illustrations, which need
+          JavaScript and WebGL 2. Read about Distr on the
+          <a class="distr-link-inherit" href="/about/">
+            about page
+          </a>
+          .
+        </span>
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+  import '~/scripts/frontpage/stage';
+</script>
+
+<style>
+  @reference '../../styles/global.css';
+
+  .stage-col {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  .stage-frame {
+    position: sticky;
+    top: var(--header);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    height: calc(100svh - var(--header));
+  }
+
+  /* The engine draws on white and on a near-black, which gray-900 matches closest; a gray-800
+     panel would show the canvas edges in dark mode. */
+  .stage {
+    position: relative;
+    flex: none;
+    width: min(100%, calc(100svh - var(--header) - 32px));
+    aspect-ratio: 1;
+    overflow: hidden;
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .stage.is-pointing {
+    cursor: pointer;
+  }
+
+  .cover,
+  canvas,
+  .labels {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .cover {
+    transition: opacity 0.35s ease;
+  }
+
+  .cover :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+
+  canvas {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .labels {
+    pointer-events: none;
+  }
+
+  .stage.is-live canvas {
+    opacity: 1;
+  }
+
+  .stage.is-live .cover {
+    opacity: 0;
+  }
+
+  /* frontpage-no-js.css shows it without JavaScript */
+  .stage-notice {
+    position: absolute;
+    inset-inline: 16px;
+    bottom: 16px;
+    display: none;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .stage.is-unsupported .stage-notice {
+    display: flex;
+  }
+
+  .stage :global(.pause) {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.3s,
+      visibility 0s 0.3s;
+  }
+
+  .stage.is-products :global(.pause) {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.3s;
+  }
+
+  /* The engine's labels in board px (the board is 1000 wide) */
+  .labels :global(.l-sans) {
+    font-family: var(--font-sans);
+  }
+
+  .labels :global(.l-display) {
+    font-family: var(--font-display);
+  }
+
+  .labels :global(.l-mono) {
+    font-family: var(--font-mono);
+  }
+
+  /* too narrow for a stage beside the copy, and a band above it would draw the board at a third of
+     its size: the copy stands alone */
+  @media (max-width: 999px) {
+    .stage-col {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,38 @@
+---
+// Pauses an animation that plays by itself (WCAG 2.2.2). Hidden until the script that plays the
+// animation shows it; that script sets aria-pressed while paused, which swaps the icon. The label
+// stays the same: a toggle button says its state through aria-pressed.
+import {Icon} from 'astro-icon/components';
+
+interface Props {
+  label: string;
+}
+
+const {label} = Astro.props;
+---
+
+<button
+  type="button"
+  class="pause inline-flex size-7 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
+  data-pause
+  aria-label={label}
+  aria-pressed="false"
+  hidden>
+  <Icon name="lucide:pause" class="i-pause size-4" />
+  <Icon name="lucide:play" class="i-play size-4" />
+</button>
+
+<style>
+  .pause[hidden] {
+    display: none;
+  }
+
+  .pause :global(.i-play),
+  .pause[aria-pressed='true'] :global(.i-pause) {
+    display: none;
+  }
+
+  .pause[aria-pressed='true'] :global(.i-play) {
+    display: block;
+  }
+</style>
