@@ -55,6 +55,12 @@ const keyframes = products.map(p => p.keyframe);
     padding: 16vh 0 20vh;
   }
 
+  @media (max-width: 999px) {
+    .products {
+      padding: 48px 0;
+    }
+  }
+
   a[aria-current] {
     @apply bg-white dark:bg-gray-800;
   }
