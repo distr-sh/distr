@@ -1,9 +1,9 @@
 ---
-// The end of the story, without the stage: the close on the left, the proof on the right
+// The end of the story, without the stage: the close on the left, the proof on the right,
+// the metrics and the quote in a row below both
 import {Icon} from 'astro-icon/components';
 import {metrics} from '~/data/metrics';
 import {entry, titleId, type SectionOf} from '~/utils/frontpage';
-import Code from '~/components/frontpage/Code.astro';
 import Ctas from '~/components/frontpage/Ctas.astro';
 import Quote from '~/components/frontpage/Quote.astro';
 import SectionHead from '~/components/frontpage/SectionHead.astro';
@@ -30,13 +30,6 @@ const checklist = await Promise.all(
   <div class="close">
     <SectionHead section={section} size="lg" />
     <Ctas />
-    <div
-      class="or mt-8 flex items-center gap-3.5 text-xs font-semibold tracking-wider text-gray-500 uppercase before:h-px before:flex-1 before:bg-gray-200 after:h-px after:flex-1 after:bg-gray-200 dark:text-gray-400 dark:before:bg-gray-700 dark:after:bg-gray-700"
-      role="separator"
-      aria-label="or">
-      <span>or</span>
-    </div>
-    <Code code={{kind: 'command', lines: [d.command]}} />
   </div>
 
   <div class="proof">
@@ -61,8 +54,10 @@ const checklist = await Promise.all(
         </li>
       ))}
     </ol>
+  </div>
 
-    <dl class="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-gray-200 bg-gray-200 shadow-sm dark:border-gray-700 dark:bg-gray-700">
+  <div class="evidence">
+    <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-gray-200 bg-gray-200 shadow-sm dark:border-gray-700 dark:bg-gray-700">
       {metrics.map(m => (
         <div class="flex flex-col-reverse bg-white px-5 py-4 dark:bg-gray-800">
           <dt class="distr-text-muted text-sm font-medium">{m.label}</dt>
@@ -86,7 +81,8 @@ const checklist = await Promise.all(
   }
 
   .close,
-  .proof {
+  .proof,
+  .evidence {
     min-width: 0;
   }
 
@@ -94,16 +90,21 @@ const checklist = await Promise.all(
     max-width: 600px;
   }
 
-  .close :global(.cmd) {
-    max-width: none;
-  }
-
   .proof {
     padding-top: 34px;
   }
 
-  .proof :global(figure) {
-    margin-top: 32px;
+  .evidence {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    column-gap: clamp(40px, 5vw, 96px);
+    margin-top: 56px;
+  }
+
+  .evidence :global(figure) {
+    margin-top: 0;
     max-width: none;
   }
 
@@ -115,6 +116,12 @@ const checklist = await Promise.all(
 
     .proof {
       padding-top: 48px;
+    }
+
+    .evidence {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 32px;
+      margin-top: 32px;
     }
   }
 </style>
