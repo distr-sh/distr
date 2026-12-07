@@ -2,7 +2,7 @@
 // The end of the story, without the stage: the close on the left, the proof on the right,
 // the metrics and the quote in a row below both
 import {Icon} from 'astro-icon/components';
-import {metrics} from '~/data/metrics';
+import {getOrderedCollection} from '~/utils/collections';
 import {entry, titleId, type SectionOf} from '~/utils/frontpage';
 import Ctas from '~/components/frontpage/Ctas.astro';
 import Quote from '~/components/frontpage/Quote.astro';
@@ -14,6 +14,7 @@ interface Props {
 
 const {section} = Astro.props;
 const d = section.data;
+const metrics = (await getOrderedCollection('metrics')).map(m => m.data);
 const checklist = await Promise.all(
   d.checklist.map(async c => {
     const step = await entry(c.section);

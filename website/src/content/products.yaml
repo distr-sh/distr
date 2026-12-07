@@ -1,0 +1,82 @@
+- id: controllers
+  title: Deployment Controllers
+  icon: rocket
+  href: /docs/controllers/
+  caption: Docker and Helm deployments on VMs or Kubernetes.
+- id: updates
+  title: Automatic Updates
+  plan: business
+  icon: refresh-cw
+  href: /docs/controllers/deployment/#automatic-updates
+  caption: Deployments stay on the latest eligible version.
+- id: portal
+  title: Customer Portal
+  icon: circle-user
+  href: /docs/platform/customer-portal/
+  caption: Where customers download artifacts and manage applications.
+- id: registry
+  title: Artifact Registry
+  icon: package
+  href: /docs/registry/
+  caption: OCI registry for images, charts and LLM models.
+- id: licenses
+  title: License Management
+  plan: pro
+  icon: key
+  href: /docs/platform/license-management/
+  caption: Time-based entitlements for applications and artifacts.
+- id: alerts
+  title: Alerts
+  plan: pro
+  icon: bell
+  href: /docs/controllers/alerts/
+  caption: Know when a deployment errors or goes stale.
+- id: notifications
+  title: Update Notifications
+  plan: pro
+  icon: megaphone
+  href: /docs/controllers/update-notifications/
+  caption: Emails selected users about new versions.
+- id: logs
+  title: Logs and Metrics
+  icon: chart-line
+  href: /docs/controllers/logs-and-metrics/
+  caption: Live logs and metrics, downloadable as a bundle.
+- id: remote
+  title: Remote Access
+  isNew: true
+  icon: square-terminal
+  href: /docs/integrations/remote-access/
+  caption: Debug through a tunnel the customer approves.
+- id: matrix
+  title: Compatibility Matrix
+  icon: check-circle
+  href: /docs/platform/kubernetes-compatibility-matrix/
+  caption: Test your app across a matrix of environments.
+- id: preflight
+  title: Pre-flight Checks
+  icon: clipboard-check
+  href: /docs/controllers/preflight-checks/
+  caption: Check resources, run pre and post install scripts.
+- id: scanning
+  title: Vulnerability Scanning
+  plan: business
+  icon: shield-check
+  href: /docs/platform/vulnerability-scanning/
+  caption: Scan dependencies and images, share reports with customers.
+- id: secrets
+  title: Secrets
+  icon: lock
+  href: /docs/controllers/secrets/
+  caption: Store sensitive values once, reference them in deployments.
+- id: byoc
+  title: BYOC & Terraform
+  isNew: true
+  icon: workflow
+  href: /docs/use-cases/byoc-bring-your-own-cloud/
+  caption: Provision customer cloud infrastructure from OpenTofu or Terraform.
+- id: airgap
+  title: Air-gapped
+  icon: server-off
+  href: /docs/integrations/zarf/
+  caption: Ship air-gapped bundles into isolated environments.

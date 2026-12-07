@@ -1,8 +1,21 @@
 import {docsLoader} from '@astrojs/starlight/loaders';
 import {docsSchema} from '@astrojs/starlight/schema';
-import {glob} from 'astro/loaders';
+import {file, glob} from 'astro/loaders';
 import {z} from 'astro/zod';
 import {defineCollection, reference, type SchemaContext} from 'astro:content';
+import {parse} from 'yaml';
+
+// getCollection() returns the entries of a file sorted by id, so each one keeps its position in
+// the file as `order`. Read these collections with getOrderedCollection().
+const orderedFile = (path: string) =>
+  file(path, {
+    parser: text =>
+      parse(text).map((entry: Record<string, unknown>, order: number) => ({
+        ...entry,
+        order,
+      })),
+  });
+const order = z.number();
 
 export const BlogPostConfigSchema = ({image}: SchemaContext) =>
   z.object({
@@ -119,7 +132,7 @@ const frontpageCommon = {
   label: z.string(),
   title: z.string(),
   // The stage's keyframes while the section is read, see buildKeyframes() in src/frontpage-flow/engine/storyboard.js.
-  // The products take theirs from src/data/products.ts.
+  // The products take theirs from the products collection.
   keyframes: z.array(frontpageKeyframe).default([]),
 };
 // What the stage shows while the section is read, for screen readers
@@ -170,6 +183,80 @@ export const FrontpageSectionSchema = z.discriminatedUnion('kind', [
   }),
 ]);
 
+// The frontpage stage shows a product as the keyframe product-<id>, see buildKeyframes() in
+// src/frontpage-flow/engine/storyboard.js
+export const ProductSchema = z.object({
+  title: z.string(),
+  isNew: z.boolean().default(false),
+  // The lowest plan that includes the product, as granted by types.ProFeatures and types.BusinessFeatures
+  plan: z.enum(['pro', 'business']).optional(),
+  // A Lucide icon name without the lucide: prefix
+  icon: z.string(),
+  href: z.string(),
+  // One line, under the product on the frontpage stage and in the mega menu
+  caption: z.string(),
+  order,
+});
+
+export const MetricSchema = z.object({
+  value: z.string(),
+  label: z.string(),
+  icon: z.string(),
+  order,
+});
+
+export const PricingFaqSchema = z.object({
+  question: z.string(),
+  // HTML
+  answer: z.string(),
+  order,
+});
+
+const navigationMenuItem = z.object({
+  title: z.string(),
+  description: z.string(),
+  icon: z.string(),
+  href: z.string(),
+});
+
+export const NavigationLinkSchema = z.object({
+  title: z.string(),
+  href: z.string(),
+  megaMenu: z
+    .object({
+      columns: z.union([z.literal(2), z.literal(3)]),
+      // `products` lists the products collection
+      items: z.union([z.literal('products'), z.array(navigationMenuItem)]),
+    })
+    .optional(),
+  order,
+});
+
+export const FooterGroupSchema = z.object({
+  title: z.string(),
+  // Groups with the same column stack in it
+  column: z.number().int().min(1),
+  // `compare` lists the compare collection
+  links: z.union([
+    z.literal('compare'),
+    z.array(
+      z.object({
+        title: z.string(),
+        href: z.string(),
+        external: z.boolean().default(false),
+      }),
+    ),
+  ]),
+  order,
+});
+
+export const SocialSchema = z.object({
+  title: z.string(),
+  href: z.string(),
+  icon: z.enum(['x.com', 'github', 'linkedin']),
+  order,
+});
+
 export const collections = {
   docs: defineCollection({
     loader: docsLoader(),
@@ -207,6 +294,30 @@ export const collections = {
       generateId: ({entry}) => entry.replace(/^\d+-/, '').replace(/\.md$/, ''),
     }),
     schema: FrontpageSectionSchema,
+  }),
+  products: defineCollection({
+    loader: orderedFile('src/content/products.yaml'),
+    schema: ProductSchema,
+  }),
+  metrics: defineCollection({
+    loader: orderedFile('src/content/metrics.yaml'),
+    schema: MetricSchema,
+  }),
+  pricingFaq: defineCollection({
+    loader: orderedFile('src/content/pricing-faq.yaml'),
+    schema: PricingFaqSchema,
+  }),
+  navigation: defineCollection({
+    loader: orderedFile('src/content/navigation.yaml'),
+    schema: NavigationLinkSchema,
+  }),
+  footer: defineCollection({
+    loader: orderedFile('src/content/footer.yaml'),
+    schema: FooterGroupSchema,
+  }),
+  socials: defineCollection({
+    loader: orderedFile('src/content/socials.yaml'),
+    schema: SocialSchema,
   }),
 };
 

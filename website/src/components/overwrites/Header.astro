@@ -3,9 +3,21 @@ import Search from '@astrojs/starlight/components/Search.astro';
 import SiteTitle from './SiteTitle.astro';
 import ThemeSelect from './ThemeSelect.astro';
 import GitHubStarButton from '~/components/common/GitHubStarButton.astro';
-import MegaMenu from '~/components/navigation/MegaMenu.astro';
-import {megaMenuConfigs} from '~/data/megaMenuConfig';
-import {links} from '~/data/navigation';
+import MegaMenu, {
+  type MegaMenuItem,
+} from '~/components/navigation/MegaMenu.astro';
+import {getOrderedCollection} from '~/utils/collections';
+
+const links = (await getOrderedCollection('navigation')).map(l => l.data);
+const products: MegaMenuItem[] = (await getOrderedCollection('products')).map(
+  ({data: p}) => ({...p, text: p.caption}),
+);
+const menuItems = (
+  items: NonNullable<(typeof links)[number]['megaMenu']>['items'],
+): MegaMenuItem[] =>
+  items === 'products'
+    ? products
+    : items.map(item => ({...item, text: item.description}));
 ---
 
 <div class="flex h-full items-center gap-4">
@@ -19,22 +31,21 @@ import {links} from '~/data/navigation';
     class="relative hidden flex-1 items-center justify-center gap-1 min-[72rem]:flex"
     aria-label="Main navigation">
     {
-      links.map(link => {
-        const config = link.megaMenuType && megaMenuConfigs[link.megaMenuType];
-        return config ? (
+      links.map(link =>
+        link.megaMenu ? (
           <MegaMenu
             title={link.title}
-            items={config.items}
-            columns={config.columns}
+            items={menuItems(link.megaMenu.items)}
+            columns={link.megaMenu.columns}
           />
         ) : (
           <a
-            href={link.value}
+            href={link.href}
             class="rounded-lg px-3 py-2 text-sm font-medium text-gray-700 no-underline hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white">
             {link.title}
           </a>
-        );
-      })
+        ),
+      )
     }
   </nav>
   <div class="hidden items-center gap-2 md:flex">

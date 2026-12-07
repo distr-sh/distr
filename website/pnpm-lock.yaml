@@ -263,6 +263,9 @@ importers:
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
+      yaml:
+        specifier: ^2.9.1
+        version: 2.9.1
     devDependencies:
       '@astrojs/check':
         specifier: ^0.9.12

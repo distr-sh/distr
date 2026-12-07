@@ -46,7 +46,8 @@
     "starlight-links-validator": "^0.27.0",
     "starlight-llms-txt": "0.12.0",
     "starlight-sidebar-topics": "^0.9.0",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

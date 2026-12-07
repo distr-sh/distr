@@ -1,0 +1,16 @@
+- id: organizations
+  value: 200+
+  label: Organizations
+  icon: lucide:building-2
+- id: controller-downloads
+  value: 15k+
+  label: Controller Downloads
+  icon: lucide:download
+- id: github-stars
+  value: 1200+
+  label: GitHub Stars
+  icon: lucide:star
+- id: contributors
+  value: 20+
+  label: Contributors
+  icon: lucide:git-pull-request

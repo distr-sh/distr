@@ -1,22 +1,23 @@
 ---
 import {Icon} from 'astro-icon/components';
-import type {MenuItem} from '~/data/menus';
-import type {Product} from '~/data/products';
+
+export interface MegaMenuItem {
+  title: string;
+  text: string;
+  icon: string;
+  href: string;
+  isNew?: boolean;
+  plan?: 'pro' | 'business';
+}
 
 interface Props {
   title: string;
-  items: (MenuItem | Product)[];
+  items: MegaMenuItem[];
   columns: 2 | 3;
 }
 
 const {title, items, columns} = Astro.props;
 const panelId = `mega-menu-${title.toLowerCase()}`;
-
-const entries = items.map(item =>
-  'caption' in item
-    ? {...item, text: item.caption}
-    : {...item, text: item.description},
-);
 ---
 
 <!-- The three-column panel is wider than the room left of its trigger, so it centers on the nav instead. -->
@@ -44,14 +45,14 @@ const entries = items.map(item =>
           'w-[54rem] grid-cols-3': columns === 3,
         },
       ]}>
-      {entries.map(item => (
+      {items.map(item => (
         <li>
           <a
             href={item.href}
             class="distr-dropdown-item items-start gap-3 py-2 no-underline">
             <span class="flex size-9 flex-none items-center justify-center rounded-lg bg-primary-50 text-primary-700 dark:bg-gray-800 dark:text-primary-400">
               <Icon
-                name={`lucide:${item.value}`}
+                name={`lucide:${item.icon}`}
                 class="size-5"
                 aria-hidden="true"
               />
@@ -59,13 +60,11 @@ const entries = items.map(item =>
             <span class="min-w-0">
               <span class="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium text-gray-900 dark:text-white">
                 {item.title}
-                {'isNew' in item && item.isNew && (
-                  <span class="distr-badge">New</span>
-                )}
-                {'plan' in item && item.plan === 'pro' && (
+                {item.isNew && <span class="distr-badge">New</span>}
+                {item.plan === 'pro' && (
                   <span class="distr-badge distr-badge-neutral">Pro</span>
                 )}
-                {'plan' in item && item.plan === 'business' && (
+                {item.plan === 'business' && (
                   <span class="distr-badge distr-badge-neutral">Business</span>
                 )}
               </span>
