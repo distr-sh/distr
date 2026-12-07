@@ -1,6 +1,7 @@
 ---
 // The story's sections in the left margin, and the same progress as a segmented bar under the
-// header on small screens, where the margin has no room for it. src/scripts/frontpage/stage.ts
+// header on small desktops, where the margin has no room for it. Phones and tablets show neither,
+// since they have no stage to follow. src/scripts/frontpage/stage.ts
 // marks the section being read and sets --p, the reader's progress through it.
 import type {Section} from '~/utils/frontpage';
 
@@ -96,7 +97,9 @@ const {sections} = Astro.props;
     .rail {
       display: none;
     }
+  }
 
+  @media (min-width: 1000px) and (max-width: 1279px) {
     .progress {
       position: fixed;
       top: var(--header);

@@ -403,8 +403,9 @@ function start(stage: HTMLElement) {
     const {i, v} = locate(readNow());
     if (ci !== shownSection) {
       shownSection = ci;
+      // the hero is the first entry, but not a step of the story
       railLinks.forEach((a, k) =>
-        k === ci
+        k === ci && ci > 0
           ? a.setAttribute('aria-current', 'step')
           : a.removeAttribute('aria-current'),
       );
