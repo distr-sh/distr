@@ -443,9 +443,9 @@ pinned in [`pnpm-lock.yaml`](pnpm-lock.yaml).
 | @lezer/lr | 1.4.10 | MIT |
 | [@lezer/yaml](https://github.com/lezer-parser/yaml#readme) | 1.0.4 | MIT |
 | [@marijn/find-cluster-break](https://code.haverbeke.berlin/marijn/find-cluster-break) | 1.0.3 | MIT |
-| [@posthog/browser-common](https://github.com/PostHog/posthog-js#readme) | 0.15.1 | MIT |
-| [@posthog/core](https://github.com/PostHog/posthog-js#readme) | 1.69.9 | MIT |
-| [@posthog/types](https://github.com/PostHog/posthog-js#readme) | 1.428.0 | MIT |
+| [@posthog/browser-common](https://github.com/PostHog/posthog-js#readme) | 0.15.5 | MIT |
+| [@posthog/core](https://github.com/PostHog/posthog-js#readme) | 1.71.5 | MIT |
+| [@posthog/types](https://github.com/PostHog/posthog-js#readme) | 1.428.1 | MIT |
 | [@sentry/angular](https://github.com/getsentry/sentry-javascript/tree/master/packages/angular) | 11.22.0 | MIT |
 | [@sentry/browser](https://github.com/getsentry/sentry-javascript/tree/master/packages/browser) | 11.22.0 | MIT |
 | [@sentry/browser-utils](https://github.com/getsentry/sentry-javascript/tree/master/packages/browser-utils) | 11.22.0 | MIT |
@@ -470,7 +470,7 @@ pinned in [`pnpm-lock.yaml`](pnpm-lock.yaml).
 | [parse5](https://parse5.js.org) | 8.1.1 | MIT |
 | [picocolors](https://github.com/alexeyraspopov/picocolors#readme) | 1.1.1 | ISC |
 | [postcss](https://postcss.org/) | 8.5.34 | MIT |
-| [posthog-js](https://posthog.com/docs/libraries/js) | 1.456.6 | (Apache-2.0 AND MIT) |
+| [posthog-js](https://posthog.com/docs/libraries/js) | 1.457.11 | (Apache-2.0 AND MIT) |
 | [preact](https://preactjs.com) | 10.29.7 | MIT |
 | [query-selector-shadow-dom](https://github.com/webdriverio/query-selector-shadow-dom#readme) | 1.0.1 | MIT |
 | [rxjs](https://rxjs.dev) | 7.8.2 | Apache-2.0 |
