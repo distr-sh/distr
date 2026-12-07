@@ -1,19 +1,12 @@
-/* Loaded only without JavaScript (a <noscript> in the head of the frontpage): there is no stage,
-   so the copy takes the middle and every section shows its own pictures (Still.astro). Nothing
-   ticks or counts, so the beats show as done and the copy buttons are hidden. Component styles are
-   scoped (more specific), hence !important. */
-.stage-col,
+/* Loaded only without JavaScript (a <noscript> in the head of the frontpage): the stage keeps the
+   cube and shows its notice. Nothing ticks or counts, so the beats show as done and the copy
+   buttons are hidden. Component styles are scoped (more specific), hence !important. */
 .copy-btn,
 .progress {
   display: none !important;
 }
 
-.main {
-  grid-template-columns: minmax(0, 640px) !important;
-  justify-content: center;
-}
-
-.pictures {
+.stage-notice {
   display: flex !important;
 }
 

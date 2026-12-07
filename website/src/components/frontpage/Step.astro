@@ -36,7 +36,7 @@ const pinned = d.keyframes.length > 1;
         .slice(1)
         .map(k => <div class="spacer" data-stop={k} aria-hidden="true" />)}
   </div>
-  <Still keyframes={d.keyframes} alt={d.alt} />
+  <Still alt={d.alt} />
   {d.quote && <Quote quote={d.quote} />}
   {d.impact && <Impact impact={d.impact} />}
 </section>
@@ -74,7 +74,7 @@ const pinned = d.keyframes.length > 1;
       position: static;
     }
 
-    /* no stage to play the sub-steps: the section's pictures show them all */
+    /* no stage to play the sub-steps */
     .spacer {
       height: 0;
     }

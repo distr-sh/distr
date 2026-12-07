@@ -12,9 +12,9 @@
 // target the same way.
 //
 // Rendering happens in a worker (src/frontpage-flow/engine/worker.ts) on an OffscreenCanvas, so
-// building the keyframes and interpolating about 2,000 tiles never blocks scrolling. Without a
-// worker, OffscreenCanvas or WebGL2 (and with prefers-reduced-motion) the stage shows the
-// keyframe stills (public/stills/) instead and crossfades between them.
+// building the keyframes and interpolating about 2,000 tiles never blocks scrolling. With
+// prefers-reduced-motion the stage jumps between the keyframes instead of morphing. Without a
+// worker, OffscreenCanvas or WebGL2 it keeps the cube and shows a notice (Stage.astro).
 import type {BoardPoint, Label, Ripple} from '~/frontpage-flow/engine/engine';
 import type {
   FromWorker,
@@ -71,16 +71,7 @@ interface Stop {
 function start(stage: HTMLElement) {
   const canvas = stage.querySelector<HTMLCanvasElement>('canvas')!;
   const labelLayer = stage.querySelector<SVGSVGElement>('[data-labels]')!;
-  const stillSvg = stage.querySelector<HTMLElement>('[data-still-svg]')!;
   const pause = stage.querySelector<HTMLButtonElement>('[data-pause]');
-  // two image layers for crossfading stills, created on demand (no requests while the canvas runs)
-  const stillImgs = [0, 1].map(() => {
-    const img = document.createElement('img');
-    img.alt = '';
-    img.decoding = 'async';
-    return img;
-  });
-  let stillMounted = false;
   const railLinks = Array.from(
     document.querySelectorAll<HTMLAnchorElement>('[data-rail] a'),
   );
@@ -121,15 +112,16 @@ function start(stage: HTMLElement) {
   const products = productSection?.names ?? [];
 
   // ---------- mode ----------
-  // below 1000 px there is no stage (Stage.astro): the sections show their pictures, the worker
-  // waits until the window is wide enough
+  // below 1000 px there is no stage (Stage.astro), only the copy: the worker waits until the
+  // window is wide enough
   const wide = window.matchMedia('(min-width: 1000px)');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const canWorker =
     typeof Worker !== 'undefined' &&
     'transferControlToOffscreen' in canvas &&
     (navigator.hardwareConcurrency || 4) > 2;
-  let mode: 'gl' | 'still' = !reduced.matches && canWorker ? 'gl' : 'still';
+  let mode: 'gl' | 'unsupported' = canWorker ? 'gl' : 'unsupported';
+  if (!canWorker) stage.classList.add('is-unsupported');
   let worker: Worker | null = null;
   let ready = false;
   let live = false; // the canvas shows a frame
@@ -306,7 +298,7 @@ function start(stage: HTMLElement) {
     else if (hit === 'next') go(clock.cur + 1);
     else if (typeof hit === 'number') go(hit);
     else if (hit === 'open') return;
-    else if (strength > 0.2 && mode === 'gl') {
+    else if (strength > 0.2 && mode === 'gl' && !reduced.matches) {
       ripples.push({x: p.x, y: p.y, t: performance.now() / 1000});
       if (ripples.length > 3) ripples.shift();
       interactUntil = performance.now() + (RIPPLE_LIFE + SETTLE) * 1000;
@@ -440,7 +432,7 @@ function start(stage: HTMLElement) {
       const n = s.beats.length;
       let active = -1,
         done = -1;
-      // without the stage the pictures show every sub-step at once
+      // without the stage there are no sub-steps to follow
       if (k < ci || !wide.matches) done = n - 1;
       else if (k === ci) {
         // sub-steps: one beat per keyframe, active while the stage morphs into its picture and
@@ -483,46 +475,8 @@ function start(stage: HTMLElement) {
       worker.postMessage(msg);
     }
     lastSent = '';
-    // reload the still in the new palette
-    const name = still;
-    still = '';
-    if (wide.matches && (mode === 'still' || !live)) showStill(name);
     wake();
   }).observe(document.documentElement, {attributeFilter: ['data-theme']});
-
-  // ---------- stills ----------
-  let still = 'logo';
-  let front = -1; // index into stillImgs, -1: the inline SVG of the cube
-  function showStill(name: string) {
-    if (name === still) return;
-    still = name;
-    if (name === 'logo') {
-      stillSvg.classList.add('on');
-      stillImgs.forEach(im => im.classList.remove('on'));
-      front = -1;
-      return;
-    }
-    if (!stillMounted) {
-      stillSvg.after(...stillImgs);
-      stillMounted = true;
-    }
-    const back = front === 0 ? 1 : 0,
-      img = stillImgs[back]!;
-    const src =
-      theme === 'dark' ? `/stills/dark/${name}.webp` : `/stills/${name}.webp`;
-    const reveal = () => {
-      if (still !== name) return;
-      img.classList.add('on');
-      stillImgs.forEach((im, k) => k !== back && im.classList.remove('on'));
-      stillSvg.classList.remove('on');
-      front = back;
-    };
-    if (img.getAttribute('src') === src && img.complete) reveal();
-    else {
-      img.onload = reveal;
-      img.src = src;
-    }
-  }
 
   // ---------- labels ----------
   const NS = 'http://www.w3.org/2000/svg';
@@ -553,7 +507,7 @@ function start(stage: HTMLElement) {
         {type: 'module'},
       );
     } catch {
-      toStill();
+      unsupported();
       return;
     }
     const off = canvas.transferControlToOffscreen();
@@ -568,7 +522,7 @@ function start(stage: HTMLElement) {
         ready = true;
         measure();
         wake();
-      } else if (m.type === 'fail') toStill();
+      } else if (m.type === 'fail') unsupported();
       else {
         busy = false;
         alive = m.alive;
@@ -580,19 +534,23 @@ function start(stage: HTMLElement) {
         wake();
       }
     };
-    worker.onerror = () => toStill();
+    worker.onerror = () => unsupported();
   }
-  function toStill() {
-    mode = 'still';
+  function unsupported() {
+    mode = 'unsupported';
     worker?.terminate();
     worker = null;
     live = false;
     stage.classList.remove('is-live');
+    stage.classList.add('is-unsupported');
     labelLayer.replaceChildren();
     lastSent = '';
     wake();
   }
-  reduced.addEventListener('change', () => reduced.matches && toStill());
+  reduced.addEventListener('change', () => {
+    lastSent = '';
+    wake();
+  });
 
   // ---------- the loop ----------
   let raf = 0,
@@ -610,10 +568,10 @@ function start(stage: HTMLElement) {
     // scroll picks the target; the products' clock picks the product while that section is the target
     retarget(false);
     const T = stops[target]!;
-    const shown = wide.matches;
+    const shown = wide.matches && mode === 'gl';
     clock.active = T.section.clock && shown;
     const goal = stopName(T);
-    if (mode === 'still' || !shown) {
+    if (!shown || reduced.matches) {
       player.a = player.b = goal;
       player.p = 0;
     } else steer(goal, dt);
@@ -651,7 +609,7 @@ function start(stage: HTMLElement) {
     let again = !settled || player.a !== goal;
     ripples = ripples.filter(r => now / 1000 - r.t < RIPPLE_LIFE);
 
-    if (mode === 'gl' && shown) {
+    if (shown) {
       const pointing = now < interactUntil || ripples.length > 0;
       const key = `${a}|${b}|${ff.toFixed(4)}|${strength.toFixed(3)}|${Math.round(pointer.x)},${Math.round(pointer.y)}`;
       const animate = pointing || (alive && visible);
@@ -667,7 +625,7 @@ function start(stage: HTMLElement) {
           f: ff,
           time: now / 1000,
           dt,
-          ambient: true,
+          ambient: !reduced.matches,
           pointer,
           ripples,
           interaction: strength,
@@ -678,11 +636,6 @@ function start(stage: HTMLElement) {
         lastPost = now;
       }
     }
-    // the stills stand in whenever the canvas does not draw: with the animation off and while the
-    // worker still builds its keyframes as the visitor already scrolls
-    if (shown && (mode === 'still' || !live))
-      showStill(mode === 'still' ? goal : ff < 0.5 ? a : b);
-
     if (!again && clock.active && autoplay()) {
       clearTimeout(holdTimer);
       holdTimer = window.setTimeout(

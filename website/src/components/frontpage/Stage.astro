@@ -2,6 +2,9 @@
 // The sticky stage. It comes in with the first step, below the hero, showing the cube (the
 // engine's first keyframe as inline SVG, rendered at build time). src/scripts/frontpage/stage.ts
 // hands the canvas to the render worker, fades the live tiles in over the SVG and plays the story.
+// Where the browser cannot render it (no JavaScript, worker, OffscreenCanvas or WebGL2), the cube
+// stays and a notice points to the about page.
+import {Icon} from 'astro-icon/components';
 import logoSvg from '~/frontpage-flow/logo.svg?raw';
 import PauseButton from '~/components/frontpage/PauseButton.astro';
 ---
@@ -12,9 +15,7 @@ import PauseButton from '~/components/frontpage/PauseButton.astro';
       class="stage rounded-2xl border border-gray-200 bg-white shadow-md dark:border-gray-700 dark:bg-gray-900"
       data-stage
       data-at="hero">
-      <div class="stills" aria-hidden="true">
-        <div class="still on" data-still-svg set:html={logoSvg} />
-      </div>
+      <div class="cover" aria-hidden="true" set:html={logoSvg} />
       <canvas aria-hidden="true"></canvas>
       <svg
         class="labels"
@@ -22,6 +23,17 @@ import PauseButton from '~/components/frontpage/PauseButton.astro';
         viewBox="0 0 1000 1000"
         aria-hidden="true"></svg>
       <PauseButton label="Pause the product slideshow" />
+      <p class="stage-notice distr-alert-warning rounded-lg px-4 py-3 text-sm">
+        <Icon name="lucide:triangle-alert" class="mt-0.5 size-4 flex-none" />
+        <span>
+          Your browser cannot show this page's illustrations, which need
+          JavaScript and WebGL 2. Read about Distr on the
+          <a class="distr-link-inherit" href="/about/">
+            about page
+          </a>
+          .
+        </span>
+      </p>
     </div>
   </div>
 </div>
@@ -48,8 +60,8 @@ import PauseButton from '~/components/frontpage/PauseButton.astro';
     height: calc(100svh - var(--header));
   }
 
-  /* The stills are rendered on white and on the engine's near-black, which gray-900 matches
-     closest; a gray-800 panel would show their edges in dark mode. */
+  /* The engine draws on white and on a near-black, which gray-900 matches closest; a gray-800
+     panel would show the canvas edges in dark mode. */
   .stage {
     position: relative;
     flex: none;
@@ -64,7 +76,7 @@ import PauseButton from '~/components/frontpage/PauseButton.astro';
     cursor: pointer;
   }
 
-  .stills,
+  .cover,
   canvas,
   .labels {
     position: absolute;
@@ -73,24 +85,11 @@ import PauseButton from '~/components/frontpage/PauseButton.astro';
     height: 100%;
   }
 
-  .stills {
+  .cover {
     transition: opacity 0.35s ease;
   }
 
-  .stills > :global(*) {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    transition: opacity 0.4s ease;
-  }
-
-  .stills > :global(.on) {
-    opacity: 1;
-  }
-
-  .stills :global(svg) {
+  .cover :global(svg) {
     width: 100%;
     height: 100%;
   }
@@ -108,8 +107,22 @@ import PauseButton from '~/components/frontpage/PauseButton.astro';
     opacity: 1;
   }
 
-  .stage.is-live .stills {
+  .stage.is-live .cover {
     opacity: 0;
+  }
+
+  /* frontpage-no-js.css shows it without JavaScript */
+  .stage-notice {
+    position: absolute;
+    inset-inline: 16px;
+    bottom: 16px;
+    display: none;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .stage.is-unsupported .stage-notice {
+    display: flex;
   }
 
   .stage :global(.pause) {
@@ -143,7 +156,7 @@ import PauseButton from '~/components/frontpage/PauseButton.astro';
   }
 
   /* too narrow for a stage beside the copy, and a band above it would draw the board at a third of
-     its size: every section shows its own pictures instead (Still.astro) */
+     its size: the copy stands alone */
   @media (max-width: 999px) {
     .stage-col {
       display: none;
