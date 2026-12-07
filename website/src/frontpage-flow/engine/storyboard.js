@@ -1847,6 +1847,61 @@
       anchor: 'middle',
     });
 
+    // step 01, second stop: the example the rest of the page follows, the vendor Atlas AI and its
+    // customer Globex Bank
+    kfs.push(
+      kf('start-b', {
+        step: '01 / START',
+        headline: 'Give your coding agent the Distr skill.',
+        beat: 'The example: Atlas AI ships to Globex Bank',
+      }),
+    );
+    box(500, 170, 840, 64, {r: 32, c: '#f1f4f8', z: 100});
+    label('EXAMPLE', 112, 175, {
+      font: 'mono',
+      size: 12,
+      weight: 600,
+      color: C.muted,
+    });
+    label(APP + ' delivers its agent platform to Globex Bank', 196, 176, {
+      size: 16,
+      weight: 600,
+    });
+    box(250, 545, 360, 520, {r: 20, c: '#f3f5f8', z: 100});
+    brandMark(114, 331, 40);
+    label(APP, 146, 326, {size: 15, weight: 600});
+    label('the vendor: you', 146, 347, {size: 13, color: C.muted});
+    SERVICES.forEach(function (sv, i) {
+      node(sv[0], 250, 440 + i * 88, sv[1], sv[2], {w: 300});
+    });
+    cube('cube', 3, {cx: 500, cy: 450, s: 0.22, tw: TW.s1});
+    label('Distr', 500, 512, {
+      font: 'mono',
+      size: 13,
+      color: C.muted,
+      anchor: 'middle',
+    });
+    arrow(450, 575, 550, 575, {c: C.deep, t: 5, z: 100, g: 'push'});
+    label('self-hosted', 500, 607, {
+      font: 'mono',
+      size: 12,
+      color: C.muted,
+      anchor: 'middle',
+    });
+    customerEnv(750, 545, 360, 520, 'Globex Bank', 'the customer: a bank');
+    tile(750, 450, 96, 96, {id: 'bank', r: 24, c: C.tint, z: 105});
+    glyph('landmark', 750, 450, 52, {c: C.deep, bg: C.tint, g: 'glyph:bank'});
+    [
+      ['server', 'Runs it on its own servers'],
+      ['lock', 'No access for Atlas AI'],
+      ['shield-check', 'Reviews every release'],
+    ].forEach(function (r, i) {
+      var y = 570 + i * 56;
+      tile(750, y, 300, 44, {r: 12, c: C.fill, z: 110, g: 'need'});
+      glyph(r[0], 624, y, 20, {c: C.ink, bg: C.fill, g: 'glyph:need:' + r[0]});
+      label(r[1], 646, y + 5, {size: 13, weight: 600});
+    });
+
     // K3: step 02, the terminal and agent card break apart and reassemble as the diagram boxes
     kfs.push(
       kf('package', {
