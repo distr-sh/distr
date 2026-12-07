@@ -11,7 +11,7 @@ const isSplashTemplate = entry.data.template === 'splash';
 const currentYear = new Date().getFullYear();
 ---
 
-<footer class="sl-flex">
+<footer class:list={['sl-flex', {splash: isSplashTemplate}]}>
   {!isSplashTemplate && (
     <>
       <div class="meta sl-flex">
@@ -34,6 +34,11 @@ const currentYear = new Date().getFullYear();
 </footer>
 
 <style>
+  /* Starlight pads the bottom of main, which shows the page background below the Distr footer */
+  :global(main:has(> footer.splash)) {
+    padding-bottom: 0;
+  }
+
   @layer starlight.core {
     footer {
       flex-direction: column;
