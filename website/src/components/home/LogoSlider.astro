@@ -13,7 +13,7 @@ const customers = [
 
 // A strip with few logos is narrower than a wide screen and leaves a gap as it
 // loops, so it is repeated until it holds at least this many.
-const MIN_LOGOS_PER_STRIP = 12;
+const MIN_LOGOS_PER_STRIP = 16;
 const SECONDS_PER_LOGO = 4;
 
 const repeats = Math.ceil(MIN_LOGOS_PER_STRIP / customers.length);
@@ -26,16 +26,11 @@ const strip = Array.from({length: repeats}).flatMap(() => customers);
       <ul
         class="logo-slider-track m-0 flex list-none items-center p-0"
         style={`animation-duration:${strip.length * SECONDS_PER_LOGO}s`}
-        aria-hidden={copyIndex !== 0 ? 'true' : undefined}>
+        inert={copyIndex !== 0}>
         {strip.map((customer, i) => (
-          <li
-            class="m-0 shrink-0 px-8 md:px-12"
-            aria-hidden={i >= customers.length ? 'true' : undefined}>
+          <li class="m-0 shrink-0 px-8 md:px-12" inert={i >= customers.length}>
             <a
               href={customer.href}
-              tabindex={
-                copyIndex === 0 && i < customers.length ? undefined : -1
-              }
               class="block opacity-70 transition-opacity hover:opacity-100">
               <img
                 src={customer.logo.src}
@@ -67,8 +62,13 @@ const strip = Array.from({length: repeats}).flatMap(() => customers);
     animation: logo-slide linear infinite;
   }
 
-  .logo-slider:is(:hover, :focus-within) .logo-slider-track {
+  .logo-slider:hover .logo-slider-track {
     animation-play-state: paused;
+  }
+
+  /* only the first logos can take focus, so the strip returns to its start where they are visible */
+  .logo-slider:focus-within .logo-slider-track {
+    animation: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -89,8 +89,8 @@ const strip = Array.from({length: repeats}).flatMap(() => customers);
       animation: none;
     }
 
-    .logo-slider-track[aria-hidden='true'],
-    .logo-slider-track li[aria-hidden='true'] {
+    .logo-slider-track[inert],
+    .logo-slider-track li[inert] {
       display: none;
     }
   }
