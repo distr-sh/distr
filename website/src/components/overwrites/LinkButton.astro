@@ -23,12 +23,9 @@ const {
 const Tag = href ? 'a' : 'span';
 
 const variants = {
-  primary:
-    'border-transparent bg-gradient-to-br bg-origin-border from-[#00b5eb] to-[#63c5e3] text-white hover:scale-105 hover:shadow-lg',
-  secondary:
-    'border-accent-600 text-accent-700 hover:bg-accent-600/10 dark:border-accent-300 dark:text-accent-200 dark:hover:bg-accent-300/10',
-  minimal:
-    'border-transparent px-0 text-accent-600 hover:text-accent-800 dark:text-accent-300 dark:hover:text-accent-200',
+  primary: 'distr-btn-primary px-4 py-2 no-underline',
+  secondary: 'distr-btn-secondary px-4 py-2 text-sm font-medium no-underline',
+  minimal: 'distr-link',
 };
 
 const iconClass = `h-4 w-4 shrink-0 transition-transform duration-300 ${
@@ -41,7 +38,7 @@ const iconClass = `h-4 w-4 shrink-0 transition-transform duration-300 ${
 <Tag
   href={href}
   class:list={[
-    'link-button group/link-button not-prose inline-flex items-center gap-2 whitespace-nowrap rounded-lg border-2 px-4 py-1.5 text-sm font-medium no-underline transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600',
+    'link-button group/link-button not-prose inline-flex items-center gap-2 whitespace-nowrap text-sm',
     variants[variant],
     className,
   ]}
