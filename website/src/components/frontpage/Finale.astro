@@ -1,5 +1,6 @@
 ---
-// The end of the story, without the stage: the close on the left, the proof on the right
+// The end of the story, without the stage: the close on the left, the proof on the right,
+// the metrics and the quote in a row below both
 import {Icon} from 'astro-icon/components';
 import {metrics} from '~/data/metrics';
 import {entry, titleId, type SectionOf} from '~/utils/frontpage';
@@ -97,6 +98,7 @@ const checklist = await Promise.all(
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
     column-gap: clamp(40px, 5vw, 96px);
     margin-top: 56px;
   }
