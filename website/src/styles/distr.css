@@ -1,5 +1,6 @@
 /* The classes of the same name in frontend/ui/src/styles/theme.scss, so the website and Distr
-   look alike. Change both together, and copy a class from there before using it here. */
+   look alike. Change both together, and copy a class from there before using it here. Icons are
+   an svg here where Distr uses fa-icon. */
 
 @layer components {
   .distr-label {
@@ -15,7 +16,7 @@
   }
 
   .distr-link {
-    @apply font-medium text-primary-600 hover:underline dark:text-primary-500;
+    @apply font-medium text-primary-600 hover:underline disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:no-underline dark:text-primary-500;
   }
 
   .distr-link-inherit {
