@@ -5,12 +5,12 @@ import type {Product} from '~/data/products';
 
 interface Props {
   title: string;
-  href: string;
   items: (MenuItem | Product)[];
   columns: 2 | 3;
 }
 
-const {title, href, items, columns} = Astro.props;
+const {title, items, columns} = Astro.props;
+const panelId = `mega-menu-${title.toLowerCase()}`;
 
 const entries = items.map(item =>
   'caption' in item
@@ -20,18 +20,22 @@ const entries = items.map(item =>
 ---
 
 <!-- The three-column panel is wider than the room left of its trigger, so it centers on the nav instead. -->
-<div class:list={['group', {relative: columns === 2}]}>
-  <a
-    href={href}
-    class="flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 no-underline group-hover:bg-gray-100 group-hover:text-gray-900 dark:text-gray-300 dark:group-hover:bg-gray-700 dark:group-hover:text-white">
+<div class:list={['group', {relative: columns === 2}]} data-mega-menu>
+  <button
+    type="button"
+    aria-expanded="false"
+    aria-controls={panelId}
+    class="flex cursor-pointer items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 group-data-open:bg-gray-100 group-data-open:text-gray-900 dark:text-gray-300 dark:group-data-open:bg-gray-700 dark:group-data-open:text-white">
     {title}
     <Icon
       name="lucide:chevron-down"
-      class="size-4 transition-transform group-hover:rotate-180 group-focus-within:rotate-180"
+      class="size-4 transition-transform group-data-open:rotate-180"
       aria-hidden="true"
     />
-  </a>
-  <div class="invisible absolute top-full left-1/2 z-50 -translate-x-1/2 translate-y-1 pt-2 opacity-0 transition group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+  </button>
+  <div
+    id={panelId}
+    class="invisible absolute top-full left-1/2 z-50 -translate-x-1/2 translate-y-1 pt-2 opacity-0 transition group-data-open:visible group-data-open:translate-y-0 group-data-open:opacity-100">
     <ul
       class:list={[
         'distr-dropdown-panel grid gap-0.5 border border-gray-200 dark:border-gray-600',
@@ -75,3 +79,44 @@ const entries = items.map(item =>
     </ul>
   </div>
 </div>
+
+<script>
+  // A disclosure (the button toggles the panel), which a mouse also opens by hovering. A closed
+  // panel is invisible, so its links leave the tab order.
+  for (const menu of document.querySelectorAll<HTMLElement>(
+    '[data-mega-menu]',
+  )) {
+    const button = menu.querySelector('button')!;
+    let openedByHover = false;
+    const setOpen = (open: boolean) => {
+      menu.toggleAttribute('data-open', open);
+      button.setAttribute('aria-expanded', String(open));
+      if (!open) openedByHover = false;
+    };
+    menu.addEventListener('pointerenter', e => {
+      if (e.pointerType !== 'mouse' || menu.hasAttribute('data-open')) return;
+      setOpen(true);
+      openedByHover = true;
+    });
+    menu.addEventListener('pointerleave', e => {
+      if (e.pointerType === 'mouse') setOpen(false);
+    });
+    // a click on a panel the pointer already opened keeps it open
+    button.addEventListener('click', () => {
+      if (openedByHover) openedByHover = false;
+      else setOpen(!menu.hasAttribute('data-open'));
+    });
+    menu.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || !menu.hasAttribute('data-open')) return;
+      setOpen(false);
+      button.focus();
+    });
+    menu.addEventListener('focusout', e => {
+      if (!(e.relatedTarget instanceof Node && menu.contains(e.relatedTarget)))
+        setOpen(false);
+    });
+    document.addEventListener('click', e => {
+      if (e.target instanceof Node && !menu.contains(e.target)) setOpen(false);
+    });
+  }
+</script>

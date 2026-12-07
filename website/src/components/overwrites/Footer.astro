@@ -21,7 +21,13 @@ const currentYear = new Date().getFullYear();
       <Pagination />
       <DocsCta />
       <AskAi class="items-center text-center" />
-      <div class="kudos sl-flex">© {currentYear} Glasskube, Inc.</div>
+      <div class="kudos sl-flex">
+        © {currentYear} Glasskube, Inc.
+        <span aria-hidden="true">·</span>
+        <a class="text-inherit hover:underline" href="/contact/">
+          Contact
+        </a>
+      </div>
     </>
   )}
   {isSplashTemplate && <DistrFooter />}
