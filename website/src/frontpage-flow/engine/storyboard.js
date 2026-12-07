@@ -2081,8 +2081,8 @@
       }),
     );
     portal('b');
-    controller(610, 290, 180, 'pulls, runs, reports');
-    link(516, 290, 440, 300, ['status', 'deploy', 'status']);
+    controller(610, 250, 180, 'pulls, runs, reports');
+    link(516, 250, 440, 300, ['status', 'deploy', 'status']);
 
     kfs.push(
       kf('deliver-c', {
