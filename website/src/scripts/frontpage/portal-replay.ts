@@ -251,7 +251,8 @@ function setup(root: HTMLElement) {
   });
 
   new IntersectionObserver(entries => {
-    onScreen = entries.some(e => e.isIntersecting);
+    // a jump can batch an entry from before it: the last one is the current state
+    onScreen = entries[entries.length - 1]!.isIntersecting;
     resume();
   }).observe(root);
 

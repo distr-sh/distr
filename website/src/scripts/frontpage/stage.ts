@@ -117,9 +117,7 @@ function start(stage: HTMLElement) {
   const wide = window.matchMedia('(min-width: 1000px)');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const canWorker =
-    typeof Worker !== 'undefined' &&
-    'transferControlToOffscreen' in canvas &&
-    (navigator.hardwareConcurrency || 4) > 2;
+    typeof Worker !== 'undefined' && 'transferControlToOffscreen' in canvas;
   let mode: 'gl' | 'unsupported' = canWorker ? 'gl' : 'unsupported';
   if (!canWorker) stage.classList.add('is-unsupported');
   let worker: Worker | null = null;
@@ -570,7 +568,10 @@ function start(stage: HTMLElement) {
     retarget(false);
     const T = stops[target]!;
     const shown = wide.matches && mode === 'gl';
-    clock.active = T.section.clock && shown;
+    const active = T.section.clock && shown;
+    // back on the products: the hold starts again once the stage shows the current one
+    if (active && !clock.active) clock.shown = -1;
+    clock.active = active;
     const goal = stopName(T);
     if (!shown || reduced.matches) {
       player.a = player.b = goal;
@@ -629,7 +630,7 @@ function start(stage: HTMLElement) {
           ambient: !reduced.matches,
           pointer,
           ripples,
-          interaction: strength,
+          interaction: reduced.matches ? 0 : strength,
         };
         worker?.postMessage(msg);
         busy = true;
@@ -658,7 +659,7 @@ function start(stage: HTMLElement) {
     wake();
   }).observe(document.body);
   new IntersectionObserver(entries => {
-    visible = entries.some(e => e.isIntersecting);
+    visible = entries[entries.length - 1]!.isIntersecting;
     if (visible) wake();
   }).observe(stage);
   document.fonts?.ready.then(() => {
