@@ -84,6 +84,8 @@ export const CompareConfigSchema = ({image}: SchemaContext) =>
     description: z.string(),
     slug: z.string(),
     competitor: z.string(),
+    // Position in the footer's compare links
+    order,
     teaser: z.string(),
     heroImage: image(),
     // `title` and `description` are the SEO title and meta description. Set these

@@ -7,12 +7,12 @@ import AskAi from '~/components/AskAi.astro';
 import {getOrderedCollection} from '~/utils/collections';
 
 const compareLinks = (await getCollection('compare'))
+  .sort((a, b) => a.data.order - b.data.order)
   .map(({data}) => ({
     title: `Distr vs ${data.competitor}`,
     href: `/compare/${data.slug}/`,
     external: false,
-  }))
-  .sort((a, b) => a.title.localeCompare(b.title));
+  }));
 const groups = (await getOrderedCollection('footer')).map(({data}) => ({
   ...data,
   links: data.links === 'compare' ? compareLinks : data.links,
