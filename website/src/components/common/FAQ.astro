@@ -60,9 +60,9 @@ const faqLdJson = JSON.stringify({
           <summary class="p-6 md:p-8 cursor-pointer list-none flex items-start gap-3">
             <Icon
               name="lucide:chevron-down"
-              class="faq-chevron shrink-0 w-6 h-6 mt-1 text-gray-400 dark:text-gray-500 group-hover:text-accent-600 transition-all duration-200"
+              class="faq-chevron shrink-0 w-6 h-6 mt-1 text-gray-400 dark:text-gray-500 group-hover:text-primary-600 dark:group-hover:text-primary-500 transition-all duration-200"
             />
-            <h3 class="text-xl md:text-2xl font-semibold m-0 flex-1 min-w-0 text-gray-900 dark:text-white group-hover:text-accent-600 dark:group-hover:text-accent-600 transition-colors">
+            <h3 class="text-xl md:text-2xl font-semibold m-0 flex-1 min-w-0 text-gray-900 dark:text-white group-hover:text-primary-600 dark:group-hover:text-primary-500 transition-colors">
               {faq.question}
             </h3>
           </summary>
@@ -79,6 +79,8 @@ const faqLdJson = JSON.stringify({
 </section>
 
 <style>
+  @reference '../../styles/global.css';
+
   .faq-answer :global(p:first-child) {
     margin-top: 0;
   }
@@ -94,12 +96,7 @@ const faqLdJson = JSON.stringify({
   }
 
   .faq-answer :global(a) {
-    color: var(--color-accent-600);
-    text-decoration: underline;
-  }
-
-  .faq-answer :global(a:hover) {
-    color: var(--color-accent-900);
+    @apply font-medium text-primary-600 no-underline hover:underline dark:text-primary-500;
   }
 
   details summary::-webkit-details-marker {

@@ -29,16 +29,12 @@ const DESCRIPTION =
       <section class="container px-4 mb-16">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-start">
           <!-- Whitepaper Image -->
-          <div class="relative">
-            <div class="whitepaper-card rounded-2xl overflow-hidden p-1">
-              <div class="bg-white dark:bg-gray-900 rounded-xl overflow-hidden">
-                <Image
-                  src={whitepaperImage}
-                  alt="Building Blocks White Paper Preview"
-                  class="w-full h-auto"
-                />
-              </div>
-            </div>
+          <div class="rounded-xl overflow-hidden border border-gray-200 bg-white shadow-xl dark:border-gray-700 dark:bg-gray-900">
+            <Image
+              src={whitepaperImage}
+              alt="Building Blocks White Paper Preview"
+              class="w-full h-auto"
+            />
           </div>
 
           <!-- Form -->
@@ -62,16 +58,6 @@ const DESCRIPTION =
 </StarlightLayout>
 
 <style>
-  .whitepaper-card {
-    position: relative;
-    background: linear-gradient(
-      to bottom right,
-      var(--sl-color-accent-low),
-      var(--sl-color-accent)
-    );
-    border-radius: 1rem;
-  }
-
   .not-content {
     max-width: none;
   }
