@@ -1008,36 +1008,32 @@
     );
   }
   var SYMBOLS = {
+    // three servers (one bar and one status light each) under a controller's cog
     controllers: function (cx, cy) {
       for (var i = 0; i < 3; i++) {
-        var y = cy - 100 + i * 105;
-        slab(cx - 20, y, 380, 84, 18, i === 1 ? SY.blue : SY.deep);
-        for (var v = 0; v < 4; v++)
-          sp(cx - 175 + v * 22, y - 18, cx - 175 + v * 22, y + 18, 8, SY.light);
-        sr(cx + 10, y, 72, 26, 8, SY.navy, 120);
-        sr(cx + 92, y, 72, 26, 8, SY.navy, 120);
-        amb({fx: 'blink', period: 1.3, ph: i * 0.43, duty: 0.6, low: 0.4}, () =>
-          sd(cx + 148, y, 18, SY.green, 125),
-        );
+        var y = cy - 90 + i * 110;
+        slab(cx - 20, y, 380, 86, 20, i === 1 ? SY.blue : SY.deep);
+        sp(cx - 170, y, cx + 40, y, 24, SY.light, 120);
+        sd(cx + 130, y, 30, SY.green, 125);
       }
-      sd(cx + 175, cy - 160, 124, SY.navy, 124);
-      sd(cx + 175, cy - 170, 124, SY.cyan, 126);
-      amb({fx: 'spin', px: cx + 175, py: cy - 170, period: 3.2, div: 8}, () => {
-        for (var k = 0; k < 8; k++) {
-          var a = (k * Math.PI) / 4;
+      var cog = (dy, c, z) => {
+        sd(cx + 185, cy - 205 + dy, 104, c, z);
+        for (var k = 0; k < 6; k++) {
+          var a = (k * Math.PI) / 3 + Math.PI / 6;
           sp(
-            cx + 175 + Math.cos(a) * 30,
-            cy - 170 + Math.sin(a) * 30,
-            cx + 175 + Math.cos(a) * 44,
-            cy - 170 + Math.sin(a) * 44,
-            18,
-            SY.white,
-            130,
+            cx + 185 + Math.cos(a) * 42,
+            cy - 205 + dy + Math.sin(a) * 42,
+            cx + 185 + Math.cos(a) * 52,
+            cy - 205 + dy + Math.sin(a) * 52,
+            30,
+            c,
+            z,
           );
         }
-        sd(cx + 175, cy - 170, 66, SY.white, 131);
-        sd(cx + 175, cy - 170, 26, SY.cyan, 132);
-      });
+      };
+      cog(10, SY.navy, 124);
+      cog(0, SY.cyan, 126);
+      sd(cx + 185, cy - 205, 38, SY.white, 130);
     },
     updates: function (cx, cy) {
       amb({fx: 'spin', px: cx, py: cy, period: 3, div: 2}, () => {
@@ -1076,24 +1072,16 @@
       );
       sp(cx - 175, cy + 100, cx - 80, cy + 100, 12, SY.light);
     },
+    // three packages on a shelf, each with a band of tape
     registry: function (cx, cy) {
-      sr(cx, cy + 160, 480, 26, 13, SY.navy, 104);
+      sr(cx, cy + 165, 460, 28, 14, SY.navy, 104);
       [
-        [cx - 140, cy + 85, SY.blue],
-        [cx, cy + 85, SY.deep],
-        [cx + 140, cy + 85, SY.cyan],
-        [cx - 70, cy - 40, SY.cyan],
-        [cx + 70, cy - 40, SY.blue],
-        [cx, cy - 165, SY.deep],
-      ].forEach(function (b, i) {
-        amb(
-          i >= 3 ? {fx: 'bob', period: 2.4, ph: i * 0.35, dy: 8} : null,
-          () => {
-            slab(b[0], b[1], 126, 112, 16, b[2]);
-            sr(b[0], b[1], 24, 112, 0, SY.light, 115);
-            sr(b[0] + 34, b[1] + 30, 34, 16, 4, SY.white, 120);
-          },
-        );
+        [cx - 100, cy + 65, SY.blue],
+        [cx + 100, cy + 65, SY.deep],
+        [cx, cy - 115, SY.cyan],
+      ].forEach(function (b) {
+        slab(b[0], b[1], 176, 160, 20, b[2]);
+        sr(b[0], b[1], 40, 160, 0, SY.light, 115);
       });
     },
     licenses: function (cx, cy) {
@@ -1245,34 +1233,20 @@
         });
       });
     },
+    // a terminal with a prompt, a tunnel of three dashes and the customer's server behind a lock
     remote: function (cx, cy) {
-      slab(cx - 70, cy, 340, 270, 22, SY.term);
-      [0, 1, 2].forEach(i => sd(cx - 215 + i * 20, cy - 110, 12, SY.gray));
-      sp(cx - 212, cy - 52, cx - 196, cy - 38, 9, SY.cyan);
-      sp(cx - 196, cy - 38, cx - 212, cy - 24, 9, SY.cyan);
-      sp(cx - 176, cy - 38, cx - 70, cy - 38, 9, SY.light);
-      amb({fx: 'blink', period: 1.1, duty: 0.55, low: 0}, () =>
-        sr(cx - 46, cy - 38, 20, 24, 3, SY.cyan, 122),
-      );
-      sp(cx - 212, cy + 5, cx - 90, cy + 5, 9, SY.gray);
-      sp(cx - 212, cy + 35, cx - 40, cy + 35, 9, SY.gray);
-      sp(cx - 212, cy + 65, cx - 120, cy + 65, 9, SY.gray);
-      [0, 1, 2].forEach(i =>
-        amb({fx: 'sweep', dx: 8, period: 1.2, ph: i * 0.15}, () =>
-          sp(cx + 112 + i * 22, cy, cx + 122 + i * 22, cy, 10, SY.cyan),
-        ),
-      );
-      slab(cx + 215, cy + 10, 100, 160, 16, SY.blue);
-      sd(cx + 195, cy - 30, 12, SY.green, 125);
-      sd(cx + 195, cy, 12, SY.cyan, 125);
-      sp(cx + 215, cy + 40, cx + 240, cy + 40, 8, SY.light);
-      sp(cx + 215, cy + 62, cx + 240, cy + 62, 8, SY.light);
-      sd(cx + 215, cy - 100, 70, SY.navy, 124);
-      sd(cx + 215, cy - 108, 70, SY.cyan, 126);
-      sp(cx + 203, cy - 112, cx + 203, cy - 124, 7, SY.white, 130);
-      sp(cx + 227, cy - 112, cx + 227, cy - 124, 7, SY.white, 130);
-      sp(cx + 203, cy - 128, cx + 227, cy - 128, 7, SY.white, 130);
-      sr(cx + 215, cy - 100, 36, 24, 5, SY.white, 130);
+      slab(cx - 100, cy, 300, 240, 24, SY.term);
+      sp(cx - 200, cy - 50, cx - 160, cy - 10, 26, SY.cyan);
+      sp(cx - 160, cy - 10, cx - 200, cy + 30, 26, SY.cyan);
+      sr(cx - 100, cy + 20, 50, 22, 6, SY.light, 122);
+      [0, 1, 2].forEach(i => sd(cx + 82 + i * 32, cy, 20, SY.cyan));
+      slab(cx + 215, cy, 106, 220, 20, SY.blue);
+      sp(cx + 200, cy - 34, cx + 200, cy - 56, 13, SY.white, 126);
+      sp(cx + 230, cy - 34, cx + 230, cy - 56, 13, SY.white, 126);
+      sp(cx + 200, cy - 60, cx + 230, cy - 60, 13, SY.white, 126);
+      sr(cx + 215, cy - 8, 64, 50, 10, SY.white, 127);
+      sd(cx + 215, cy - 8, 16, SY.blue, 130);
+      sd(cx + 215, cy + 70, 26, SY.green, 125);
     },
     matrix: function (cx, cy) {
       var n = 4,
@@ -1343,15 +1317,14 @@
         );
         sr(cx, cy + 50 * k + dy, 212 * k, 212 * k, 30 * k, c, z, {rot: 45});
       };
+      // a shield with a check, and the lens that scans it
       shield(1, SY.navy, 104, 10);
       shield(1, SY.deep, 110, 0);
-      shield(0.8, SY.blue, 114, 0);
-      sp(cx - 60, cy - 5, cx - 15, cy + 40, 28, SY.white, 120);
-      sp(cx - 15, cy + 40, cx + 65, cy - 50, 28, SY.white, 120);
-      amb({fx: 'sweep', dy: 120, period: 2.6}, () => {
-        sp(cx - 215, cy - 10, cx + 215, cy - 10, 12, SY.cyan, 130);
-        sp(cx - 190, cy - 28, cx + 190, cy - 28, 5, SY.light, 129);
-      });
+      sp(cx - 70, cy - 10, cx - 20, cy + 40, 32, SY.white, 120);
+      sp(cx - 20, cy + 40, cx + 70, cy - 55, 32, SY.white, 120);
+      sp(cx + 205, cy + 175, cx + 240, cy + 210, 34, SY.navy, 124);
+      sd(cx + 170, cy + 140, 120, SY.cyan, 125);
+      sd(cx + 170, cy + 140, 72, SY.pale, 126);
     },
     secrets: function (cx, cy) {
       slab(cx, cy, 400, 360, 30, SY.deep);
