@@ -126,7 +126,7 @@ func createHelloDistrApp(ctx context.Context) (*types.Application, error) {
 	}
 
 	version := types.ApplicationVersion{
-		Name:             "1.0.3", // renovate: datasource=github-releases depName=distr-sh/hello-distr
+		Name:             "1.0.5", // renovate: datasource=github-releases depName=distr-sh/hello-distr
 		LinkTemplate:     "{{ .Env.HELLO_DISTR_PROTOCOL }}://{{ .Env.HELLO_DISTR_HOST }}",
 		ComposeFileData:  composeFileData,
 		TemplateFileData: templateFileData,
