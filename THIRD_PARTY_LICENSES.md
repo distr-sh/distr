@@ -130,7 +130,7 @@ published by their authors and verified against the checksums in [`go.sum`](go.s
 | github.com/dylibso/observe-sdk/go | v0.0.0-20240819160327-2d926c5d788a | [Apache-2.0](https://pkg.go.dev/github.com/dylibso/observe-sdk/go@v0.0.0-20240819160327-2d926c5d788a?tab=licenses) |
 | github.com/emicklei/go-restful/v3 | v3.13.0 | [MIT](https://pkg.go.dev/github.com/emicklei/go-restful/v3@v3.13.0?tab=licenses) |
 | github.com/evanphx/json-patch/v5 | v5.9.11 | [BSD-3-Clause](https://pkg.go.dev/github.com/evanphx/json-patch/v5@v5.9.11?tab=licenses) |
-| github.com/exaring/otelpgx | v0.13.0 | [Apache-2.0](https://pkg.go.dev/github.com/exaring/otelpgx@v0.13.0?tab=licenses) |
+| github.com/exaring/otelpgx | v0.14.0 | [Apache-2.0](https://pkg.go.dev/github.com/exaring/otelpgx@v0.14.0?tab=licenses) |
 | github.com/exponent-io/jsonpath | v0.0.0-20210407135951-1de76d718b3f | [MIT](https://pkg.go.dev/github.com/exponent-io/jsonpath@v0.0.0-20210407135951-1de76d718b3f?tab=licenses) |
 | github.com/extism/go-sdk | v1.7.1 | [BSD-3-Clause](https://pkg.go.dev/github.com/extism/go-sdk@v1.7.1?tab=licenses) |
 | github.com/fatih/camelcase | v1.0.0 | [MIT](https://pkg.go.dev/github.com/fatih/camelcase@v1.0.0?tab=licenses) |
