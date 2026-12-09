@@ -1,6 +1,7 @@
 package controllerauth
 
 import (
+	"os"
 	"testing"
 
 	"github.com/distr-sh/distr/api"
@@ -13,6 +14,8 @@ func TestHasDistrRegistryImages(t *testing.T) {
 	previousHost := controllerenv.DistrRegistryHost
 	controllerenv.DistrRegistryHost = "registry.distr.sh"
 	t.Cleanup(func() { controllerenv.DistrRegistryHost = previousHost })
+	t.Setenv("REGISTRY", "")
+	g.Expect(os.Unsetenv("REGISTRY")).To(Succeed())
 
 	composeFile := []byte(`
 services:
