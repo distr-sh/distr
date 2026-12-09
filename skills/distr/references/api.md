@@ -52,7 +52,7 @@ The file is loaded as a shell script, so a user who prefers not to keep the toke
 DISTR_API_TOKEN=$(security find-generic-password -s distr-cloud -a "$USER" -w)
 ```
 
-The user stores the token once with `security add-generic-password -s distr-cloud -a "$USER" -w`, which prompts for it, under one service name per environment. `secret-tool lookup` on Linux and `op read` for 1Password work the same way. Leave the switch to the user, since it means editing a file that holds their token.
+The user stores the token once with `security add-generic-password -s distr-cloud -a "$USER" -w`, which prompts for it, with one service name per environment, such as `distr-staging` for `staging.env`. On Linux, `secret-tool store --label='Distr cloud' service distr-cloud account "$USER"` stores it and `secret-tool lookup service distr-cloud account "$USER"` reads it. 1Password reads it with `op read` and the item's secret reference. Leave the switch to the user, since it means editing a file that holds their token.
 
 ## Keeping the token out of commands and output
 
