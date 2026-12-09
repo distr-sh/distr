@@ -137,13 +137,13 @@ func ApplyComposeFileSwarm(
 		return "", err
 	}
 
-	// Construct environment variables
-	envVars := os.Environ()
-	envVars = append(envVars, DockerConfigEnv(deployment)...)
+	// The last occurrence of a key wins, so the controller environment overrides the env file like it does for
+	// Docker Compose and in [controllerauth.HasDistrRegistryImages].
+	var envVars []string
 
 	// If an env file is provided, load its values so that variable interpolation in the compose file works.
 	if deployment.EnvFile != nil {
-		parsedEnv, err := dotenv.UnmarshalBytesWithLookup(deployment.EnvFile, nil)
+		parsedEnv, err := dotenv.UnmarshalBytesWithLookup(deployment.EnvFile, os.LookupEnv)
 		if err != nil {
 			return "", fmt.Errorf("failed to parse env file: %w", err)
 		}
@@ -151,6 +151,9 @@ func ApplyComposeFileSwarm(
 			envVars = append(envVars, fmt.Sprintf("%s=%s", key, value))
 		}
 	}
+
+	envVars = append(envVars, os.Environ()...)
+	envVars = append(envVars, DockerConfigEnv(deployment)...)
 
 	updateStatus("applying compose project")
 
