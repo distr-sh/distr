@@ -1,0 +1,36 @@
+package controllerauth
+
+import (
+	"testing"
+
+	"github.com/distr-sh/distr/api"
+	"github.com/distr-sh/distr/internal/controllerenv"
+	. "github.com/onsi/gomega"
+)
+
+func TestHasDistrRegistryImages(t *testing.T) {
+	g := NewWithT(t)
+	previousHost := controllerenv.DistrRegistryHost
+	controllerenv.DistrRegistryHost = "registry.distr.sh"
+	t.Cleanup(func() { controllerenv.DistrRegistryHost = previousHost })
+
+	composeFile := []byte(`
+services:
+  backend:
+    image: ${REGISTRY:-registry.distr.sh}/example/app@sha256:0123456789abcdef
+  db:
+    image: postgres:17
+`)
+
+	g.Expect(HasDistrRegistryImages(api.ControllerDeployment{ComposeFile: composeFile})).To(BeTrue())
+	g.Expect(HasDistrRegistryImages(api.ControllerDeployment{
+		ComposeFile: composeFile,
+		EnvFile:     []byte("REGISTRY=mirror.example.com\n"),
+	})).To(BeFalse())
+
+	t.Setenv("REGISTRY", "registry.distr.sh")
+	g.Expect(HasDistrRegistryImages(api.ControllerDeployment{
+		ComposeFile: composeFile,
+		EnvFile:     []byte("REGISTRY=mirror.example.com\n"),
+	})).To(BeTrue())
+}
