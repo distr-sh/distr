@@ -28,6 +28,12 @@ services:
 		EnvFile:     []byte("REGISTRY=mirror.example.com\n"),
 	})).To(BeFalse())
 
+	t.Setenv("REGISTRY_HOST", "mirror.example.com")
+	g.Expect(HasDistrRegistryImages(api.ControllerDeployment{
+		ComposeFile: composeFile,
+		EnvFile:     []byte("REGISTRY=${REGISTRY_HOST}\n"),
+	})).To(BeFalse())
+
 	t.Setenv("REGISTRY", "registry.distr.sh")
 	g.Expect(HasDistrRegistryImages(api.ControllerDeployment{
 		ComposeFile: composeFile,

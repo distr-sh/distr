@@ -24,7 +24,7 @@ func HasDistrRegistryImages(deployment api.ControllerDeployment) bool {
 		return false
 	}
 
-	envFile, err := dotenv.UnmarshalBytesWithLookup(deployment.EnvFile, nil)
+	envFile, err := dotenv.UnmarshalBytesWithLookup(deployment.EnvFile, os.LookupEnv)
 	if err != nil {
 		return false
 	}
