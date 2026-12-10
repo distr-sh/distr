@@ -50,7 +50,7 @@ published by their authors and verified against the checksums in [`go.sum`](go.s
 
 | Module | Version | License |
 | --- | --- | --- |
-| Go standard library | 1.27.4 | [BSD-3-Clause](https://go.dev/LICENSE) |
+| Go standard library | 1.27.5 | [BSD-3-Clause](https://go.dev/LICENSE) |
 | cloud.google.com/go/auth | v0.24.1-0.20261001053825-dbc26066f70a | [Apache-2.0](https://pkg.go.dev/cloud.google.com/go/auth@v0.24.1-0.20261001053825-dbc26066f70a?tab=licenses) |
 | cloud.google.com/go/auth/oauth2adapt | v0.3.0 | [Apache-2.0](https://pkg.go.dev/cloud.google.com/go/auth/oauth2adapt@v0.3.0?tab=licenses) |
 | cloud.google.com/go/compute/metadata | v0.10.0 | [Apache-2.0](https://pkg.go.dev/cloud.google.com/go/compute/metadata@v0.10.0?tab=licenses) |

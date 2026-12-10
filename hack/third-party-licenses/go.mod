@@ -2,7 +2,7 @@ module github.com/distr-sh/distr/hack/third-party-licenses
 
 go 1.27.0
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
 	github.com/github/go-spdx/v2 v2.8.0
