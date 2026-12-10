@@ -12,13 +12,11 @@ import (
 	"github.com/compose-spec/compose-go/v2/dotenv"
 	"github.com/distr-sh/distr/api"
 	"github.com/distr-sh/distr/internal/controllerauth"
-	"github.com/distr-sh/distr/internal/controllerenv"
 	"github.com/distr-sh/distr/internal/types"
 	dockerconfig "github.com/docker/cli/cli/config"
 	composeapi "github.com/docker/compose/v5/pkg/api"
 	"github.com/docker/compose/v5/pkg/compose"
 	"go.uber.org/zap"
-	"gopkg.in/yaml.v3"
 )
 
 const dockerApplyTimeout = 10 * time.Minute
@@ -139,13 +137,13 @@ func ApplyComposeFileSwarm(
 		return "", err
 	}
 
-	// Construct environment variables
-	envVars := os.Environ()
-	envVars = append(envVars, DockerConfigEnv(deployment)...)
+	// The last occurrence of a key wins, so the controller environment overrides the env file like it does for
+	// Docker Compose and in [controllerauth.HasDistrRegistryImages].
+	var envVars []string
 
 	// If an env file is provided, load its values so that variable interpolation in the compose file works.
 	if deployment.EnvFile != nil {
-		parsedEnv, err := dotenv.UnmarshalBytesWithLookup(deployment.EnvFile, nil)
+		parsedEnv, err := dotenv.UnmarshalBytesWithLookup(deployment.EnvFile, os.LookupEnv)
 		if err != nil {
 			return "", fmt.Errorf("failed to parse env file: %w", err)
 		}
@@ -153,6 +151,9 @@ func ApplyComposeFileSwarm(
 			envVars = append(envVars, fmt.Sprintf("%s=%s", key, value))
 		}
 	}
+
+	envVars = append(envVars, os.Environ()...)
+	envVars = append(envVars, DockerConfigEnv(deployment)...)
 
 	updateStatus("applying compose project")
 
@@ -240,33 +241,11 @@ func cleanComposeFile(composeData []byte) ([]byte, error) {
 }
 
 func DockerConfigEnv(deployment api.ControllerDeployment) []string {
-	if len(deployment.RegistryAuth) > 0 || hasRegistryImages(deployment) {
+	if len(deployment.RegistryAuth) > 0 || controllerauth.HasDistrRegistryImages(deployment) {
 		return []string{
 			dockerconfig.EnvOverrideConfigDir + "=" + controllerauth.DockerConfigDir(deployment),
 		}
 	} else {
 		return nil
 	}
-}
-
-// hasRegistryImages parses the compose file in order to check whether one of the services uses an image hosted on
-// [controllerenv.DistrRegistryHost].
-func hasRegistryImages(deployment api.ControllerDeployment) bool {
-	if !controllerenv.DistrRegistryEnabled() {
-		return false
-	}
-	var compose struct {
-		Services map[string]struct {
-			Image string
-		}
-	}
-	if err := yaml.Unmarshal(deployment.ComposeFile, &compose); err != nil {
-		return false
-	}
-	for _, svc := range compose.Services {
-		if strings.HasPrefix(svc.Image, controllerenv.DistrRegistryHost) {
-			return true
-		}
-	}
-	return false
 }
