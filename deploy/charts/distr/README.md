@@ -48,7 +48,7 @@ helm upgrade --install --wait --namespace distr --create-namespace \
 | ------------------------------------------- | ---------- | -------- |
 | https://charts.rustfs.com                   | rustfs     | 1.0.7    |
 | oci://ghcr.io/grafana-community/helm-charts | loki       | 21.6.7   |
-| oci://registry-1.docker.io/bitnamicharts    | postgresql | 18.12.32 |
+| oci://registry-1.docker.io/bitnamicharts    | postgresql | 18.12.33 |
 
 ## Values
 
