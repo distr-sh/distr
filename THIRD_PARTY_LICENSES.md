@@ -356,8 +356,8 @@ published by their authors and verified against the checksums in [`go.sum`](go.s
 | go.yaml.in/yaml/v2 | v2.4.4 | [Apache-2.0](https://pkg.go.dev/go.yaml.in/yaml/v2@v2.4.4?tab=licenses) |
 | go.yaml.in/yaml/v3 | v3.0.6 | [MIT](https://pkg.go.dev/go.yaml.in/yaml/v3@v3.0.6?tab=licenses) |
 | go.yaml.in/yaml/v4 | v4.0.0 | [Apache-2.0](https://pkg.go.dev/go.yaml.in/yaml/v4@v4.0.0?tab=licenses) |
-| golang.org/x/crypto | v0.59.0 | [BSD-3-Clause](https://pkg.go.dev/golang.org/x/crypto@v0.59.0?tab=licenses) |
-| golang.org/x/net | v0.63.0 | [BSD-3-Clause](https://pkg.go.dev/golang.org/x/net@v0.63.0?tab=licenses) |
+| golang.org/x/crypto | v0.60.0 | [BSD-3-Clause](https://pkg.go.dev/golang.org/x/crypto@v0.60.0?tab=licenses) |
+| golang.org/x/net | v0.64.0 | [BSD-3-Clause](https://pkg.go.dev/golang.org/x/net@v0.64.0?tab=licenses) |
 | golang.org/x/oauth2 | v0.38.0 | [BSD-3-Clause](https://pkg.go.dev/golang.org/x/oauth2@v0.38.0?tab=licenses) |
 | golang.org/x/sync | v0.25.0 | [BSD-3-Clause](https://pkg.go.dev/golang.org/x/sync@v0.25.0?tab=licenses) |
 | golang.org/x/sys | v0.50.0 | [BSD-3-Clause](https://pkg.go.dev/golang.org/x/sys@v0.50.0?tab=licenses) |
