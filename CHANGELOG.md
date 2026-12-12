@@ -1,5 +1,55 @@
 # Changelog
 
+## [4.13.2](https://github.com/distr-sh/distr/compare/4.13.1...4.13.2) (2026-12-12)
+
+
+### Bug Fixes
+
+* **deps:** update module github.com/coreos/go-oidc/v3 to v3.22.0 ([#4194](https://github.com/distr-sh/distr/issues/4194)) ([a5ecd4d](https://github.com/distr-sh/distr/commit/a5ecd4d46afc223fbb3b3f00c9f0d41279b922ce))
+* **deps:** update module github.com/exaring/otelpgx to v0.14.0 ([#4196](https://github.com/distr-sh/distr/issues/4196)) ([2b9f34c](https://github.com/distr-sh/distr/commit/2b9f34cb1a2cc14f141ea35650df85efbe08df29))
+* **deps:** update module github.com/lestrrat-go/jwx/v4 to v4.7.1 ([#4179](https://github.com/distr-sh/distr/issues/4179)) ([25867dc](https://github.com/distr-sh/distr/commit/25867dc79aa3121c7e1054abcb7ad3c27e140621))
+* **deps:** update opentelemetry-go monorepo to v1.48.0 ([#4197](https://github.com/distr-sh/distr/issues/4197)) ([f207ae4](https://github.com/distr-sh/distr/commit/f207ae47a213ec91999908d02d7a40af278cfc76))
+
+
+### Other
+
+* **deps:** update alpine docker tag to v3.25.0 ([#4199](https://github.com/distr-sh/distr/issues/4199)) ([895e4a4](https://github.com/distr-sh/distr/commit/895e4a4d0491719e0fbd23fe19425c520a2d7e6f))
+* **deps:** update angular-cli monorepo to v22.3.1 ([#4217](https://github.com/distr-sh/distr/issues/4217)) ([e629731](https://github.com/distr-sh/distr/commit/e629731e00e48cadb20b62cae7a25357e56fb355))
+* **deps:** update dependency @angular/cdk to v22.3.2 ([#4176](https://github.com/distr-sh/distr/issues/4176)) ([36db428](https://github.com/distr-sh/distr/commit/36db428e16d2f7d7ad5737610d0b5d9da1134f6e))
+* **deps:** update dependency @sentry/cli to v3.8.3 ([#4204](https://github.com/distr-sh/distr/issues/4204)) ([672ca4b](https://github.com/distr-sh/distr/commit/672ca4bd90581d5f3f4d0e29eb18a3cdd1d027c7))
+* **deps:** update dependency go to v1.27.5 ([#4213](https://github.com/distr-sh/distr/issues/4213)) ([865cb3e](https://github.com/distr-sh/distr/commit/865cb3e9b82ebcd8d870357e9d76f16df392d184))
+* **deps:** update dependency helm to v4.3.3 ([#4208](https://github.com/distr-sh/distr/issues/4208)) ([0f28291](https://github.com/distr-sh/distr/commit/0f2829191ec68a6b64a5efad1590f23bab9ad01c))
+* **deps:** update dependency marked to v18.4.1 ([#4214](https://github.com/distr-sh/distr/issues/4214)) ([84e51c0](https://github.com/distr-sh/distr/commit/84e51c0c2671c916ca8252414d23f511a2baf2f3))
+* **deps:** update dependency posthog-js to v1.457.11 ([#4201](https://github.com/distr-sh/distr/issues/4201)) ([44c4d2f](https://github.com/distr-sh/distr/commit/44c4d2f3a0e85f22073e275b74f3abc5a064613e))
+* **deps:** update dependency prettier to v3.10.2 ([#4192](https://github.com/distr-sh/distr/issues/4192)) ([d02ea11](https://github.com/distr-sh/distr/commit/d02ea11238328d3fff6f52e204a9345e90a8d815))
+* **deps:** update dependency stripe to v1.56.1 ([#4193](https://github.com/distr-sh/distr/issues/4193)) ([10249a9](https://github.com/distr-sh/distr/commit/10249a9c8f948640df97022177787147a2bb43ab))
+* **deps:** update hello-distr to v1 ([#4180](https://github.com/distr-sh/distr/issues/4180)) ([adaa213](https://github.com/distr-sh/distr/commit/adaa2139fdd5a4b8380c15b02db0a7dee3321f04))
+* **deps:** update hello-distr to v1.0.3 ([#4200](https://github.com/distr-sh/distr/issues/4200)) ([a383037](https://github.com/distr-sh/distr/commit/a3830378d8a295f6302c11bd54d4b933bfff3ef7))
+* **deps:** update hello-distr to v1.0.5 ([#4209](https://github.com/distr-sh/distr/issues/4209)) ([d165ca0](https://github.com/distr-sh/distr/commit/d165ca0f99d046310788665651447b7a13b384c7))
+* **deps:** update hello-distr to v1.0.9 ([#4215](https://github.com/distr-sh/distr/issues/4215)) ([dc3d11e](https://github.com/distr-sh/distr/commit/dc3d11e0287ec731648bad5fce421e0b8538259c))
+* **deps:** update loki docker tag to v21.6.6 ([#4195](https://github.com/distr-sh/distr/issues/4195)) ([832b13d](https://github.com/distr-sh/distr/commit/832b13d935b0a48338b386f0ee7cf166e78c525e))
+* **deps:** update loki docker tag to v21.6.7 ([#4216](https://github.com/distr-sh/distr/issues/4216)) ([30bbe7e](https://github.com/distr-sh/distr/commit/30bbe7e8e152f2298a39630cf98b491caa361fc2))
+* **deps:** update minimatch ([#4205](https://github.com/distr-sh/distr/issues/4205)) ([5abd5fd](https://github.com/distr-sh/distr/commit/5abd5fdd918416067846e3ec261f982663d79e8d))
+* **deps:** update pnpm to v12.26.0 ([#4177](https://github.com/distr-sh/distr/issues/4177)) ([bdc97bb](https://github.com/distr-sh/distr/commit/bdc97bb452f105b4ac844c9e9fb7feaf1c5d3302))
+* **deps:** update postgresql docker tag to v18.12.32 ([#4210](https://github.com/distr-sh/distr/issues/4210)) ([e53ad04](https://github.com/distr-sh/distr/commit/e53ad044b289a468c99e7f0aaba2cd6944e1ffce))
+* **deps:** update sentry-javascript monorepo to v11.23.0 ([#4202](https://github.com/distr-sh/distr/issues/4202)) ([27db1c2](https://github.com/distr-sh/distr/commit/27db1c291196e03a2f75019f8002291af2bc6b51))
+
+
+### Docs
+
+* **skills:** explain where to create a personal access token ([#4173](https://github.com/distr-sh/distr/issues/4173)) ([46fd532](https://github.com/distr-sh/distr/commit/46fd5323d06d271cacb882a65e05db845fff24bc))
+* **website:** adopt the Flowbite theme and the shared distr classes of Distr ([#4183](https://github.com/distr-sh/distr/issues/4183)) ([8b6d3a6](https://github.com/distr-sh/distr/commit/8b6d3a6b40f3434627730fb65681cdc28522c6e7))
+* **website:** align the header, mega menu and footer with the Distr app ([#4186](https://github.com/distr-sh/distr/issues/4186)) ([4a31c79](https://github.com/distr-sh/distr/commit/4a31c7903a32aec1ad650453bf5ae91214198456))
+* **website:** mention the personal access token on the skill page ([#4175](https://github.com/distr-sh/distr/issues/4175)) ([ca4f550](https://github.com/distr-sh/distr/commit/ca4f550fe090b87bb3e06481ba531bad54765afd))
+* **website:** migrate away from glasskube.com ([#4174](https://github.com/distr-sh/distr/issues/4174)) ([841f35a](https://github.com/distr-sh/distr/commit/841f35a9e8394cedbdee094771c1ec099eb35917))
+* **website:** move the homepage content to the about page ([#4182](https://github.com/distr-sh/distr/issues/4182)) ([5405e0c](https://github.com/distr-sh/distr/commit/5405e0c4a878dc42f3044e13fdfb93193522a4f5))
+* **website:** move the products, metrics, pricing FAQ and navigation into content collections ([#4206](https://github.com/distr-sh/distr/issues/4206)) ([f793197](https://github.com/distr-sh/distr/commit/f793197d0d17f4ad1d80a2ec3c716da443639b76))
+* **website:** offer agentic self-onboarding with the Distr skill and refresh the onboarding form ([#4188](https://github.com/distr-sh/distr/issues/4188)) ([f71d9ab](https://github.com/distr-sh/distr/commit/f71d9ab45d80454498a19842fac443bbeb9b1186))
+* **website:** offer agentic setup and an onboarding call side by side ([#4189](https://github.com/distr-sh/distr/issues/4189)) ([4c31b19](https://github.com/distr-sh/distr/commit/4c31b19d245338adeb626f4cda0f2aed8d19b9ab))
+* **website:** remove bottom space ([#4207](https://github.com/distr-sh/distr/issues/4207)) ([9941a05](https://github.com/distr-sh/distr/commit/9941a05a110c0079dfc6a740a11beadb94f3634e))
+* **website:** replace the frontpage with the story and its WebGL stage ([#4185](https://github.com/distr-sh/distr/issues/4185)) ([6964ed6](https://github.com/distr-sh/distr/commit/6964ed65e864c41b2f60796f8b787d32b5f2afa8))
+* **website:** replace the old palette, gradients and hand-styled controls with the Distr classes ([#4187](https://github.com/distr-sh/distr/issues/4187)) ([f2002b7](https://github.com/distr-sh/distr/commit/f2002b782de020a3f81ca264060ff1ac8aafb1b4))
+
 ## [4.13.1](https://github.com/distr-sh/distr/compare/4.13.0...4.13.1) (2026-12-03)
 
 
