@@ -228,6 +228,8 @@ import {Icon} from 'astro-icon/components';
       const results = await Promise.all(
         search.results.slice(0, maxResults).map(result => result.data()),
       );
+      // The field may have changed while the results loaded, and a newer search rendered already
+      if (this.input.value.trim() !== term) return;
       this.render(results, results.length ? '' : `No results for “${term}”`);
     }
 
