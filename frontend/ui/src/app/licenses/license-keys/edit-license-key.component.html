@@ -38,7 +38,7 @@
       }
     } @else if (templates().length > 0) {
       <div>
-        <label for="licenseTemplateId" class="distr-label mb-2"> License Template </label>
+        <label for="licenseTemplateId" class="distr-label mb-2">License Template</label>
         <select formControlName="licenseTemplateId" id="licenseTemplateId" class="distr-input">
           <option [ngValue]="undefined">— None (manual payload) —</option>
           @for (template of templates(); track template.id) {

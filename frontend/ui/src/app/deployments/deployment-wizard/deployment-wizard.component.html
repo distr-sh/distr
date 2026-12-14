@@ -243,7 +243,7 @@
 
                     <!-- Deployment Name -->
                     <div>
-                      <label for="controller-name" class="distr-label mb-2"> Deployment Name </label>
+                      <label for="controller-name" class="distr-label mb-2">Deployment Name</label>
                       <input
                         [formControl]="deploymentTargetForm.controls.name"
                         type="text"
@@ -305,7 +305,7 @@
 
                       @if (deploymentTargetForm.controls.dockerEndpoint.enabled) {
                         <div>
-                          <label for="docker-endpoint" class="distr-label mb-2"> Docker Endpoint </label>
+                          <label for="docker-endpoint" class="distr-label mb-2">Docker Endpoint</label>
                           <input
                             [formControl]="deploymentTargetForm.controls.dockerEndpoint"
                             type="text"
@@ -332,7 +332,7 @@
                     <!-- Kubernetes-specific Settings -->
                     @if (selectedDeploymentType() === 'kubernetes') {
                       <div>
-                        <label for="namespace" class="distr-label mb-2"> Kubernetes Namespace </label>
+                        <label for="namespace" class="distr-label mb-2">Kubernetes Namespace</label>
                         <input
                           [formControl]="deploymentTargetForm.controls.namespace"
                           type="text"
@@ -387,7 +387,7 @@
 
                         <div class="grid grid-cols-2 gap-4 rounded-md border border-gray-300 p-4 dark:border-gray-700">
                           <div>
-                            <label for="cpu-request" class="distr-label mb-2"> CPU Request </label>
+                            <label for="cpu-request" class="distr-label mb-2">CPU Request</label>
                             <input
                               [formControl]="resourcesCtrl.controls.cpuRequest"
                               type="text"
@@ -408,7 +408,7 @@
                           </div>
 
                           <div>
-                            <label for="memory-request" class="distr-label mb-2"> Memory Request </label>
+                            <label for="memory-request" class="distr-label mb-2">Memory Request</label>
                             <input
                               [formControl]="resourcesCtrl.controls.memoryRequest"
                               type="text"
@@ -430,7 +430,7 @@
                           </div>
 
                           <div>
-                            <label for="cpu-limit" class="distr-label mb-2"> CPU Limit </label>
+                            <label for="cpu-limit" class="distr-label mb-2">CPU Limit</label>
                             <input
                               [formControl]="resourcesCtrl.controls.cpuLimit"
                               type="text"
@@ -449,7 +449,7 @@
                           </div>
 
                           <div>
-                            <label for="memory-limit" class="distr-label mb-2"> Memory Limit </label>
+                            <label for="memory-limit" class="distr-label mb-2">Memory Limit</label>
                             <input
                               [formControl]="resourcesCtrl.controls.memoryLimit"
                               type="text"

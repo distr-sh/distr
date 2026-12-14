@@ -7,7 +7,7 @@
     </app-alert>
   }
   <div class="col-span-2 sm:col-span-1">
-    <label for="applicationId" class="distr-label mb-2"> Application </label>
+    <label for="applicationId" class="distr-label mb-2">Application</label>
     <select id="applicationId" formControlName="applicationId" class="distr-input distr-input-raised">
       @for (app of applications$ | async; track app.id) {
         <option [value]="app.id">{{ app.name }}</option>
@@ -30,7 +30,7 @@
   </div>
   @if (licenseControlVisible$ | async) {
     <div class="col-span-2 sm:col-span-1">
-      <label for="applicationEntitlement" class="distr-label mb-2"> Select License </label>
+      <label for="applicationEntitlement" class="distr-label mb-2">Select License</label>
       <select
         id="applicationEntitlement"
         formControlName="applicationEntitlementId"
@@ -48,7 +48,7 @@
   }
   @if (deploymentType() === 'kubernetes') {
     <div class="col-span-2">
-      <label for="release-name" class="distr-label mb-2"> Helm release name </label>
+      <label for="release-name" class="distr-label mb-2">Helm release name</label>
       <input
         type="text"
         id="release-name"
@@ -238,7 +238,7 @@
           <legend class="sr-only">Helm options</legend>
 
           <div>
-            <label for="helm-options-wait-strategy" class="distr-label mb-1"> Wait strategy </label>
+            <label for="helm-options-wait-strategy" class="distr-label mb-1">Wait strategy</label>
             <select
               id="helm-options-wait-strategy"
               formControlName="waitStrategy"
@@ -250,7 +250,7 @@
           </div>
 
           <div>
-            <label for="helm-options-timeout" class="distr-label mb-1"> Timeout </label>
+            <label for="helm-options-timeout" class="distr-label mb-1">Timeout</label>
             <input
               type="text"
               id="helm-options-timeout"
