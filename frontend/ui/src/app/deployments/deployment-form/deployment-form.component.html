@@ -71,7 +71,7 @@
     (deployForm.controls.envFileData.enabled || deployForm.controls.valuesYaml.enabled || resources().length > 0)
   ) {
     <div class="col-span-2">
-      <app-tab-bar [tabs]="tabs()" [(active)]="activeTab" />
+      <app-tab-bar [tabs]="tabs()" [(active)]="activeTab" size="sm" />
 
       <div class="mt-4" role="tabpanel" [id]="'tabpanel-' + activeTab()" [attr.aria-labelledby]="'tab-' + activeTab()">
         @if (activeTab() === 'environment') {

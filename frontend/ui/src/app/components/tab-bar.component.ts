@@ -18,6 +18,7 @@ export interface TabItem<T extends string = string> {
           type="button"
           role="tab"
           class="tab"
+          [class.tab-sm]="size() === 'sm'"
           cdkOverlayOrigin
           #origin="cdkOverlayOrigin"
           [id]="'tab-' + tab.id"
@@ -38,6 +39,7 @@ export interface TabItem<T extends string = string> {
 export class TabBarComponent<T extends string> {
   public readonly tabs = input.required<readonly TabItem<T>[]>();
   public readonly active = model.required<T>();
+  public readonly size = input<'md' | 'sm'>('md');
   public readonly tabClick = output<TabItem<T>>();
 
   /** Rendered after the label of each tab, with the tab and the tab's overlay origin as context. */
