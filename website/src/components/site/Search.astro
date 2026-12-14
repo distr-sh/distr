@@ -150,14 +150,24 @@ import {Icon} from 'astro-icon/components';
   // Pagefind writes its index next to the built site, so it only exists after a build.
   const pagefindUrl = '/pagefind/pagefind.js';
   let pagefind: Promise<Pagefind | undefined> | undefined;
+  let failedLoads = 0;
 
+  // A failed load is forgotten, so the next search tries again after a lost connection. The
+  // browser remembers a failed import for the page, which takes a new URL to retry.
   function loadPagefind() {
-    pagefind ??= import(/* @vite-ignore */ pagefindUrl)
+    const url = failedLoads
+      ? `${pagefindUrl}?retry=${failedLoads}`
+      : pagefindUrl;
+    pagefind ??= import(/* @vite-ignore */ url)
       .then(async (module: Pagefind) => {
         await module.options({excerptLength: 20});
         return module;
       })
-      .catch(() => undefined);
+      .catch(() => {
+        failedLoads++;
+        pagefind = undefined;
+        return undefined;
+      });
     return pagefind;
   }
 
@@ -211,15 +221,20 @@ import {Icon} from 'astro-icon/components';
 
     private async search() {
       const term = this.input.value.trim();
+      // The field may change while Pagefind or the results load, and a newer search renders then
+      const isCurrent = () => this.input.value.trim() === term;
       if (!term) {
         this.render([], this.initialStatus);
         return;
       }
       const engine = await loadPagefind();
+      if (!isCurrent()) return;
       if (!engine) {
         this.render(
           [],
-          'Search is only available in a production build. Run pnpm build and pnpm preview to try it.',
+          import.meta.env.DEV
+            ? 'Search is only available in a production build. Run pnpm build and pnpm preview to try it.'
+            : 'Search could not be loaded. Check your connection and try again.',
         );
         return;
       }
@@ -228,8 +243,7 @@ import {Icon} from 'astro-icon/components';
       const results = await Promise.all(
         search.results.slice(0, maxResults).map(result => result.data()),
       );
-      // The field may have changed while the results loaded, and a newer search rendered already
-      if (this.input.value.trim() !== term) return;
+      if (!isCurrent()) return;
       this.render(results, results.length ? '' : `No results for “${term}”`);
     }
 
