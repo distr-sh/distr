@@ -39,7 +39,7 @@ const panelId = `mega-menu-${title.toLowerCase()}`;
     class="invisible absolute top-full left-1/2 z-50 -translate-x-1/2 translate-y-1 pt-2 opacity-0 transition group-data-open:visible group-data-open:translate-y-0 group-data-open:opacity-100">
     <ul
       class:list={[
-        'distr-dropdown-panel grid gap-0.5 border border-gray-200 dark:border-gray-600',
+        'distr-dropdown-panel grid gap-0.5 border border-gray-200 dark:border-gray-800 dark:bg-gray-900',
         {
           'w-[36rem] grid-cols-2': columns === 2,
           'w-[54rem] grid-cols-3': columns === 3,
@@ -49,8 +49,8 @@ const panelId = `mega-menu-${title.toLowerCase()}`;
         <li>
           <a
             href={item.href}
-            class="distr-dropdown-item items-start gap-3 py-2 no-underline">
-            <span class="flex size-9 flex-none items-center justify-center rounded-lg bg-primary-50 text-primary-700 dark:bg-gray-800 dark:text-primary-400">
+            class="distr-dropdown-item group items-start gap-3 py-2 no-underline dark:hover:bg-gray-800">
+            <span class="flex size-9 flex-none items-center justify-center rounded-lg bg-primary-50 text-primary-700 dark:bg-gray-800 dark:text-primary-400 dark:group-hover:bg-gray-700">
               <Icon
                 name={`lucide:${item.icon}`}
                 class="size-5"
