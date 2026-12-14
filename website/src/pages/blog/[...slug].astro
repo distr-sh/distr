@@ -1,6 +1,6 @@
 ---
 import {getImage} from 'astro:assets';
-import Layout from '~/layouts/StarlightLayout.astro';
+import Layout from '~/layouts/SiteLayout.astro';
 import SinglePost from '~/components/blog/SinglePost.astro';
 import SignUpCta from '~/components/cta/standalone/SignUpCta.astro';
 import TestimonialsSection from '~/components/sections/TestimonialsSection.astro';
@@ -45,6 +45,6 @@ const ogImageUrl = new URL(optimizedImage.src, Astro.site).href;
   <div class="mx-auto max-w-7xl px-1 sm:px-8 lg:px-10">
     <SinglePost post={post} url={slug} />
   </div>
-  <SignUpCta bgClass="bg-[var(--sl-color-bg)]" />
+  <SignUpCta bgClass="bg-white dark:bg-gray-900" />
   <TestimonialsSection />
 </Layout>

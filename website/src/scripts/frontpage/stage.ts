@@ -461,7 +461,7 @@ function start(stage: HTMLElement) {
   }
 
   // ---------- theme ----------
-  // Starlight keeps <html data-theme> on the theme in effect, also while the visitor's choice is auto
+  // <html data-theme> holds the theme in effect, also while the visitor's choice is auto
   const themeNow = (): Theme =>
     document.documentElement.dataset['theme'] === 'light' ? 'light' : 'dark';
   let theme = themeNow();

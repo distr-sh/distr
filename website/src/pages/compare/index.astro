@@ -1,6 +1,6 @@
 ---
 import {getCollection} from 'astro:content';
-import Layout from '~/layouts/StarlightLayout.astro';
+import Layout from '~/layouts/SiteLayout.astro';
 import SignUpCta from '~/components/cta/standalone/SignUpCta.astro';
 import CompareCard from '~/components/compare/CompareCard.astro';
 
@@ -34,5 +34,5 @@ const comparisons = (await getCollection('compare')).sort((a, b) =>
       </div>
     </section>
   </div>
-  <SignUpCta bgClass="bg-[var(--sl-color-bg)]" />
+  <SignUpCta bgClass="bg-white dark:bg-gray-900" />
 </Layout>

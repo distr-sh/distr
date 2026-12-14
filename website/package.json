@@ -33,6 +33,7 @@
     "@iconify-json/simple-icons": "^1.2.101",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "7.4.14",
+    "astro-expressive-code": "0.44.3",
     "astro-icon": "^1.2.0",
     "embla-carousel": "^8.6.0",
     "embla-carousel-autoplay": "^8.6.0",

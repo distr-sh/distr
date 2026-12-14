@@ -1,7 +1,7 @@
 /* Styles for the /cyber-resilience-act/ pages only.
    Imported by src/pages/cyber-resilience-act/index.astro and [...slug].astro. */
 
-/* Guide typography on top of Starlight's sl-markdown-content */
+/* Guide typography on top of .markdown-content */
 .guide-content h2 {
   font-size: 1.5rem;
   line-height: 2rem;
@@ -25,8 +25,12 @@
 }
 
 .guide-content a:not([class]) {
-  color: var(--sl-color-text-accent);
+  color: var(--color-primary-600);
   text-decoration: none;
+}
+
+:root[data-theme='dark'] .guide-content a:not([class]) {
+  color: var(--color-primary-200);
 }
 
 .guide-content a:not([class]):hover {

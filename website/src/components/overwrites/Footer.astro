@@ -2,43 +2,30 @@
 import EditLink from '@astrojs/starlight/components/EditLink.astro';
 import LastUpdated from '@astrojs/starlight/components/LastUpdated.astro';
 import Pagination from '@astrojs/starlight/components/Pagination.astro';
-import DistrFooter from '../DistrFooter.astro';
 import AskAi from '~/components/AskAi.astro';
 import DocsCta from '~/components/cta/DocsCta.astro';
 
-const {entry} = Astro.locals.starlightRoute;
-const isSplashTemplate = entry.data.template === 'splash';
 const currentYear = new Date().getFullYear();
 ---
 
-<footer class:list={['sl-flex', {splash: isSplashTemplate}]}>
-  {!isSplashTemplate && (
-    <>
-      <div class="meta sl-flex">
-        <EditLink />
-        <LastUpdated />
-      </div>
-      <Pagination />
-      <DocsCta />
-      <AskAi class="items-center text-center" />
-      <div class="kudos sl-flex">
-        © {currentYear} Glasskube, Inc.
-        <span aria-hidden="true">·</span>
-        <a class="text-inherit hover:underline" href="/contact/">
-          Contact
-        </a>
-      </div>
-    </>
-  )}
-  {isSplashTemplate && <DistrFooter />}
+<footer class="sl-flex">
+  <div class="meta sl-flex">
+    <EditLink />
+    <LastUpdated />
+  </div>
+  <Pagination />
+  <DocsCta />
+  <AskAi class="items-center text-center" />
+  <div class="kudos sl-flex">
+    © {currentYear} Glasskube, Inc.
+    <span aria-hidden="true">·</span>
+    <a class="text-inherit hover:underline" href="/contact/">
+      Contact
+    </a>
+  </div>
 </footer>
 
 <style>
-  /* Starlight pads the bottom of main, which shows the page background below the Distr footer */
-  :global(main:has(> footer.splash)) {
-    padding-bottom: 0;
-  }
-
   @layer starlight.core {
     footer {
       flex-direction: column;

@@ -1,0 +1,27 @@
+---
+import SiteLayout from '~/layouts/SiteLayout.astro';
+---
+
+<SiteLayout title="404" description="Page not found" searchable={false}>
+  <section class="not-content mx-auto max-w-2xl px-4 py-24 text-center sm:py-32">
+    <p class="text-sm font-semibold text-primary-600 dark:text-primary-500">
+      404
+    </p>
+    <h1 class="mt-2 text-4xl font-semibold text-gray-900 sm:text-5xl dark:text-white">
+      Page not found
+    </h1>
+    <p class="mt-4 text-lg text-gray-500 dark:text-gray-400">
+      Check the URL or search the docs and the website.
+    </p>
+    <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+      <a href="/" class="distr-btn-primary no-underline">
+        Back to the home page
+      </a>
+      <a
+        href="/docs/"
+        class="distr-btn-secondary px-5 py-2.5 text-sm font-medium no-underline">
+        Read the docs
+      </a>
+    </div>
+  </section>
+</SiteLayout>

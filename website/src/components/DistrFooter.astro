@@ -1,5 +1,5 @@
 ---
-import {Icon} from '@astrojs/starlight/components';
+import {Icon} from 'astro-icon/components';
 import {Image} from 'astro:assets';
 import {getCollection} from 'astro:content';
 import distr from '~/assets/distr.svg';
@@ -25,7 +25,7 @@ const socials = (await getOrderedCollection('socials')).map(s => s.data);
 const currentYear = new Date().getFullYear();
 ---
 
-<footer class="not-content border-t border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
+<footer class="border-t border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
   <div class="mx-auto w-full max-w-screen-xl px-4 py-12 lg:py-16">
     <div class="grid grid-cols-2 gap-8 md:grid-cols-3 lg:grid-cols-7">
       <div class="col-span-2 md:col-span-3 lg:col-span-2">

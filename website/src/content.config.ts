@@ -255,7 +255,11 @@ export const FooterGroupSchema = z.object({
 export const SocialSchema = z.object({
   title: z.string(),
   href: z.string(),
-  icon: z.enum(['x.com', 'github', 'linkedin']),
+  icon: z.enum([
+    'simple-icons:x',
+    'simple-icons:github',
+    'simple-icons:linkedin',
+  ]),
   order,
 });
 

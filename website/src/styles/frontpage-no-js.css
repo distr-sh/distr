@@ -11,12 +11,16 @@
 }
 
 .beats li {
-  color: var(--sl-color-white) !important;
+  color: var(--color-gray-900) !important;
+}
+
+:root[data-theme='dark'] .beats li {
+  color: var(--color-white) !important;
 }
 
 .beats .mark {
-  border-color: var(--sl-color-accent) !important;
-  color: var(--sl-color-accent) !important;
+  border-color: var(--color-primary-600) !important;
+  color: var(--color-primary-600) !important;
 }
 
 .pinned {

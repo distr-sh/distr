@@ -1,5 +1,5 @@
 ---
-import StarlightLayout from '../layouts/StarlightLayout.astro';
+import SiteLayout from '~/layouts/SiteLayout.astro';
 import PricingCalculator from '../components/pricing/PricingCalculator';
 import PricingComparisonTable from '../components/pricing/PricingComparisonTable.astro';
 import PricingFAQ from '../components/pricing/PricingFAQ.astro';
@@ -10,7 +10,7 @@ const title = 'Pricing';
 const description = 'Software Distribution Platform';
 ---
 
-<StarlightLayout title={title} description={description}>
+<SiteLayout title={title} description={description}>
   <section class="py-8 md:py-12 bg-gray-50 dark:bg-gray-800 text-center">
     <div class="container mx-auto px-4">
       <h1 class="text-4xl md:text-5xl font-bold mb-4">{title}</h1>
@@ -35,4 +35,4 @@ const description = 'Software Distribution Platform';
   </div>
 
   <NewsletterSection />
-</StarlightLayout>
+</SiteLayout>

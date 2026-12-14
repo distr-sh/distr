@@ -7,7 +7,7 @@ import Products from '~/components/frontpage/Products.astro';
 import Rail from '~/components/frontpage/Rail.astro';
 import Stage from '~/components/frontpage/Stage.astro';
 import Step from '~/components/frontpage/Step.astro';
-import StarlightLayout from '~/layouts/StarlightLayout.astro';
+import SiteLayout from '~/layouts/SiteLayout.astro';
 import noJs from '~/styles/frontpage-no-js.css?url';
 import {isKind, story} from '~/utils/frontpage';
 
@@ -15,7 +15,7 @@ const {sections, hero, chapters, finale} = await story();
 const ogImage = new URL('/og-frontpage.png', Astro.site).href;
 ---
 
-<StarlightLayout
+<SiteLayout
   title={hero.data.seo.title}
   description={hero.data.seo.description}
   head={[
@@ -51,7 +51,7 @@ const ogImage = new URL('/og-frontpage.png', Astro.site).href;
       <Finale section={finale} />
     </div>
   </div>
-</StarlightLayout>
+</SiteLayout>
 
 <style>
   @reference '../styles/global.css';
@@ -60,7 +60,7 @@ const ogImage = new URL('/og-frontpage.png', Astro.site).href;
      width, no stage), the main part (the copy and the sticky stage, which comes in with the first
      step and leaves after the products) and the finale (full width again). */
   .story {
-    --header: var(--sl-nav-height);
+    --header: var(--header-height);
     --gutter: clamp(20px, 3vw, 32px);
     --margin: var(--gutter);
     display: grid;

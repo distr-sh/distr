@@ -1,0 +1,6 @@
+{/* Inline and blocking, so the page is painted in the stored theme without a flash. */}
+<script is:inline>
+  document.documentElement.dataset.theme =
+    localStorage.getItem('starlight-theme') ||
+    (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+</script>

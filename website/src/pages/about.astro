@@ -6,7 +6,7 @@ import MetricsSection from '~/components/sections/MetricsSection.astro';
 import ProductsSection from '~/components/sections/ProductsSection.astro';
 import TestimonialsSection from '~/components/sections/TestimonialsSection.astro';
 import VideoSection from '~/components/sections/VideoSection.astro';
-import StarlightLayout from '~/layouts/StarlightLayout.astro';
+import SiteLayout from '~/layouts/SiteLayout.astro';
 
 const TITLE = 'About Distr';
 const DESCRIPTION =
@@ -47,7 +47,7 @@ const head = [
 ];
 ---
 
-<StarlightLayout title={TITLE} description={DESCRIPTION} head={head}>
+<SiteLayout title={TITLE} description={DESCRIPTION} head={head}>
   <div class="not-content about-page pt-8 md:pt-12 bg-gray-50 dark:bg-gray-800">
     <article class="max-w-3xl mx-auto px-4 text-lg">
       <h1 class="text-4xl md:text-5xl font-bold mb-8">{TITLE}</h1>
@@ -162,7 +162,7 @@ const head = [
       <TestimonialsSection />
     </div>
   </div>
-</StarlightLayout>
+</SiteLayout>
 
 <style>
   .not-content {

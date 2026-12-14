@@ -1,0 +1,70 @@
+---
+import {Font} from 'astro:assets';
+import GoogleTagManager from '~/components/telemetry/GoogleTagManager.astro';
+import PostHog from '~/components/telemetry/PostHog.astro';
+import ThemeScript from '~/components/site/ThemeScript.astro';
+import {mergeHead, type HeadConfig} from '~/utils/head';
+
+interface Props {
+  title: string;
+  description: string;
+  head?: HeadConfig;
+}
+
+const {title, description, head = []} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+
+const entries = mergeHead(
+  [
+    {tag: 'meta', attrs: {charset: 'utf-8'}},
+    {
+      tag: 'meta',
+      attrs: {name: 'viewport', content: 'width=device-width, initial-scale=1'},
+    },
+    {tag: 'title', content: `${title} | Distr`},
+    {tag: 'link', attrs: {rel: 'canonical', href: canonical}},
+    {tag: 'meta', attrs: {name: 'generator', content: Astro.generator}},
+    {
+      tag: 'link',
+      attrs: {
+        rel: 'shortcut icon',
+        href: '/favicon.svg',
+        type: 'image/svg+xml',
+      },
+    },
+    {tag: 'meta', attrs: {property: 'og:title', content: title}},
+    {tag: 'meta', attrs: {property: 'og:type', content: 'article'}},
+    {tag: 'meta', attrs: {property: 'og:url', content: canonical}},
+    {tag: 'meta', attrs: {property: 'og:locale', content: 'en'}},
+    {tag: 'meta', attrs: {property: 'og:description', content: description}},
+    {tag: 'meta', attrs: {property: 'og:site_name', content: 'Distr'}},
+    {
+      tag: 'meta',
+      attrs: {
+        property: 'og:image',
+        content: new URL('/og-distr.webp', Astro.site).href,
+      },
+    },
+    {
+      tag: 'meta',
+      attrs: {name: 'twitter:card', content: 'summary_large_image'},
+    },
+    {tag: 'meta', attrs: {name: 'description', content: description}},
+    {tag: 'link', attrs: {rel: 'sitemap', href: '/sitemap-index.xml'}},
+  ],
+  head,
+);
+---
+
+{entries.map(({tag: Tag, attrs, content}) =>
+  content !== undefined ? (
+    <Tag {...attrs} set:html={content} />
+  ) : (
+    <Tag {...attrs} />
+  ),
+)}
+<Font cssVariable="--font-inter" preload />
+<Font cssVariable="--font-poppins" preload />
+<ThemeScript />
+{import.meta.env.PROD && <GoogleTagManager />}
+{import.meta.env.PROD && <PostHog />}

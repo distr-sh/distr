@@ -1,6 +1,6 @@
 ---
 import {Icon} from 'astro-icon/components';
-import StarlightLayout from '../layouts/StarlightLayout.astro';
+import SiteLayout from '~/layouts/SiteLayout.astro';
 import DemoButton from '~/components/buttons/DemoButton.astro';
 import ContactForm from '../components/ContactForm';
 
@@ -12,7 +12,7 @@ const DESCRIPTION =
   "Want to get in touch? We'd love to hear from you. Here's how you can reach us.";
 ---
 
-<StarlightLayout title={TITLE} description={DESCRIPTION}>
+<SiteLayout title={TITLE} description={DESCRIPTION}>
   <div class="not-content">
     <!-- Header -->
     <section class="text-center mt-8 mb-12">
@@ -101,7 +101,7 @@ const DESCRIPTION =
       </div>
     </section>
   </div>
-</StarlightLayout>
+</SiteLayout>
 
 <style>
   .not-content {

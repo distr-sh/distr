@@ -1,0 +1,134 @@
+---
+import {Icon} from 'astro-icon/components';
+import logo from '~/assets/distr.svg';
+import GitHubStarButton from '~/components/common/GitHubStarButton.astro';
+import MegaMenu, {
+  type MegaMenuItem,
+} from '~/components/navigation/MegaMenu.astro';
+import Search from '~/components/site/Search.astro';
+import ThemeToggle from '~/components/site/ThemeToggle.astro';
+import {getOrderedCollection} from '~/utils/collections';
+
+const links = (await getOrderedCollection('navigation')).map(l => l.data);
+const products: MegaMenuItem[] = (await getOrderedCollection('products')).map(
+  ({data: p}) => ({...p, text: p.caption}),
+);
+const menuItems = (
+  items: NonNullable<(typeof links)[number]['megaMenu']>['items'],
+): MegaMenuItem[] =>
+  items === 'products'
+    ? products
+    : items.map(item => ({...item, text: item.description}));
+---
+
+<div class="flex h-full items-center gap-4">
+  <div class="flex min-w-0 flex-1 items-center gap-4 min-[72rem]:flex-none">
+    <a
+      href="/"
+      class="flex min-w-0 items-center gap-2 text-xl font-semibold whitespace-nowrap text-primary-600 no-underline min-[50rem]:text-2xl dark:text-primary-200">
+      <img
+        src={logo.src}
+        width={logo.width}
+        height={logo.height}
+        alt=""
+        class="h-9 w-auto"
+      />
+      <span translate="no" class="overflow-hidden">
+        Distr
+      </span>
+    </a>
+    <button
+      type="button"
+      popovertarget="site-menu"
+      class="ms-auto flex items-center gap-1 rounded-lg px-2 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 min-[72rem]:hidden dark:text-gray-300 dark:hover:bg-gray-700">
+      Menu
+      <Icon name="lucide:chevron-down" class="size-4" aria-hidden="true" />
+    </button>
+    <div
+      id="site-menu"
+      popover
+      class="distr-dropdown-panel inset-auto top-[calc(var(--header-height)+0.25rem)] right-4 m-0 w-64 border border-gray-200 dark:border-gray-600">
+      <ul>
+        {links.map(link => (
+          <li>
+            <a href={link.href} class="distr-dropdown-item no-underline">
+              {link.title}
+            </a>
+          </li>
+        ))}
+        <li class="distr-dropdown-divider"></li>
+        <li>
+          <a
+            href="https://cal.glasskube.eu/team/gk/demo"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="distr-dropdown-item no-underline">
+            Book Demo
+          </a>
+        </li>
+        <li>
+          <a href="/onboarding/" class="distr-dropdown-item no-underline">
+            Start free trial
+          </a>
+        </li>
+        <li>
+          <a
+            href="https://app.distr.sh"
+            target="_blank"
+            class="distr-dropdown-item no-underline">
+            Login
+          </a>
+        </li>
+        <li class="distr-dropdown-divider"></li>
+      </ul>
+      <div class="flex items-center justify-between ps-2 text-sm text-gray-700 dark:text-gray-200">
+        Color scheme
+        <ThemeToggle />
+      </div>
+    </div>
+    <div class="min-[72rem]:max-xl:hidden">
+      <Search />
+    </div>
+  </div>
+  <nav
+    class="relative hidden flex-1 items-center justify-center gap-1 min-[72rem]:flex"
+    aria-label="Main navigation">
+    {links.map(link =>
+      link.megaMenu ? (
+        <MegaMenu
+          title={link.title}
+          items={menuItems(link.megaMenu.items)}
+          columns={link.megaMenu.columns}
+        />
+      ) : (
+        <a
+          href={link.href}
+          class="rounded-lg px-3 py-2 text-sm font-medium text-gray-700 no-underline hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white">
+          {link.title}
+        </a>
+      ),
+    )}
+  </nav>
+  <div class="hidden items-center gap-2 md:flex">
+    <div class="me-2 hidden items-center leading-0 2xl:flex">
+      <GitHubStarButton repo="distr-sh/distr" />
+    </div>
+    <ThemeToggle />
+    <a
+      href="https://app.distr.sh"
+      target="_blank"
+      class="rounded-lg px-3 py-2 text-sm font-medium text-gray-700 no-underline hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white">
+      Login
+    </a>
+    <a
+      href="https://cal.glasskube.eu/team/gk/demo"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="distr-btn-secondary distr-btn-sm no-underline">
+      Book Demo
+    </a>
+    <a href="/onboarding/" class="distr-btn-primary distr-btn-sm no-underline">
+      Start free trial
+    </a>
+  </div>
+</div>

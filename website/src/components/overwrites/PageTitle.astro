@@ -1,9 +1,8 @@
 ---
 const {entry} = Astro.locals.starlightRoute;
-const isSplashTemplate = entry.data.template === 'splash';
 ---
 
-{!isSplashTemplate && <h1 id="_top">{entry.data.title}</h1>}
+<h1 id="_top">{entry.data.title}</h1>
 
 <style>
   @layer starlight.core {
