@@ -93,9 +93,7 @@
               formControlName="name"
               placeholder="database-status"
               class="distr-input" />
-            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-              The collected output is attached to the bundle under this name.
-            </p>
+            <p class="distr-hint mt-1">The collected output is attached to the bundle under this name.</p>
             @if (scriptForm.controls.name.touched && scriptForm.controls.name.errors) {
               <p class="mt-1 text-xs text-red-500">Please enter a name.</p>
             }
@@ -118,7 +116,7 @@
               language="shell"
               formControlName="content"
               class="distr-input block max-h-96 w-full min-w-0 overflow-auto p-0" />
-            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+            <p class="distr-hint mt-1">
               Runs with the interpreter from its shebang, or with <code>sh</code> when it has none.
             </p>
           </div>

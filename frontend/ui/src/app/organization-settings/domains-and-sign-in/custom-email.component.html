@@ -15,9 +15,7 @@
         <label for="customEmailEnabled" class="distr-label">Send emails through your own SMTP server</label>
       </div>
       @if (!enabled() && configuration()) {
-        <p class="mt-1 text-xs font-normal text-gray-500 dark:text-gray-400">
-          The configuration is kept, but emails are sent by Distr.
-        </p>
+        <p class="distr-hint mt-1">The configuration is kept, but emails are sent by Distr.</p>
       }
     </div>
 
@@ -36,9 +34,7 @@
         @if (form.controls.fromAddress.invalid && form.controls.fromAddress.touched) {
           <p class="mt-1 text-sm text-red-600 dark:text-red-500">Must be a valid email address.</p>
         }
-        <p class="mt-1 text-xs font-normal text-gray-500 dark:text-gray-400">
-          The address your users and customers see as the sender.
-        </p>
+        <p class="distr-hint mt-1">The address your users and customers see as the sender.</p>
       </div>
 
       <div class="flex gap-4">
@@ -87,9 +83,7 @@
             id="smtpUsername"
             class="distr-input"
             autocomplete="off" />
-          <p class="mt-1 text-xs font-normal text-gray-500 dark:text-gray-400">
-            Leave empty to connect without authentication.
-          </p>
+          <p class="distr-hint mt-1">Leave empty to connect without authentication.</p>
         </div>
         <div class="grow">
           <label for="smtpPassword" class="distr-label mb-2">Password</label>
@@ -101,7 +95,7 @@
             class="distr-input"
             autocomplete="off"
             [placeholder]="configuration()?.smtpPasswordSet ? '••••••••' : ''" />
-          <p class="mt-1 text-xs font-normal text-gray-500 dark:text-gray-400">
+          <p class="distr-hint mt-1">
             @if (configuration()?.smtpPasswordSet) {
               A password is stored. Leave empty to keep it.
             } @else {
@@ -116,7 +110,7 @@
         <label for="smtpImplicitTls" class="ms-2 text-sm font-medium text-gray-900 dark:text-gray-300">
           Use implicit TLS
         </label>
-        <p class="mt-1 text-xs font-normal text-gray-500 dark:text-gray-400">
+        <p class="distr-hint mt-1">
           Connect with TLS right away instead of upgrading via STARTTLS. Usually required on port 465.
         </p>
       </div>

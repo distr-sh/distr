@@ -470,7 +470,7 @@
       </div>
     }
 
-    <p class="text-xs text-gray-500 dark:text-gray-400">
+    <p class="distr-hint">
       Visit our
       <a [href]="websiteUrl + '/changelog/'" target="_blank" rel="noopener noreferrer" class="distr-link">
         changelog page
@@ -604,11 +604,9 @@
             </label>
           </div>
           @if (editForm.controls.metricsEnabled.disabled) {
-            <p class="text-xs text-gray-500 dark:text-gray-400">
-              Metrics reporting is not available for a namespace scoped controller.
-            </p>
+            <p class="distr-hint">Metrics reporting is not available for a namespace scoped controller.</p>
           }
-          <p class="text-xs text-gray-500 dark:text-gray-400">Metrics reporting is not supported on macOS.</p>
+          <p class="distr-hint">Metrics reporting is not supported on macOS.</p>
         </div>
 
         <div class="space-y-1">
@@ -622,7 +620,7 @@
               Enable automatic controller updates
             </label>
           </div>
-          <p class="text-xs text-gray-500 dark:text-gray-400">
+          <p class="distr-hint">
             When enabled, the controller is updated to the latest version as soon as one becomes available. Updating the
             controller does not restart or update the deployed application.
           </p>
@@ -679,7 +677,7 @@
                 }
               </div>
 
-              <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">
+              <p class="distr-hint mt-2">
                 Only collect application logs with a timestamp greater than specified. Use this if a controller appears
                 stuck collecting very old logs.
               </p>
@@ -724,7 +722,7 @@
               autotrim
               autocomplete="off"
               class="distr-input" />
-            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+            <p class="distr-hint mt-1">
               The Docker socket on the host that the controller should use. Defaults to
               <code>unix:///var/run/docker.sock</code>.
             </p>

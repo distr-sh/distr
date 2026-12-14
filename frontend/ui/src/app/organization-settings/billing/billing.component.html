@@ -127,16 +127,14 @@
             min="0"
             formControlName="expirationGracePeriodDays"
             class="distr-input" />
-          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-            Added to the subscription period end to calculate when the license expires.
-          </p>
+          <p class="distr-hint mt-1">Added to the subscription period end to calculate when the license expires.</p>
         </div>
 
         <div>
           <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300" for="template-payload">
             Payload Template
           </label>
-          <p class="mb-1 text-xs text-gray-500 dark:text-gray-400">
+          <p class="distr-hint mb-1">
             Go template that produces a JSON payload. The Stripe subscription is available as <code>.</code>. Available
             functions: <code>hasItem "lookup_key_1" "lookup_key_2"</code> and <code>itemQuantity "lookup_key"</code>.
           </p>

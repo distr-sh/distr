@@ -154,7 +154,7 @@
                   <option value="semver">Semantic versioning</option>
                   <option value="chronological">Chronological versioning</option>
                 </select>
-                <p class="mt-1 text-xs font-normal text-gray-500 dark:text-gray-400">
+                <p class="distr-hint mt-1">
                   @if (createApplicationForm.controls.versioningStrategy.value === 'chronological') {
                     The most recently created version is the latest, whatever it is named.
                   } @else {
@@ -175,9 +175,7 @@
                   </div>
                   <div class="ms-3 text-sm">
                     <label for="allow-automatic-updates-checkbox" class="distr-label">Allow automatic updates</label>
-                    <p
-                      id="allow-automatic-updates-checkbox-text"
-                      class="mt-1 text-xs font-normal text-gray-500 dark:text-gray-400">
+                    <p id="allow-automatic-updates-checkbox-text" class="distr-hint mt-1">
                       Let a deployment of this application be updated to the latest version without anyone deploying it.
                     </p>
                   </div>

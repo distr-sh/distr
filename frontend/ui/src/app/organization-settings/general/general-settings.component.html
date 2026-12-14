@@ -40,9 +40,7 @@
           class="distr-input"
           placeholder="Name"
           required />
-        <p class="mt-1 mb-3 text-xs font-normal text-gray-500 dark:text-gray-400">
-          The name will be used in invitation mails.
-        </p>
+        <p class="distr-hint mt-1 mb-3">The name will be used in invitation mails.</p>
         @if (form.controls.name.invalid && form.controls.name.touched) {
           <p class="mt-1 text-sm text-red-600 dark:text-red-500">Field is required.</p>
         }
@@ -58,7 +56,7 @@
           id="slug"
           class="distr-input"
           placeholder="slug" />
-        <p class="mt-1 mb-3 text-xs font-normal text-gray-500 dark:text-gray-400">
+        <p class="distr-hint mt-1 mb-3">
           The slug is part of the URLs that belong to your organization: your artifact registry repositories and the
           login and callback URL of every identity provider you configure. It has to start with a lowercase letter or
           digit and may otherwise contain lowercase letters, digits and the characters ".", "_", "__" and "-".
@@ -95,7 +93,7 @@
           Use an external controller repository
         </label>
         @if (currentOrganization(); as org) {
-          <p class="mt-1 mb-3 text-xs font-normal text-gray-500 dark:text-gray-400">
+          <p class="distr-hint mt-1 mb-3">
             By default, controller images are pulled from
             <code class="font-mono">{{ org.defaultControllerImageRepository }}</code>.
             <a [href]="controllerRepositoryDocsUrl" target="_blank" rel="noopener noreferrer" class="distr-link"
@@ -127,7 +125,7 @@
             class="ms-2 text-sm font-medium text-gray-900 dark:text-gray-300">
             Controllers bypass artifact entitlements when pulling
           </label>
-          <p class="mt-1 mb-3 text-xs font-normal text-gray-500 dark:text-gray-400">
+          <p class="distr-hint mt-1 mb-3">
             When enabled, a controller can pull every artifact of your organization, even artifacts and versions its
             customer has no artifact entitlement for. Listing artifacts and tags still shows only what is entitled.
           </p>
@@ -143,7 +141,7 @@
         <label for="prePostScriptsEnabled" class="ms-2 text-sm font-medium text-gray-900 dark:text-gray-300">
           Enable Pre- and Post-Connect Scripts (Pre-Flight Checks)
         </label>
-        <p class="mt-1 mb-3 text-xs font-normal text-gray-500 dark:text-gray-400">
+        <p class="distr-hint mt-1 mb-3">
           When enabled, controller install commands use a shell script that wraps docker compose or kubectl, so that
           pre- and post-connect scripts can run during controller setup. Install commands only change for a platform
           once a script is configured for it, or for Docker when it should run with sudo.
@@ -209,7 +207,7 @@
                   class="distr-input block max-h-96 w-full min-w-0 overflow-auto p-0 [--editor-min-height:--spacing(40)]" />
               </div>
 
-              <p class="text-xs font-normal text-gray-500 dark:text-gray-400">
+              <p class="distr-hint">
                 The scripts run in a POSIX shell with the customer's kubeconfig. The namespace of the deployment target
                 is available as <code>$DISTR_NAMESPACE</code>.
               </p>
