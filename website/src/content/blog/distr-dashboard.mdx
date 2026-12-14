@@ -112,8 +112,8 @@ but allows users to associate customers and deployments with images to further c
 
 Removing globe.js and our charting library allowed us to reduce the bundle size for our application from around 4.3MB to 1.9MB. 😎
 
-<Tabs groupId="frontend-build">
-  <TabItem value="new" label="Current Distr Dashboard">
+<Tabs>
+  <TabItem label="Current Distr Dashboard">
     ```shell
     # @distr-sh/distr@1.9.1 build
     ng build --configuration=production --source-map=true
@@ -139,7 +139,7 @@ Removing globe.js and our charting library allowed us to reduce the bundle size 
     ```
 
   </TabItem>
-  <TabItem value="old" label="Previous Distr Dashboard">
+  <TabItem label="Previous Distr Dashboard">
     ```shell
     # @distr-sh/distr@1.4.5 build
     ng build --configuration=production
