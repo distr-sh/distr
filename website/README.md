@@ -21,7 +21,7 @@ The frontpage stage is authored in [website-flow](https://github.com/distr-sh/we
 
 ## Docs
 
-The docs pages live in `src/content/docs/` and render through `src/layouts/DocsLayout.astro`. `src/docs/topics.ts` defines the topics of the sidebar and the pages each one lists. The build fails for a page that no topic lists. Search runs on [Pagefind](https://pagefind.app), so it only works in a production build (`pnpm run build` and `pnpm run preview`).
+The docs pages live in `src/content/docs/` and render through `src/layouts/DocsLayout.astro`. `src/docs/topics.ts` defines the topics of the sidebar and the pages each one lists. The build fails for a page that no topic lists, unless `pagesWithoutTopic` there exempts it. Search runs on [Pagefind](https://pagefind.app), so it only works in a production build (`pnpm run build` and `pnpm run preview`).
 
 ## 👀 Want to learn more?
 
