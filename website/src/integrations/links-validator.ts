@@ -92,7 +92,8 @@ export function docsLinksValidator(): AstroIntegration {
             const href = anchor.getAttribute('href')!;
             const report = (problem: string) =>
               problems.push(`${pagePath}/: ${problem} ${href}`);
-            let link = href;
+            // A protocol-relative link points to another host unless it names the site
+            let link = href.startsWith('//') ? `https:${href}` : href;
             if (hasScheme(link)) {
               const url = URL.canParse(link) ? new URL(link) : undefined;
               if (!url || url.origin !== site) continue;
