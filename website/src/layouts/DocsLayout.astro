@@ -59,30 +59,34 @@ const updated = lastUpdated(filePath);
     </header>
     <div class="pt-(--header-height)">
       {(sidebarTopic || toc) && (
-        <div class="sticky top-(--header-height) z-[5] flex items-center gap-2 border-b border-gray-200 bg-white/90 px-4 py-1.5 backdrop-blur lg:hidden dark:border-gray-800 dark:bg-gray-900/90">
-          {sidebarTopic && (
-            <button
-              type="button"
-              data-docs-drawer-open
-              aria-controls="docs-drawer"
-              class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700">
-              <Icon name="lucide:menu" class="size-4" aria-hidden="true" />
-              {sidebarTopic.label}
-            </button>
-          )}
-          {toc && (
-            <div class="ms-auto">
-              <TableOfContents toc={toc} compact />
-            </div>
-          )}
+        <div class="sticky top-(--header-height) z-[5] border-b border-gray-200 bg-white/90 py-1.5 backdrop-blur lg:hidden dark:border-gray-800 dark:bg-gray-900/90">
+          <div class="site-frame flex items-center gap-2">
+            {sidebarTopic && (
+              <button
+                type="button"
+                data-docs-drawer-open
+                aria-controls="docs-drawer"
+                class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700">
+                <Icon name="lucide:menu" class="size-4" aria-hidden="true" />
+                {sidebarTopic.label}
+              </button>
+            )}
+            {toc && (
+              <div class="ms-auto">
+                <TableOfContents toc={toc} compact />
+              </div>
+            )}
+          </div>
         </div>
       )}
-      <div class="mx-auto flex max-w-7xl">
+      <div class="site-frame flex">
+        {/* -ms-2 and ps-2 line the links up with the header while the scroll container leaves room
+              for their focus rings */}
         {sidebarTopic && (
           <aside
             data-docs-sidebar
             data-topic={sidebarTopic.label}
-            class="sticky top-(--header-height) hidden h-[calc(100dvh-var(--header-height))] w-72 shrink-0 overflow-y-auto px-4 py-6 lg:block">
+            class="sticky top-(--header-height) hidden h-[calc(100dvh-var(--header-height))] -ms-2 w-72 shrink-0 overflow-y-auto py-6 ps-2 pe-4 lg:block">
             <DocsSidebar
               topics={topics}
               topic={sidebarTopic}
@@ -124,7 +128,7 @@ const updated = lastUpdated(filePath);
             </script>
           </aside>
         )}
-        <div class="min-w-0 flex-1 px-4 py-8 sm:px-6 lg:px-10">
+        <div class="min-w-0 flex-1 py-8 lg:px-10">
           <main
             class="mx-auto max-w-3xl"
             data-pagefind-body
@@ -160,7 +164,7 @@ const updated = lastUpdated(filePath);
                 </nav>
               )}
               {toc && (
-                <div class="ms-auto -my-1.5 hidden lg:block xl:hidden">
+                <div class="ms-auto -my-1.5 hidden lg:block min-[100rem]:hidden">
                   <TableOfContents toc={toc} compact />
                 </div>
               )}
@@ -196,9 +200,9 @@ const updated = lastUpdated(filePath);
         </div>
         {/* Reserved on pages without contents as well, so the content stays in place between pages */}
         {(sidebarTopic || toc) && (
-          <div class="hidden w-60 shrink-0 xl:block">
+          <div class="hidden w-60 shrink-0 min-[100rem]:block">
             {toc && (
-              <aside class="sticky top-(--header-height) h-[calc(100dvh-var(--header-height))] overflow-y-auto py-8 pe-4">
+              <aside class="sticky top-(--header-height) h-[calc(100dvh-var(--header-height))] overflow-y-auto py-8">
                 <TableOfContents toc={toc} />
               </aside>
             )}
