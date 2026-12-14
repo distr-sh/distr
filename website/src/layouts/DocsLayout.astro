@@ -160,7 +160,7 @@ const updated = lastUpdated(filePath);
                 </nav>
               )}
               {toc && (
-                <div class="ms-auto -mt-1.5 hidden lg:block xl:hidden">
+                <div class="ms-auto -my-1.5 hidden lg:block xl:hidden">
                   <TableOfContents toc={toc} compact />
                 </div>
               )}
@@ -194,10 +194,15 @@ const updated = lastUpdated(filePath);
             />
           </div>
         </div>
-        {toc && (
-          <aside class="sticky top-(--header-height) hidden h-[calc(100dvh-var(--header-height))] w-60 shrink-0 overflow-y-auto py-8 pe-4 xl:block">
-            <TableOfContents toc={toc} />
-          </aside>
+        {/* Reserved on pages without contents as well, so the content stays in place between pages */}
+        {(sidebarTopic || toc) && (
+          <div class="hidden w-60 shrink-0 xl:block">
+            {toc && (
+              <aside class="sticky top-(--header-height) h-[calc(100dvh-var(--header-height))] overflow-y-auto py-8 pe-4">
+                <TableOfContents toc={toc} />
+              </aside>
+            )}
+          </div>
         )}
       </div>
     </div>
