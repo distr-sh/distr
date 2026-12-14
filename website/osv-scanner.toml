@@ -2,3 +2,15 @@
 id = "CVE-2026-112366"
 ignoreUntil = 2027-05-18
 reason = "ReDoS in picomatch through crafted extglob patterns, with no patched release. Astro, Vite and the Starlight plugins match only glob patterns from our own astro.config.mjs and content collections while building the static site, and the deployed dist output contains none of its code."
+[[IgnoredVulns]]
+id = "CVE-2026-141399"
+ignoreUntil = 2027-06-11
+reason = "Deeply nested selector ASTs exhaust the call stack of css-what stringify(), fixed in 8.1.0 only while svgo 4.1.0 requires css-what ^7.0.0 and node-html-parser requires css-select ^5.1.0 (css-what ^6.1.0). svgo parses only the style selectors of the SVGs in our repository and icon packs, node-html-parser runs only hardcoded selectors over our own pages at build time and the deployed dist output contains no css-what code."
+[[IgnoredVulns]]
+id = "CVE-2026-141400"
+ignoreUntil = 2027-06-11
+reason = "Deeply nested selectors overflow the call stack of css-what parse(), fixed in 8.1.0 only while svgo 4.1.0 requires css-what ^7.0.0 and node-html-parser requires css-select ^5.1.0 (css-what ^6.1.0). svgo parses only the style selectors of the SVGs in our repository and icon packs, node-html-parser runs only hardcoded selectors over our own pages at build time and the deployed dist output contains no css-what code."
+[[IgnoredVulns]]
+id = "CVE-2026-141401"
+ignoreUntil = 2027-06-11
+reason = "css-what parse() and stringify() let an untrusted selector carry raw CSS rule delimiters into a stylesheet, fixed in 8.1.0 only while svgo 4.1.0 requires css-what ^7.0.0 and node-html-parser requires css-select ^5.1.0 (css-what ^6.1.0). Neither emits selectors into a stylesheet from untrusted input: svgo reads only the SVGs in our repository and icon packs, node-html-parser runs only hardcoded selectors over our own pages at build time and the deployed dist output contains no css-what code."
