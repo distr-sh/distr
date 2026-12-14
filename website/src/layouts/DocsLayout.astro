@@ -93,9 +93,10 @@ const updated = lastUpdated(filePath);
               currentPath={currentPath}
             />
             {/* Inline, so the sidebar shows the groups and the position the reader left it in, with
-                  the current page in view, before the first paint */}
+                  the current page in view, before the first paint. The drawer restores its copy of
+                  the sidebar with the same function. */}
             <script is:inline>
-              (sidebar => {
+              window.restoreDocsSidebar = sidebar => {
                 try {
                   const closed = JSON.parse(
                     sessionStorage.getItem('docs-sidebar-groups') || '{}',
@@ -103,7 +104,10 @@ const updated = lastUpdated(filePath);
                   for (const group of sidebar.querySelectorAll(
                     '[data-group]',
                   )) {
-                    if (group.dataset.group in closed) {
+                    if (
+                      group.dataset.group in closed &&
+                      !group.querySelector('[aria-current="page"]')
+                    ) {
                       group.open = !closed[group.dataset.group];
                     }
                   }
@@ -124,7 +128,8 @@ const updated = lastUpdated(filePath);
                 } else if (bottom > sidebar.scrollTop + sidebar.clientHeight) {
                   sidebar.scrollTop = bottom - sidebar.clientHeight + margin;
                 }
-              })(document.currentScript.parentElement);
+              };
+              restoreDocsSidebar(document.currentScript.parentElement);
             </script>
           </aside>
         )}
@@ -233,6 +238,9 @@ const updated = lastUpdated(filePath);
             topic={sidebarTopic}
             currentPath={currentPath}
           />
+          <script is:inline>
+            restoreDocsSidebar(document.currentScript.parentElement);
+          </script>
         </div>
       </dialog>
     )}
@@ -265,8 +273,9 @@ const updated = lastUpdated(filePath);
       JSON.stringify({topic: sidebar.dataset['topic'], top: sidebar.scrollTop}),
     );
   });
-  // toggle does not bubble, so the sidebar listens in the capture phase
-  sidebar?.addEventListener(
+  // toggle does not bubble, so the document listens in the capture phase, for the groups of the
+  // sidebar and of the drawer alike
+  document.addEventListener(
     'toggle',
     event => {
       const group = event.target as HTMLDetailsElement;
