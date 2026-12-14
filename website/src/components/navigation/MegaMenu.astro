@@ -1,5 +1,6 @@
 ---
 import {Icon} from 'astro-icon/components';
+import MenuBadges from '~/components/navigation/MenuBadges.astro';
 
 export interface MegaMenuItem {
   title: string;
@@ -60,13 +61,7 @@ const panelId = `mega-menu-${title.toLowerCase()}`;
             <span class="min-w-0">
               <span class="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium text-gray-900 dark:text-white">
                 {item.title}
-                {item.isNew && <span class="distr-badge">New</span>}
-                {item.plan === 'pro' && (
-                  <span class="distr-badge distr-badge-neutral">Pro</span>
-                )}
-                {item.plan === 'business' && (
-                  <span class="distr-badge distr-badge-neutral">Business</span>
-                )}
+                <MenuBadges isNew={item.isNew} plan={item.plan} />
               </span>
               <span class="mt-0.5 block text-xs text-gray-500 dark:text-gray-400">
                 {item.text}

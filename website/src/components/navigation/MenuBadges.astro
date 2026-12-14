@@ -1,0 +1,13 @@
+---
+import type {MegaMenuItem} from '~/components/navigation/MegaMenu.astro';
+
+type Props = Pick<MegaMenuItem, 'isNew' | 'plan'>;
+
+const {isNew, plan} = Astro.props;
+---
+
+{isNew && <span class="distr-badge">New</span>}
+{plan === 'pro' && <span class="distr-badge distr-badge-neutral">Pro</span>}
+{plan === 'business' && (
+  <span class="distr-badge distr-badge-neutral">Business</span>
+)}

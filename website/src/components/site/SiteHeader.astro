@@ -5,6 +5,7 @@ import GitHubStarButton from '~/components/common/GitHubStarButton.astro';
 import MegaMenu, {
   type MegaMenuItem,
 } from '~/components/navigation/MegaMenu.astro';
+import MenuBadges from '~/components/navigation/MenuBadges.astro';
 import Search from '~/components/site/Search.astro';
 import ThemeToggle from '~/components/site/ThemeToggle.astro';
 import {getOrderedCollection} from '~/utils/collections';
@@ -47,27 +48,61 @@ const menuItems = (
     <div
       id="site-menu"
       popover
-      class="distr-dropdown-panel inset-auto top-[calc(var(--header-height)+0.25rem)] right-(--site-margin) m-0 w-64 border border-gray-200 dark:border-gray-600">
+      class="distr-dropdown-panel inset-auto top-[calc(var(--header-height)+0.25rem)] right-(--site-margin) m-0 max-h-[calc(100dvh-var(--header-height)-0.75rem)] w-80 max-w-[calc(100vw-2*var(--site-margin))] overflow-y-auto overscroll-contain border border-gray-200 dark:border-gray-800 dark:bg-gray-900">
       <ul>
         {links.map(link => (
           <li>
-            <a href={link.href} class="distr-dropdown-item no-underline">
-              {link.title}
-            </a>
+            {link.megaMenu ? (
+              <details class="group">
+                <summary class="distr-dropdown-item cursor-pointer list-none justify-between dark:hover:bg-gray-800 [&::-webkit-details-marker]:hidden">
+                  {link.title}
+                  <Icon
+                    name="lucide:chevron-down"
+                    class="size-4 shrink-0 -rotate-90 text-gray-400 transition-transform group-open:rotate-0"
+                    aria-hidden="true"
+                  />
+                </summary>
+                <ul class="mb-1">
+                  {menuItems(link.megaMenu.items).map(item => (
+                    <li>
+                      <a
+                        href={item.href}
+                        class="distr-dropdown-item ps-4 no-underline dark:hover:bg-gray-800">
+                        <Icon
+                          name={`lucide:${item.icon}`}
+                          class="size-4 shrink-0 text-primary-700 dark:text-primary-400"
+                          aria-hidden="true"
+                        />
+                        {item.title}
+                        <MenuBadges isNew={item.isNew} plan={item.plan} />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ) : (
+              <a
+                href={link.href}
+                class="distr-dropdown-item no-underline dark:hover:bg-gray-800">
+                {link.title}
+              </a>
+            )}
           </li>
         ))}
-        <li class="distr-dropdown-divider"></li>
+        <li class="distr-dropdown-divider dark:border-gray-800"></li>
         <li>
           <a
             href="https://cal.glasskube.eu/team/gk/demo"
             target="_blank"
             rel="noopener noreferrer"
-            class="distr-dropdown-item no-underline">
+            class="distr-dropdown-item no-underline dark:hover:bg-gray-800">
             Book Demo
           </a>
         </li>
         <li>
-          <a href="/onboarding/" class="distr-dropdown-item no-underline">
+          <a
+            href="/onboarding/"
+            class="distr-dropdown-item no-underline dark:hover:bg-gray-800">
             Start free trial
           </a>
         </li>
@@ -75,11 +110,11 @@ const menuItems = (
           <a
             href="https://app.distr.sh"
             target="_blank"
-            class="distr-dropdown-item no-underline">
+            class="distr-dropdown-item no-underline dark:hover:bg-gray-800">
             Login
           </a>
         </li>
-        <li class="distr-dropdown-divider"></li>
+        <li class="distr-dropdown-divider dark:border-gray-800"></li>
       </ul>
       <div class="flex items-center justify-between ps-2 text-sm text-gray-700 dark:text-gray-200">
         Color scheme
