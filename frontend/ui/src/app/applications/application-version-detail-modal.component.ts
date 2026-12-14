@@ -1,8 +1,11 @@
-import {ChangeDetectionStrategy, Component, effect, input, linkedSignal, output} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, effect, input, linkedSignal, output} from '@angular/core';
 import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
 import {Application, ApplicationVersion, ApplicationVersionResource} from '@distr-sh/distr-sdk';
 import {EditorComponent} from '../components/editor.component';
+import {TabBarComponent, TabItem} from '../components/tab-bar.component';
 import {InnerMarkdownDirective} from '../directives/inner-markdown.directive';
+
+type VersionDetailTab = 'link' | 'compose' | 'environment' | 'basevalues' | 'customervalues' | `resource-${number}`;
 
 export interface ApplicationVersionDetail {
   application: Application;
@@ -23,12 +26,32 @@ export interface ApplicationVersionDetail {
   selector: 'app-application-version-detail-modal',
   templateUrl: './application-version-detail-modal.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ReactiveFormsModule, EditorComponent, InnerMarkdownDirective],
+  imports: [ReactiveFormsModule, EditorComponent, InnerMarkdownDirective, TabBarComponent],
 })
 export class ApplicationVersionDetailModalComponent {
   versionDetail = input.required<ApplicationVersionDetail>();
   closed = output<void>();
-  activeTab = linkedSignal<string>(() => (this.versionDetail().application.type === 'docker' ? 'compose' : 'link'));
+  activeTab = linkedSignal<VersionDetailTab>(() =>
+    this.versionDetail().application.type === 'docker' ? 'compose' : 'link'
+  );
+  protected readonly tabs = computed<TabItem<VersionDetailTab>[]>(() => {
+    const {application, resources} = this.versionDetail();
+    return [
+      {id: 'link', label: 'General'},
+      ...(application.type === 'docker'
+        ? [
+            {id: 'compose' as const, label: 'Docker Compose File'},
+            {id: 'environment' as const, label: 'Template for Environment File'},
+          ]
+        : application.type === 'kubernetes'
+          ? [
+              {id: 'basevalues' as const, label: 'Base Values'},
+              {id: 'customervalues' as const, label: 'Template for Customer Values'},
+            ]
+          : []),
+      ...resources.map((resource, index) => ({id: `resource-${index}` as const, label: resource.name})),
+    ];
+  });
 
   versionDetailsForm = new FormGroup({
     name: new FormControl(''),

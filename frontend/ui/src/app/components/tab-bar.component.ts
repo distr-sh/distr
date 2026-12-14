@@ -12,7 +12,7 @@ export interface TabItem<T extends string = string> {
   selector: 'app-tab-bar',
   imports: [CdkOverlayOrigin, NgTemplateOutlet],
   template: `
-    <div role="tablist" class="flex flex-wrap border-b border-gray-200 dark:border-gray-700">
+    <div role="tablist" class="flex flex-wrap border-b border-gray-200 dark:border-gray-600">
       @for (tab of tabs(); track tab.id) {
         <button
           type="button"
