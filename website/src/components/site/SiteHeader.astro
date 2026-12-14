@@ -21,7 +21,7 @@ const menuItems = (
     : items.map(item => ({...item, text: item.description}));
 ---
 
-<div class="mx-auto flex h-full max-w-7xl items-center gap-4 px-4">
+<div class="site-frame flex h-full items-center gap-4">
   <div class="flex min-w-0 flex-1 items-center gap-4 min-[72rem]:flex-none">
     <a
       href="/"
@@ -47,7 +47,7 @@ const menuItems = (
     <div
       id="site-menu"
       popover
-      class="distr-dropdown-panel inset-auto top-[calc(var(--header-height)+0.25rem)] right-4 m-0 w-64 border border-gray-200 dark:border-gray-600">
+      class="distr-dropdown-panel inset-auto top-[calc(var(--header-height)+0.25rem)] right-(--site-margin) m-0 w-64 border border-gray-200 dark:border-gray-600">
       <ul>
         {links.map(link => (
           <li>
@@ -122,10 +122,12 @@ const menuItems = (
       href="https://cal.glasskube.eu/team/gk/demo"
       target="_blank"
       rel="noopener noreferrer"
-      class="distr-btn-secondary distr-btn-sm no-underline">
+      class="distr-btn-secondary distr-btn-sm whitespace-nowrap no-underline">
       Book Demo
     </a>
-    <a href="/onboarding/" class="distr-btn-primary distr-btn-sm no-underline">
+    <a
+      href="/onboarding/"
+      class="distr-btn-primary distr-btn-sm whitespace-nowrap no-underline">
       Start free trial
     </a>
   </div>

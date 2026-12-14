@@ -61,21 +61,11 @@ const ogImage = new URL('/og-frontpage.png', Astro.site).href;
      step and leaves after the products) and the finale (full width again). */
   .story {
     --header: var(--header-height);
-    --gutter: clamp(20px, 3vw, 32px);
-    --margin: var(--gutter);
     display: grid;
     overflow-x: clip;
-    grid-template-columns: minmax(var(--margin), 1fr) minmax(0, 1500px) minmax(
-        var(--margin),
-        1fr
-      );
-  }
-
-  /* the rail's column, mirrored on the right to keep the frame centered */
-  @media (min-width: 1280px) {
-    .story {
-      --margin: 160px;
-    }
+    grid-template-columns:
+      minmax(var(--site-margin), 1fr) minmax(0, var(--site-width))
+      minmax(var(--site-margin), 1fr);
   }
 
   .frame {
@@ -130,7 +120,7 @@ const ogImage = new URL('/og-frontpage.png', Astro.site).href;
     }
 
     .frame {
-      padding: 0 var(--gutter);
+      padding: 0 var(--site-gutter);
     }
 
     .copy {

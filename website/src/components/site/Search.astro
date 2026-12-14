@@ -9,7 +9,11 @@ import {Icon} from 'astro-icon/components';
     aria-keyshortcuts="Control+K Meta+K"
     class="distr-input flex w-auto items-center gap-2 py-2 text-gray-500 dark:text-gray-400">
     <Icon name="lucide:search" class="size-4 shrink-0" aria-hidden="true" />
-    <span class="sr-only min-[50rem]:not-sr-only">Search</span>
+    {/* At 80rem the site frame narrows to make room for the rail of the frontpage, which leaves
+          no room for the label until 84rem */}
+    <span class="sr-only min-[50rem]:not-sr-only min-[80rem]:max-[84rem]:sr-only">
+      Search
+    </span>
     <kbd data-shortcut class="distr-kbd ms-auto hidden min-[50rem]:inline">
       Ctrl K
     </kbd>

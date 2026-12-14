@@ -70,9 +70,18 @@
 @layer base {
   :root {
     --header-height: 3.5rem;
+    /* The content frame of the frontpage, which the header and the docs line up with. From 1280px
+       on, the margin makes room for the chapter rail on the left of the frontpage. */
+    --site-width: 1500px;
+    --site-gutter: clamp(20px, 3vw, 32px);
+    --site-margin: var(--site-gutter);
 
     @media (min-width: 50rem) {
       --header-height: 4rem;
+    }
+
+    @media (min-width: 1280px) {
+      --site-margin: 160px;
     }
   }
 
@@ -91,6 +100,11 @@
     @apply bg-white text-gray-700 antialiased dark:bg-gray-900 dark:text-gray-300;
     line-height: 1.75;
   }
+}
+
+@utility site-frame {
+  width: min(var(--site-width), 100% - 2 * var(--site-margin));
+  margin-inline: auto;
 }
 
 /*Add additional Tailwind styles to this file:*/
