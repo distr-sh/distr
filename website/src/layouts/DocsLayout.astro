@@ -121,7 +121,10 @@ const updated = lastUpdated(filePath);
                 const current = sidebar.querySelector('[aria-current="page"]');
                 if (!current) return;
                 const margin = 32;
-                const top = current.offsetTop;
+                const top =
+                  current.getBoundingClientRect().top -
+                  sidebar.getBoundingClientRect().top +
+                  sidebar.scrollTop;
                 const bottom = top + current.offsetHeight;
                 if (top < sidebar.scrollTop) {
                   sidebar.scrollTop = top - margin;
