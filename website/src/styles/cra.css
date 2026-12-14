@@ -49,7 +49,7 @@
 }
 
 /* Tables: match pricing dark surfaces (gray palette variables;
-   Starlight gray tokens and prose-invert wash out in dark mode) */
+   prose-invert washes out in dark mode) */
 .guide-content table {
   margin-top: 2rem;
   margin-bottom: 2rem;

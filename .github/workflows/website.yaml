@@ -42,7 +42,7 @@ jobs:
             website
             CHANGELOG.md
           sparse-checkout-cone-mode: false
-          # Starlight's lastUpdated reads each page's git history. At depth 1
+          # The last updated date of a docs page comes from its git history. At depth 1
           # every docs page is stamped with the deploy commit, which misinforms
           # readers and makes IndexNow see all of them change.
           fetch-depth: 0

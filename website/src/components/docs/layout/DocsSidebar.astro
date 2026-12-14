@@ -1,0 +1,41 @@
+---
+import {Icon} from 'astro-icon/components';
+import SidebarEntries from '~/components/docs/layout/SidebarEntries.astro';
+import type {ResolvedTopic} from '~/docs/navigation';
+
+interface Props {
+  topics: ResolvedTopic[];
+  topic: ResolvedTopic;
+  currentPath: string;
+}
+
+const {topics, topic, currentPath} = Astro.props;
+---
+
+<nav aria-label="Documentation">
+  <ul class="space-y-1 font-medium">
+    {topics.map(({label, link, icon}) => (
+      <li>
+        <a
+          href={link}
+          aria-current={label === topic.label ? 'true' : undefined}
+          class="group flex items-center rounded-lg p-2 text-gray-900 hover:bg-gray-100 aria-[current]:bg-gray-100 dark:text-white dark:hover:bg-gray-700 dark:aria-[current]:bg-gray-700">
+          <Icon
+            name={icon}
+            class="size-5 shrink-0 text-gray-400 transition duration-75 group-hover:text-gray-900 group-aria-[current]:text-primary-600 dark:group-hover:text-white dark:group-aria-[current]:text-primary-400"
+            aria-hidden="true"
+          />
+          <span class="ms-3">{label}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <div
+    role="separator"
+    class="my-4 border-t border-gray-200 dark:border-gray-700"></div>
+  <SidebarEntries
+    entries={topic.sidebar}
+    currentPath={currentPath}
+    path={topic.label}
+  />
+</nav>

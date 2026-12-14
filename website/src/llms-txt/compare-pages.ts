@@ -1,6 +1,35 @@
+import {parseFrontmatter} from '@astrojs/markdown-remark';
 import type {AstroIntegration} from 'astro';
-import {appendFileSync} from 'node:fs';
-import {comparePages} from './options';
+import {appendFileSync, globSync, readFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+
+interface CompareFrontmatter {
+  slug?: string;
+  draft?: boolean;
+  title: string;
+  description?: string;
+  faqs?: {question: string; answer: string}[];
+}
+
+const collator = new Intl.Collator('en');
+
+// An integration cannot query content collections, so this reads the frontmatter itself and derives the entry
+// ID the way Astro's glob loader does: the slug, else the path without extension and /index.
+function comparePages() {
+  const dir = new URL('../content/compare/', import.meta.url);
+  return globSync('*.{md,mdx}', {cwd: fileURLToPath(dir)})
+    .map(file => {
+      const {frontmatter, content} = parseFrontmatter(
+        readFileSync(new URL(file, dir), 'utf8'),
+      );
+      const data = frontmatter as CompareFrontmatter;
+      const id =
+        data.slug ?? file.replace(/\.mdx?$/, '').replace(/\/index$/, '');
+      return {id, data, content};
+    })
+    .filter(page => !page.data.draft)
+    .sort((a, b) => collator.compare(a.id, b.id));
+}
 
 // The compare pages are Markdown apart from their imports and call-to-action components, which carry no content.
 // A component block has to start at the beginning of a line and end its paragraph to be dropped.
@@ -12,8 +41,8 @@ const toMarkdown = (mdx: string) =>
     .trim();
 
 /**
- * Appends the compare pages to the llms-full.txt that starlight-llms-txt generates. The plugin only reads the
- * Starlight docs collection, so it lists these pages in llms.txt but cannot render them.
+ * Appends the compare pages to the llms-full.txt that src/pages/llms-full.txt.ts generates. That route only renders
+ * the docs collection, so llms.txt lists these pages but llms-full.txt would miss them.
  */
 export function llmsTxtComparePages(): AstroIntegration {
   return {

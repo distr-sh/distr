@@ -1,6 +1,5 @@
-@layer base, starlight, content, theme, components, utilities;
+@layer base, content, theme, components, utilities;
 
-@import '@astrojs/starlight-tailwind';
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities);
 
@@ -11,9 +10,10 @@
 
 @plugin 'flowbite/plugin';
 
+/* ThemeScript sets the theme on <html> before the first paint */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
 @theme {
-  /*Configure your Tailwind theme that will be used by Starlight.*/
-  /*https://starlight.astro.build/guides/css-and-tailwind/#styling-starlight-with-tailwind*/
   --spacing-108: 27rem;
   --spacing-128: 32rem;
   --spacing-144: 36rem;
@@ -27,8 +27,7 @@
     var(--font-poppins), var(--font-inter), 'system-ui', 'sans-serif';
   --font-mono: monospace;
 
-  /* The primary palette of frontend/ui/src/styles/tailwind.css. Starlight reads its
-     colors from accent. */
+  /* The primary palette of frontend/ui/src/styles/tailwind.css */
   --color-primary-50: #eff6ff;
   --color-primary-100: #dbeafe;
   --color-primary-200: #bfdbfe;
@@ -40,18 +39,6 @@
   --color-primary-800: #1e40af;
   --color-primary-900: #1e3a8a;
   --color-primary-950: #172554;
-
-  --color-accent-50: var(--color-primary-50);
-  --color-accent-100: var(--color-primary-100);
-  --color-accent-200: var(--color-primary-200);
-  --color-accent-300: var(--color-primary-300);
-  --color-accent-400: var(--color-primary-400);
-  --color-accent-500: var(--color-primary-500);
-  --color-accent-600: var(--color-primary-600);
-  --color-accent-700: var(--color-primary-700);
-  --color-accent-800: var(--color-primary-800);
-  --color-accent-900: var(--color-primary-900);
-  --color-accent-950: var(--color-primary-950);
 
   /* Distr.sh color palette - Gray colors */
   --color-gray-50: oklch(98.5% 0.002 247.839);
@@ -119,61 +106,10 @@
     font-weight: 600;
   }
 
-  /* Starlight's asides in the colors of the distr-alert-* classes: note is info, tip success,
-     caution warning and danger error */
-  .starlight-aside {
-    @apply rounded-lg border;
-    border-color: var(--sl-color-asides-border);
-  }
-
-  .starlight-aside--note {
-    --sl-color-asides-text-accent: var(--color-blue-800);
-    --sl-color-asides-border: var(--color-blue-800);
-    @apply bg-blue-50 dark:bg-transparent;
-
-    @variant dark {
-      --sl-color-asides-text-accent: var(--color-blue-400);
-      --sl-color-asides-border: var(--color-blue-400);
-    }
-  }
-
-  .starlight-aside--tip {
-    --sl-color-asides-text-accent: var(--color-green-800);
-    --sl-color-asides-border: var(--color-green-800);
-    @apply bg-green-50 dark:bg-transparent;
-
-    @variant dark {
-      --sl-color-asides-text-accent: var(--color-green-400);
-      --sl-color-asides-border: var(--color-green-400);
-    }
-  }
-
-  .starlight-aside--caution {
-    --sl-color-asides-text-accent: var(--color-yellow-800);
-    --sl-color-asides-border: var(--color-yellow-800);
-    @apply bg-yellow-50 dark:bg-transparent;
-
-    @variant dark {
-      --sl-color-asides-text-accent: var(--color-yellow-300);
-      --sl-color-asides-border: var(--color-yellow-300);
-    }
-  }
-
-  .starlight-aside--danger {
-    --sl-color-asides-text-accent: var(--color-red-800);
-    --sl-color-asides-border: var(--color-red-800);
-    @apply bg-red-50 dark:bg-transparent;
-
-    @variant dark {
-      --sl-color-asides-text-accent: var(--color-red-400);
-      --sl-color-asides-border: var(--color-red-400);
-    }
-  }
-
-  /* Starlight's <Steps> renders an ol.sl-steps that draws its own numbers */
-  :is(.sl-markdown-content, .markdown-content) {
+  /* <Steps> renders an ol.steps that draws its own numbers */
+  .markdown-content {
     ul:not(:where(.not-content *)),
-    ol:not(.sl-steps, :where(.not-content *)) {
+    ol:not(.steps, :where(.not-content *)) {
       @apply space-y-1;
 
       li {
@@ -186,7 +122,7 @@
       @apply list-disc;
     }
 
-    ol:not(.sl-steps, :where(.not-content *)) {
+    ol:not(.steps, :where(.not-content *)) {
       @apply list-decimal;
     }
   }

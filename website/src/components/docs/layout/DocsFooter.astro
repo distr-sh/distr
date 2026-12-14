@@ -1,0 +1,93 @@
+---
+import {Icon} from 'astro-icon/components';
+import AskAi from '~/components/AskAi.astro';
+import DocsCta from '~/components/cta/DocsCta.astro';
+import type {SidebarLink} from '~/docs/navigation';
+
+interface Props {
+  editUrl: string;
+  lastUpdated?: Date;
+  prev?: SidebarLink;
+  next?: SidebarLink;
+}
+
+const {editUrl, lastUpdated, prev, next} = Astro.props;
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="mt-12 flex flex-col gap-6 print:hidden">
+  <div class="flex flex-wrap items-center justify-between gap-x-12 gap-y-3 text-sm text-gray-500 dark:text-gray-400">
+    <a
+      href={editUrl}
+      class="inline-flex items-center gap-2 hover:text-gray-900 dark:hover:text-white">
+      <Icon name="lucide:square-pen" class="size-4" aria-hidden="true" />
+      Edit page
+    </a>
+    {lastUpdated && (
+      <p class="ms-auto">
+        Last updated:{' '}
+        <time datetime={lastUpdated.toISOString()}>
+          {lastUpdated.toLocaleDateString('en', {
+            dateStyle: 'medium',
+            timeZone: 'UTC',
+          })}
+        </time>
+      </p>
+    )}
+  </div>
+  {(prev || next) && (
+    <div class="grid gap-4 sm:grid-cols-2">
+      {prev && (
+        <a
+          href={prev.href}
+          rel="prev"
+          {...prev.attrs}
+          class="distr-card distr-card-clickable flex-row items-center gap-3 p-4">
+          <Icon
+            name="lucide:arrow-left"
+            class="size-5 shrink-0 text-gray-400"
+            aria-hidden="true"
+          />
+          <span class="flex flex-col">
+            <span class="text-sm text-gray-500 dark:text-gray-400">
+              Previous
+            </span>
+            <span class="font-semibold text-gray-900 dark:text-white">
+              {prev.label}
+            </span>
+          </span>
+        </a>
+      )}
+      {next && (
+        <a
+          href={next.href}
+          rel="next"
+          {...next.attrs}
+          class="distr-card distr-card-clickable flex-row items-center justify-end gap-3 p-4 text-end sm:col-start-2">
+          <span class="flex flex-col">
+            <span class="text-sm text-gray-500 dark:text-gray-400">Next</span>
+            <span class="font-semibold text-gray-900 dark:text-white">
+              {next.label}
+            </span>
+          </span>
+          <Icon
+            name="lucide:arrow-right"
+            class="size-5 shrink-0 text-gray-400"
+            aria-hidden="true"
+          />
+        </a>
+      )}
+    </div>
+  )}
+  <DocsCta />
+  <AskAi class="items-center text-center" />
+  <div class="my-6 flex items-center justify-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+    © {currentYear} Glasskube, Inc.
+    <span aria-hidden="true">·</span>
+    <a
+      class="hover:text-gray-900 hover:underline dark:hover:text-white"
+      href="/contact/">
+      Contact
+    </a>
+  </div>
+</footer>

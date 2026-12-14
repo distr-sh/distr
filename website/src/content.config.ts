@@ -1,5 +1,3 @@
-import {docsLoader} from '@astrojs/starlight/loaders';
-import {docsSchema} from '@astrojs/starlight/schema';
 import {file, glob} from 'astro/loaders';
 import {z} from 'astro/zod';
 import {defineCollection, reference, type SchemaContext} from 'astro:content';
@@ -76,6 +74,53 @@ export const CraGuideConfigSchema = z.object({
       }),
     )
     .optional(),
+});
+
+// Overrides the link to a neighbouring page in the footer, or removes it with false
+const DocsPaginationLinkSchema = z
+  .union([
+    z.literal(false),
+    z.object({label: z.string().optional(), link: z.string().optional()}),
+  ])
+  .optional();
+
+export const DocsEntryConfigSchema = z.object({
+  title: z.string(),
+  description: z.string(),
+  slug: z.string().optional(),
+  head: z
+    .array(
+      z.object({
+        tag: z.string(),
+        attrs: z
+          .record(z.string(), z.union([z.string(), z.boolean()]))
+          .optional(),
+        content: z.string().optional(),
+      }),
+    )
+    .default([]),
+  tableOfContents: z
+    .union([
+      z.literal(false),
+      z.object({
+        minHeadingLevel: z.number().int().min(1).max(6).default(2),
+        maxHeadingLevel: z.number().int().min(1).max(6).default(6),
+      }),
+    ])
+    .default({minHeadingLevel: 2, maxHeadingLevel: 6}),
+  // HTML shown in an alert above the page title
+  banner: z.object({content: z.string()}).optional(),
+  prev: DocsPaginationLinkSchema,
+  next: DocsPaginationLinkSchema,
+  sidebar: z
+    .object({
+      label: z.string().optional(),
+      order: z.number().optional(),
+      hidden: z.boolean().default(false),
+    })
+    .default({hidden: false}),
+  hideSidebar: z.boolean().default(false),
+  lastUpdatedAtTop: z.boolean().default(false),
 });
 
 export const CompareConfigSchema = ({image}: SchemaContext) =>
@@ -265,13 +310,9 @@ export const SocialSchema = z.object({
 
 export const collections = {
   docs: defineCollection({
-    loader: docsLoader(),
-    schema: docsSchema({
-      extend: z.object({
-        hideSidebar: z.boolean().default(false),
-        lastUpdatedAtTop: z.boolean().default(false),
-      }),
-    }),
+    // Files starting with _ are partials, like the changelog header
+    loader: glob({pattern: '**/[^_]*.{md,mdx}', base: 'src/content/docs'}),
+    schema: DocsEntryConfigSchema,
   }),
   blog: defineCollection({
     loader: glob({pattern: '**/*.{md,mdx}', base: 'src/content/blog'}),
