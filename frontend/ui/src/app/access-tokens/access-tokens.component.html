@@ -129,7 +129,7 @@
         <div>
           <label for="expiresAt" class="distr-label mb-2">Expires At</label>
           <app-expires-at-picker formControlName="expiresAt" inputId="expiresAt" />
-          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+          <p class="distr-hint mt-1">
             Fixed when the token is created and cannot be changed afterwards. To keep it alive, add a second token on
             its page that expires later.
           </p>
@@ -142,7 +142,7 @@
             [maxRole]="currentUserRole()"
             [emptyOptionLabel]="inheritOptionLabel()"
             selectClass="distr-input" />
-          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+          <p class="distr-hint mt-1">
             Leave as "Inherit" to use your current role ({{ currentUserRole() | userRoleLabel }}). The token's effective
             permissions are always capped by your own role.
           </p>

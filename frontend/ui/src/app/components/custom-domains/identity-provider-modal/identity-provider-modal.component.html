@@ -29,7 +29,7 @@
               autotrim
               placeholder="Acme SSO"
               class="distr-input" />
-            <p class="text-xs font-normal text-gray-500 dark:text-gray-400">Shown on the login button.</p>
+            <p class="distr-hint">Shown on the login button.</p>
           </div>
 
           <div class="space-y-2">
@@ -41,7 +41,7 @@
               autotrim
               placeholder="https://login.microsoftonline.com/<tenant-id>/v2.0"
               class="distr-input" />
-            <p class="text-xs font-normal text-gray-500 dark:text-gray-400">
+            <p class="distr-hint">
               The provider has to serve an OpenID configuration here. Distr checks and normalizes it when you save.
             </p>
           </div>
@@ -88,7 +88,7 @@
               most 64 characters.
             </p>
           } @else {
-            <p class="text-xs font-normal text-gray-500 dark:text-gray-400">
+            <p class="distr-hint">
               Register this as a redirect URI with your provider. The slug follows the display name and is unique on
               this domain. Edit it with the pencil if you need another one.
             </p>
@@ -130,7 +130,7 @@
               data-bwignore
               class="distr-input" />
             @if (editing) {
-              <p class="text-xs font-normal text-gray-500 dark:text-gray-400">
+              <p class="distr-hint">
                 {{ editing.clientSecretSet ? 'A secret is stored. Leave empty to keep it.' : 'No secret stored yet.' }}
               </p>
             } @else if (form.controls.clientSecret.hasError('required') && form.controls.clientSecret.touched) {
@@ -153,14 +153,14 @@
                 Create accounts on first sign-in
               </label>
             </div>
-            <p class="text-xs font-normal text-gray-500 dark:text-gray-400">
+            <p class="distr-hint">
               Users with an address in the allowed email domains below join the organization this domain belongs to, up
               to its user limit. Seats are never added automatically, so sign-in fails until an administrator raises the
               limit.
             </p>
           </div>
         } @else {
-          <p class="text-xs font-normal text-gray-500 dark:text-gray-400">
+          <p class="distr-hint">
             Distr cannot create accounts on the shared customer portal domain, because the provider does not say which
             customer a new user belongs to. Invite them, or give the customer its own portal domain.
           </p>
@@ -184,9 +184,7 @@
                   Name the domains you own before letting your provider create accounts.
                 </p>
               } @else {
-                <p class="text-xs font-normal text-gray-500 dark:text-gray-400">
-                  Space separated. Distr only creates accounts for addresses in these domains.
-                </p>
+                <p class="distr-hint">Space separated. Distr only creates accounts for addresses in these domains.</p>
               }
             </div>
 
@@ -208,7 +206,7 @@
               Sign in with this provider automatically
             </label>
           </div>
-          <p class="text-xs font-normal text-gray-500 dark:text-gray-400">
+          <p class="distr-hint">
             Usually not recommended. The login page on this domain then redirects here without asking, so nobody sees
             the login form. Only one provider per domain can do this.
             <code class="font-mono">/login?manual=1</code> still shows the form, which is how anyone with a password

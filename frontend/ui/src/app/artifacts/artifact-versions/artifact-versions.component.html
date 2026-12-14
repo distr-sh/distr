@@ -366,9 +366,7 @@
                         id="artifact-upstream-url"
                         placeholder="e.g. registry-1.docker.io/library/nginx"
                         class="distr-input" />
-                      <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                        Tags are automatically synced from the upstream OCI repository.
-                      </p>
+                      <p class="distr-hint mt-1">Tags are automatically synced from the upstream OCI repository.</p>
                       @if (formGroup.controls.upstreamUrl.invalid && formGroup.controls.upstreamUrl.touched) {
                         <p class="mt-1 text-xs text-red-600 dark:text-red-500">Field is required.</p>
                       }

@@ -275,7 +275,7 @@
                     class="distr-input" />
                 </div>
               </div>
-              <div class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+              <div class="distr-hint mt-1">
                 You can use the Go template language to get a dynamic link based on
                 @if (application.type === 'docker') {
                   <span ngNonBindable>environment variables (<code>{{ .Env.HOSTNAME }}</code>).</span>
@@ -425,9 +425,7 @@
                       language="yaml"
                       class="distr-input"
                       [formControl]="newVersionForm.controls.docker.controls.compose" />
-                    <div class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                      Paste your docker compose file here.
-                    </div>
+                    <div class="distr-hint mt-1">Paste your docker compose file here.</div>
                     @if (
                       newVersionForm.controls.docker.controls.compose.invalid &&
                       newVersionForm.controls.docker.controls.compose.touched
@@ -442,7 +440,7 @@
                       [label]="composeTemplateLabel"
                       class="distr-input"
                       [formControl]="newVersionForm.controls.docker.controls.template" />
-                    <div class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                    <div class="distr-hint mt-1">
                       This template will be shown when somebody deploys this application.
                     </div>
                   </div>

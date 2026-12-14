@@ -143,7 +143,7 @@
                   class="distr-input"
                   [placeholder]="subscriptionInfoData.currentUserAccountCount.toString()"
                   required />
-                <p class="mt-1 text-xs font-normal text-gray-500 dark:text-gray-400">
+                <p class="distr-hint mt-1">
                   Number of vendor team members
                   @if (isPartnerManagementEnabled()) {
                     and partner users
@@ -163,7 +163,7 @@
                   class="distr-input"
                   [placeholder]="subscriptionInfoData.currentCustomerOrganizationCount.toString()"
                   required />
-                <p class="mt-1 text-xs font-normal text-gray-500 dark:text-gray-400">
+                <p class="distr-hint mt-1">
                   Number of external customers (min:
                   {{ subscriptionInfoData.currentCustomerOrganizationCount }}, max:
                   {{ getCurrentCustomerOrganizationsLimit() }})
@@ -315,7 +315,7 @@
                   class="distr-input"
                   placeholder="1"
                   required />
-                <p class="mt-1 text-xs font-normal text-gray-500 dark:text-gray-400">
+                <p class="distr-hint mt-1">
                   Number of vendor team members
                   @if (isPartnerManagementEnabled()) {
                     and partner users
@@ -334,7 +334,7 @@
                   class="distr-input"
                   placeholder="1"
                   required />
-                <p class="mt-1 text-xs font-normal text-gray-500 dark:text-gray-400">Number of external customers</p>
+                <p class="distr-hint mt-1">Number of external customers</p>
               </div>
             </div>
           </div>

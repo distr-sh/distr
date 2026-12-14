@@ -272,7 +272,7 @@
                             Enable autoheal for all containers
                           </label>
                         </div>
-                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                        <p class="distr-hint mt-1">
                           When enabled, the autoheal service will automatically restart any unhealthy containers.
                         </p>
                       </div>
@@ -315,7 +315,7 @@
                             required
                             autotrim
                             autocomplete="off" />
-                          <div class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                          <div class="distr-hint mt-1">
                             The Docker socket on the host that the controller should use. Defaults to
                             <code>unix:///var/run/docker.sock</code>.
                           </div>
@@ -344,7 +344,7 @@
                           required
                           autotrim
                           autocomplete="off" />
-                        <div class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                        <div class="distr-hint mt-1">
                           The namespace where the controller and application will be deployed
                         </div>
                         @if (
@@ -368,7 +368,7 @@
                         </label>
                       </div>
                       @if (!deploymentTargetForm.controls.clusterScope.value) {
-                        <p class="text-xs text-gray-500 dark:text-gray-400">
+                        <p class="distr-hint">
                           Note: Metrics reporting will not be available for namespace-scoped controllers.
                         </p>
                       }
@@ -399,7 +399,7 @@
                               required
                               autotrim
                               autocomplete="off" />
-                            <div class="mt-1 text-xs text-gray-500 dark:text-gray-400"></div>
+                            <div class="distr-hint mt-1"></div>
                             @if (
                               resourcesCtrl.controls.cpuRequest.invalid && resourcesCtrl.controls.cpuRequest.touched
                             ) {
@@ -420,7 +420,7 @@
                               required
                               autotrim
                               autocomplete="off" />
-                            <div class="mt-1 text-xs text-gray-500 dark:text-gray-400"></div>
+                            <div class="distr-hint mt-1"></div>
                             @if (
                               resourcesCtrl.controls.memoryRequest.invalid &&
                               resourcesCtrl.controls.memoryRequest.touched
@@ -442,7 +442,7 @@
                               required
                               autotrim
                               autocomplete="off" />
-                            <div class="mt-1 text-xs text-gray-500 dark:text-gray-400"></div>
+                            <div class="distr-hint mt-1"></div>
                             @if (resourcesCtrl.controls.cpuLimit.invalid && resourcesCtrl.controls.cpuLimit.touched) {
                               <p class="mt-1 text-xs text-red-600 dark:text-red-500">
                                 Field is required and must be a valid Kubernetes quantity.
@@ -461,7 +461,7 @@
                               required
                               autotrim
                               autocomplete="off" />
-                            <div class="mt-1 text-xs text-gray-500 dark:text-gray-400"></div>
+                            <div class="distr-hint mt-1"></div>
                             @if (
                               resourcesCtrl.controls.memoryLimit.invalid && resourcesCtrl.controls.memoryLimit.touched
                             ) {
@@ -517,7 +517,7 @@
                           Enable automatic controller updates
                         </label>
                       </div>
-                      <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                      <p class="distr-hint mt-1">
                         When enabled, the controller is updated to the latest version as soon as one becomes available.
                         Updating the controller does not restart or update the deployed application.
                       </p>
