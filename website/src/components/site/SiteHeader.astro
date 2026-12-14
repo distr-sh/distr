@@ -21,7 +21,7 @@ const menuItems = (
     : items.map(item => ({...item, text: item.description}));
 ---
 
-<div class="flex h-full items-center gap-4">
+<div class="mx-auto flex h-full max-w-7xl items-center gap-4 px-4">
   <div class="flex min-w-0 flex-1 items-center gap-4 min-[72rem]:flex-none">
     <a
       href="/"
@@ -86,9 +86,7 @@ const menuItems = (
         <ThemeToggle />
       </div>
     </div>
-    <div class="min-[72rem]:max-xl:hidden">
-      <Search />
-    </div>
+    <Search />
   </div>
   <nav
     class="relative hidden flex-1 items-center justify-center gap-1 min-[72rem]:flex"
