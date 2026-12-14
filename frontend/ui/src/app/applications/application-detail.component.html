@@ -248,7 +248,7 @@
             <div>
               <div class="space-y-4 sm:flex sm:space-y-0 sm:space-x-4">
                 <div class="w-full">
-                  <label for="applicationVersion" class="distr-label mb-2">Version Name *</label>
+                  <label for="applicationVersion" class="distr-label distr-label-required mb-2">Version Name</label>
                   <input
                     [formControl]="newVersionForm.controls.versionName"
                     autotrim
@@ -257,7 +257,7 @@
                     id="applicationVersion"
                     class="distr-input" />
                   @if (newVersionForm.controls.versionName.invalid && newVersionForm.controls.versionName.touched) {
-                    <p class="mt-1 text-sm text-red-600 dark:text-red-500">Field is required.</p>
+                    <p class="distr-field-error mt-1">Field is required.</p>
                   }
                 </div>
               </div>
@@ -288,7 +288,7 @@
                 <div class="mt-4 space-y-4">
                   <div class="grid grid-cols-2 space-y-4 sm:flex sm:space-y-0 sm:space-x-4 md:grid-cols-2">
                     <div class="w-full">
-                      <label for="chartTypeSelect" class="distr-label mb-2">Chart Type *</label>
+                      <label for="chartTypeSelect" class="distr-label distr-label-required mb-2">Chart Type</label>
                       <select
                         [formControl]="newVersionForm.controls.kubernetes.controls.chartType"
                         id="chartTypeSelect"
@@ -300,12 +300,14 @@
                         newVersionForm.controls.kubernetes.controls.chartType.invalid &&
                         newVersionForm.controls.kubernetes.controls.chartType.touched
                       ) {
-                        <p class="mt-1 text-sm text-red-600 dark:text-red-500">Field is required.</p>
+                        <p class="distr-field-error mt-1">Field is required.</p>
                       }
                     </div>
                     <div class="w-full">
                       @if (newVersionForm.controls.kubernetes.controls.chartName.enabled) {
-                        <label for="kubernetesChartName" class="distr-label mb-2">Chart Name *</label>
+                        <label for="kubernetesChartName" class="distr-label distr-label-required mb-2"
+                          >Chart Name</label
+                        >
                         <input
                           [formControl]="newVersionForm.controls.kubernetes.controls.chartName"
                           autotrim
@@ -317,7 +319,7 @@
                           newVersionForm.controls.kubernetes.controls.chartName.invalid &&
                           newVersionForm.controls.kubernetes.controls.chartName.touched
                         ) {
-                          <p class="mt-1 text-sm text-red-600 dark:text-red-500">Field is required.</p>
+                          <p class="distr-field-error mt-1">Field is required.</p>
                         }
                       }
                     </div>
@@ -325,7 +327,7 @@
 
                   <div class="grid grid-cols-2 space-y-4 sm:flex sm:space-y-0 sm:space-x-4 md:grid-cols-2">
                     <div class="w-full">
-                      <label for="kubernetesChartUrl" class="distr-label mb-2">Chart URL *</label>
+                      <label for="kubernetesChartUrl" class="distr-label distr-label-required mb-2">Chart URL</label>
                       <input
                         [formControl]="newVersionForm.controls.kubernetes.controls.chartUrl"
                         autotrim
@@ -348,21 +350,19 @@
                         </div>
                         @if (newVersionForm.controls.kubernetes.controls.chartUrl.touched) {
                           @if (isChartUrlInvalid) {
-                            <p class="text-sm text-red-600 dark:text-red-500">Field is required.</p>
+                            <p class="distr-field-error">Field is required.</p>
                           } @else if (isChartUrlOciInvalid) {
-                            <p class="text-sm text-red-600 dark:text-red-500">
-                              Please enter a URL that starts with oci://.
-                            </p>
+                            <p class="distr-field-error">Please enter a URL that starts with oci://.</p>
                           } @else if (isChartUrlHttpsInvalid) {
-                            <p class="text-sm text-red-600 dark:text-red-500">
-                              Please enter a URL that starts with https://.
-                            </p>
+                            <p class="distr-field-error">Please enter a URL that starts with https://.</p>
                           }
                         }
                       </div>
                     </div>
                     <div class="w-full">
-                      <label for="kubernetesChartVersion" class="distr-label mb-2">Chart Version *</label>
+                      <label for="kubernetesChartVersion" class="distr-label distr-label-required mb-2"
+                        >Chart Version</label
+                      >
                       <input
                         [formControl]="newVersionForm.controls.kubernetes.controls.chartVersion"
                         autotrim
@@ -374,7 +374,7 @@
                         newVersionForm.controls.kubernetes.controls.chartVersion.invalid &&
                         newVersionForm.controls.kubernetes.controls.chartVersion.touched
                       ) {
-                        <p class="mt-1 text-sm text-red-600 dark:text-red-500">Field is required.</p>
+                        <p class="distr-field-error mt-1">Field is required.</p>
                       }
                     </div>
                   </div>
@@ -419,7 +419,7 @@
               } @else {
                 <div class="mt-4 space-y-4">
                   <div class="w-full">
-                    <label #composeLabel class="distr-label mb-2">Docker Compose *</label>
+                    <label #composeLabel class="distr-label distr-label-required mb-2">Docker Compose</label>
                     <app-editor
                       [label]="composeLabel"
                       language="yaml"
@@ -430,7 +430,7 @@
                       newVersionForm.controls.docker.controls.compose.invalid &&
                       newVersionForm.controls.docker.controls.compose.touched
                     ) {
-                      <p class="mt-1 text-sm text-red-600 dark:text-red-500">Field is required.</p>
+                      <p class="distr-field-error mt-1">Field is required.</p>
                     }
                   </div>
 
@@ -466,18 +466,18 @@
                       </button>
                     </div>
                     <div>
-                      <label class="distr-label mb-1">Name *</label>
+                      <label class="distr-label distr-label-required mb-1">Name</label>
                       <input
                         type="text"
                         [formControl]="resource.controls.name"
                         class="distr-input distr-input-raised bg-white dark:bg-gray-600" />
                       @if (resource.controls.name.invalid && resource.controls.name.touched) {
-                        <p class="mt-1 text-sm text-red-600 dark:text-red-500">Field is required.</p>
+                        <p class="distr-field-error mt-1">Field is required.</p>
                       }
                     </div>
                     <div>
                       <div class="mb-1 flex items-end justify-between">
-                        <label class="distr-label">Content (Markdown) *</label>
+                        <label class="distr-label distr-label-required">Content (Markdown)</label>
                         <button
                           type="button"
                           class="rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs font-medium text-gray-900 hover:bg-gray-100 hover:text-primary-700 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
@@ -500,7 +500,7 @@
                           class="distr-input distr-input-raised bg-white dark:bg-gray-600"></textarea>
                       }
                       @if (resource.controls.content.invalid && resource.controls.content.touched) {
-                        <p class="mt-1 text-sm text-red-600 dark:text-red-500">Field is required.</p>
+                        <p class="distr-field-error mt-1">Field is required.</p>
                       }
                     </div>
                     <div>

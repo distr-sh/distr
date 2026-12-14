@@ -21,7 +21,7 @@
       <form [formGroup]="form" (ngSubmit)="save()" class="flex flex-col space-y-5">
         <div class="grid grid-cols-2 gap-4">
           <div class="space-y-2">
-            <label for="oidcName" class="distr-label">Display name <span class="text-red-500">*</span></label>
+            <label for="oidcName" class="distr-label distr-label-required">Display name</label>
             <input
               type="text"
               id="oidcName"
@@ -33,7 +33,7 @@
           </div>
 
           <div class="space-y-2">
-            <label for="oidcIssuer" class="distr-label">Issuer URL <span class="text-red-500">*</span></label>
+            <label for="oidcIssuer" class="distr-label distr-label-required">Issuer URL</label>
             <input
               type="text"
               id="oidcIssuer"
@@ -82,7 +82,7 @@
             }
           </div>
           @if (form.controls.slug.invalid && form.controls.slug.touched) {
-            <p class="text-xs font-normal text-red-600 dark:text-red-500">
+            <p class="distr-field-error">
               The slug must consist of lowercase letters and digits, separated by
               <code class="font-mono">-</code>, <code class="font-mono">_</code> or <code class="font-mono">.</code>, at
               most 64 characters.
@@ -97,7 +97,7 @@
 
         <div class="grid grid-cols-2 gap-4">
           <div class="space-y-2">
-            <label for="oidc-application-id" class="distr-label">Client ID <span class="text-red-500">*</span></label>
+            <label for="oidc-application-id" class="distr-label distr-label-required">Client ID</label>
             <input
               type="text"
               id="oidc-application-id"
@@ -112,11 +112,8 @@
           </div>
 
           <div class="space-y-2">
-            <label for="oidc-application-key" class="distr-label">
+            <label for="oidc-application-key" class="distr-label" [class.distr-label-required]="!editing">
               Client secret
-              @if (!editing) {
-                <span class="text-red-500">*</span>
-              }
             </label>
             <input
               type="password"
@@ -134,9 +131,7 @@
                 {{ editing.clientSecretSet ? 'A secret is stored. Leave empty to keep it.' : 'No secret stored yet.' }}
               </p>
             } @else if (form.controls.clientSecret.hasError('required') && form.controls.clientSecret.touched) {
-              <p class="text-xs font-normal text-red-600 dark:text-red-500">
-                Your provider issues this secret together with the client ID.
-              </p>
+              <p class="distr-field-error">Your provider issues this secret together with the client ID.</p>
             }
           </div>
         </div>
@@ -169,8 +164,8 @@
         @if (createUnknownUsers()) {
           <div class="grid grid-cols-2 gap-4">
             <div class="space-y-2">
-              <label for="oidcAllowedEmailDomains" class="distr-label">
-                Allowed email domains <span class="text-red-500">*</span>
+              <label for="oidcAllowedEmailDomains" class="distr-label distr-label-required">
+                Allowed email domains
               </label>
               <input
                 type="text"
@@ -180,9 +175,7 @@
                 placeholder="your-company.com"
                 class="distr-input" />
               @if (form.hasError('emailDomainsRequired') && form.controls.allowedEmailDomains.touched) {
-                <p class="text-xs font-normal text-red-600 dark:text-red-500">
-                  Name the domains you own before letting your provider create accounts.
-                </p>
+                <p class="distr-field-error">Name the domains you own before letting your provider create accounts.</p>
               } @else {
                 <p class="distr-hint">Space separated. Distr only creates accounts for addresses in these domains.</p>
               }

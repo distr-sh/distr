@@ -563,7 +563,7 @@
           <app-alert type="info" class="mb-4">{{ customerManagedNotice }}</app-alert>
         }
         <div>
-          <label for="name" class="distr-label mb-2">Name *</label>
+          <label for="name" class="distr-label distr-label-required mb-2">Name</label>
           <input
             formControlName="name"
             autotrim
@@ -575,11 +575,11 @@
             placeholder="Deployment name"
             required="" />
           @if (editForm.controls.name.invalid && editForm.controls.name.touched) {
-            <p class="mt-1 text-sm text-red-600 dark:text-red-500">Field is required.</p>
+            <p class="distr-field-error mt-1">Field is required.</p>
           }
         </div>
         <div>
-          <label for="category" class="distr-label mb-2">Type *</label>
+          <label for="category" class="distr-label distr-label-required mb-2">Type</label>
           <select formControlName="type" id="category" class="distr-input">
             <option value="docker">Docker</option>
             <option value="kubernetes">Kubernetes</option>
@@ -727,9 +727,7 @@
               <code>unix:///var/run/docker.sock</code>.
             </p>
             @if (editForm.controls.dockerEndpoint.invalid && editForm.controls.dockerEndpoint.touched) {
-              <p class="mt-1 text-sm text-red-600 dark:text-red-500">
-                Field is required and must be a unix socket URI.
-              </p>
+              <p class="distr-field-error mt-1">Field is required and must be a unix socket URI.</p>
             }
           </div>
         }
@@ -754,9 +752,7 @@
                 editForm.controls.resources.controls.cpuRequest.invalid &&
                 editForm.controls.resources.controls.cpuRequest.touched
               ) {
-                <p class="mt-1 text-sm text-red-600 dark:text-red-500">
-                  Field is required and must be a valid Kubernetes quantity.
-                </p>
+                <p class="distr-field-error mt-1">Field is required and must be a valid Kubernetes quantity.</p>
               }
             </div>
 
@@ -767,9 +763,7 @@
                 editForm.controls.resources.controls.memoryRequest.invalid &&
                 editForm.controls.resources.controls.memoryRequest.touched
               ) {
-                <p class="mt-1 text-sm text-red-600 dark:text-red-500">
-                  Field is required and must be a valid Kubernetes quantity.
-                </p>
+                <p class="distr-field-error mt-1">Field is required and must be a valid Kubernetes quantity.</p>
               }
             </div>
 
@@ -780,9 +774,7 @@
                 editForm.controls.resources.controls.cpuLimit.invalid &&
                 editForm.controls.resources.controls.cpuLimit.touched
               ) {
-                <p class="mt-1 text-sm text-red-600 dark:text-red-500">
-                  Field is required and must be a valid Kubernetes quantity.
-                </p>
+                <p class="distr-field-error mt-1">Field is required and must be a valid Kubernetes quantity.</p>
               }
             </div>
 
@@ -793,9 +785,7 @@
                 editForm.controls.resources.controls.memoryLimit.invalid &&
                 editForm.controls.resources.controls.memoryLimit.touched
               ) {
-                <p class="mt-1 text-sm text-red-600 dark:text-red-500">
-                  Field is required and must be a valid Kubernetes quantity.
-                </p>
+                <p class="distr-field-error mt-1">Field is required and must be a valid Kubernetes quantity.</p>
               }
             </div>
           </div>

@@ -97,7 +97,7 @@
                     }
                   </div>
                   @if (deployFormGroup.controls.deployDone.touched && deployFormGroup.controls.deployDone.invalid) {
-                    <div class="mt-2 text-sm text-red-500">Please mark this as checked when you are done with it.</div>
+                    <div class="distr-field-error mt-2">Please mark this as checked when you are done with it.</div>
                   }
                 </li>
 
@@ -123,7 +123,7 @@
                     You have successfully deployed your first application with distr.
                   </p>
                   @if (deployFormGroup.controls.verifyDone.touched && deployFormGroup.controls.verifyDone.invalid) {
-                    <div class="mt-2 text-sm text-red-500">Please mark this as checked when you are done with it.</div>
+                    <div class="distr-field-error mt-2">Please mark this as checked when you are done with it.</div>
                   }
                 </li>
 
@@ -143,7 +143,7 @@
                     hello-distr containers are now running.
                   </p>
                   @if (deployFormGroup.controls.dockerPsDone.touched && deployFormGroup.controls.dockerPsDone.invalid) {
-                    <div class="mt-2 text-sm text-red-500">Please mark this as checked when you are done with it.</div>
+                    <div class="distr-field-error mt-2">Please mark this as checked when you are done with it.</div>
                   }
                 </li>
 
@@ -161,7 +161,7 @@
                     <a href="http://localhost" target="_blank" class="distr-link">http://localhost</a>
                   </p>
                   @if (deployFormGroup.controls.openDone.touched && deployFormGroup.controls.openDone.invalid) {
-                    <div class="mt-2 text-sm text-red-500">Please mark this as checked when you are done with it.</div>
+                    <div class="distr-field-error mt-2">Please mark this as checked when you are done with it.</div>
                   }
                 </li>
               </ol>
@@ -225,7 +225,7 @@
                     this release into Distr.
                   </p>
                   @if (releaseFormGroup.controls.forkDone.touched && releaseFormGroup.controls.forkDone.invalid) {
-                    <div class="mt-2 text-sm text-red-500">Please mark this as checked when you are done with it.</div>
+                    <div class="distr-field-error mt-2">Please mark this as checked when you are done with it.</div>
                   }
                 </li>
 
@@ -265,11 +265,11 @@
                       id="title"
                       class="distr-input" />
                     @if (releaseFormGroup.controls.forkedRepo.touched && releaseFormGroup.controls.forkedRepo.errors) {
-                      <div class="mt-2 text-sm text-red-500">Please enter this field.</div>
+                      <div class="distr-field-error mt-2">Please enter this field.</div>
                     }
                   </div>
                   @if (releaseFormGroup.controls.releaseDone.touched && releaseFormGroup.controls.releaseDone.invalid) {
-                    <div class="mt-2 text-sm text-red-500">Please mark this as checked when you are done with it.</div>
+                    <div class="distr-field-error mt-2">Please mark this as checked when you are done with it.</div>
                   }
                 </li>
               </ol>

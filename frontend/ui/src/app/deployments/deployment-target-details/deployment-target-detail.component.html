@@ -228,11 +228,11 @@
             [max]="logRangeMax()"
             class="distr-input distr-input-sm" />
           @if (form.controls.from.hasError('invalidDate')) {
-            <p class="mt-1 text-xs text-red-600 dark:text-red-500">Invalid date</p>
+            <p class="distr-field-error mt-1 text-xs">Invalid date</p>
           } @else if (form.controls.from.hasError('beforeWindow')) {
-            <p class="mt-1 text-xs text-red-600 dark:text-red-500">Outside the available log window</p>
+            <p class="distr-field-error mt-1 text-xs">Outside the available log window</p>
           } @else if (form.controls.from.hasError('afterNow')) {
-            <p class="mt-1 text-xs text-red-600 dark:text-red-500">Cannot be in the future</p>
+            <p class="distr-field-error mt-1 text-xs">Cannot be in the future</p>
           }
         </div>
 
@@ -246,11 +246,11 @@
             [max]="logRangeMax()"
             class="distr-input distr-input-sm" />
           @if (form.controls.to.hasError('invalidDate')) {
-            <p class="mt-1 text-xs text-red-600 dark:text-red-500">Invalid date</p>
+            <p class="distr-field-error mt-1 text-xs">Invalid date</p>
           } @else if (form.controls.to.hasError('beforeWindow')) {
-            <p class="mt-1 text-xs text-red-600 dark:text-red-500">Outside the available log window</p>
+            <p class="distr-field-error mt-1 text-xs">Outside the available log window</p>
           } @else if (form.controls.to.hasError('afterNow')) {
-            <p class="mt-1 text-xs text-red-600 dark:text-red-500">Cannot be in the future</p>
+            <p class="distr-field-error mt-1 text-xs">Cannot be in the future</p>
           }
         </div>
 

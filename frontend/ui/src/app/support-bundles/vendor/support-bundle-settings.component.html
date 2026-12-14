@@ -59,7 +59,7 @@
                         [class.border-red-500]="duplicateIndices.has($index)"
                         [class.dark:border-red-500]="duplicateIndices.has($index)" />
                       @if (duplicateIndices.has($index)) {
-                        <p class="mt-1 text-sm text-red-600 dark:text-red-500">Duplicate variable name</p>
+                        <p class="distr-field-error mt-1">Duplicate variable name</p>
                       }
                     </div>
                     <label class="inline-flex cursor-pointer items-center">

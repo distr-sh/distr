@@ -14,7 +14,7 @@
       }
     </select>
     @if (deployForm.controls.applicationId.invalid && deployForm.controls.applicationId.touched) {
-      <p class="mt-1 text-sm text-red-600 dark:text-red-500">Field is required.</p>
+      <p class="distr-field-error mt-1">Field is required.</p>
     }
   </div>
   <div class="col-span-2 sm:col-span-1">
@@ -25,7 +25,7 @@
       }
     </select>
     @if (deployForm.controls.applicationVersionId.invalid && deployForm.controls.applicationVersionId.touched) {
-      <p class="mt-1 text-sm text-red-600 dark:text-red-500">Field is required.</p>
+      <p class="distr-field-error mt-1">Field is required.</p>
     }
   </div>
   @if (licenseControlVisible$ | async) {
@@ -42,7 +42,7 @@
       @if (
         deployForm.controls.applicationEntitlementId.invalid && deployForm.controls.applicationEntitlementId.touched
       ) {
-        <p class="mt-1 text-sm text-red-600 dark:text-red-500">Field is required.</p>
+        <p class="distr-field-error mt-1">Field is required.</p>
       }
     </div>
   }
@@ -59,7 +59,7 @@
         <p class="distr-hint mt-1">The release name cannot be changed after the deployment has been created.</p>
       }
       @if (deployForm.controls.releaseName.invalid && deployForm.controls.releaseName.touched) {
-        <p class="mt-1 text-sm text-red-600 dark:text-red-500">
+        <p class="distr-field-error mt-1">
           Field is required, must not be longer than 53 chars, and use lower case characters, numbers, and hyphens.
         </p>
       }
@@ -258,7 +258,7 @@
               formControlName="timeout"
               class="distr-input distr-input-raised" />
             @if (fg.controls.timeout.touched && fg.controls.timeout.invalid) {
-              <p class="mt-1 text-sm text-red-600 dark:text-red-500">
+              <p class="distr-field-error mt-1">
                 Please enter a valid duration. Examples: <code>1h30m</code>, <code>5m</code>, <code>1m30s</code>
               </p>
             }
