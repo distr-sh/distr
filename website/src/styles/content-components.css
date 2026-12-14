@@ -38,7 +38,7 @@
 
     & > li {
       counter-increment: steps;
-      @apply relative min-h-8 ps-11;
+      @apply relative min-h-8 ps-11 not-last:pb-6;
     }
 
     & > li + li {
@@ -56,7 +56,7 @@
 
     & > li:not(:last-child)::after {
       content: '';
-      @apply absolute start-[calc(0.875rem-1px)] top-9 bottom-2 w-0.5 bg-gray-200 dark:bg-gray-700;
+      @apply absolute start-[calc(0.875rem-1px)] top-8 bottom-1 w-0.5 bg-gray-200 dark:bg-gray-700;
     }
   }
 
