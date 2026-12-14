@@ -2,6 +2,17 @@
    Imported by src/pages/cyber-resilience-act/index.astro and [...slug].astro. */
 
 /* Guide typography on top of .markdown-content */
+
+/* .markdown-content spaces only headings and list items, so the guide spaces its blocks itself. In
+   the content layer, so that the heading margins below win. */
+@layer content {
+  .guide-content
+    :not(a, strong, em, del, span, input, code, br)
+    + :not(a, strong, em, del, span, input, code, br, :where(.not-content *)) {
+    margin-top: 1rem;
+  }
+}
+
 .guide-content h2 {
   font-size: 1.5rem;
   line-height: 2rem;
