@@ -2,6 +2,7 @@ import type {AstroIntegration} from 'astro';
 import {parse, type HTMLElement} from 'node-html-parser';
 import {existsSync, readFileSync, statSync} from 'node:fs';
 // astro.config.mjs loads this file before the ~ alias exists
+import {PAGE_TITLE_ID} from '../docs/toc';
 import redirects from '../redirects.json' with {type: 'json'};
 
 const redirectsByPath = new Map(
@@ -59,13 +60,17 @@ export function docsLinksValidator(): AstroIntegration {
           }
           return documents.get(path);
         };
-        // Ids inside the Markdown of a docs page, anywhere on other pages
+        // Ids inside the Markdown of a docs page plus its title, anywhere on other pages
         const idsOf = (path: string) => {
           const document = documentOf(path);
-          const scope = document?.querySelector('.docs-content') ?? document;
-          return new Set(
-            scope?.querySelectorAll('[id]').map(element => element.id) ?? [],
+          const content = document?.querySelector('.docs-content');
+          const ids = new Set(
+            (content ?? document)
+              ?.querySelectorAll('[id]')
+              .map(element => element.id) ?? [],
           );
+          if (content) ids.add(PAGE_TITLE_ID);
+          return ids;
         };
         const isAsset = (path: string) => {
           try {
