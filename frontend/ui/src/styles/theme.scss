@@ -46,10 +46,12 @@
     @apply block text-xs font-medium text-gray-700 dark:text-gray-400;
   }
 
-  // the label of a required field, marked with a red asterisk that screen readers announce as "required"
+  // the label of a required field, marked with a red asterisk after its text
   .distr-label-required::after {
     @apply text-red-500;
-    // fallback for browsers without alternative text for generated content, which drop the second declaration
+    // The text after the slash is what screen readers announce in place of the asterisk, so they read
+    // "Name (required)" rather than "Name star" or just "Name". A browser that doesn't support the slash
+    // discards the whole second declaration and keeps the first, which still shows the asterisk.
     content: ' *';
     content: ' *' / ' (required)';
   }
