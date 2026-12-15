@@ -18,51 +18,14 @@
         @if (license().description) {
           <p class="text-sm text-gray-500 dark:text-gray-400">{{ license().description }}</p>
         }
-        <div class="text-gray-500 dark:text-gray-400">
-          <div class="flex flex-wrap border-b border-gray-200 dark:border-gray-600">
-            <button
-              type="button"
-              (click)="activeTab.set('token')"
-              class="inline-flex cursor-pointer items-center justify-center rounded-t-lg border-b-2 p-2 text-sm hover:border-gray-300 hover:text-gray-600 dark:hover:text-gray-300"
-              [class.text-blue-600]="activeTab() === 'token'"
-              [class.dark:text-blue-500]="activeTab() === 'token'"
-              [class.border-blue-600]="activeTab() === 'token'"
-              [class.border-transparent]="activeTab() !== 'token'">
-              License
-            </button>
-            <button
-              type="button"
-              (click)="activeTab.set('payload')"
-              class="inline-flex cursor-pointer items-center justify-center rounded-t-lg border-b-2 p-2 text-sm hover:border-gray-300 hover:text-gray-600 dark:hover:text-gray-300"
-              [class.text-blue-600]="activeTab() === 'payload'"
-              [class.dark:text-blue-500]="activeTab() === 'payload'"
-              [class.border-blue-600]="activeTab() === 'payload'"
-              [class.border-transparent]="activeTab() !== 'payload'">
-              License Data
-            </button>
-            <button
-              type="button"
-              (click)="activeTab.set('decoded')"
-              class="inline-flex cursor-pointer items-center justify-center rounded-t-lg border-b-2 p-2 text-sm hover:border-gray-300 hover:text-gray-600 dark:hover:text-gray-300"
-              [class.text-blue-600]="activeTab() === 'decoded'"
-              [class.dark:text-blue-500]="activeTab() === 'decoded'"
-              [class.border-blue-600]="activeTab() === 'decoded'"
-              [class.border-transparent]="activeTab() !== 'decoded'">
-              Decoded License
-            </button>
-            <button
-              type="button"
-              (click)="activeTab.set('revisions')"
-              class="inline-flex cursor-pointer items-center justify-center rounded-t-lg border-b-2 p-2 text-sm hover:border-gray-300 hover:text-gray-600 dark:hover:text-gray-300"
-              [class.text-blue-600]="activeTab() === 'revisions'"
-              [class.dark:text-blue-500]="activeTab() === 'revisions'"
-              [class.border-blue-600]="activeTab() === 'revisions'"
-              [class.border-transparent]="activeTab() !== 'revisions'">
-              Revisions
-            </button>
-          </div>
+        <div>
+          <app-tab-bar [tabs]="tabs" [(active)]="activeTab" size="sm" />
 
-          <div class="mt-4">
+          <div
+            class="mt-4"
+            role="tabpanel"
+            [id]="'tabpanel-' + activeTab()"
+            [attr.aria-labelledby]="'tab-' + activeTab()">
             @if (activeTab() === 'token') {
               <pre
                 data-ph-mask-text="true"
