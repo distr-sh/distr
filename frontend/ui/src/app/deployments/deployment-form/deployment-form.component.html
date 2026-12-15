@@ -70,57 +70,10 @@
     deployForm.controls.applicationVersionId.value &&
     (deployForm.controls.envFileData.enabled || deployForm.controls.valuesYaml.enabled || resources().length > 0)
   ) {
-    <div class="col-span-2 text-gray-500 dark:text-gray-400">
-      <div class="flex flex-wrap border-b border-gray-200 dark:border-gray-600">
-        @if (deployForm.controls.envFileData.enabled) {
-          <button
-            type="button"
-            (click)="activeTab.set('environment')"
-            class="tab-label inline-flex cursor-pointer items-center justify-center rounded-t-lg border-b-2 p-2 text-sm hover:border-gray-300 hover:text-gray-600 dark:hover:text-gray-300"
-            [class.text-blue-600]="activeTab() === 'environment'"
-            [class.dark:text-blue-500]="activeTab() === 'environment'"
-            [class.border-blue-600]="activeTab() === 'environment'"
-            [class.border-transparent]="activeTab() !== 'environment'">
-            Environment
-          </button>
-          <button
-            type="button"
-            (click)="activeTab.set('compose')"
-            class="tab-label inline-flex cursor-pointer items-center justify-center rounded-t-lg border-b-2 p-2 text-sm hover:border-gray-300 hover:text-gray-600 dark:hover:text-gray-300"
-            [class.text-blue-600]="activeTab() === 'compose'"
-            [class.dark:text-blue-500]="activeTab() === 'compose'"
-            [class.border-blue-600]="activeTab() === 'compose'"
-            [class.border-transparent]="activeTab() !== 'compose'">
-            Docker Compose File
-          </button>
-        }
-        @if (deployForm.controls.valuesYaml.enabled) {
-          <button
-            type="button"
-            (click)="activeTab.set('values')"
-            class="tab-label inline-flex cursor-pointer items-center justify-center rounded-t-lg border-b-2 p-2 text-sm hover:border-gray-300 hover:text-gray-600 dark:hover:text-gray-300"
-            [class.text-blue-600]="activeTab() === 'values'"
-            [class.dark:text-blue-500]="activeTab() === 'values'"
-            [class.border-blue-600]="activeTab() === 'values'"
-            [class.border-transparent]="activeTab() !== 'values'">
-            Helm Values
-          </button>
-        }
-        @for (resource of resources(); track resource.id) {
-          <button
-            type="button"
-            (click)="activeTab.set('resource-' + $index)"
-            class="tab-label inline-flex cursor-pointer items-center justify-center rounded-t-lg border-b-2 p-2 text-sm hover:border-gray-300 hover:text-gray-600 dark:hover:text-gray-300"
-            [class.text-blue-600]="activeTab() === 'resource-' + $index"
-            [class.dark:text-blue-500]="activeTab() === 'resource-' + $index"
-            [class.border-blue-600]="activeTab() === 'resource-' + $index"
-            [class.border-transparent]="activeTab() !== 'resource-' + $index">
-            {{ resource.name }}
-          </button>
-        }
-      </div>
+    <div class="col-span-2">
+      <app-tab-bar [tabs]="tabs()" [(active)]="activeTab" size="sm" />
 
-      <div class="mt-4">
+      <div class="mt-4" role="tabpanel" [id]="'tabpanel-' + activeTab()" [attr.aria-labelledby]="'tab-' + activeTab()">
         @if (activeTab() === 'environment') {
           <app-editor id="env-file" class="distr-input distr-input-raised" formControlName="envFileData" />
           <div class="distr-hint mt-1">

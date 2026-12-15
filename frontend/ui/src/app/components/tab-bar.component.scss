@@ -3,6 +3,10 @@
 .tab {
   @apply -mb-px inline-flex items-center justify-center rounded-t-lg border-b-2 border-transparent p-4 text-center text-sm font-medium text-gray-500 hover:border-gray-300 hover:text-gray-600 dark:text-gray-400 dark:hover:text-gray-300;
 
+  &.tab-sm {
+    @apply p-2;
+  }
+
   &[aria-selected='true'] {
     @apply border-primary-600 text-primary-600 dark:border-primary-500 dark:text-primary-500;
   }

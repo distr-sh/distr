@@ -6,22 +6,31 @@ import {FaIconComponent} from '@fortawesome/angular-fontawesome';
 import {faClipboard, faClipboardCheck, faXmark} from '@fortawesome/free-solid-svg-icons';
 import {ClipComponent} from '../../components/clip.component';
 import {EditorComponent} from '../../components/editor.component';
+import {TabBarComponent, TabItem} from '../../components/tab-bar.component';
 import {LicenseKeysService} from '../../services/license-keys.service';
 import {ToastService} from '../../services/toast.service';
 import {LicenseKey} from '../../types/license-key';
+
+type LicenseKeyTab = 'token' | 'payload' | 'decoded' | 'revisions';
 
 @Component({
   selector: 'app-view-license-key-modal',
   templateUrl: './view-license-key-modal.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [FaIconComponent, ReactiveFormsModule, EditorComponent, DatePipe, ClipComponent],
+  imports: [FaIconComponent, ReactiveFormsModule, EditorComponent, DatePipe, ClipComponent, TabBarComponent],
 })
 export class ViewLicenseKeyModalComponent {
   license = input.required<LicenseKey>();
   token = input.required<string>();
   closed = output<void>();
 
-  activeTab = signal<'token' | 'payload' | 'decoded' | 'revisions'>('token');
+  protected readonly tabs: TabItem<LicenseKeyTab>[] = [
+    {id: 'token', label: 'License'},
+    {id: 'payload', label: 'License Data'},
+    {id: 'decoded', label: 'Decoded License'},
+    {id: 'revisions', label: 'Revisions'},
+  ];
+  activeTab = signal<LicenseKeyTab>('token');
   copied = false;
 
   private readonly licenseKeysService = inject(LicenseKeysService);
