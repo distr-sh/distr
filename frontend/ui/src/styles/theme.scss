@@ -50,9 +50,7 @@
   .distr-label-required::after {
     @apply text-red-500;
     // The text after the slash is what screen readers announce in place of the asterisk, so they read
-    // "Name (required)" rather than "Name star" or just "Name". A browser that doesn't support the slash
-    // discards the whole second declaration and keeps the first, which still shows the asterisk.
-    content: ' *';
+    // "Name (required)" rather than "Name star" or just "Name".
     content: ' *' / ' (required)';
   }
 
