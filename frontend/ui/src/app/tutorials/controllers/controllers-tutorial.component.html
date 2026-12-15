@@ -22,15 +22,12 @@
             <div class="gap-4 sm:flex sm:items-center sm:justify-between">
               <button
                 (click)="navigateToOverviewPage()"
-                class="w-full flex-1 items-center justify-center rounded-lg border border-gray-200 bg-white px-5 py-2.5 text-sm font-medium text-gray-900 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-4 focus:ring-gray-100 focus:outline-none sm:w-auto sm:flex-none dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700">
+                class="distr-btn-secondary w-full flex-1 sm:w-auto sm:flex-none">
                 Exit Tutorial
               </button>
-              <button
-                (click)="continueFromWelcome()"
-                type="submit"
-                class="flex w-full items-center justify-center rounded-lg border border-primary-700 bg-primary-700 px-5 py-2.5 text-sm font-medium text-white hover:border-primary-800 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 focus:outline-none sm:mt-0 sm:w-auto dark:border-primary-700 dark:bg-primary-600 dark:hover:border-primary-700 dark:hover:bg-primary-700 dark:focus:ring-primary-800">
+              <button (click)="continueFromWelcome()" type="submit" class="distr-btn-primary flex w-full sm:w-auto">
                 Let's Go
-                <fa-icon class="ml-2" [icon]="faArrowRight" />
+                <fa-icon [icon]="faArrowRight" />
               </button>
             </div>
           </div>
@@ -82,7 +79,7 @@
                         type="button"
                         [disabled]="loading()"
                         (click)="requestAccess()"
-                        class="flex items-center justify-center rounded-lg border border-primary-700 bg-primary-700 px-5 py-2.5 text-sm font-medium text-white hover:border-primary-800 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 focus:outline-none sm:mt-0 sm:w-auto dark:border-primary-700 dark:bg-primary-600 dark:hover:border-primary-700 dark:hover:bg-primary-700 dark:focus:ring-primary-800">
+                        class="distr-btn-primary flex sm:w-auto">
                         Generate Setup Command
                       </button>
                     }
@@ -167,17 +164,12 @@
               </ol>
 
               <div class="gap-4 sm:flex sm:items-center sm:justify-between">
-                <button
-                  cdkStepperPrevious
-                  class="w-full flex-1 items-center justify-center rounded-lg border border-gray-200 bg-white px-5 py-2.5 text-sm font-medium text-gray-900 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-4 focus:ring-gray-100 focus:outline-none sm:w-auto sm:flex-none dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700">
+                <button cdkStepperPrevious class="distr-btn-secondary w-full flex-1 sm:w-auto sm:flex-none">
                   Back
                 </button>
-                <button
-                  type="submit"
-                  [disabled]="loading()"
-                  class="flex w-full items-center justify-center rounded-lg border border-primary-700 bg-primary-700 px-5 py-2.5 text-sm font-medium text-white hover:border-primary-800 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 focus:outline-none sm:mt-0 sm:w-auto dark:border-primary-700 dark:bg-primary-600 dark:hover:border-primary-700 dark:hover:bg-primary-700 dark:focus:ring-primary-800">
+                <button type="submit" [disabled]="loading()" class="distr-btn-primary flex w-full sm:w-auto">
                   Continue
-                  <fa-icon class="ml-2" [icon]="faArrowRight" />
+                  <fa-icon [icon]="faArrowRight" />
                 </button>
               </div>
             </form>
@@ -275,16 +267,11 @@
               </ol>
 
               <div class="gap-4 sm:flex sm:items-center sm:justify-between">
-                <button
-                  cdkStepperPrevious
-                  class="w-full flex-1 items-center justify-center rounded-lg border border-gray-200 bg-white px-5 py-2.5 text-sm font-medium text-gray-900 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-4 focus:ring-gray-100 focus:outline-none sm:w-auto sm:flex-none dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700">
+                <button cdkStepperPrevious class="distr-btn-secondary w-full flex-1 sm:w-auto sm:flex-none">
                   Back
                 </button>
-                <button
-                  [disabled]="loading()"
-                  type="submit"
-                  class="flex w-full items-center justify-center rounded-lg border border-primary-700 bg-primary-700 px-5 py-2.5 text-sm font-medium text-white hover:border-primary-800 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 focus:outline-none sm:mt-0 sm:w-auto dark:border-primary-700 dark:bg-primary-600 dark:hover:border-primary-700 dark:hover:bg-primary-700 dark:focus:ring-primary-800">
-                  <fa-icon class="mr-2" [icon]="faCheck" />
+                <button [disabled]="loading()" type="submit" class="distr-btn-primary flex w-full sm:w-auto">
+                  <fa-icon [icon]="faCheck" />
                   @if (progress?.completedAt) {
                     Done
                   } @else {

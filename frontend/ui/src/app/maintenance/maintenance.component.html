@@ -16,11 +16,7 @@
           For live updates, check our
           <a href="https://distrstatus.com/" target="_blank" rel="noopener" class="distr-link">status page</a>.
         </p>
-        <button
-          type="button"
-          (click)="check()"
-          [disabled]="checking()"
-          class="w-full rounded-lg bg-primary-600 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-primary-700 focus:ring-4 focus:ring-primary-300 focus:outline-none disabled:opacity-50 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">
+        <button type="button" (click)="check()" [disabled]="checking()" class="distr-btn-primary w-full">
           {{ checking() ? 'Checking…' : 'Reload' }}
         </button>
       </div>

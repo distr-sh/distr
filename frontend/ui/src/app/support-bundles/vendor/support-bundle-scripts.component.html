@@ -1,11 +1,8 @@
 <div class="flex items-center justify-between">
   <h2 class="text-xl font-bold dark:text-white">Custom Scripts</h2>
   @if (auth.hasAnyRole('read_write', 'admin')) {
-    <button
-      type="button"
-      (click)="openScriptModal(scriptModal)"
-      class="inline-flex items-center rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-4 focus:ring-gray-200 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700">
-      <fa-icon [icon]="faPlus" class="mr-2 text-gray-500 dark:text-gray-400" />
+    <button type="button" (click)="openScriptModal(scriptModal)" class="distr-btn-secondary distr-btn-sm">
+      <fa-icon [icon]="faPlus" class="text-gray-500 dark:text-gray-400" />
       Add Script
     </button>
   }

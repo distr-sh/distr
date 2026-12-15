@@ -53,12 +53,7 @@
                   Forgot password?
                 </a>
               </div>
-              <button
-                type="submit"
-                [disabled]="loading()"
-                class="w-full rounded-lg bg-primary-600 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-primary-700 focus:ring-4 focus:ring-primary-300 focus:outline-none dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">
-                Sign in
-              </button>
+              <button type="submit" [disabled]="loading()" class="distr-btn-primary w-full">Sign in</button>
               <app-oidc-buttons
                 class="block space-y-4 empty:hidden md:space-y-6"
                 label="Or use one of these to sign in:" />
@@ -92,12 +87,7 @@
               <div class="flex items-center justify-between">
                 <button type="button" (click)="reset()" class="distr-link text-sm">Back to login</button>
               </div>
-              <button
-                type="submit"
-                [disabled]="loading()"
-                class="w-full rounded-lg bg-primary-600 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-primary-700 focus:ring-4 focus:ring-primary-300 focus:outline-none dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">
-                Continue
-              </button>
+              <button type="submit" [disabled]="loading()" class="distr-btn-primary w-full">Continue</button>
             </form>
           </div>
         </div>
