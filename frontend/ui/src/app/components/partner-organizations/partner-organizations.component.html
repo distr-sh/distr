@@ -3,6 +3,7 @@
     <div class="distr-toolbar p-4">
       <app-search-bar [control]="filterForm.controls.search" placeholder="Filter partners" />
       <div class="distr-toolbar-actions">
+        @if (auth.hasAnyRole('read_write', 'admin')) {
         <button
           (click)="showCreateDialog()"
           type="button"
@@ -10,6 +11,7 @@
           <fa-icon [icon]="faPlus" class="mr-2 text-gray-500 dark:text-gray-400" />
           Create Partner
         </button>
+        }
       </div>
     </div>
     <div class="overflow-x-auto">
@@ -46,17 +48,15 @@
               </td>
               <td
                 class="flex justify-end space-x-2 px-4 py-3 font-medium whitespace-nowrap text-gray-900 dark:text-white">
-                <a
-                  [routerLink]="[partner.id, 'users']"
-                  class="distr-btn-secondary flex items-center px-3 py-2 text-center text-sm font-medium">
-                  Manage users
-                </a>
+                <a [routerLink]="[partner.id, 'users']" class="distr-btn-secondary distr-btn-sm flex"> Manage users </a>
+                @if (auth.hasAnyRole('read_write', 'admin')) {
                 <button
                   type="button"
                   (click)="delete(partner)"
                   class="flex items-center rounded-lg border border-gray-200 bg-white px-3 py-2 text-center text-sm font-medium text-red-700 hover:bg-gray-100 focus:z-10 focus:ring-4 focus:ring-gray-200 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-red-500 dark:hover:bg-gray-700 dark:focus:ring-gray-700">
                   <fa-icon [icon]="faTrash" />
                 </button>
+                }
               </td>
             </tr>
           } @empty {

@@ -5,8 +5,8 @@
       type="button"
       [disabled]="!domain() || !configurable()"
       (click)="showDialog()"
-      class="distr-btn-secondary flex shrink-0 items-center px-4 py-2 text-center text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60">
-      <fa-icon [icon]="faPlus" class="mr-2 text-gray-500 dark:text-gray-400" />
+      class="distr-btn-secondary distr-btn-sm flex shrink-0">
+      <fa-icon [icon]="faPlus" class="text-gray-500 dark:text-gray-400" />
       Add identity provider
     </button>
   </div>
@@ -61,19 +61,16 @@
             </td>
             <td class="px-4 py-3">
               <div class="flex justify-end gap-2">
-                <button
-                  type="button"
-                  (click)="test(configuration)"
-                  class="distr-btn-secondary flex items-center px-3 py-2 text-center text-sm font-medium">
-                  <fa-icon [icon]="faPlug" class="mr-2 text-gray-500 dark:text-gray-400" />
+                <button type="button" (click)="test(configuration)" class="distr-btn-secondary distr-btn-sm flex">
+                  <fa-icon [icon]="faPlug" class="text-gray-500 dark:text-gray-400" />
                   Test
                 </button>
                 <button
                   type="button"
                   aria-label="Delete"
                   (click)="remove(configuration)"
-                  class="distr-btn-danger px-3 py-2">
-                  <fa-icon [icon]="faTrash" class="h-4 w-4" />
+                  class="distr-btn-danger distr-btn-sm">
+                  <fa-icon [icon]="faTrash" />
                 </button>
               </div>
             </td>

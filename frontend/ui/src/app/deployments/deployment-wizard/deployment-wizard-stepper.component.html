@@ -86,9 +86,7 @@
             Back
           </button>
         }
-        <button
-          type="submit"
-          class="distr-btn-primary inline-flex flex-1 items-center justify-center text-white sm:flex-none">
+        <button type="submit" class="distr-btn-primary flex-1 sm:flex-none">
           @if (isConfigurationStep()) {
             Create Deployment
           } @else {
@@ -101,10 +99,7 @@
     <ng-container *ngTemplateOutlet="selected ? selected.content : null" />
 
     <div class="mt-4 flex justify-stretch gap-4 sm:justify-end">
-      <button
-        type="button"
-        (click)="this.attemptContinueOutput.emit()"
-        class="distr-btn-primary inline-flex flex-1 items-center justify-center text-white sm:flex-none">
+      <button type="button" (click)="this.attemptContinueOutput.emit()" class="distr-btn-primary flex-1 sm:flex-none">
         Done
       </button>
     </div>

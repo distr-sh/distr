@@ -61,16 +61,13 @@
           <button
             type="button"
             (click)="openCustomerPortal(customer)"
-            class="distr-btn-secondary inline-flex items-center px-3 py-2 text-sm font-medium whitespace-nowrap">
-            <fa-icon [icon]="faGlasses" class="mr-2 h-4 w-4 text-gray-500 dark:text-gray-400" />
+            class="distr-btn-secondary distr-btn-sm whitespace-nowrap">
+            <fa-icon [icon]="faGlasses" class="text-gray-500 dark:text-gray-400" />
             Open customer portal
           </button>
           @if (canDelete) {
-            <button
-              type="button"
-              (click)="delete(customer)"
-              class="distr-btn-danger inline-flex items-center px-3 py-2 whitespace-nowrap">
-              <fa-icon [icon]="faTrash" class="mr-2 h-4 w-4" />
+            <button type="button" (click)="delete(customer)" class="distr-btn-danger distr-btn-sm whitespace-nowrap">
+              <fa-icon [icon]="faTrash" />
               Delete Customer
             </button>
           }

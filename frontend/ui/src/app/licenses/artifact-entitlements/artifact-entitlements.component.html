@@ -82,8 +82,8 @@
                   type="button"
                   aria-label="Delete"
                   (click)="deleteEntitlement(entitlement)"
-                  class="distr-btn-danger px-3 py-2">
-                  <fa-icon [icon]="faTrash" class="h-4 w-4" />
+                  class="distr-btn-danger distr-btn-sm">
+                  <fa-icon [icon]="faTrash" />
                 </button>
               }
             </td>
@@ -130,7 +130,7 @@
         @if (auth.hasAnyRole('admin', 'read_write')) {
           <button
             type="button"
-            class="distr-btn-secondary px-2 py-1 text-xs font-medium"
+            class="distr-btn-secondary px-2 py-1 text-xs"
             [disabled]="entitlementFormSwitchDisabled()"
             [title]="entitlementFormSwitchTitle()"
             (click)="switchEntitlementForm(otherEntitlementForm())">
@@ -181,11 +181,8 @@
           }
           @if (auth.hasAnyRole('admin', 'read_write')) {
             <div class="flex w-full justify-center space-x-4 pb-4 sm:mt-0">
-              <button
-                type="submit"
-                [disabled]="editFormLoading"
-                class="distr-btn-primary inline-flex w-full items-center justify-center text-white">
-                <fa-icon [icon]="faPen" class="me-2" />
+              <button type="submit" [disabled]="editFormLoading" class="distr-btn-primary w-full">
+                <fa-icon [icon]="faPen" />
                 Save
               </button>
             </div>

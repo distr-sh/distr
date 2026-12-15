@@ -33,8 +33,8 @@
             [deploymentType]="deploymentTarget().type"
             [customerOrganizationId]="deploymentTarget().customerOrganization?.id"
             [deploymentTargetName]="deploymentTarget().name" />
-          <button type="submit" [disabled]="loading()" class="distr-btn-primary inline-flex items-center text-white">
-            <fa-icon [icon]="faShip" class="mr-2 -ml-0.5 h-5 w-5 dark:text-gray-400" />
+          <button type="submit" [disabled]="loading()" class="distr-btn-primary">
+            <fa-icon [icon]="faShip" />
             Deploy
           </button>
         } @else {

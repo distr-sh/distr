@@ -15,10 +15,8 @@
   @if (tutorial()) {
     <div class="relative">
       <div class="absolute top-1/2 left-1/2 mt-8 -translate-x-1/2 -translate-y-1/2 transform">
-        <a
-          [routerLink]="['tutorials', tutorial()]"
-          class="distr-btn-primary inline-flex flex-1 items-center justify-center text-white sm:flex-none">
-          <fa-icon [icon]="faArrowLeft" class="me-4" />
+        <a [routerLink]="['tutorials', tutorial()]" class="distr-btn-primary flex-1 sm:flex-none">
+          <fa-icon [icon]="faArrowLeft" />
           Continue Tutorial</a
         >
       </div>

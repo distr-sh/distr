@@ -68,8 +68,8 @@
                       <span class="ms-2 text-sm font-medium text-gray-900 dark:text-gray-300">Redacted</span>
                     </label>
                     @if (auth.hasAnyRole('read_write', 'admin')) {
-                      <button type="button" (click)="removeEnvVar($index)" class="distr-btn-danger px-3 py-2">
-                        <fa-icon [icon]="faTrash" class="h-4 w-4" />
+                      <button type="button" (click)="removeEnvVar($index)" class="distr-btn-danger distr-btn-sm">
+                        <fa-icon [icon]="faTrash" />
                       </button>
                     }
                   </div>
@@ -87,8 +87,8 @@
                   type="button"
                   (click)="saveEnvVarConfiguration()"
                   [disabled]="saving() || duplicateIndices.size > 0 || envVarsArray.pristine"
-                  class="distr-btn-primary inline-flex w-full items-center justify-center text-white disabled:cursor-not-allowed disabled:opacity-60">
-                  <fa-icon [icon]="faFloppyDisk" class="mr-2" />
+                  class="distr-btn-primary w-full">
+                  <fa-icon [icon]="faFloppyDisk" />
                   Save
                 </button>
               </div>
@@ -133,8 +133,8 @@
                   type="button"
                   (click)="saveKubernetesConfiguration()"
                   [disabled]="saving() || kubernetesForm.pristine"
-                  class="distr-btn-primary inline-flex w-full items-center justify-center text-white disabled:cursor-not-allowed disabled:opacity-60">
-                  <fa-icon [icon]="faFloppyDisk" class="mr-2" />
+                  class="distr-btn-primary w-full">
+                  <fa-icon [icon]="faFloppyDisk" />
                   Save
                 </button>
               </div>
@@ -178,11 +178,9 @@
           class="distr-input font-mono"></textarea>
       </div>
       <div class="flex items-center justify-end gap-2 border-t border-gray-200 p-4 md:p-5 dark:border-gray-600">
-        <button type="button" (click)="closeImportModal()" class="distr-btn-secondary px-5 py-2.5 text-sm font-medium">
-          Cancel
-        </button>
-        <button type="button" (click)="importEnvVars()" class="distr-btn-primary text-white">
-          <fa-icon [icon]="faFileImport" class="mr-2" />
+        <button type="button" (click)="closeImportModal()" class="distr-btn-secondary">Cancel</button>
+        <button type="button" (click)="importEnvVars()" class="distr-btn-primary">
+          <fa-icon [icon]="faFileImport" />
           Import
         </button>
       </div>

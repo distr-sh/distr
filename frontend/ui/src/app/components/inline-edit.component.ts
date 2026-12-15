@@ -44,7 +44,7 @@ export type InlineEditDisplayTag = 'span' | 'h3';
           type="submit"
           [disabled]="loading() || saveDisabled()"
           (pointerdown)="$event.preventDefault()"
-          class="distr-btn-primary rounded-none rounded-e-lg text-white disabled:cursor-not-allowed disabled:opacity-60"
+          class="distr-btn-primary rounded-none rounded-e-lg"
           [class]="size() === 'lg' ? 'px-4' : 'px-3'">
           <fa-icon [icon]="faCheck" />
         </button>

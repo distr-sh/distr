@@ -30,7 +30,7 @@
             [appClip]="webhookUrl()"
             #clip="clip"
             (click)="clip.writeClip()"
-            class="distr-btn-secondary flex items-center px-3 py-2 text-sm font-medium">
+            class="distr-btn-secondary distr-btn-sm flex">
             <fa-icon [icon]="clip.copied() ? faCheck : faCopy" [class.text-green-500]="clip.copied()" />
           </button>
         </div>
@@ -65,10 +65,7 @@
             autocomplete="off"
             placeholder="whsec_&hellip;"
             class="distr-input" />
-          <button
-            type="submit"
-            [disabled]="webhookForm.invalid || webhookSecretLoading()"
-            class="distr-btn-primary inline-flex items-center justify-center text-white disabled:opacity-60">
+          <button type="submit" [disabled]="webhookForm.invalid || webhookSecretLoading()" class="distr-btn-primary">
             Save
           </button>
         </div>
@@ -91,7 +88,7 @@
               type="button"
               [disabled]="webhookSecretLoading()"
               (click)="deleteWebhookSecret()"
-              class="distr-btn-danger px-5 py-2.5 disabled:opacity-60">
+              class="distr-btn-danger">
               Remove
             </button>
           </div>

@@ -136,7 +136,7 @@
       (appIntersect)="onLoadMoreVisible($event)"
       [intersectEnabled]="newestFirst() || !live()"
       type="button"
-      class="distr-btn-secondary flex items-center px-3 py-2 text-center text-sm font-medium"
+      class="distr-btn-secondary distr-btn-sm flex"
       (click)="loadMore()">
       {{ paginateForward() ? 'Load newer' : 'Load older' }}
     </button>

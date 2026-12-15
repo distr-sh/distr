@@ -277,35 +277,27 @@
               type="button"
               title="Live"
               (click)="resetDateFilters()"
-              class="distr-btn-secondary flex items-center p-2 text-center text-xs leading-none font-medium">
-              <fa-icon [icon]="faPlay" class="text-gray-500 2xl:mr-2 dark:text-gray-400" />
+              class="distr-btn-secondary distr-btn-xs flex">
+              <fa-icon [icon]="faPlay" class="text-gray-500 dark:text-gray-400" />
               <span class="hidden 2xl:inline">Live</span>
             </button>
           }
-          <button
-            type="button"
-            title="Reset"
-            (click)="resetAllFilters()"
-            class="distr-btn-secondary flex items-center p-2 text-center text-xs leading-none font-medium">
-            <fa-icon [icon]="faFilterCircleXmark" class="text-gray-500 2xl:mr-2 dark:text-gray-400" />
+          <button type="button" title="Reset" (click)="resetAllFilters()" class="distr-btn-secondary distr-btn-xs flex">
+            <fa-icon [icon]="faFilterCircleXmark" class="text-gray-500 dark:text-gray-400" />
             <span class="hidden 2xl:inline">Reset</span>
           </button>
           <button
             type="button"
             [title]="newestFirst() ? 'Newest first' : 'Oldest first'"
             (click)="orderDirection.set(newestFirst() ? 'ASC' : 'DESC')"
-            class="distr-btn-secondary flex items-center p-2 text-center text-xs leading-none font-medium">
+            class="distr-btn-secondary distr-btn-xs flex">
             <fa-icon
               [icon]="newestFirst() ? faArrowDownWideShort : faArrowUpShortWide"
-              class="text-gray-500 2xl:mr-2 dark:text-gray-400" />
+              class="text-gray-500 dark:text-gray-400" />
             <span class="hidden 2xl:inline">{{ newestFirst() ? 'Newest first' : 'Oldest first' }}</span>
           </button>
-          <button
-            type="button"
-            title="Export all"
-            (click)="export()"
-            class="distr-btn-secondary flex items-center p-2 text-center text-xs leading-none font-medium disabled:cursor-not-allowed disabled:opacity-50">
-            <fa-icon [icon]="faDownload" class="text-gray-500 2xl:mr-2 dark:text-gray-400" />
+          <button type="button" title="Export all" (click)="export()" class="distr-btn-secondary distr-btn-xs flex">
+            <fa-icon [icon]="faDownload" class="text-gray-500 dark:text-gray-400" />
             <span class="hidden 2xl:inline">Export all</span>
           </button>
         </div>

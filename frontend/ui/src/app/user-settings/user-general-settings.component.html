@@ -16,7 +16,7 @@
             }
             <button
               type="button"
-              class="distr-btn-secondary absolute right-0.5 bottom-0.5 inline-flex size-6 items-center justify-center rounded-full text-xs dark:text-white"
+              class="distr-btn-secondary absolute right-0.5 bottom-0.5 size-6 rounded-full p-0 text-xs dark:text-white"
               (click)="showProfilePictureDialog()">
               <span class="sr-only">Edit profile picture</span>
               <fa-icon [icon]="faPen" />
@@ -44,7 +44,7 @@
         <button
           type="submit"
           [disabled]="formLoading() || generalForm.invalid || generalForm.pristine"
-          class="distr-btn-primary inline-flex w-full items-center justify-center px-5 py-2.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60">
+          class="distr-btn-primary w-full">
           Save
         </button>
       </div>
@@ -85,7 +85,7 @@
             <button
               type="submit"
               [disabled]="formLoading() || emailForm.invalid || emailForm.pristine"
-              class="distr-btn-secondary inline-flex w-full flex-0 items-center justify-center px-5 py-2.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60">
+              class="distr-btn-secondary w-full flex-0">
               Verify
             </button>
           </div>

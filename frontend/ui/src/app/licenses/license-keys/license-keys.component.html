@@ -86,11 +86,11 @@
                 <button
                   type="button"
                   aria-label="More actions"
-                  class="distr-btn-secondary px-2 py-1.5 text-center text-sm font-medium"
+                  class="distr-btn-secondary px-2 py-1.5"
                   cdkOverlayOrigin
                   #dropdownTrigger="cdkOverlayOrigin"
                   (click)="showDropdownForId.set(license.id)">
-                  <fa-icon [icon]="faEllipsisVertical" class="h-5 w-5 text-gray-500 dark:text-gray-400" />
+                  <fa-icon [icon]="faEllipsisVertical" class="text-gray-500 dark:text-gray-400" />
                 </button>
 
                 <ng-template
@@ -224,11 +224,8 @@
             </app-alert>
           }
           <div class="flex w-full justify-center space-x-4 pb-4 sm:mt-0">
-            <button
-              type="submit"
-              [disabled]="editFormLoading"
-              class="distr-btn-primary inline-flex w-full items-center justify-center text-white">
-              <fa-icon [icon]="faPen" class="me-2" />
+            <button type="submit" [disabled]="editFormLoading" class="distr-btn-primary w-full">
+              <fa-icon [icon]="faPen" />
               {{ affectedDeployments().length > 0 ? 'Save and redeploy' : 'Save' }}
             </button>
           </div>

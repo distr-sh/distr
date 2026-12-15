@@ -21,16 +21,16 @@
               <button
                 (click)="navigateToOverviewPage()"
                 type="button"
-                class="distr-btn-secondary inline-flex w-full flex-1 items-center justify-center px-5 py-2.5 text-sm font-medium sm:w-auto sm:flex-none">
+                class="distr-btn-secondary w-full flex-1 sm:w-auto sm:flex-none">
                 Exit Tutorial
               </button>
               <button
                 (click)="continueFromWelcome()"
                 [disabled]="loading()"
                 type="button"
-                class="distr-btn-primary flex w-full items-center justify-center text-white sm:w-auto">
+                class="distr-btn-primary flex w-full sm:w-auto">
                 Let's Go
-                <fa-icon class="ml-2" [icon]="faArrowRight" />
+                <fa-icon [icon]="faArrowRight" />
               </button>
             </div>
           </div>
@@ -132,8 +132,8 @@
                           type="button"
                           (click)="removeUser($index)"
                           aria-label="Remove teammate"
-                          class="distr-btn-secondary flex items-center justify-center p-2.5 text-sm font-medium">
-                          <fa-icon [icon]="faXmark" class="flex h-5 w-5 items-center justify-center" />
+                          class="distr-btn-secondary flex size-10.5 p-0">
+                          <fa-icon [icon]="faXmark" />
                         </button>
                       </div>
                     }
@@ -152,14 +152,11 @@
                 <button
                   cdkStepperPrevious
                   type="button"
-                  class="distr-btn-secondary inline-flex w-full flex-1 items-center justify-center px-5 py-2.5 text-sm font-medium sm:w-auto sm:flex-none">
+                  class="distr-btn-secondary w-full flex-1 sm:w-auto sm:flex-none">
                   Back
                 </button>
-                <button
-                  [disabled]="loading()"
-                  type="submit"
-                  class="distr-btn-primary flex w-full items-center justify-center text-white sm:w-auto">
-                  <fa-icon class="mr-2" [icon]="faCheck" />
+                <button [disabled]="loading()" type="submit" class="distr-btn-primary flex w-full sm:w-auto">
+                  <fa-icon [icon]="faCheck" />
                   Invite and Complete
                 </button>
               </div>

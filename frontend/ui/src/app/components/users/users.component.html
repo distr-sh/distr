@@ -9,8 +9,8 @@
         [title]="inviteBlockedReason()"
         type="button"
         id="addUserButton"
-        class="distr-btn-secondary flex w-full items-center justify-center px-4 py-2 text-sm font-medium md:w-auto">
-        <fa-icon [icon]="faPlus" class="mr-2 text-gray-500 dark:text-gray-400" />
+        class="distr-btn-secondary distr-btn-sm flex w-full md:w-auto">
+        <fa-icon [icon]="faPlus" class="text-gray-500 dark:text-gray-400" />
         Add User
       </button>
     }
@@ -81,13 +81,17 @@
           <td class="distr-table-cell flex justify-end space-x-2">
             @if ((auth.isVendor() && auth.hasRole('read_write')) || auth.hasRole('admin')) {
               @if (!user.activated) {
-                <button type="button" (click)="resendInvitation(user)" class="distr-btn-secondary px-3 py-2">
-                  <fa-icon [icon]="faRepeat" class="h-4 w-4 text-gray-500 dark:text-gray-400" />
+                <button type="button" (click)="resendInvitation(user)" class="distr-btn-secondary distr-btn-sm gap-1">
+                  <fa-icon [icon]="faRepeat" class="text-gray-500 dark:text-gray-400" />
                   Resend invitation
                 </button>
               }
-              <button type="button" aria-label="Delete" (click)="deleteUser(user)" class="distr-btn-danger px-3 py-2">
-                <fa-icon [icon]="faTrash" class="h-4 w-4" />
+              <button
+                type="button"
+                aria-label="Delete"
+                (click)="deleteUser(user)"
+                class="distr-btn-danger distr-btn-sm">
+                <fa-icon [icon]="faTrash" />
               </button>
             }
           </td>

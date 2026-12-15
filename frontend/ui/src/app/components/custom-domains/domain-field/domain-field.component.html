@@ -87,10 +87,7 @@
         <p class="mt-1 text-xs font-normal text-gray-500 empty:hidden dark:text-gray-400">
           <ng-content />
         </p>
-        <button
-          type="submit"
-          [disabled]="saving() || control.invalid"
-          class="distr-btn-primary mt-4 disabled:cursor-not-allowed disabled:opacity-60">
+        <button type="submit" [disabled]="saving() || control.invalid" class="distr-btn-primary mt-4">
           Save domain
         </button>
       </form>

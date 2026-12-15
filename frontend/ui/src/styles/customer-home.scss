@@ -25,6 +25,6 @@
 
   // for a `distr-btn-secondary` on a card. Must stay loaded after `theme.scss` to override it.
   .distr-home-card-action {
-    @apply px-4 py-2 text-sm hover:text-gray-900 dark:hover:text-white;
+    @apply hover:text-gray-900 dark:hover:text-white;
   }
 }

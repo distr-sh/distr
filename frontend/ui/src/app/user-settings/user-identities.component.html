@@ -35,7 +35,7 @@
               type="button"
               [disabled]="formLoading()"
               (click)="showDisconnectOidcIdentityDialog(identity)"
-              class="distr-btn-secondary inline-flex items-center justify-center px-5 py-2.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60">
+              class="distr-btn-secondary">
               Disconnect
             </button>
           }
@@ -69,17 +69,14 @@
         </app-alert>
 
         <div class="flex justify-end gap-2">
-          <button
-            type="button"
-            (click)="disconnectOidcIdentityDialogRef?.dismiss()"
-            class="distr-btn-secondary inline-flex items-center justify-center px-5 py-2.5 text-sm font-medium">
+          <button type="button" (click)="disconnectOidcIdentityDialogRef?.dismiss()" class="distr-btn-secondary">
             Cancel
           </button>
           <button
             type="button"
             [disabled]="formLoading()"
             (click)="disconnectOidcIdentity()"
-            class="distr-btn-danger-solid inline-flex items-center justify-center disabled:cursor-not-allowed disabled:opacity-60">
+            class="distr-btn-danger-solid">
             Disconnect {{ providerName(identity) }}
           </button>
         </div>

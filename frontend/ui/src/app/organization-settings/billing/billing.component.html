@@ -3,20 +3,14 @@
     <h2 class="text-xl font-bold dark:text-white">License Templates</h2>
     <div class="flex items-center gap-2">
       @if (auth.hasRole('admin')) {
-        <button
-          (click)="openSettingsModal()"
-          type="button"
-          class="distr-btn-secondary flex items-center px-4 py-2 text-sm font-medium">
-          <fa-icon [icon]="faGear" class="mr-2 text-gray-500 dark:text-gray-400" />
+        <button (click)="openSettingsModal()" type="button" class="distr-btn-secondary distr-btn-sm flex">
+          <fa-icon [icon]="faGear" class="text-gray-500 dark:text-gray-400" />
           Stripe Webhook
         </button>
       }
       @if (canEdit) {
-        <button
-          (click)="openTemplateDrawer()"
-          type="button"
-          class="distr-btn-secondary flex items-center px-4 py-2 text-sm font-medium">
-          <fa-icon [icon]="faPlus" class="mr-2 text-gray-500 dark:text-gray-400" />
+        <button (click)="openTemplateDrawer()" type="button" class="distr-btn-secondary distr-btn-sm flex">
+          <fa-icon [icon]="faPlus" class="text-gray-500 dark:text-gray-400" />
           New Template
         </button>
       }
@@ -66,8 +60,8 @@
                   type="button"
                   aria-label="Delete"
                   (click)="deleteTemplate(template)"
-                  class="distr-btn-danger px-3 py-2">
-                  <fa-icon [icon]="faTrash" class="h-4 w-4" />
+                  class="distr-btn-danger distr-btn-sm">
+                  <fa-icon [icon]="faTrash" />
                 </button>
               }
             </td>
@@ -150,11 +144,8 @@
         </div>
 
         <div class="flex w-full justify-center pb-4">
-          <button
-            type="submit"
-            [disabled]="templateFormLoading()"
-            class="distr-btn-primary inline-flex w-full items-center justify-center text-white disabled:opacity-60">
-            <fa-icon [icon]="faPen" class="me-2" />
+          <button type="submit" [disabled]="templateFormLoading()" class="distr-btn-primary w-full">
+            <fa-icon [icon]="faPen" />
             Save
           </button>
         </div>

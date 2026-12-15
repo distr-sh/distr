@@ -89,8 +89,8 @@
                         (click)="downloadResources(bundle)"
                         [disabled]="downloadingBundleId() !== null"
                         title="Download resources"
-                        class="distr-btn-secondary px-3 py-2 text-sm">
-                        <fa-icon [icon]="faDownload" class="h-4 w-4" />
+                        class="distr-btn-secondary distr-btn-sm">
+                        <fa-icon [icon]="faDownload" />
                         <span class="sr-only">Download resources</span>
                       </button>
                     }
@@ -100,8 +100,8 @@
                         (click)="deleteBundle(bundle)"
                         [disabled]="deletingBundleId() !== null"
                         title="Delete support request"
-                        class="distr-btn-danger px-3 py-2">
-                        <fa-icon [icon]="faTrash" class="h-4 w-4" />
+                        class="distr-btn-danger distr-btn-sm">
+                        <fa-icon [icon]="faTrash" />
                         <span class="sr-only">Delete support request</span>
                       </button>
                     }

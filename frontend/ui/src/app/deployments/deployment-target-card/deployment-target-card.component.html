@@ -49,22 +49,19 @@
         <button
           type="button"
           (click)="showDeploymentModal()"
-          class="distr-btn-secondary flex items-center px-3 py-2 text-center text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60"
+          class="distr-btn-secondary distr-btn-sm flex gap-1"
           [disabled]="!deployEnabled"
           [title]="
             deployEnabled
               ? ''
               : 'Multiple deployments require controller version 1.6 or newer. Please consider updating.'
           ">
-          <fa-icon [icon]="faPlus" class="mr-0.5 -ml-1 h-5 w-5 text-gray-500 dark:text-gray-400" />
+          <fa-icon [icon]="faPlus" class="text-gray-500 dark:text-gray-400" />
           <span class="whitespace-nowrap">Deploy App</span>
         </button>
         @if (!connected) {
-          <button
-            type="button"
-            (click)="openInstructionsModal()"
-            class="distr-btn-secondary flex items-center px-3 py-2 text-center text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60">
-            <fa-icon [icon]="faLink" class="mr-1.5 -ml-0.5 h-5 w-5 text-gray-500 dark:text-gray-400" />
+          <button type="button" (click)="openInstructionsModal()" class="distr-btn-secondary distr-btn-sm flex gap-1">
+            <fa-icon [icon]="faLink" class="text-gray-500 dark:text-gray-400" />
             Connect
           </button>
         }
@@ -72,11 +69,11 @@
       <button
         type="button"
         aria-label="More actions"
-        class="distr-btn-secondary relative flex items-center p-2 text-center text-sm font-medium"
+        class="distr-btn-secondary relative flex size-9.5 p-0"
         cdkOverlayOrigin
         #dropdownTrigger="cdkOverlayOrigin"
         (click)="showDeploymentTargetDropdown.set(true)">
-        <fa-icon [icon]="faEllipsisVertical" class="h-5 w-5 text-gray-500 dark:text-gray-400" />
+        <fa-icon [icon]="faEllipsisVertical" class="text-gray-500 dark:text-gray-400" />
         @if (controllerUpdateAvailable() || controllerUpdatePending()) {
           <span class="absolute -right-0.5 -bottom-0.5 size-2 rounded-full bg-blue-400"></span>
         }
@@ -232,28 +229,24 @@
                         [href]="deployment.applicationLink"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="distr-btn-secondary inline-flex items-center px-2 py-1 text-center text-sm font-medium">
-                        <fa-icon
-                          [icon]="faArrowUpRightFromSquare"
-                          class="mr-1 -ml-0.5 h-5 w-5 text-gray-500 dark:text-gray-400" />
+                        class="distr-btn-secondary gap-1 px-2 py-1">
+                        <fa-icon [icon]="faArrowUpRightFromSquare" class="text-gray-500 dark:text-gray-400" />
                         Open
                       </a>
                     }
                     <button
                       type="button"
                       (click)="openDeploymentLogs(deployment)"
-                      class="distr-btn-secondary flex items-center px-2 py-1 text-center text-sm font-medium">
-                      <fa-icon [icon]="faBinoculars" class="mr-1 -ml-0.5 h-5 w-5 text-gray-500 dark:text-gray-400" />
+                      class="distr-btn-secondary flex gap-1 px-2 py-1">
+                      <fa-icon [icon]="faBinoculars" class="text-gray-500 dark:text-gray-400" />
                       Inspect
                     </button>
                     @if (auth.hasAnyRole('read_write', 'admin')) {
                       <button
                         type="button"
                         (click)="showDeploymentModal(deployment)"
-                        class="distr-btn-secondary relative flex items-center px-2 py-1 text-center text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60">
-                        <div class="relative">
-                          <fa-icon [icon]="faRotate" class="mr-1 -ml-0.5 h-5 w-5 text-gray-500 dark:text-gray-400" />
-                        </div>
+                        class="distr-btn-secondary relative flex gap-1 px-2 py-1">
+                        <fa-icon [icon]="faRotate" class="text-gray-500 dark:text-gray-400" />
                         Update
                         @if (deployment.id && deploymentIdsWithUpdate1.has(deployment.id)) {
                           <span class="absolute -right-0.5 -bottom-0.5 size-2 rounded-full bg-blue-400"></span>
@@ -264,11 +257,11 @@
                     <button
                       type="button"
                       aria-label="More actions"
-                      class="distr-btn-secondary flex items-center p-1 text-center text-sm font-medium"
+                      class="distr-btn-secondary flex size-7.5 p-0"
                       cdkOverlayOrigin
                       #dropdownTrigger="cdkOverlayOrigin"
                       (click)="showDeploymentDropdownForId.set(deployment.id)">
-                      <fa-icon [icon]="faEllipsisVertical" class="h-5 w-5 text-gray-500 dark:text-gray-400" />
+                      <fa-icon [icon]="faEllipsisVertical" class="text-gray-500 dark:text-gray-400" />
                     </button>
 
                     <ng-template
@@ -831,11 +824,8 @@
         }
       </div>
       <div class="mt-8 flex w-full justify-center space-x-4 pb-4 sm:mt-0">
-        <button
-          type="submit"
-          [disabled]="editFormLoading"
-          class="distr-btn-primary inline-flex w-full items-center justify-center text-white">
-          <fa-icon [icon]="faPen" class="me-2" />
+        <button type="submit" [disabled]="editFormLoading" class="distr-btn-primary w-full">
+          <fa-icon [icon]="faPen" />
           Update
         </button>
       </div>
@@ -877,11 +867,8 @@
       </div>
       @if (auth.hasAnyRole('read_write', 'admin')) {
         <div class="mt-8 flex w-full justify-center space-x-4 pb-4 sm:mt-0">
-          <button
-            type="submit"
-            [disabled]="editFormLoading"
-            class="distr-btn-primary inline-flex w-full items-center justify-center text-white">
-            <fa-icon [icon]="faPen" class="me-2" />
+          <button type="submit" [disabled]="editFormLoading" class="distr-btn-primary w-full">
+            <fa-icon [icon]="faPen" />
             Save
           </button>
         </div>
