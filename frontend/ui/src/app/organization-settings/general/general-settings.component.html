@@ -30,7 +30,7 @@
     <div class="space-y-4">
       <h2 class="text-xl font-bold dark:text-white">General</h2>
       <div>
-        <label for="name" class="distr-label mb-2">Name *</label>
+        <label for="name" class="distr-label distr-label-required mb-2">Name</label>
         <input
           formControlName="name"
           autotrim
@@ -42,7 +42,7 @@
           required />
         <p class="distr-hint mt-1 mb-3">The name will be used in invitation mails.</p>
         @if (form.controls.name.invalid && form.controls.name.touched) {
-          <p class="mt-1 text-sm text-red-600 dark:text-red-500">Field is required.</p>
+          <p class="distr-field-error mt-1">Field is required.</p>
         }
       </div>
 
@@ -62,7 +62,7 @@
           digit and may otherwise contain lowercase letters, digits and the characters ".", "_", "__" and "-".
         </p>
         @if (form.controls.slug.invalid && form.controls.slug.touched) {
-          <p class="mt-1 text-sm text-red-600 dark:text-red-500">Slug must be url safe.</p>
+          <p class="distr-field-error mt-1">Slug must be url safe.</p>
         }
       </div>
     </div>

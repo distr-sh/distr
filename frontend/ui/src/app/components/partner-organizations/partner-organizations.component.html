@@ -94,7 +94,7 @@
           <form class="mx-auto" (ngSubmit)="submitCreateForm()" [formGroup]="createForm">
             <div class="flex flex-col space-y-5">
               <div class="space-y-2">
-                <label for="partner-name" class="distr-label">Name</label>
+                <label for="partner-name" class="distr-label distr-label-required">Name</label>
                 <input
                   type="text"
                   id="partner-name"
@@ -104,7 +104,7 @@
                   placeholder="Acme Reseller Ltd."
                   class="distr-input" />
                 @if (createForm.controls.name.touched && createForm.controls.name.errors?.['required']) {
-                  <span class="text-xs text-red-500">Name is required</span>
+                  <span class="distr-field-error">Name is required</span>
                 }
               </div>
               <button

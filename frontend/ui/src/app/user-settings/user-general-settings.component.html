@@ -72,7 +72,7 @@
 
       @if (!customOidcSession) {
         <div class="space-y-2">
-          <label for="email" class="distr-label"> New E-Mail Address </label>
+          <label for="email" class="distr-label">New E-Mail Address</label>
           <div class="flex gap-2">
             <input
               formControlName="email"
@@ -90,7 +90,7 @@
             </button>
           </div>
           @if (emailForm.controls.email.errors?.['email'] && emailForm.controls.email.touched) {
-            <div class="text-sm text-red-500">Invalid E-Mail Address</div>
+            <div class="distr-field-error">Invalid E-Mail Address</div>
           }
           <div class="text-sm text-gray-500">Your e-mail address will be updated after successful verification.</div>
         </div>

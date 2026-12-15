@@ -12,10 +12,10 @@
 
   <div class="mt-4 space-y-4">
     <div>
-      <label for="name" class="distr-label mb-2">Name *</label>
+      <label for="name" class="distr-label distr-label-required mb-2">Name</label>
       <input formControlName="name" autotrim type="text" id="name" class="distr-input" placeholder="License name" />
       @if (editForm.controls.name.invalid && editForm.controls.name.touched) {
-        <p class="mt-1 text-sm text-red-600 dark:text-red-500">Field is required.</p>
+        <p class="distr-field-error mt-1">Field is required.</p>
       }
     </div>
 
@@ -38,7 +38,7 @@
       }
     } @else if (templates().length > 0) {
       <div>
-        <label for="licenseTemplateId" class="distr-label mb-2"> License Template </label>
+        <label for="licenseTemplateId" class="distr-label mb-2">License Template</label>
         <select formControlName="licenseTemplateId" id="licenseTemplateId" class="distr-input">
           <option [ngValue]="undefined">— None (manual payload) —</option>
           @for (template of templates(); track template.id) {
@@ -56,38 +56,38 @@
     @if (!hasTemplate) {
       <div class="space-y-4">
         <div>
-          <label for="notBefore" class="distr-label mb-2">Not Before *</label>
+          <label for="notBefore" class="distr-label distr-label-required mb-2">Not Before</label>
           <input formControlName="notBefore" type="date" id="notBefore" class="distr-input" />
           @if (editForm.errors?.['notBeforeRequired'] && editForm.controls.notBefore.touched) {
-            <p class="mt-1 text-sm text-red-600 dark:text-red-500">Field is required.</p>
+            <p class="distr-field-error mt-1">Field is required.</p>
           }
         </div>
         <div>
-          <label for="expiresAt" class="distr-label mb-2">Expires At *</label>
+          <label for="expiresAt" class="distr-label distr-label-required mb-2">Expires At</label>
           <app-expires-at-picker formControlName="expiresAt" inputId="expiresAt" [allowNoExpiration]="false" />
           @if (editForm.errors?.['expiresAtRequired'] && editForm.controls.expiresAt.touched) {
-            <p class="mt-1 text-sm text-red-600 dark:text-red-500">Field is required.</p>
+            <p class="distr-field-error mt-1">Field is required.</p>
           }
         </div>
       </div>
       @if (
         editForm.errors?.['dateRange'] && (editForm.controls.notBefore.touched || editForm.controls.expiresAt.touched)
       ) {
-        <p class="text-sm text-red-600 dark:text-red-500">{{ editForm.errors?.['dateRange'] }}</p>
+        <p class="distr-field-error">{{ editForm.errors?.['dateRange'] }}</p>
       }
 
       <div>
-        <label #payloadLabel class="distr-label mb-2">Payload (JSON) *</label>
+        <label #payloadLabel class="distr-label distr-label-required mb-2">Payload (JSON)</label>
         <app-editor
           [label]="payloadLabel"
           formControlName="payload"
           language="json"
           class="block w-full rounded-lg border border-gray-300 bg-gray-50 text-sm text-gray-900 [--editor-min-height:--spacing(32)] dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
         @if (editForm.errors?.['payloadRequired'] && editForm.controls.payload.touched) {
-          <p class="mt-1 text-sm text-red-600 dark:text-red-500">Field is required.</p>
+          <p class="distr-field-error mt-1">Field is required.</p>
         }
         @if (editForm.controls.payload.errors?.['json'] && editForm.controls.payload.touched) {
-          <p class="mt-1 text-sm text-red-600 dark:text-red-500">{{ editForm.controls.payload.errors?.['json'] }}</p>
+          <p class="distr-field-error mt-1">{{ editForm.controls.payload.errors?.['json'] }}</p>
         }
       </div>
     }

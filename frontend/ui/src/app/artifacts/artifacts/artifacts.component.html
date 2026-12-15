@@ -156,10 +156,7 @@
             </div>
             <div class="space-y-4">
               <div>
-                <label for="artifact-name" class="distr-label mb-2">
-                  Artifact Name
-                  <span class="text-red-500">*</span>
-                </label>
+                <label for="artifact-name" class="distr-label distr-label-required mb-2">Artifact Name</label>
                 <input
                   formControlName="name"
                   autotrim
@@ -168,15 +165,12 @@
                   id="artifact-name"
                   class="distr-input" />
                 @if (formGroup.controls.name.invalid && formGroup.controls.name.touched) {
-                  <p class="mt-1 text-xs text-red-600 dark:text-red-500">Field is required.</p>
+                  <p class="distr-field-error mt-1">Field is required.</p>
                 }
               </div>
 
               <div>
-                <label for="artifact-upstream-url" class="distr-label mb-2">
-                  Upstream URL
-                  <span class="text-red-500">*</span>
-                </label>
+                <label for="artifact-upstream-url" class="distr-label distr-label-required mb-2">Upstream URL</label>
                 <input
                   formControlName="upstreamUrl"
                   autotrim
@@ -187,7 +181,7 @@
                   class="distr-input" />
                 <p class="distr-hint mt-1">Tags are automatically synced from the upstream OCI repository.</p>
                 @if (formGroup.controls.upstreamUrl.invalid && formGroup.controls.upstreamUrl.touched) {
-                  <p class="mt-1 text-xs text-red-600 dark:text-red-500">Field is required.</p>
+                  <p class="distr-field-error mt-1">Field is required.</p>
                 }
               </div>
 
@@ -202,7 +196,7 @@
 
               @if (formGroup.controls.upstreamAuthType.value !== 'none') {
                 <div>
-                  <label for="artifact-upstream-username" class="distr-label mb-2">
+                  <label for="artifact-upstream-username" class="distr-label distr-label-required mb-2">
                     @switch (formGroup.controls.upstreamAuthType.value) {
                       @case ('basic') {
                         Username
@@ -211,7 +205,6 @@
                         AWS Access Key ID
                       }
                     }
-                    <span class="text-red-500">*</span>
                   </label>
                   <input
                     formControlName="upstreamUsername"
@@ -221,11 +214,11 @@
                     id="artifact-upstream-username"
                     class="distr-input" />
                   @if (formGroup.controls.upstreamUsername.invalid && formGroup.controls.upstreamUsername.touched) {
-                    <p class="mt-1 text-xs text-red-600 dark:text-red-500">Field is required.</p>
+                    <p class="distr-field-error mt-1">Field is required.</p>
                   }
                 </div>
                 <div>
-                  <label for="artifact-upstream-password" class="distr-label mb-2">
+                  <label for="artifact-upstream-password" class="distr-label distr-label-required mb-2">
                     @switch (formGroup.controls.upstreamAuthType.value) {
                       @case ('basic') {
                         Password
@@ -234,7 +227,6 @@
                         AWS Secret Access Key
                       }
                     }
-                    <span class="text-red-500">*</span>
                   </label>
                   <input
                     formControlName="upstreamPassword"
@@ -243,7 +235,7 @@
                     id="artifact-upstream-password"
                     class="distr-input" />
                   @if (formGroup.controls.upstreamPassword.invalid && formGroup.controls.upstreamPassword.touched) {
-                    <p class="mt-1 text-xs text-red-600 dark:text-red-500">Field is required.</p>
+                    <p class="distr-field-error mt-1">Field is required.</p>
                   }
                 </div>
               }

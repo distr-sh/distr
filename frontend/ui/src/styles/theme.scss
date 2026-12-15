@@ -46,9 +46,22 @@
     @apply block text-xs font-medium text-gray-700 dark:text-gray-400;
   }
 
+  // the label of a required field, marked with a red asterisk after its text
+  .distr-label-required::after {
+    @apply text-red-500;
+    // The text after the slash is what screen readers announce in place of the asterisk, so they read
+    // "Name (required)" rather than "Name star" or just "Name".
+    content: ' *' / ' (required)';
+  }
+
   // the explanation below a form control
   .distr-hint {
     @apply text-xs text-gray-500 dark:text-gray-400;
+  }
+
+  // the validation message below a form control
+  .distr-field-error {
+    @apply text-xs text-red-600 dark:text-red-500;
   }
 
   .distr-text-muted {

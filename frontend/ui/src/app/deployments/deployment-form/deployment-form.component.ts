@@ -51,6 +51,7 @@ import {
 } from '../../../util/versions';
 import {AlertComponent} from '../../components/alert/alert.component';
 import {EditorComponent} from '../../components/editor.component';
+import {TabBarComponent, TabItem} from '../../components/tab-bar.component';
 import {AutotrimDirective} from '../../directives/autotrim.directive';
 import {InnerMarkdownDirective} from '../../directives/inner-markdown.directive';
 import {ApplicationEntitlementsService} from '../../services/application-entitlements.service';
@@ -96,6 +97,8 @@ export function mapToDeploymentRequest(value: DeploymentFormValue, deploymentTar
 
 type DeploymentFormValueCallback = (v: DeploymentFormValue | undefined) => void;
 
+type DeploymentFormTab = 'environment' | 'compose' | 'values' | `resource-${number}`;
+
 @Component({
   selector: 'app-deployment-form',
   imports: [
@@ -106,6 +109,7 @@ type DeploymentFormValueCallback = (v: DeploymentFormValue | undefined) => void;
     RouterLink,
     InnerMarkdownDirective,
     AlertComponent,
+    TabBarComponent,
   ],
   providers: [
     {
@@ -177,7 +181,16 @@ export class DeploymentFormComponent implements OnInit, AfterViewInit, OnDestroy
   });
   protected readonly composeFile = this.fb.control({disabled: true, value: ''});
   protected readonly resources = signal<ApplicationVersionResource[]>([]);
-  protected readonly activeTab = signal('environment');
+  protected readonly activeTab = signal<DeploymentFormTab>('environment');
+  protected readonly tabs = computed<TabItem<DeploymentFormTab>[]>(() => [
+    ...(this.deploymentType() === 'kubernetes'
+      ? [{id: 'values' as const, label: 'Helm Values'}]
+      : [
+          {id: 'environment' as const, label: 'Environment'},
+          {id: 'compose' as const, label: 'Docker Compose File'},
+        ]),
+    ...this.resources().map((resource, index) => ({id: `resource-${index}` as const, label: resource.name})),
+  ]);
 
   private readonly deploymentId$ = this.deployForm.controls.deploymentId.valueChanges.pipe(
     startWith(this.deployForm.controls.deploymentId.value),

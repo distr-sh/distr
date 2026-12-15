@@ -89,9 +89,7 @@
             <div>
               <div class="space-y-4 sm:flex sm:space-y-0 sm:space-x-4">
                 <div class="w-full">
-                  <label for="name" class="distr-label mb-2">
-                    Application Name <span class="text-red-500">*</span>
-                  </label>
+                  <label for="name" class="distr-label distr-label-required mb-2">Application Name</label>
                   <input
                     [formControl]="createApplicationForm.controls.name"
                     autotrim
@@ -101,13 +99,13 @@
                     id="name"
                     class="distr-input" />
                   @if (createApplicationForm.controls.name.invalid && createApplicationForm.controls.name.touched) {
-                    <p class="mt-1 text-sm text-red-600 dark:text-red-500">Field is required.</p>
+                    <p class="distr-field-error mt-1">Field is required.</p>
                   }
                 </div>
               </div>
 
               <div class="mt-4">
-                <label class="distr-label mb-2">Application Type <span class="text-red-500">*</span></label>
+                <label class="distr-label distr-label-required mb-2">Application Type</label>
                 <div class="mb-2 grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <label class="distr-radio-card">
                     <input
@@ -139,14 +137,14 @@
                 </div>
 
                 @if (createApplicationForm.controls.type.invalid && createApplicationForm.controls.type.touched) {
-                  <p class="text-sm text-red-600 dark:text-red-500">Field is required.</p>
+                  <p class="distr-field-error">Field is required.</p>
                 }
               </div>
 
               <div class="mt-4">
-                <label for="versioningStrategy" class="distr-label mb-2">
-                  Versioning Strategy <span class="text-red-500">*</span>
-                </label>
+                <label for="versioningStrategy" class="distr-label distr-label-required mb-2"
+                  >Versioning Strategy</label
+                >
                 <select
                   id="versioningStrategy"
                   [formControl]="createApplicationForm.controls.versioningStrategy"
