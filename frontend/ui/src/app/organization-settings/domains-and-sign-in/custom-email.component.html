@@ -21,7 +21,7 @@
 
     @if (enabled()) {
       <div>
-        <label for="fromAddress" class="distr-label mb-2">Sender address *</label>
+        <label for="fromAddress" class="distr-label distr-label-required mb-2">Sender address</label>
         <input
           formControlName="fromAddress"
           autotrim
@@ -31,15 +31,15 @@
           class="distr-input"
           autocomplete="off"
           placeholder="notifications@your-company.com" />
-        @if (form.controls.fromAddress.invalid && form.controls.fromAddress.touched) {
-          <p class="mt-1 text-sm text-red-600 dark:text-red-500">Must be a valid email address.</p>
-        }
         <p class="distr-hint mt-1">The address your users and customers see as the sender.</p>
+        @if (form.controls.fromAddress.invalid && form.controls.fromAddress.touched) {
+          <p class="distr-field-error mt-1">Must be a valid email address.</p>
+        }
       </div>
 
       <div class="flex gap-4">
         <div class="grow">
-          <label for="smtpHost" class="distr-label mb-2">SMTP host *</label>
+          <label for="smtpHost" class="distr-label distr-label-required mb-2">SMTP host</label>
           <input
             formControlName="smtpHost"
             autotrim
@@ -49,13 +49,11 @@
             class="distr-input"
             placeholder="smtp.your-company.com" />
           @if (form.controls.smtpHost.invalid && form.controls.smtpHost.touched) {
-            <p class="mt-1 text-sm text-red-600 dark:text-red-500">
-              Must be a valid hostname without scheme, e.g. smtp.your-company.com
-            </p>
+            <p class="distr-field-error mt-1">Must be a valid hostname without scheme, e.g. smtp.your-company.com</p>
           }
         </div>
         <div class="w-32">
-          <label for="smtpPort" class="distr-label mb-2">Port *</label>
+          <label for="smtpPort" class="distr-label distr-label-required mb-2">Port</label>
           <input
             formControlName="smtpPort"
             type="number"
@@ -67,7 +65,7 @@
             class="distr-input"
             placeholder="587" />
           @if (form.controls.smtpPort.invalid && form.controls.smtpPort.touched) {
-            <p class="mt-1 text-sm text-red-600 dark:text-red-500">Must be between 1 and 65535.</p>
+            <p class="distr-field-error mt-1">Must be between 1 and 65535.</p>
           }
         </div>
       </div>

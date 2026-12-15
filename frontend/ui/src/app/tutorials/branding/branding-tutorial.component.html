@@ -132,7 +132,7 @@
                     }
                   </div>
                   @if (inviteFormGroup.controls.customerName.touched && inviteFormGroup.controls.customerName.errors) {
-                    <div class="mt-2 text-sm text-red-500">Please enter name for your customer.</div>
+                    <div class="distr-field-error mt-2">Please enter name for your customer.</div>
                   }
                 </li>
 
@@ -174,7 +174,7 @@
                   @if (
                     inviteFormGroup.controls.customerEmail.touched && inviteFormGroup.controls.customerEmail.errors
                   ) {
-                    <div class="mt-2 text-sm text-red-500">Please enter a valid email address.</div>
+                    <div class="distr-field-error mt-2">Please enter a valid email address.</div>
                   }
                 </li>
 
@@ -203,7 +203,7 @@
                     inviteFormGroup.controls.customerConfirmed.touched &&
                     inviteFormGroup.controls.customerConfirmed.invalid
                   ) {
-                    <div class="mt-2 text-sm text-red-500">Please mark this as checked when you are done with it.</div>
+                    <div class="distr-field-error mt-2">Please mark this as checked when you are done with it.</div>
                   }
                   <div class="mt-2 flex"></div>
                 </li>

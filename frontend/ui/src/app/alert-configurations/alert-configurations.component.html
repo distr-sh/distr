@@ -194,7 +194,7 @@
                     editConfigForm.controls.cpuTriggerThresholdPercent.touched &&
                     editConfigForm.controls.cpuTriggerThresholdPercent.errors
                   ) {
-                    <div class="pl-14 text-sm text-red-500">Enter a value between 1 and 100.</div>
+                    <div class="distr-field-error pl-14">Enter a value between 1 and 100.</div>
                   }
                 }
               </div>
@@ -224,7 +224,7 @@
                     editConfigForm.controls.memoryTriggerThresholdPercent.touched &&
                     editConfigForm.controls.memoryTriggerThresholdPercent.errors
                   ) {
-                    <div class="pl-14 text-sm text-red-500">Enter a value between 1 and 100.</div>
+                    <div class="distr-field-error pl-14">Enter a value between 1 and 100.</div>
                   }
                 }
               </div>
@@ -254,13 +254,13 @@
                     editConfigForm.controls.diskTriggerThresholdPercent.touched &&
                     editConfigForm.controls.diskTriggerThresholdPercent.errors
                   ) {
-                    <div class="pl-14 text-sm text-red-500">Enter a value between 1 and 100.</div>
+                    <div class="distr-field-error pl-14">Enter a value between 1 and 100.</div>
                   }
                 }
               </div>
 
               @if (editConfigForm.errors?.['anyTrigger']) {
-                <div class="text-sm text-red-500">Enable at least one trigger.</div>
+                <div class="distr-field-error">Enable at least one trigger.</div>
               }
             </div>
           </div>
@@ -291,7 +291,7 @@
             @if (
               editConfigForm.controls.deploymentTargetIds.touched && editConfigForm.controls.deploymentTargetIds.errors
             ) {
-              <div class="text-sm text-red-500">Check at least one deployment.</div>
+              <div class="distr-field-error">Check at least one deployment.</div>
             }
           </div>
 
@@ -312,7 +312,7 @@
               }
             </div>
             @if (editConfigForm.controls.userAccountIds.touched && editConfigForm.controls.userAccountIds.errors) {
-              <div class="text-sm text-red-500">Check at least one user.</div>
+              <div class="distr-field-error">Check at least one user.</div>
             }
           </div>
         </div>

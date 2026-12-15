@@ -25,7 +25,7 @@
                 appPlaceholder="email"
                 required />
               @if (formGroup.controls.email.touched && formGroup.controls.email.errors) {
-                <div class="text-sm text-red-500">Please enter a valid email address</div>
+                <div class="distr-field-error">Please enter a valid email address</div>
               }
             </div>
             @if (errorMessage) {

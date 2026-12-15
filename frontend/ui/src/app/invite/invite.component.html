@@ -44,7 +44,7 @@
               class="distr-input"
               required="" />
             @if (form.controls.password.touched && form.controls.password.errors) {
-              <span class="text-red-500">Password is required and must have at least 8 characters</span>
+              <span class="distr-field-error">Password is required and must have at least 8 characters</span>
             }
           </div>
           <div>
@@ -58,7 +58,7 @@
               class="distr-input"
               required="" />
             @if (form.controls.passwordConfirm.touched && form.errors?.['passwordMismatch']) {
-              <span class="text-red-500">Password mismatch</span>
+              <span class="distr-field-error">Password mismatch</span>
             }
           </div>
           @if (mfaRequired()) {

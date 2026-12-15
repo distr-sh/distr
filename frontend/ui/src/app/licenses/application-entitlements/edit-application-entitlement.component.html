@@ -2,10 +2,10 @@
   <div class="mt-4 space-y-4">
     <div class="grid grid-cols-2 space-y-4 sm:flex sm:space-y-0 sm:space-x-4 md:grid-cols-2">
       <div class="w-full">
-        <label for="name" class="distr-label mb-2">Name *</label>
+        <label for="name" class="distr-label distr-label-required mb-2">Name</label>
         <input formControlName="name" autotrim type="text" id="name" class="distr-input" placeholder="License name" />
         @if (editForm.controls.name.invalid && editForm.controls.name.touched) {
-          <p class="mt-1 text-sm text-red-600 dark:text-red-500">Field is required.</p>
+          <p class="distr-field-error mt-1">Field is required.</p>
         }
       </div>
       <div class="w-full">
@@ -15,19 +15,19 @@
     </div>
 
     <div>
-      <label for="subjectId" class="distr-label mb-2"> Application * </label>
+      <label for="subjectId" class="distr-label distr-label-required mb-2">Application</label>
       <select id="subjectId" formControlName="subjectId" class="distr-input">
         @for (app of applications$ | async; track app.id) {
           <option [value]="app.id">{{ app.name }}</option>
         }
       </select>
       @if (editForm.controls.subjectId.invalid && editForm.controls.subjectId.touched) {
-        <p class="mt-1 text-sm text-red-600 dark:text-red-500">Field is required.</p>
+        <p class="distr-field-error mt-1">Field is required.</p>
       }
     </div>
 
     <div>
-      <span class="distr-label mb-2">Application Versions *</span>
+      <span class="distr-label distr-label-required mb-2">Application Versions</span>
       <div class="grid grid-cols-2 gap-4">
         <label class="distr-radio-card">
           <input
@@ -156,13 +156,13 @@
           @if (
             editForm.controls.autoAddVersionRegex.touched && editForm.controls.autoAddVersionRegex.hasError('maxlength')
           ) {
-            <p class="mt-1 text-sm text-red-600 dark:text-red-500">Must not be longer than 200 characters.</p>
+            <p class="distr-field-error mt-1">Must not be longer than 200 characters.</p>
           }
           @if (
             editForm.controls.autoAddVersionRegex.touched &&
             editForm.controls.autoAddVersionRegex.hasError('surroundingWhitespace')
           ) {
-            <p class="mt-1 text-sm text-red-600 dark:text-red-500">
+            <p class="distr-field-error mt-1">
               Must not start or end with whitespace. Use <code>\s</code> or <code>[ ]</code> to match a space.
             </p>
           }
@@ -170,7 +170,7 @@
       </div>
 
       @if (editForm.hasError('versionsRequired') && editForm.controls.versionScope.touched) {
-        <p class="text-sm text-red-600 dark:text-red-500">Select at least one version.</p>
+        <p class="distr-field-error">Select at least one version.</p>
       } @else {
         <p class="distr-hint">
           New versions whose name matches the regex are added to the entitlement automatically. You can still remove
@@ -208,7 +208,7 @@
       editForm.controls.registry.controls.url.touched &&
       !editForm.controls.registry.controls.url.value
     ) {
-      <p class="mt-1 text-sm text-red-600 dark:text-red-500">Field is required.</p>
+      <p class="distr-field-error mt-1">Field is required.</p>
     }
   </div>
 
@@ -226,7 +226,7 @@
         editForm.controls.registry.controls.username.touched &&
         !editForm.controls.registry.controls.username.value
       ) {
-        <p class="mt-1 text-sm text-red-600 dark:text-red-500">Field is required.</p>
+        <p class="distr-field-error mt-1">Field is required.</p>
       }
     </div>
 
@@ -243,7 +243,7 @@
         editForm.controls.registry.controls.password.touched &&
         !editForm.controls.registry.controls.password.value
       ) {
-        <p class="mt-1 text-sm text-red-600 dark:text-red-500">Field is required.</p>
+        <p class="distr-field-error mt-1">Field is required.</p>
       }
     </div>
   </div>

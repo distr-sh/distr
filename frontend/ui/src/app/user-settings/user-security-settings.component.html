@@ -185,7 +185,7 @@
       <form (ngSubmit)="disableMfaFinish()" [formGroup]="disableMfaForm">
         <div class="flex flex-col space-y-5">
           <div class="space-y-2">
-            <label for="mfa-disable-password" class="distr-label"> Password </label>
+            <label for="mfa-disable-password" class="distr-label">Password</label>
             <input
               type="password"
               id="mfa-disable-password"
@@ -194,7 +194,7 @@
               placeholder="Enter your password"
               class="distr-input" />
             @if (disableMfaForm.controls.password.touched && disableMfaForm.controls.password.errors) {
-              <div class="text-sm text-red-500">Please enter your password</div>
+              <div class="distr-field-error">Please enter your password</div>
             }
           </div>
 
@@ -234,7 +234,7 @@
       <form [formGroup]="regenerateRecoveryCodesForm" (ngSubmit)="regenerateRecoveryCodes()">
         <div class="space-y-4">
           <div class="space-y-2">
-            <label for="mfa-regen-password" class="distr-label"> Confirm your password </label>
+            <label for="mfa-regen-password" class="distr-label">Confirm your password</label>
             <input
               type="password"
               formControlName="password"

@@ -120,7 +120,7 @@
                             appPlaceholder="email"
                             class="distr-input" />
                           @if (user.get('email')?.touched && user.get('email')?.errors) {
-                            <div class="mt-1 text-sm text-red-500">Please enter a valid email address.</div>
+                            <div class="distr-field-error mt-1">Please enter a valid email address.</div>
                           }
                         </div>
                         @if (isUserRolesEnabled()) {

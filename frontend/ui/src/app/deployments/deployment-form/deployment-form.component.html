@@ -7,14 +7,14 @@
     </app-alert>
   }
   <div class="col-span-2 sm:col-span-1">
-    <label for="applicationId" class="distr-label mb-2"> Application </label>
+    <label for="applicationId" class="distr-label mb-2">Application</label>
     <select id="applicationId" formControlName="applicationId" class="distr-input distr-input-raised">
       @for (app of applications$ | async; track app.id) {
         <option [value]="app.id">{{ app.name }}</option>
       }
     </select>
     @if (deployForm.controls.applicationId.invalid && deployForm.controls.applicationId.touched) {
-      <p class="mt-1 text-sm text-red-600 dark:text-red-500">Field is required.</p>
+      <p class="distr-field-error mt-1">Field is required.</p>
     }
   </div>
   <div class="col-span-2 sm:col-span-1">
@@ -25,12 +25,12 @@
       }
     </select>
     @if (deployForm.controls.applicationVersionId.invalid && deployForm.controls.applicationVersionId.touched) {
-      <p class="mt-1 text-sm text-red-600 dark:text-red-500">Field is required.</p>
+      <p class="distr-field-error mt-1">Field is required.</p>
     }
   </div>
   @if (licenseControlVisible$ | async) {
     <div class="col-span-2 sm:col-span-1">
-      <label for="applicationEntitlement" class="distr-label mb-2"> Select License </label>
+      <label for="applicationEntitlement" class="distr-label mb-2">Select License</label>
       <select
         id="applicationEntitlement"
         formControlName="applicationEntitlementId"
@@ -42,13 +42,13 @@
       @if (
         deployForm.controls.applicationEntitlementId.invalid && deployForm.controls.applicationEntitlementId.touched
       ) {
-        <p class="mt-1 text-sm text-red-600 dark:text-red-500">Field is required.</p>
+        <p class="distr-field-error mt-1">Field is required.</p>
       }
     </div>
   }
   @if (deploymentType() === 'kubernetes') {
     <div class="col-span-2">
-      <label for="release-name" class="distr-label mb-2"> Helm release name </label>
+      <label for="release-name" class="distr-label mb-2">Helm release name</label>
       <input
         type="text"
         id="release-name"
@@ -59,7 +59,7 @@
         <p class="distr-hint mt-1">The release name cannot be changed after the deployment has been created.</p>
       }
       @if (deployForm.controls.releaseName.invalid && deployForm.controls.releaseName.touched) {
-        <p class="mt-1 text-sm text-red-600 dark:text-red-500">
+        <p class="distr-field-error mt-1">
           Field is required, must not be longer than 53 chars, and use lower case characters, numbers, and hyphens.
         </p>
       }
@@ -191,7 +191,7 @@
           <legend class="sr-only">Helm options</legend>
 
           <div>
-            <label for="helm-options-wait-strategy" class="distr-label mb-1"> Wait strategy </label>
+            <label for="helm-options-wait-strategy" class="distr-label mb-1">Wait strategy</label>
             <select
               id="helm-options-wait-strategy"
               formControlName="waitStrategy"
@@ -203,7 +203,7 @@
           </div>
 
           <div>
-            <label for="helm-options-timeout" class="distr-label mb-1"> Timeout </label>
+            <label for="helm-options-timeout" class="distr-label mb-1">Timeout</label>
             <input
               type="text"
               id="helm-options-timeout"
@@ -211,7 +211,7 @@
               formControlName="timeout"
               class="distr-input distr-input-raised" />
             @if (fg.controls.timeout.touched && fg.controls.timeout.invalid) {
-              <p class="mt-1 text-sm text-red-600 dark:text-red-500">
+              <p class="distr-field-error mt-1">
                 Please enter a valid duration. Examples: <code>1h30m</code>, <code>5m</code>, <code>1m30s</code>
               </p>
             }

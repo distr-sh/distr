@@ -22,7 +22,7 @@
                   appPlaceholder="email"
                   required />
                 @if (emailPasswordForm.controls.email.touched && emailPasswordForm.controls.email.errors) {
-                  <div class="text-sm text-red-500">Please enter a valid email address</div>
+                  <div class="distr-field-error">Please enter a valid email address</div>
                 }
               </div>
               <div>
@@ -37,7 +37,7 @@
                   class="distr-input"
                   required />
                 @if (emailPasswordForm.controls.password.touched && emailPasswordForm.controls.password.errors) {
-                  <div class="text-sm text-red-500">Please enter your password</div>
+                  <div class="distr-field-error">Please enter your password</div>
                 }
               </div>
               @if (errorMessage(); as errorMessage) {

@@ -1,10 +1,10 @@
 <form [formGroup]="editForm" class="space-y-4">
   <div class="grid grid-cols-2 gap-4">
     <div>
-      <label for="name" class="distr-label mb-2">Name *</label>
+      <label for="name" class="distr-label distr-label-required mb-2">Name</label>
       <input formControlName="name" autotrim type="text" id="name" class="distr-input" placeholder="License name" />
       @if (editForm.controls.name.invalid && editForm.controls.name.touched) {
-        <p class="mt-1 text-sm text-red-600 dark:text-red-500">Field is required.</p>
+        <p class="distr-field-error mt-1">Field is required.</p>
       }
     </div>
     <div>
@@ -14,19 +14,19 @@
   </div>
 
   <div>
-    <label for="artifactId" class="distr-label mb-2">Artifact *</label>
+    <label for="artifactId" class="distr-label distr-label-required mb-2">Artifact</label>
     <select id="artifactId" formControlName="artifactId" class="distr-input">
       @for (artifact of allArtifacts$ | async; track artifact.id) {
         <option [value]="artifact.id">{{ artifact.name }}</option>
       }
     </select>
     @if (editForm.controls.artifactId.invalid && editForm.controls.artifactId.touched) {
-      <p class="mt-1 text-sm text-red-600 dark:text-red-500">Field is required.</p>
+      <p class="distr-field-error mt-1">Field is required.</p>
     }
   </div>
 
   <div>
-    <span class="distr-label mb-2">Artifact Tags *</span>
+    <span class="distr-label distr-label-required mb-2">Artifact Tags</span>
     <div class="grid grid-cols-2 gap-4">
       <label class="distr-radio-card">
         <input
@@ -137,9 +137,9 @@
           placeholder="^2\.\d+\.\d+$" />
         @let autoAddVersionRegex = editForm.controls.autoAddVersionRegex;
         @if (autoAddVersionRegex.touched && autoAddVersionRegex.hasError('maxlength')) {
-          <p class="mt-1 text-sm text-red-600 dark:text-red-500">Must not be longer than 200 characters.</p>
+          <p class="distr-field-error mt-1">Must not be longer than 200 characters.</p>
         } @else if (autoAddVersionRegex.touched && autoAddVersionRegex.hasError('surroundingWhitespace')) {
-          <p class="mt-1 text-sm text-red-600 dark:text-red-500">
+          <p class="distr-field-error mt-1">
             Must not start or end with whitespace. Use <code>\s</code> or <code>[ ]</code> to match a space.
           </p>
         }
@@ -147,7 +147,7 @@
     </div>
 
     @if (editForm.hasError('tagsRequired') && editForm.controls.tagScope.touched) {
-      <p class="text-sm text-red-600 dark:text-red-500">Select at least one tag.</p>
+      <p class="distr-field-error">Select at least one tag.</p>
     } @else {
       <p class="distr-hint">
         New tags whose name matches the regex are added to the entitlement automatically. You can still remove them

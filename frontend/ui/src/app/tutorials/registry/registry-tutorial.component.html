@@ -65,7 +65,7 @@
                       id="slug"
                       class="distr-input" />
                     @if (prepareFormGroup.controls.slug.touched && prepareFormGroup.controls.slug.errors) {
-                      <div class="mt-2 text-sm text-red-500">Please enter a correct slug.</div>
+                      <div class="distr-field-error mt-2">Please enter a correct slug.</div>
                     }
                   </div>
                 </li>
@@ -175,7 +175,7 @@
                   <app-clip class="mx-2" [clip]="loginCmd" />
 
                   @if (loginFormGroup.controls.loginDone.touched && loginFormGroup.controls.loginDone.invalid) {
-                    <div class="mt-2 text-sm text-red-500">Please mark this as checked when you are done with it.</div>
+                    <div class="distr-field-error mt-2">Please mark this as checked when you are done with it.</div>
                   }
                 </li>
               </ol>
@@ -241,7 +241,7 @@
                   }}</code>
                   <app-clip class="mx-2 text-end" [clip]="pullCmd" />
                   @if (usageFormGroup.controls.pullDone.touched && usageFormGroup.controls.pullDone.invalid) {
-                    <div class="mt-2 text-sm text-red-500">Please mark this as checked when you are done with it.</div>
+                    <div class="distr-field-error mt-2">Please mark this as checked when you are done with it.</div>
                   }
                 </li>
 
@@ -263,7 +263,7 @@
                   }}</code>
                   <app-clip class="mx-2" [clip]="tagCmd" />
                   @if (usageFormGroup.controls.tagDone.touched && usageFormGroup.controls.tagDone.invalid) {
-                    <div class="mt-2 text-sm text-red-500">Please mark this as checked when you are done with it.</div>
+                    <div class="distr-field-error mt-2">Please mark this as checked when you are done with it.</div>
                   }
                 </li>
 
@@ -284,7 +284,7 @@
                   }}</code>
                   <app-clip class="mx-2" [clip]="pushCmd" />
                   @if (usageFormGroup.controls.pushDone.touched && usageFormGroup.controls.pushDone.invalid) {
-                    <div class="mt-2 text-sm text-red-500">Please mark this as checked when you are done with it.</div>
+                    <div class="distr-field-error mt-2">Please mark this as checked when you are done with it.</div>
                   }
                 </li>
 
@@ -329,7 +329,7 @@
                   </p>
                   <p class="mt-1 text-sm">When done, mark this checkbox and complete the tutorial.</p>
                   @if (usageFormGroup.controls.exploreDone.touched && usageFormGroup.controls.exploreDone.invalid) {
-                    <div class="mt-2 text-sm text-red-500">Please mark this as checked when you are done with it.</div>
+                    <div class="distr-field-error mt-2">Please mark this as checked when you are done with it.</div>
                   }
                 </li>
               </ol>

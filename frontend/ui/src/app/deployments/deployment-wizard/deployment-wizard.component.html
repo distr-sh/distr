@@ -229,7 +229,7 @@
                     @if (
                       applicationForm.controls.applicationId.invalid && applicationForm.controls.applicationId.touched
                     ) {
-                      <p class="mt-1 text-sm text-red-600 dark:text-red-500">Please select an application.</p>
+                      <p class="distr-field-error mt-1">Please select an application.</p>
                     }
                   </div>
                 </div>
@@ -243,7 +243,7 @@
 
                     <!-- Deployment Name -->
                     <div>
-                      <label for="controller-name" class="distr-label mb-2"> Deployment Name </label>
+                      <label for="controller-name" class="distr-label mb-2">Deployment Name</label>
                       <input
                         [formControl]="deploymentTargetForm.controls.name"
                         type="text"
@@ -253,7 +253,7 @@
                         autotrim
                         autocomplete="off" />
                       @if (deploymentTargetForm.controls.name.invalid && deploymentTargetForm.controls.name.touched) {
-                        <p class="mt-1 text-sm text-red-600 dark:text-red-500">Field is required.</p>
+                        <p class="distr-field-error mt-1">Field is required.</p>
                       }
                     </div>
 
@@ -305,7 +305,7 @@
 
                       @if (deploymentTargetForm.controls.dockerEndpoint.enabled) {
                         <div>
-                          <label for="docker-endpoint" class="distr-label mb-2"> Docker Endpoint </label>
+                          <label for="docker-endpoint" class="distr-label mb-2">Docker Endpoint</label>
                           <input
                             [formControl]="deploymentTargetForm.controls.dockerEndpoint"
                             type="text"
@@ -323,9 +323,7 @@
                             deploymentTargetForm.controls.dockerEndpoint.invalid &&
                             deploymentTargetForm.controls.dockerEndpoint.touched
                           ) {
-                            <p class="mt-1 text-sm text-red-600 dark:text-red-500">
-                              Field is required and must be a unix socket URI.
-                            </p>
+                            <p class="distr-field-error mt-1">Field is required and must be a unix socket URI.</p>
                           }
                         </div>
                       }
@@ -334,7 +332,7 @@
                     <!-- Kubernetes-specific Settings -->
                     @if (selectedDeploymentType() === 'kubernetes') {
                       <div>
-                        <label for="namespace" class="distr-label mb-2"> Kubernetes Namespace </label>
+                        <label for="namespace" class="distr-label mb-2">Kubernetes Namespace</label>
                         <input
                           [formControl]="deploymentTargetForm.controls.namespace"
                           type="text"
@@ -351,7 +349,7 @@
                           deploymentTargetForm.controls.namespace.invalid &&
                           deploymentTargetForm.controls.namespace.touched
                         ) {
-                          <p class="mt-1 text-sm text-red-600 dark:text-red-500">
+                          <p class="distr-field-error mt-1">
                             Field is required and must be a valid Kubernetes resource name.
                           </p>
                         }
@@ -389,7 +387,7 @@
 
                         <div class="grid grid-cols-2 gap-4 rounded-md border border-gray-300 p-4 dark:border-gray-700">
                           <div>
-                            <label for="cpu-request" class="distr-label mb-2"> CPU Request </label>
+                            <label for="cpu-request" class="distr-label mb-2">CPU Request</label>
                             <input
                               [formControl]="resourcesCtrl.controls.cpuRequest"
                               type="text"
@@ -403,14 +401,14 @@
                             @if (
                               resourcesCtrl.controls.cpuRequest.invalid && resourcesCtrl.controls.cpuRequest.touched
                             ) {
-                              <p class="mt-1 text-xs text-red-600 dark:text-red-500">
+                              <p class="distr-field-error mt-1">
                                 Field is required and must be a valid Kubernetes quantity.
                               </p>
                             }
                           </div>
 
                           <div>
-                            <label for="memory-request" class="distr-label mb-2"> Memory Request </label>
+                            <label for="memory-request" class="distr-label mb-2">Memory Request</label>
                             <input
                               [formControl]="resourcesCtrl.controls.memoryRequest"
                               type="text"
@@ -425,14 +423,14 @@
                               resourcesCtrl.controls.memoryRequest.invalid &&
                               resourcesCtrl.controls.memoryRequest.touched
                             ) {
-                              <p class="mt-1 text-xs text-red-600 dark:text-red-500">
+                              <p class="distr-field-error mt-1">
                                 Field is required and must be a valid Kubernetes quantity.
                               </p>
                             }
                           </div>
 
                           <div>
-                            <label for="cpu-limit" class="distr-label mb-2"> CPU Limit </label>
+                            <label for="cpu-limit" class="distr-label mb-2">CPU Limit</label>
                             <input
                               [formControl]="resourcesCtrl.controls.cpuLimit"
                               type="text"
@@ -444,14 +442,14 @@
                               autocomplete="off" />
                             <div class="distr-hint mt-1"></div>
                             @if (resourcesCtrl.controls.cpuLimit.invalid && resourcesCtrl.controls.cpuLimit.touched) {
-                              <p class="mt-1 text-xs text-red-600 dark:text-red-500">
+                              <p class="distr-field-error mt-1">
                                 Field is required and must be a valid Kubernetes quantity.
                               </p>
                             }
                           </div>
 
                           <div>
-                            <label for="memory-limit" class="distr-label mb-2"> Memory Limit </label>
+                            <label for="memory-limit" class="distr-label mb-2">Memory Limit</label>
                             <input
                               [formControl]="resourcesCtrl.controls.memoryLimit"
                               type="text"
@@ -465,7 +463,7 @@
                             @if (
                               resourcesCtrl.controls.memoryLimit.invalid && resourcesCtrl.controls.memoryLimit.touched
                             ) {
-                              <p class="mt-1 text-xs text-red-600 dark:text-red-500">
+                              <p class="distr-field-error mt-1">
                                 Field is required and must be a valid Kubernetes quantity.
                               </p>
                             }

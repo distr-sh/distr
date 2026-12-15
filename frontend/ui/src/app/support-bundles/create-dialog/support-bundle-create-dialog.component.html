@@ -23,7 +23,7 @@
       <form [formGroup]="form" (ngSubmit)="submit()">
         <div class="space-y-4">
           <div>
-            <span class="distr-label mb-2">Deployment Type <span class="text-red-500">*</span></span>
+            <span class="distr-label distr-label-required mb-2">Deployment Type</span>
             <div class="grid grid-cols-2 gap-4">
               <label class="distr-radio-card">
                 <input
@@ -54,7 +54,7 @@
             </div>
           </div>
           <div>
-            <label for="title" class="distr-label mb-2"> Title <span class="text-red-500">*</span> </label>
+            <label for="title" class="distr-label distr-label-required mb-2">Title</label>
             <input
               formControlName="title"
               autotrim
@@ -64,7 +64,7 @@
               placeholder="Title for this support request" />
           </div>
           <div>
-            <label for="description" class="distr-label mb-2"> Description </label>
+            <label for="description" class="distr-label mb-2">Description</label>
             <textarea
               formControlName="description"
               id="description"

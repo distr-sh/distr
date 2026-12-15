@@ -196,7 +196,7 @@
             (editConfigForm.controls.applicationIds.touched || editConfigForm.controls.artifactIds.touched) &&
             editConfigForm.errors?.['noTargets']
           ) {
-            <div class="text-sm text-red-500">Check at least one application or artifact.</div>
+            <div class="distr-field-error">Check at least one application or artifact.</div>
           }
 
           <div class="space-y-1">
@@ -205,7 +205,7 @@
               <app-notification-recipients [control]="editConfigForm.controls.userAccountIds" [users]="users()" />
             </div>
             @if (editConfigForm.controls.userAccountIds.touched && editConfigForm.controls.userAccountIds.errors) {
-              <div class="text-sm text-red-500">Check at least one user.</div>
+              <div class="distr-field-error">Check at least one user.</div>
             }
           </div>
         </div>
