@@ -328,6 +328,9 @@ func FrontendRouter() http.Handler {
 		middleware.CacheControlMediaAssets,
 	)
 
+	router.Get("/3rdpartylicenses.txt", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFileFS(w, r, frontend.OutputFS(), "3rdpartylicenses.txt")
+	})
 	router.Handle("/*", staticFileHandler(frontend.BrowserFS()))
 
 	return router
