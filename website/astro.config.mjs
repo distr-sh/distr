@@ -70,6 +70,7 @@ export default defineConfig({
           '/demo/success/',
           '/terms-of-service/',
           '/data-processing-agreement/',
+          '/launch-week/',
         ];
         const url = new URL(page);
         const pathname = url.pathname;
