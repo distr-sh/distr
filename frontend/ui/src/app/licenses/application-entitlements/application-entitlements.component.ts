@@ -3,12 +3,13 @@ import {ChangeDetectionStrategy, Component, computed, inject, input, signal, Tem
 import {toSignal} from '@angular/core/rxjs-interop';
 import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
-import {faCircleExclamation, faPen, faPlus, faTrash, faXmark} from '@fortawesome/free-solid-svg-icons';
+import {faCircleExclamation, faPen, faPlus, faTrash} from '@fortawesome/free-solid-svg-icons';
 import {catchError, EMPTY, filter, first, firstValueFrom, switchMap} from 'rxjs';
 import {isExpired} from '../../../util/dates';
 import {getFormDisplayedError} from '../../../util/errors';
 import {loadWhileOpen, refreshInBackground} from '../../../util/refresh';
 import {AlertComponent} from '../../components/alert/alert.component';
+import {DrawerComponent} from '../../components/drawer/drawer.component';
 import {SpinnerComponent} from '../../components/spinner/spinner.component';
 import {ClickableRowDirective} from '../../directives/clickable-row.directive';
 import {ApplicationEntitlementsService} from '../../services/application-entitlements.service';
@@ -34,6 +35,7 @@ import {EditApplicationEntitlementComponent} from './edit-application-entitlemen
     AlertComponent,
     ClickableRowDirective,
     SpinnerComponent,
+    DrawerComponent,
   ],
 })
 export class ApplicationEntitlementsComponent {
@@ -85,7 +87,6 @@ export class ApplicationEntitlementsComponent {
   protected readonly faPen = faPen;
   protected readonly faPlus = faPlus;
   protected readonly faTrash = faTrash;
-  protected readonly faXmark = faXmark;
   protected readonly isExpired = isExpired;
 
   async openDrawer(templateRef: TemplateRef<unknown>, entitlement?: ApplicationEntitlement) {

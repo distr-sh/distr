@@ -14,11 +14,12 @@ import {takeUntilDestroyed, toObservable, toSignal} from '@angular/core/rxjs-int
 import {FormBuilder, FormControl, FormRecord, ReactiveFormsModule, Validators} from '@angular/forms';
 import {CustomerOrganization, DeploymentTarget, Named} from '@distr-sh/distr-sdk';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
-import {faCheck, faPen, faPlus, faTrash, faXmark} from '@fortawesome/free-solid-svg-icons';
+import {faCheck, faPen, faPlus, faTrash} from '@fortawesome/free-solid-svg-icons';
 import {combineLatest, firstValueFrom, startWith, Subject, switchMap} from 'rxjs';
 import {getFormDisplayedError} from '../../util/errors';
 import {loadWhileOpen, refreshInBackground} from '../../util/refresh';
 import {validateRecordAtLeast} from '../../util/validation';
+import {DrawerComponent} from '../components/drawer/drawer.component';
 import {SearchBarComponent} from '../components/search-bar.component';
 import {SpinnerComponent} from '../components/spinner/spinner.component';
 import {ClickableRowDirective} from '../directives/clickable-row.directive';
@@ -43,6 +44,7 @@ import {customerFeatureRequiredMessage} from '../types/customer-features';
     SearchBarComponent,
     ClickableRowDirective,
     SpinnerComponent,
+    DrawerComponent,
   ],
   host: {'[hidden]': 'isHidden()'},
 })
@@ -180,8 +182,6 @@ export class AlertConfigurationsComponent {
   protected readonly faPen = faPen;
   protected readonly faTrash = faTrash;
   protected readonly faCheck = faCheck;
-  protected readonly faXmark = faXmark;
-
   protected async showDrawer(config?: AlertConfiguration) {
     this.hideDrawer();
     this.editConfigForm.reset();

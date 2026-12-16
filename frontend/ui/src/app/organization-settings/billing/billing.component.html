@@ -79,32 +79,22 @@
 </div>
 
 <ng-template #templateDrawer>
-  <div
-    class="h-screen w-160 overflow-y-auto bg-white p-4 dark:bg-gray-800"
+  <form
+    [formGroup]="templateForm"
+    (ngSubmit)="saveTemplate()"
     animate.enter="animate-fly-in-right"
     animate.leave="animate-fly-out-right"
-    tabindex="-1">
-    <h5 class="mb-6 inline-flex items-center text-sm font-semibold text-gray-500 uppercase dark:text-gray-400">
-      {{ selectedTemplate() ? 'Edit' : 'New' }} License Template
-    </h5>
-    <button
-      type="button"
-      (click)="hideDrawer()"
-      class="absolute top-2.5 right-2.5 inline-flex items-center rounded-lg bg-transparent p-1.5 text-sm text-gray-400 hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-600 dark:hover:text-white">
-      <fa-icon [icon]="faXmark" class="h-5 w-5" />
-      <span class="sr-only">Close</span>
-    </button>
-
-    @if (drawerLoading()) {
-      <div class="flex items-center justify-center py-12">
-        <app-spinner class="size-8" />
-      </div>
-    } @else {
-      <form [formGroup]="templateForm" (ngSubmit)="saveTemplate()" class="flex flex-col gap-4">
+    class="w-160">
+    <app-drawer
+      [heading]="selectedTemplate() ? 'Edit License Template' : 'New License Template'"
+      (closed)="hideDrawer()">
+      @if (drawerLoading()) {
+        <div class="flex items-center justify-center py-12">
+          <app-spinner class="size-8" />
+        </div>
+      } @else {
         <div>
-          <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300" for="template-name"
-            >Name</label
-          >
+          <label for="template-name" class="distr-label distr-label-required mb-2">Name</label>
           <input id="template-name" type="text" formControlName="name" class="distr-input" />
           @if (templateForm.controls.name.invalid && templateForm.controls.name.touched) {
             <p class="distr-field-error mt-1">Name is required</p>
@@ -112,7 +102,7 @@
         </div>
 
         <div>
-          <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300" for="template-grace-period">
+          <label for="template-grace-period" class="distr-label distr-label-required mb-2">
             Expiration Grace Period (days)
           </label>
           <input
@@ -125,9 +115,7 @@
         </div>
 
         <div>
-          <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300" for="template-payload">
-            Payload Template
-          </label>
+          <label for="template-payload" class="distr-label distr-label-required mb-1">Payload Template</label>
           <p class="distr-hint mb-1">
             Go template that produces a JSON payload. The Stripe subscription is available as <code>.</code>. Available
             functions: <code>hasItem "lookup_key_1" "lookup_key_2"</code> and <code>itemQuantity "lookup_key"</code>.
@@ -142,14 +130,15 @@
             <p class="distr-field-error mt-1">Payload template is required</p>
           }
         </div>
-
-        <div class="flex w-full justify-center pb-4">
+      }
+      <ng-container drawerFooter>
+        @if (!drawerLoading()) {
           <button type="submit" [disabled]="templateFormLoading()" class="distr-btn-primary w-full">
             <fa-icon [icon]="faPen" />
             Save
           </button>
-        </div>
-      </form>
-    }
-  </div>
+        }
+      </ng-container>
+    </app-drawer>
+  </form>
 </ng-template>
