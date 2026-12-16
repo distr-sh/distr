@@ -1,0 +1,122 @@
+---
+title: 'Distr Launch Week: The New Distr Experience'
+description: 'A home page that tells you where to look, one page per customer, one list of all deployments, a command palette for the keyboard and one history of what happened across your customers.'
+publishDate: 2027-02-05
+lastUpdated: 2027-02-05
+slug: 'launch-week-day-5'
+authors:
+  - name: 'Philip Miglinci'
+    role: 'Co-Founder'
+    image: '/src/assets/blog/authors/pmig.jpg'
+    linkedIn: https://www.linkedin.com/in/pmigat/
+    gitHub: https://github.com/pmig
+image: '/src/assets/blog/2027-02-05-launch-week-day-5/thumb.png'
+tags:
+  - Releases
+  - distr-launch-week
+  - Features
+---
+
+Day 5 of Distr Launch Week is about Distr itself. We rebuilt the way you work in it around one idea: whether you serve three customers or three hundred, Distr should show you where to look.
+
+## When fifty cards stop telling you anything
+
+The old Distr dashboard showed a card for every deployment target. With a handful of customers that was fine. With fifty, it turned into a wall of cards that hid the one deployment that was failing. Managing a single customer meant visiting a page for its users, another for its Customer Portal, another for its features and yet another for its licenses.
+
+We spent months in customer conversations and watched how vendors move through Distr day to day. The questions they ask every morning are short. Is anything broken? Who runs an old version? Whose license is about to expire? Which support requests are open? Which security advisories are unresolved? And for one customer: what do they have, and what happened there recently?
+
+The new Distr experience answers those questions first. Distr already had the data, so most of this work changed where and how it shows up.
+
+## A home page that tells you where to look
+
+The home page counts what needs your attention across all your customers:
+
+- Failing or unresponsive deployments
+- Customers running or pulling an older version of your software
+- Expired, expiring or missing licenses
+- Open support requests
+- Unresolved security advisories
+
+A click on a card opens the matching list, already filtered, so you go straight from a number to what is behind it. Below the cards you find your customers with their status and the most recent activity in your organization. New organizations find the Getting started tutorials here as well.
+
+## Everything about a customer on one page
+
+Every customer has a detail page with tabs for everything you manage for them: **Overview**, **Users**, **Deployments**, **Registry**, **Secrets**, **Licenses**, **Notifications**, **Support** and **Settings**. On the same page you brand their Customer Portal, choose which features they get and configure their individual settings.
+
+Onboarding a new customer, changing what they can access and helping an existing one now all start in the same place.
+
+The customer list has a search and filters for update and license status, so the customers who need you are easy to find.
+
+## One list of all your deployments
+
+The deployments page shows every deployment across all customers and environments in one list, with the filters right above it. Filter by status, including **outdated** for deployments that run an older version of your software, and the deployments that need an update are one click away.
+
+Together with the home page, this keeps working when the number of deployments grows.
+
+## Keyboard first with the command palette
+
+Press <kbd>⌘</kbd>+<kbd>K</kbd> on macOS or <kbd>Ctrl</kbd>+<kbd>K</kbd> on Windows and Linux to open the command palette. Type a few letters of a customer, an application, an artifact or a deployment and jump straight to it, filter the deployments by status, switch organizations or enter a customer's portal with Customer Lens.
+
+The pages you open most often have go-to shortcuts of their own, so you can move through Distr without touching the mouse.
+
+## One history across your customers
+
+The current status of a deployment rarely tells the whole story. The activity history on the home page shows what happened across your organization in one stream:
+
+- New application and artifact versions and the first pull of a new artifact version
+- New and updated deployments and new deployment targets
+- New customers, customer users and team members
+- License keys issued or changed
+- Support requests created, uploaded, resolved and reopened
+
+Entries link to what they are about. A license key entry, for example, opens the licenses page filtered to that key.
+
+Customers get the same history for their own environments on their Customer Portal home page, so when something breaks, both sides look at the same record.
+
+## See what your customer sees with Customer Lens
+
+When you onboard a customer or help them troubleshoot, it helps to see exactly what they see. [Customer Lens](/docs/platform/customer-lens/) opens the Customer Portal of any of your customers with your existing role. You need neither a separate customer account nor an invitation.
+
+Open it from the context switcher or the command palette, and get back to Distr the same way. Partners can use Customer Lens for the customers assigned to them.
+
+## A home page for your customers too
+
+The [Customer Portal](/docs/platform/customer-portal/) has its own home page. It brings together what matters to your customer:
+
+- Their deployments and their current status
+- The artifacts available to them in your registry
+- Your onboarding instructions and documentation
+- License information
+- Open support requests
+- Update notification reminders
+- Recent activity
+
+What shows up depends on the features you enabled for the customer and on how they consume your software. New customers get a short guide through their first steps, such as inviting their team, creating their first deployment or downloading an artifact.
+
+## Simpler navigation and organization settings
+
+We trimmed the main navigation so the features you use most are easier to reach. Settings that only concern your own organization live together under **Settings**: your team, the secrets of your internal deployments, custom domains, authentication, subscription and billing.
+
+## Available today
+
+Distr Cloud already runs the new experience. On a self-hosted instance, any version from 4.11 on includes it. The upgrade needs no configuration changes and no new environment variables, and the SDK and the Distr Controllers are unchanged, so your integrations and your customers' deployments keep working.
+
+Two things worth doing after the upgrade:
+
+- Add a title image to each application on its application page. The Customer Portal home page shows it next to your customers' deployments and artifacts.
+- Update your bookmarks. A few standalone pages, such as the licenses page, moved into other sections.
+
+## Limitations
+
+- **The activity history shows the 25 most recent entries.** It is an overview on the home page, not an audit log, and it has no page of its own to scroll further back.
+- **Not every event is in the history.** Security advisories, for example, keep their own timeline on the advisory instead.
+- **The command palette navigates.** It jumps to pages, customers and resources and switches context, but it does not run actions such as creating a deployment.
+- **The endpoint behind the previous dashboard is gone.** If a script of yours called it, switch to the endpoints the new home page uses.
+
+## Try the new Distr
+
+See your own customers this way. Start a trial and connect your first deployment.
+
+- [Start your Distr trial](/onboarding/)
+
+Thank you for following Distr Launch Week.

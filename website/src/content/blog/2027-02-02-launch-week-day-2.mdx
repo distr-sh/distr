@@ -1,0 +1,81 @@
+---
+title: 'Distr Launch Week: BYOC With Unified Applications'
+description: "Provision the infrastructure in your customer's cloud account and deploy your application onto it as one application with one version and one update."
+publishDate: 2027-02-02
+lastUpdated: 2027-02-02
+slug: 'launch-week-day-2'
+authors:
+  - name: 'Louis Weston'
+    role: 'Co-Founder'
+    image: '/src/assets/blog/authors/louis.jpg'
+    linkedIn: https://www.linkedin.com/in/louisnweston/
+    gitHub: https://github.com/thekubernaut
+image: '/src/assets/blog/2027-02-02-launch-week-day-2/thumb.png'
+tags:
+  - distr-launch-week
+  - Features
+---
+
+Day 2 of Distr Launch Week is about [Bring Your Own Cloud (BYOC)](/glossary/byoc-definition/): your software runs in your customer's cloud account, and you operate it from Distr.
+
+## Why BYOC is two problems in a trench coat
+
+BYOC customers want the convenience of SaaS and the ownership of self-hosting. Their data stays in their account, their cloud bill pays for the compute and their security team keeps the keys. You are expected to make it feel like a managed service anyway.
+
+That means you deliver two things, not one:
+
+1. **The infrastructure.** A Kubernetes cluster, a database, a bucket, networks and IAM roles, created in an account you do not own.
+2. **The application** that runs on top of it.
+
+They depend on each other. The application cannot deploy before the cluster exists. A new application version sometimes needs a new database setting. And when something goes wrong, the customer wants one answer to "is it working?", not two.
+
+## BYOC in Distr today
+
+Distr already ships both halves. The [OpenTofu controller](/docs/controllers/infrastructure-controllers/), one of the open source Distr infrastructure controllers, runs your OpenTofu or Terraform configuration as a regular Distr application on a small management VM in the customer's account. It plans and applies the configuration on a loop, keeps the state and the cloud credentials in the customer's account and writes every step to the deployment logs in Distr. The Kubernetes controller then deploys your application into the cluster that configuration created.
+
+Both are versioned Distr applications, so an infrastructure change ships like any application update: you publish a new image version and roll it out.
+
+What has been missing is the handoff between the two. Today they are two applications with two entitlements and two versions. Once the cluster exists, someone still connects the Kubernetes controller to it and deploys the second application by hand.
+
+## Unified applications: one application for the whole stack
+
+[VERIFY BEFORE PUBLISH: this entire section describes unshipped functionality. Rewrite against the beta that passes the Jan 8 gate, or remove it.]
+
+A unified application combines the infrastructure and the workload into one parent application in Distr. You publish one version that pins which infrastructure version and which application version belong together.
+
+For your customer, that means:
+
+- **One entitlement.** The customer is granted one application, not two.
+- **Inputs once.** The customer supplies the cloud credentials and the configuration in a single form.
+- **Automated handoff.** When the infrastructure is ready, the new cluster registers itself as a deployment target and the workload deploys. Nobody copies a kubeconfig, creates a namespace, runs `kubectl` or pastes a connect command.
+- **One update.** A new version updates the infrastructure first and the application after it, and Distr shows one aggregate status for the whole stack.
+
+## How a unified BYOC rollout works
+
+[VERIFY BEFORE PUBLISH: every step depends on the unified applications beta. Steps 1 and 2 already work today with two separate applications.]
+
+1. **Package the infrastructure.** Build an image on top of the OpenTofu controller that contains your configuration, starting from the [`aws-eks` example](https://github.com/distr-sh/distr-infrastructure-controllers/tree/main/examples/opentofu/aws-eks), and push it to the Distr registry.
+2. **Package the application** as a Helm chart, as you do today.
+3. **Create the unified application** and add both as components, with the application depending on the infrastructure. [VERIFY BEFORE PUBLISH]
+4. **Entitle the customer** to the unified application. [VERIFY BEFORE PUBLISH]
+5. **The customer deploys once.** They connect a management VM in their account, enter their inputs and start the deployment. The OpenTofu controller provisions the cluster and the deployment logs show what it creates. [VERIFY BEFORE PUBLISH: the provisioning logs are real today, the single entry point is not]
+6. **The workload follows.** When the cluster is ready, Distr registers it as a target with credentials that never leave the customer's account and deploys the application. [VERIFY BEFORE PUBLISH: describe the registration and credential transfer exactly as implemented]
+
+## Coordinated updates and an honest status
+
+[VERIFY BEFORE PUBLISH]
+
+When you publish a new version of a unified application, Distr updates the components in order and shows the status of each one next to the aggregate. If the infrastructure update succeeds and the application update fails, you see exactly that, and you fix it by publishing another version or rolling the failed component back. Distr does not pretend the two updates are one atomic transaction, because a cloud resource that has been changed cannot always be changed back.
+
+## Limitations
+
+- **No atomic rollback.** A failed component stays visible and recoverable, but Distr does not roll the infrastructure back automatically. [VERIFY BEFORE PUBLISH]
+- **The state lives in the customer's account.** The OpenTofu controller keeps its state in a persistent volume. Undeploying a Docker deployment removes that volume, so destroy the infrastructure first by setting `DESTROY_CONFIRM`, as the [infrastructure controllers documentation](/docs/controllers/infrastructure-controllers/) describes.
+- **The customer provides the cloud credentials.** Distr stores them as secrets and passes them to the OpenTofu controller. Scope them to what your configuration needs.
+- **Which clouds and components a unified application supports at launch.** [VERIFY BEFORE PUBLISH: list what the beta was tested against]
+
+## See it in action
+
+[VERIFY BEFORE PUBLISH: point the CTA at the unified applications docs once they exist, otherwise at the BYOC page]
+
+- [Read the BYOC guide](/docs/use-cases/byoc-bring-your-own-cloud/)

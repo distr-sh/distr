@@ -1,0 +1,91 @@
+---
+title: 'Distr Launch Week: Ship Self-Hosted AI Agents'
+description: 'Install the Distr skill, let your coding agent package your AI application and ship it with a licensed model to customers who run it on their own infrastructure.'
+publishDate: 2027-02-01
+lastUpdated: 2027-02-01
+slug: 'launch-week-day-1'
+authors:
+  - name: 'Philip Miglinci'
+    role: 'Co-Founder'
+    image: '/src/assets/blog/authors/pmig.jpg'
+    linkedIn: https://www.linkedin.com/in/pmigat/
+    gitHub: https://github.com/pmig
+image: '/src/assets/blog/2027-02-01-launch-week-day-1/thumb.png'
+tags:
+  - distr-launch-week
+  - Features
+---
+
+Welcome to Distr Launch Week. Every day this week we ship one thing that makes it easier to deliver software to customers who run it on their own infrastructure. We start with the question we hear most often right now: how do you ship an AI application to a customer whose data is not allowed to leave their network?
+
+## Why AI applications end up self-hosted
+
+The customers who care most about AI are often the ones who can least send their data to someone else's cloud. Banks, hospitals, manufacturers and public agencies want the assistant, the agent or the search over their documents. Their security teams want the prompts, the documents and the answers to stay inside their own environment.
+
+So the application has to go to the customer. That turns an AI product into a distribution problem with a few extra twists:
+
+- The application is rarely one container. It is a web app, an API, a database, background jobs and a model server.
+- The model has to run where the data is, on hardware the customer controls.
+- You still need to decide who may use which feature, even when the application cannot phone home.
+- Every new version has to reach every customer without anyone opening an SSH session.
+
+Distr already solves the last three for any application. What was missing was the first step: getting an existing repository into Distr without reading the documentation end to end.
+
+## The Distr skill for your coding agent
+
+The Distr skill teaches coding agents like Claude Code, Cursor, Codex and GitHub Copilot how to work with Distr. It follows the [Agent Skills](https://agentskills.io) format and is released together with every Distr version, so your agent always reads the documentation and the API of the Distr version it talks to.
+
+Install it with the skills CLI:
+
+```shell
+npx skills add https://distr.sh --skill distr --global
+```
+
+The [skill documentation](/docs/integrations/skills/) also covers the GitHub CLI and the Claude Code plugin.
+
+The skill calls the [Distr API](/docs/integrations/api/) with a [personal access token](/docs/integrations/personal-access-token/). On first use, your agent tells you where to create one and asks you to paste it into a file in `~/.config/distr/`. The token never appears in the chat, in a command line or in your shell history.
+
+## Hello Distr AI: an AI application shipped end to end
+
+To show the whole path, we built Hello Distr AI. [VERIFY BEFORE PUBLISH] It extends [Hello Distr](https://github.com/distr-sh/hello-distr), our multi-container sample application with a Next.js frontend, a Flask backend, PostgreSQL, background jobs and a Caddy proxy, with a model server that answers prompts with a small open weight model. [VERIFY BEFORE PUBLISH: model name, its license and the minimum CPU, memory and GPU requirements]
+
+The model weights ship inside a container image in the Distr registry. Weights are not secrets, so they travel like any other artifact. Inference runs in the customer's environment and no prompt leaves it. [VERIFY BEFORE PUBLISH]
+
+## How to ship an AI application with the Distr skill
+
+Here is the path we walk through in the demo video. [VERIFY BEFORE PUBLISH: every step below must match a fresh rerun of the golden path]
+
+1. **Install the skill** with the command above and open your repository in your coding agent.
+2. **Ask your agent to onboard the project to Distr.** The skill first checks whether the project fits a self-hosted delivery, for example that every managed SaaS dependency has a self-hosted replacement. An OpenAI or Anthropic API becomes an OpenAI-compatible endpoint the customer configures or a model server you ship.
+3. **Let it package the application.** It reuses an existing Docker Compose file or Helm chart, or writes one, together with an environment template and health checks, and pushes the images to the Distr registry. [VERIFY BEFORE PUBLISH]
+4. **Let it create the application in Distr.** Through the public API, it creates the application and its first version and a test customer with a branded Customer Portal. Nothing is pre-seeded. [VERIFY BEFORE PUBLISH]
+5. **Deploy as the customer would.** The test customer opens the portal, fills in the configuration, connects a Distr Controller with one command and deploys. The deployment turns healthy in Distr. [VERIFY BEFORE PUBLISH]
+
+## Licensing a model that never calls home
+
+A self-hosted AI application cannot ask your license server whether a customer has paid for the larger model or the agent mode. [License keys](/docs/platform/license-keys/) in Distr solve that without a network call.
+
+Distr issues each customer a JWT signed with Ed25519. You define the payload, for example the features or the seat count a customer bought, along with when the key expires. Your application verifies the signature against your public key, which it can embed at build time, so verification works offline and in air-gapped environments. Read [how to enforce usage limits, seat counts and feature gates](/blog/license-key/) for the full picture.
+
+In Hello Distr AI, a valid key unlocks a licensed feature. An expired or invalid key switches it off and the application says why. [VERIFY BEFORE PUBLISH: name the gated feature and confirm the expired and invalid key behavior on camera]
+
+## Updates without SSH
+
+The Distr Controller connects outbound from the customer's environment to Distr. It needs no inbound port and no VPN.
+
+When you publish a new version, you or the customer update the deployment from Distr and the Distr Controller rolls it out. Logs, metrics and the deployment history come back the same way, so you see when the new version is healthy. The demo publishes a version of Hello Distr AI that changes what the application visibly does and updates the customer to it without touching the customer's host. [VERIFY BEFORE PUBLISH]
+
+## What the skill does not do
+
+- **It is not an autonomous operator.** The skill runs inside your coding agent on your machine and acts through the Distr API with your token. It never gets access to your customer's environment.
+- **It cannot make every project self-hostable.** If your application depends on a managed service without a self-hosted replacement, the skill tells you instead of packaging something that will not run at the customer.
+- **Distr does not run your model.** Inference runs in the customer's environment, on hardware the customer provides. [VERIFY BEFORE PUBLISH: hardware requirements of the demo model]
+- **License keys stay valid until they expire.** Distr cannot revoke a key that an offline application has already verified. If you need revocation, check for it in your application.
+
+## Try it with your own repository
+
+[VERIFY BEFORE PUBLISH: keep this CTA only once the install path and the onboarding run work for a developer outside engineering]
+
+Install the Distr skill, open the repository of your AI application and ask your coding agent to onboard it to Distr. Your 30-day trial starts on the way.
+
+- [Start with the Distr skill](/onboarding/)

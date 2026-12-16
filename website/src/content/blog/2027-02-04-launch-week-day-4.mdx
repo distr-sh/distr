@@ -1,0 +1,81 @@
+---
+title: 'Distr Launch Week: Security Advisories for Self-Hosted Software'
+description: 'Record a vulnerability once, see which customers run an affected version and disclose it to exactly those customers with the version that fixes it.'
+publishDate: 2027-02-04
+lastUpdated: 2027-02-04
+slug: 'launch-week-day-4'
+authors:
+  - name: 'Philip Miglinci'
+    role: 'Co-Founder'
+    image: '/src/assets/blog/authors/pmig.jpg'
+    linkedIn: https://www.linkedin.com/in/pmigat/
+    gitHub: https://github.com/pmig
+image: '/src/assets/blog/2027-02-04-launch-week-day-4/thumb.png'
+tags:
+  - distr-launch-week
+  - Features
+  - Security
+---
+
+Day 4 of Distr Launch Week is about the worst kind of support request: the one you have to send yourself. A vulnerability in your product, running in environments you do not control.
+
+## Who is affected, and how do you tell them?
+
+When you run SaaS, a security fix is one deployment. When customers run your software themselves, the same fix raises two questions you have to answer fast.
+
+**Which customers are exposed?** That depends on which version each of them runs, which is spread across deployment records, registry pull logs and a spreadsheet someone last updated in the autumn.
+
+**How do you tell them?** A mass email warns customers who already upgraded, and it tells customers on an older release line to upgrade to a version they are not entitled to. Their security teams then ask for proof that they are covered, which takes you back to the first question.
+
+Most vendors end up answering both by hand, under time pressure, for every advisory.
+
+## Vulnerability Management in Distr
+
+[Vulnerability Management](/docs/platform/vulnerability-management/) answers both questions from the data Distr already has. You record the issue once as a security advisory and mark the versions it affects and the versions that carry the patch. Distr works out which customers deployed or downloaded an affected version, and when you publish, those customers see the advisory in their Customer Portal.
+
+An advisory carries what a customer's security team expects: a title, a severity from None to Critical, an optional CVE ID, a Markdown description, tags and references to the NVD, the GitHub Advisory Database or your release notes.
+
+## How to publish a security advisory
+
+1. **Create the advisory.** It starts as a **Draft** that only your team sees. Issues reported through the API or the SDK, for example from a researcher intake form or a scanner pipeline, land in **Triage** first.
+2. **Mark the affected and the patched versions.** Both application versions and registry artifact versions work. Marking an artifact version covers every tag that points at the same image digest, so you do not miss a customer who pulled by tag.
+3. **Check the impact.** The advisory lists every deployment that has run an affected version, labelled **Affected**, **Patched** or **Not affected** by what it runs now, and every registry pull of an affected artifact version.
+4. **Publish.** The status changes to **Active** and the affected customers see the advisory under **Security** in their portal. Distr asks you to confirm first, because a disclosure cannot be taken back.
+5. **Resolve it** once the patch has shipped. The advisory stays visible, so customers can confirm they are covered.
+
+Advisories are curated by hand. To find candidates automatically, [scan every release for known vulnerabilities](/blog/vulnerability-scanning-software-releases/) in CI and turn the findings that matter into advisories.
+
+From the moment you publish, an internal timeline records every status change and edit, together with the notes your team adds. Customers never see it.
+
+## What your customers see
+
+A customer sees an advisory only when one of their deployments ran an affected version or they are entitled to one. Everyone else is not bothered.
+
+Instead of your internal status, they see whether the advisory is a live problem for them: **Affected** or **Not affected**. **Your Exposure** shows their own deployments and downloads with the same states you see, and a summary tells them whether they are still exposed and what to do about it.
+
+Entitlements decide which versions an advisory names. If you backport a fix to `1.3.1` and `1.5.1`, a customer on the 1.3 line is told about `1.3.1` and never pointed to a release they cannot obtain. A customer who has none of the patched versions yet sees that no patch has been released for them, rather than a version number they cannot use.
+
+## From advisory to update
+
+An advisory tells customers where to go. Getting them there uses what Distr already does for every release:
+
+- **Update the deployments you operate.** For a Distr Controller deployment, you or the customer roll out the patched version from Distr, and the impact table turns the row from **Affected** to **Patched**.
+- **Notify the people who update themselves.** [Update notifications](/docs/controllers/update-notifications/) email the users you select, including your customers' users, when a new application or artifact version is available.
+- **Keep an eye on what is left.** The Distr home page counts unresolved advisories next to failing deployments and expiring licenses.
+
+## Limitations
+
+- **Publishing does not send an email.** Customers see the advisory in their Customer Portal. Use update notifications to email them about the patched version, or contact them through your usual channel.
+- **Disclosure cannot be undone.** Moving an advisory back to a status customers cannot see removes it from their portal, but not from what they have already read.
+- **Mark at least one affected version.** An advisory without one is not shown to customers.
+- **Mark the patched versions too.** Without them, deployments that moved on show up as **Not affected** rather than **Patched**, and customers who pulled an affected artifact stay **Affected**.
+- **A download is not a deployment.** For artifacts, Distr knows who pulled an affected version, not what each customer is running right now. The customer view words its summary as a possibility for that reason.
+- **Pinned entitlements hide the patch.** A customer whose entitlement pins exactly `1.3.0` sees no patch until you entitle them to `1.3.1`.
+- **Severity is your call.** Distr does not compute a CVSS score. Add the vector to the description or link the CVE entry if you want to publish it.
+- **Vulnerability Management is available on the Business and Enterprise plans.**
+
+## Publish your first advisory
+
+Open **Security** in Distr, create a draft and mark the versions it affects to see which customers are exposed before you disclose anything.
+
+- [Read the Vulnerability Management guide](/docs/platform/vulnerability-management/)

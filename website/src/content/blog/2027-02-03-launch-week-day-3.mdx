@@ -1,0 +1,84 @@
+---
+title: 'Distr Launch Week: Debug Customer Environments Without SSH'
+description: 'Logs, metrics, support bundles for Docker and Kubernetes and customer-approved remote access: how to find out what is wrong in an environment you cannot log in to.'
+publishDate: 2027-02-03
+lastUpdated: 2027-02-03
+slug: 'launch-week-day-3'
+authors:
+  - name: 'Louis Weston'
+    role: 'Co-Founder'
+    image: '/src/assets/blog/authors/louis.jpg'
+    linkedIn: https://www.linkedin.com/in/louisnweston/
+    gitHub: https://github.com/thekubernaut
+image: '/src/assets/blog/2027-02-03-launch-week-day-3/thumb.png'
+tags:
+  - distr-launch-week
+  - Features
+---
+
+Day 3 of Distr Launch Week is about the moment every vendor of self-hosted software knows: a customer writes "it's broken" and you have no way to look.
+
+## The support ticket you cannot open
+
+Your own production runs with dashboards, log search and alerts. Your customer's installation of the same software runs in a network you cannot reach, on a host you have never seen, operated by people who do not know which container matters.
+
+So debugging turns into a chat thread. "Can you run `docker logs` on the backend container?" The wrong container comes back. Then a screenshot of a terminal. Then a call. A day passes before you see the line that would have told you the database ran out of disk.
+
+SSH is not the answer. Most customers will not grant it, and the ones who do attach a security review to it.
+
+What helps is a ladder: start with what Distr already collects, ask the customer for a structured snapshot when that is not enough and open a tunnel only when you need to look at the running system yourself, with the customer's consent.
+
+## Step 1: Look at what the Distr Controller already reports
+
+The Distr Controller that deploys your application in the customer's environment also reports back to Distr, over the same outbound connection. Nothing new has to be installed or opened.
+
+- **Deployment status.** Every deployment shows whether it is healthy, progressing, stale or in error, together with the message the controller reported. The revision history shows which version was healthy last.
+- **Controller logs.** What the controller itself did: image pulls, Helm and Docker Compose errors, reconnects.
+- **Container logs.** The stdout and stderr of your containers or Kubernetes resources. Filter by service, time range or regular expression, pin a line and export the selection.
+- **Metrics.** CPU and memory of the host or cluster and, on Docker, disk usage per device as well as the space taken by container logs and images.
+
+Everything the log viewer and the revision history show is also available through the [Distr API](/docs/controllers/logs-and-metrics/#debugging-through-the-api). The documentation describes the order we debug in: status message, revision history, comparison with the last working version, controller logs and container logs. With the [Distr skill](/docs/integrations/skills/) from Monday installed, you can ask your coding agent to follow those steps for a failing deployment.
+
+## Step 2: Ask for a support bundle
+
+Logs cover a lot, but not the environment variables, the cluster events or the output of a diagnostic command you wrote yourself. [Support bundles](/docs/platform/support-bundles/) collect those, and since our [first post on them](/blog/support-bundles/) they work for Kubernetes deployments too.
+
+1. The customer opens a support request in their Customer Portal and picks Docker or Kubernetes.
+2. Distr generates a one-time `curl` command, valid for 24 hours.
+3. The customer runs it on the Docker host or, for Kubernetes, on the machine they run `kubectl` from. Nothing is installed in the cluster.
+4. An interactive script shows what it will collect and lets the customer exclude anything before a single byte leaves their machine.
+5. The bundle appears on the request in Distr, and both sides comment on it until you mark it resolved.
+
+A Kubernetes bundle can contain the cluster information, all resources of the namespaces the customer selects, the Helm releases with their values, the events and the last 1000 lines of every container log, including the previous run of restarted containers. You decide whether ConfigMap and Secret values are included, and the customer can override that choice. Custom scripts you write run after the collector, with `kubectl` and `helm` already pointed at the right cluster and namespace.
+
+Distr redacts every resource before storing it: the customer's secrets, credentials in URLs, values of keys that look like passwords or tokens, well-known token formats and private keys.
+
+A support request that turns out not to be fixed can be reopened, which gives the customer a fresh collection command.
+
+## Step 3: Customer-approved remote access
+
+Some problems only show up while you look at the running system. For those, the [remote access guide](/docs/integrations/remote-access/) shows how to ship a reverse tunnel the same way you ship your application: as a separate Distr application.
+
+1. Create a **Remote Access** application that contains a Tailscale container for Docker or a Cloudflare Tunnel for Kubernetes.
+2. Store the tunnel credential as a customer secret, so revoking one customer's access leaves the others untouched.
+3. Deploy it next to your application on the customer's existing deployment target.
+4. Debug through the tunnel. On Kubernetes, your engineers use a ServiceAccount the customer created and bound to a Role they reviewed, with a token that expires on its own.
+5. Undeploy it when the case is closed.
+
+The tunnel only connects outbound, so the customer opens no port. The deployment shows up in their Customer Portal, so they see when remote access is active and can undeploy it themselves.
+
+## Limitations
+
+- **Log retention depends on the plan:** 24 hours on Community, 30 days on Business and 7 days on all other plans. [VERIFY BEFORE PUBLISH: plan names and retention against the pricing page on launch day]
+- **Kubernetes metrics need `metrics-server`** in the cluster and a cluster-scoped Distr Controller.
+- **Your containers have to log to stdout and stderr.** Logs written to files inside the container do not show up.
+- **Support bundles cap every resource at 1 MiB** and container logs at the last 1000 lines. Self-hosted instances can raise both limits.
+- **The Kubernetes collector needs `github.com`.** It downloads the collector of your Distr version from the Distr releases and checks it against the release checksums, so it does not work on a machine without access to GitHub.
+- **Redaction is pattern based.** Treat it as a safety net and mark sensitive environment variables as redacted as well.
+- **Remote access is a pattern, not a button.** You configure the tunnel and its access policy, and on Docker, access to the Docker socket is root access to the host. Agree with the customer on when you use it.
+
+## Start debugging without SSH
+
+Logs and metrics are on for every connected deployment. Support bundles are enabled per customer.
+
+- [Read the support bundles guide](/docs/platform/support-bundles/)
