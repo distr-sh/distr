@@ -127,7 +127,7 @@
   .distr-btn-secondary,
   .distr-btn-danger,
   .distr-btn-danger-solid {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border px-5 py-2.25 text-center text-sm font-medium focus:ring-4 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border px-5 py-2.25 text-center text-sm font-medium focus:outline-none focus-visible:ring-4 disabled:cursor-not-allowed disabled:opacity-60;
     // Font Awesome's default icon width of 1.25em leaves empty space next to the glyph, which adds to the
     // gap and the padding
     --fa-width: 1em;
