@@ -1,11 +1,11 @@
 ---
 import {getCollection, render} from 'astro:content';
-import Layout from '~/layouts/StarlightLayout.astro';
+import Layout from '~/layouts/SiteLayout.astro';
 import SignUpCta from '~/components/cta/standalone/SignUpCta.astro';
 import TestimonialsSection from '~/components/sections/TestimonialsSection.astro';
 import FAQ from '~/components/common/FAQ.astro';
 import type {GlossaryEntryConfig} from '~/content.config';
-import type {StarlightPageProps} from '@astrojs/starlight/components/StarlightPage.astro';
+import type {HeadConfig} from '~/utils/head';
 import {marked} from 'marked';
 
 export async function getStaticPaths() {
@@ -31,7 +31,7 @@ const {
 
 const canonicalUrl = new URL(`/glossary/${slug}/`, Astro.site).toString();
 const glossaryIndexUrl = new URL('/glossary/', Astro.site).toString();
-const head: StarlightPageProps['frontmatter']['head'] = [];
+const head: HeadConfig = [];
 
 const faqRendered =
   faq?.map(({question, answer}) => ({
@@ -141,6 +141,6 @@ if (term) {
     </div>
   </div>
   {faqRendered.length > 0 && <FAQ faqs={faqRendered} />}
-  <SignUpCta bgClass="bg-[var(--sl-color-bg)]" />
+  <SignUpCta bgClass="bg-white dark:bg-gray-900" />
   <TestimonialsSection />
 </Layout>

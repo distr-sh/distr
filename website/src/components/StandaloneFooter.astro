@@ -1,6 +1,6 @@
 ---
-import ThemeProvider from '~/components/overwrites/ThemeProvider.astro';
-import ThemeSelect from '~/components/overwrites/ThemeSelect.astro';
+import ThemeScript from '~/components/site/ThemeScript.astro';
+import ThemeToggle from '~/components/site/ThemeToggle.astro';
 
 const currentYear = new Date().getFullYear();
 ---
@@ -13,8 +13,8 @@ const currentYear = new Date().getFullYear();
         &copy; {currentYear} Distr. All rights reserved.
       </p>
       <div class="flex-1 flex items-center justify-end space-x-4">
-        <ThemeProvider />
-        <ThemeSelect />
+        <ThemeScript />
+        <ThemeToggle />
       </div>
     </div>
   </div>

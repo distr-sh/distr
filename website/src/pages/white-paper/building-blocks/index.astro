@@ -1,5 +1,5 @@
 ---
-import StarlightLayout from '~/layouts/StarlightLayout.astro';
+import SiteLayout from '~/layouts/SiteLayout.astro';
 import WhitePaperForm from '~/components/WhitePaperForm.tsx';
 import TestimonialsSection from '~/components/sections/TestimonialsSection.astro';
 import SignUpCta from '~/components/cta/standalone/SignUpCta.astro';
@@ -14,7 +14,7 @@ const DESCRIPTION =
   'These building blocks lay the foundation of a successful self-hosted software distribution offering that both software vendors and end-customers can depend on.';
 ---
 
-<StarlightLayout title={TITLE} description={DESCRIPTION}>
+<SiteLayout title={TITLE} description={DESCRIPTION}>
   <div class="not-content">
     <div class="max-w-7xl mx-auto my-28 space-y-8">
       <!-- Hero Header -->
@@ -55,7 +55,7 @@ const DESCRIPTION =
     <!-- CTA Section -->
     <SignUpCta />
   </div>
-</StarlightLayout>
+</SiteLayout>
 
 <style>
   .not-content {

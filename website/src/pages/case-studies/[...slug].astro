@@ -1,6 +1,6 @@
 ---
 import {getCollection, render} from 'astro:content';
-import StarlightLayout from '~/layouts/StarlightLayout.astro';
+import SiteLayout from '~/layouts/SiteLayout.astro';
 import CaseStudyCard from '~/components/case-studies/CaseStudyCard.astro';
 import SignUpCta from '~/components/cta/standalone/SignUpCta.astro';
 import NewsletterSection from '~/components/sections/NewsletterSection.astro';
@@ -19,9 +19,7 @@ const caseStudy = entry.data.caseStudy!;
 const {Content} = await render(entry);
 ---
 
-<StarlightLayout
-  title={caseStudy.pageTitle}
-  description={caseStudy.pageDescription}>
+<SiteLayout title={caseStudy.pageTitle} description={caseStudy.pageDescription}>
   <section class="py-8 md:py-16 lg:py-24 bg-gray-50 dark:bg-gray-800">
     <div class="container mx-auto px-4">
       <CaseStudyCard
@@ -41,4 +39,4 @@ const {Content} = await render(entry);
   <SignUpCta />
 
   <NewsletterSection />
-</StarlightLayout>
+</SiteLayout>

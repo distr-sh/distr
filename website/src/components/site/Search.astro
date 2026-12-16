@@ -1,0 +1,347 @@
+---
+import {Icon} from 'astro-icon/components';
+---
+
+<site-search>
+  <button
+    type="button"
+    data-open
+    aria-keyshortcuts="Control+K Meta+K"
+    class="distr-input flex w-auto items-center gap-2 py-2 text-gray-500 dark:text-gray-400">
+    <Icon name="lucide:search" class="size-4 shrink-0" aria-hidden="true" />
+    {/* At 80rem the site frame narrows to make room for the rail of the frontpage, which leaves
+          no room for the label until 84rem */}
+    <span class="sr-only min-[50rem]:not-sr-only min-[80rem]:max-[84rem]:sr-only">
+      Search
+    </span>
+    <kbd data-shortcut class="distr-kbd ms-auto hidden min-[50rem]:inline">
+      Ctrl K
+    </kbd>
+  </button>
+
+  <dialog
+    aria-label="Search"
+    class="mx-auto mt-[10vh] w-[calc(100%-2rem)] max-w-2xl overflow-hidden rounded-lg border border-gray-200 bg-white text-gray-900 shadow-xl backdrop:bg-gray-900/50 dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+    <div class="flex items-center gap-3 border-b border-gray-200 px-4 dark:border-gray-700">
+      <Icon
+        name="lucide:search"
+        class="size-5 shrink-0 text-gray-500 dark:text-gray-400"
+        aria-hidden="true"
+      />
+      <input
+        type="search"
+        role="combobox"
+        aria-label="Search"
+        aria-expanded="false"
+        aria-controls="search-results"
+        aria-autocomplete="list"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="Search the docs and the website"
+        class="h-14 w-full border-0 bg-transparent p-0 text-base placeholder-gray-500 focus:ring-0 dark:placeholder-gray-400 [&::-webkit-search-cancel-button]:hidden"
+      />
+      <button type="button" data-close class="distr-kbd cursor-pointer">
+        Esc
+      </button>
+    </div>
+    <div class="max-h-[min(60vh,32rem)] overflow-y-auto p-2">
+      <p
+        data-status
+        class="px-3 py-10 text-center text-sm text-gray-500 dark:text-gray-400">
+        Search the documentation, guides and the rest of the website.
+      </p>
+      <ul
+        id="search-results"
+        role="listbox"
+        aria-label="Results"
+        class="space-y-1"></ul>
+    </div>
+    <div class="hidden items-center gap-4 border-t border-gray-200 px-4 py-2 text-xs text-gray-500 min-[50rem]:flex dark:border-gray-700 dark:text-gray-400">
+      <span>
+        <kbd class="distr-kbd">↑</kbd> <kbd class="distr-kbd">↓</kbd> to
+        navigate
+      </span>
+      <span>
+        <kbd class="distr-kbd">↵</kbd> to open
+      </span>
+      <span>
+        <kbd class="distr-kbd">Esc</kbd> to close
+      </span>
+    </div>
+  </dialog>
+
+  <template data-result-template>
+    <li role="presentation">
+      <a
+        role="option"
+        aria-selected="false"
+        class="block rounded-lg px-3 py-2 no-underline hover:bg-gray-100 aria-selected:bg-gray-100 dark:hover:bg-gray-700 dark:aria-selected:bg-gray-700">
+        <span class="flex items-center gap-2">
+          <span
+            data-title
+            class="font-medium text-gray-900 dark:text-white"></span>
+          <span data-badge class="distr-badge" hidden></span>
+        </span>
+        <span
+          data-excerpt
+          class="mt-0.5 line-clamp-2 block text-sm text-gray-500 dark:text-gray-400"></span>
+      </a>
+      <ul
+        data-sub-results
+        role="presentation"
+        class="ms-4 border-s border-gray-200 ps-2 dark:border-gray-700"></ul>
+    </li>
+  </template>
+
+  <template data-sub-result-template>
+    <li role="presentation">
+      <a
+        role="option"
+        aria-selected="false"
+        class="block rounded-lg px-3 py-1.5 no-underline hover:bg-gray-100 aria-selected:bg-gray-100 dark:hover:bg-gray-700 dark:aria-selected:bg-gray-700">
+        <span
+          data-title
+          class="block text-sm font-medium text-gray-700 dark:text-gray-200"></span>
+        <span
+          data-excerpt
+          class="line-clamp-1 block text-xs text-gray-500 dark:text-gray-400"></span>
+      </a>
+    </li>
+  </template>
+</site-search>
+
+<style>
+  @reference '../../styles/global.css';
+
+  :global(html:has(site-search dialog[open])) {
+    overflow: hidden;
+  }
+
+  site-search :global(mark) {
+    @apply rounded-sm bg-primary-100 text-primary-900 dark:bg-primary-900 dark:text-primary-100;
+  }
+</style>
+
+<script>
+  interface SubResult {
+    title: string;
+    url: string;
+    excerpt: string;
+  }
+
+  interface ResultData extends SubResult {
+    meta: {title?: string};
+    sub_results: SubResult[];
+  }
+
+  interface Pagefind {
+    options(options: Record<string, unknown>): Promise<void>;
+    debouncedSearch(
+      term: string,
+      options?: Record<string, unknown>,
+      debounceMs?: number,
+    ): Promise<{results: {data(): Promise<ResultData>}[]} | null>;
+  }
+
+  const maxResults = 8;
+  const maxSubResults = 3;
+  let optionCount = 0;
+
+  // Pagefind writes its index next to the built site, so it only exists after a build.
+  const pagefindUrl = '/pagefind/pagefind.js';
+  let pagefind: Promise<Pagefind | undefined> | undefined;
+  let failedLoads = 0;
+
+  // A failed load is forgotten, so the next search tries again after a lost connection. The
+  // browser remembers a failed import for the page, which takes a new URL to retry.
+  function loadPagefind() {
+    const url = failedLoads
+      ? `${pagefindUrl}?retry=${failedLoads}`
+      : pagefindUrl;
+    pagefind ??= import(/* @vite-ignore */ url)
+      .then(async (module: Pagefind) => {
+        await module.options({excerptLength: 20});
+        return module;
+      })
+      .catch(() => {
+        failedLoads++;
+        pagefind = undefined;
+        return undefined;
+      });
+    return pagefind;
+  }
+
+  function isEditable(target: EventTarget | null) {
+    return (
+      target instanceof HTMLElement &&
+      (target.isContentEditable ||
+        ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+    );
+  }
+
+  class SiteSearch extends HTMLElement {
+    private readonly dialog = this.querySelector('dialog')!;
+    private readonly input = this.querySelector('input')!;
+    private readonly list = this.querySelector('[role=listbox]')!;
+    private readonly status = this.querySelector<HTMLElement>('[data-status]')!;
+    private readonly initialStatus = this.status.textContent;
+
+    connectedCallback() {
+      if (/Mac|iPhone|iPad/.test(navigator.userAgent)) {
+        this.querySelector('[data-shortcut]')!.textContent = '⌘K';
+      }
+      this.querySelector('[data-open]')!.addEventListener('click', () =>
+        this.open(),
+      );
+      this.querySelector('[data-close]')!.addEventListener('click', () =>
+        this.dialog.close(),
+      );
+      // A click on the backdrop targets the dialog itself.
+      this.dialog.addEventListener('click', event => {
+        if (event.target === this.dialog) this.dialog.close();
+      });
+      this.input.addEventListener('input', () => this.search());
+      this.input.addEventListener('keydown', event => this.navigate(event));
+      document.addEventListener('keydown', event => {
+        const isShortcut =
+          ((event.metaKey || event.ctrlKey) && event.key === 'k') ||
+          (event.key === '/' && !isEditable(event.target));
+        if (isShortcut && !this.dialog.open) {
+          event.preventDefault();
+          this.open();
+        }
+      });
+    }
+
+    private open() {
+      this.dialog.showModal();
+      this.input.select();
+      void loadPagefind();
+    }
+
+    private async search() {
+      const term = this.input.value.trim();
+      // The field may change while Pagefind or the results load, and a newer search renders then
+      const isCurrent = () => this.input.value.trim() === term;
+      if (!term) {
+        this.render([], this.initialStatus);
+        return;
+      }
+      const engine = await loadPagefind();
+      if (!isCurrent()) return;
+      if (!engine) {
+        this.render(
+          [],
+          import.meta.env.DEV
+            ? 'Search is only available in a production build. Run pnpm build and pnpm preview to try it.'
+            : 'Search could not be loaded. Check your connection and try again.',
+        );
+        return;
+      }
+      const search = await engine.debouncedSearch(term);
+      if (!search) return;
+      const results = await Promise.all(
+        search.results.slice(0, maxResults).map(result => result.data()),
+      );
+      if (!isCurrent()) return;
+      this.render(results, results.length ? '' : `No results for “${term}”`);
+    }
+
+    private render(results: ResultData[], status: string | null) {
+      this.status.textContent = status;
+      this.status.hidden = !status;
+      this.list.replaceChildren(
+        ...results.map(result => this.resultItem(result)),
+      );
+      this.input.setAttribute('aria-expanded', String(results.length > 0));
+      this.select(this.options()[0]);
+    }
+
+    private resultItem(result: ResultData) {
+      const item = this.fromTemplate('[data-result-template]');
+      this.fillOption(
+        item,
+        result.url,
+        result.meta.title ?? result.url,
+        result.excerpt,
+      );
+      if (new URL(result.url, location.href).pathname.startsWith('/docs/')) {
+        const badge = item.querySelector<HTMLElement>('[data-badge]')!;
+        badge.textContent = 'Docs';
+        badge.hidden = false;
+      }
+      const subResults = result.sub_results
+        .filter(sub => sub.url !== result.url)
+        .slice(0, maxSubResults)
+        .map(sub => {
+          const subItem = this.fromTemplate('[data-sub-result-template]');
+          this.fillOption(subItem, sub.url, sub.title, sub.excerpt);
+          return subItem;
+        });
+      const subList = item.querySelector('[data-sub-results]')!;
+      if (subResults.length) subList.replaceChildren(...subResults);
+      else subList.remove();
+      return item;
+    }
+
+    private fromTemplate(selector: string) {
+      const template = this.querySelector<HTMLTemplateElement>(selector)!;
+      return template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+    }
+
+    private fillOption(
+      item: HTMLElement,
+      url: string,
+      title: string,
+      excerpt: string,
+    ) {
+      const option = item.querySelector('a')!;
+      option.href = url;
+      option.id = `search-option-${++optionCount}`;
+      option.addEventListener('mousemove', () => this.select(option));
+      // A result on the current page only changes the hash, which keeps the page and the dialog
+      option.addEventListener('click', () => this.dialog.close());
+      option.querySelector('[data-title]')!.textContent = title;
+      // Pagefind escapes the page text and only adds <mark> around the matches.
+      option.querySelector('[data-excerpt]')!.innerHTML = excerpt;
+    }
+
+    private options() {
+      return [
+        ...this.list.querySelectorAll<HTMLAnchorElement>('[role=option]'),
+      ];
+    }
+
+    private select(option: HTMLAnchorElement | undefined) {
+      for (const other of this.options()) {
+        other.setAttribute('aria-selected', String(other === option));
+      }
+      if (option) {
+        this.input.setAttribute('aria-activedescendant', option.id);
+        option.scrollIntoView({block: 'nearest'});
+      } else {
+        this.input.removeAttribute('aria-activedescendant');
+      }
+    }
+
+    private navigate(event: KeyboardEvent) {
+      const options = this.options();
+      const current = options.findIndex(
+        option => option.getAttribute('aria-selected') === 'true',
+      );
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (!options.length) return;
+        const step = event.key === 'ArrowDown' ? 1 : -1;
+        this.select(
+          options[(current + step + options.length) % options.length],
+        );
+      } else if (event.key === 'Enter' && options[current]) {
+        event.preventDefault();
+        options[current].click();
+      }
+    }
+  }
+
+  customElements.define('site-search', SiteSearch);
+</script>

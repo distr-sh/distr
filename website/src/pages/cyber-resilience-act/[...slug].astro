@@ -1,12 +1,12 @@
 ---
 import {getCollection, render} from 'astro:content';
 import {marked} from 'marked';
-import Layout from '~/layouts/StarlightLayout.astro';
+import Layout from '~/layouts/SiteLayout.astro';
 import SignUpCta from '~/components/cta/standalone/SignUpCta.astro';
 import TestimonialsSection from '~/components/sections/TestimonialsSection.astro';
 import FAQ from '~/components/common/FAQ.astro';
 import type {CraGuideConfig} from '~/content.config';
-import type {StarlightPageProps} from '@astrojs/starlight/components/StarlightPage.astro';
+import type {HeadConfig} from '~/utils/head';
 import '~/styles/cra.css';
 
 export async function getStaticPaths() {
@@ -44,7 +44,7 @@ const canonicalUrl = new URL(
 const hubUrl = new URL('/cyber-resilience-act/', Astro.site).toString();
 const ldJson = (obj: unknown) => JSON.stringify(obj).replace(/</g, '\\u003c');
 
-const head: StarlightPageProps['frontmatter']['head'] = [
+const head: HeadConfig = [
   {
     tag: 'script',
     attrs: {type: 'application/ld+json'},
@@ -158,9 +158,7 @@ const formatDate = (date: Date) =>
         </div>
       </header>
 
-      <!-- Article content: Starlight's sl-markdown-content typography
-           (headings, tables, lists) for consistency with the docs. -->
-      <div class="sl-markdown-content guide-content">
+      <div class="guide-content">
         <Content />
       </div>
 
@@ -221,6 +219,6 @@ const formatDate = (date: Date) =>
   {faqRendered.length > 0 && (
     <FAQ faqs={faqRendered} bgClass="bg-gray-50 dark:bg-gray-800" />
   )}
-  <SignUpCta bgClass="bg-[var(--sl-color-bg)]" />
+  <SignUpCta bgClass="bg-white dark:bg-gray-900" />
   <TestimonialsSection />
 </Layout>

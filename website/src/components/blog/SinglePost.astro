@@ -1,5 +1,5 @@
 ---
-import {Icon} from '@astrojs/starlight/components';
+import {Icon} from 'astro-icon/components';
 import Image from '../common/Image.astro';
 import type {Post} from '~/types.ts';
 
@@ -42,7 +42,7 @@ const formatDate = (date: Date) => {
       <a
         href="/blog/"
         class="inline-flex items-center text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 transition-colors no-underline">
-        <Icon name="left-arrow" class="w-4 h-4 mr-1" />
+        <Icon name="lucide:arrow-left" class="w-4 h-4 mr-1" />
         Blog
       </a>
     </div>
@@ -79,7 +79,7 @@ const formatDate = (date: Date) => {
                 rel="noopener noreferrer"
                 class="flex items-center justify-center text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
                 aria-label={`${author.name}'s GitHub`}>
-                <Icon name="github" class="w-4 h-4" />
+                <Icon name="simple-icons:github" class="w-4 h-4" />
               </a>
               <a
                 href={author.linkedIn}
@@ -87,7 +87,7 @@ const formatDate = (date: Date) => {
                 rel="noopener noreferrer"
                 class="flex items-center justify-center text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
                 aria-label={`${author.name}'s LinkedIn`}>
-                <Icon name="linkedin" class="w-4 h-4" />
+                <Icon name="simple-icons:linkedin" class="w-4 h-4" />
               </a>
             </div>
           </div>
@@ -104,7 +104,7 @@ const formatDate = (date: Date) => {
         <!-- Reading time and copy button -->
         <div class="flex items-center gap-3">
           <span class="flex items-center gap-1">
-            <Icon name="seti:clock" class="w-4 h-4 mr-1" />
+            <Icon name="lucide:clock" class="w-4 h-4 mr-1" />
             {readingTime} minute read
           </span>
           <a

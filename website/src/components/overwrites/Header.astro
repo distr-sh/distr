@@ -1,81 +1,13 @@
 ---
-import Search from '@astrojs/starlight/components/Search.astro';
-import SiteTitle from './SiteTitle.astro';
-import ThemeSelect from './ThemeSelect.astro';
-import GitHubStarButton from '~/components/common/GitHubStarButton.astro';
-import MegaMenu, {
-  type MegaMenuItem,
-} from '~/components/navigation/MegaMenu.astro';
-import {getOrderedCollection} from '~/utils/collections';
-
-const links = (await getOrderedCollection('navigation')).map(l => l.data);
-const products: MegaMenuItem[] = (await getOrderedCollection('products')).map(
-  ({data: p}) => ({...p, text: p.caption}),
-);
-const menuItems = (
-  items: NonNullable<(typeof links)[number]['megaMenu']>['items'],
-): MegaMenuItem[] =>
-  items === 'products'
-    ? products
-    : items.map(item => ({...item, text: item.description}));
+import SiteHeader from '~/components/site/SiteHeader.astro';
 ---
 
-<div class="flex h-full items-center gap-4">
-  <div class="flex min-w-0 flex-1 items-center gap-4 min-[72rem]:flex-none">
-    <SiteTitle />
-    <div class="min-[72rem]:max-xl:hidden">
-      <Search />
-    </div>
-  </div>
-  <nav
-    class="relative hidden flex-1 items-center justify-center gap-1 min-[72rem]:flex"
-    aria-label="Main navigation">
-    {
-      links.map(link =>
-        link.megaMenu ? (
-          <MegaMenu
-            title={link.title}
-            items={menuItems(link.megaMenu.items)}
-            columns={link.megaMenu.columns}
-          />
-        ) : (
-          <a
-            href={link.href}
-            class="rounded-lg px-3 py-2 text-sm font-medium text-gray-700 no-underline hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white">
-            {link.title}
-          </a>
-        ),
-      )
-    }
-  </nav>
-  <div class="hidden items-center gap-2 md:flex">
-    <div class="me-2 hidden items-center leading-0 2xl:flex">
-      <GitHubStarButton repo="distr-sh/distr" />
-    </div>
-    <ThemeSelect />
-    <a
-      href="https://app.distr.sh"
-      target="_blank"
-      class="rounded-lg px-3 py-2 text-sm font-medium text-gray-700 no-underline hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white">
-      Login
-    </a>
-    <a
-      href="https://cal.glasskube.eu/team/gk/demo"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="distr-btn-secondary distr-btn-sm no-underline">
-      Book Demo
-    </a>
-    <a href="/onboarding/" class="distr-btn-primary distr-btn-sm no-underline">
-      Start free trial
-    </a>
-  </div>
-</div>
+<SiteHeader />
 
 <style is:global>
   @reference '../../styles/global.css';
 
   header.header {
-    @apply border-b border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800;
+    @apply border-b border-gray-200 bg-white/90 px-0 backdrop-blur dark:border-gray-800 dark:bg-gray-900/90;
   }
 </style>

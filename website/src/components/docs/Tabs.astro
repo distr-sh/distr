@@ -1,0 +1,129 @@
+---
+import {HTMLElement, parse} from 'node-html-parser';
+import {uniqueId} from '~/utils/unique-id';
+
+interface Props {
+  // Tabs with the same key switch together and remember the choice across pages.
+  syncKey?: string;
+}
+
+const {syncKey} = Astro.props;
+const id = uniqueId('tabs');
+
+// The tab buttons are rendered here rather than in the browser, so the labels show without
+// JavaScript and nothing shifts once it runs.
+const root = parse(await Astro.slots.render('default'));
+const tabs = root.childNodes
+  .filter(
+    (node): node is HTMLElement =>
+      node instanceof HTMLElement && node.hasAttribute('data-tab-label'),
+  )
+  .map((panel, index) => {
+    const tabId = `${id}-tab-${index}`;
+    const panelId = `${id}-panel-${index}`;
+    panel.setAttribute('id', panelId);
+    panel.setAttribute('aria-labelledby', tabId);
+    if (index > 0) panel.setAttribute('hidden', '');
+    return {label: panel.getAttribute('data-tab-label')!, tabId, panelId};
+  });
+
+// Selects the stored tab while the page is parsed, before the module script below runs, so a
+// synced tab does not flash the first one on the first paint.
+const restoreScript = `(tabs => {
+  const label = localStorage.getItem('distr-tabs:' + tabs.dataset.syncKey);
+  const all = [...tabs.querySelectorAll(':scope > [role=tablist] > [role=tab]')];
+  if (!all.some(tab => tab.textContent.trim() === label)) return;
+  for (const tab of all) {
+    const isSelected = tab.textContent.trim() === label;
+    tab.setAttribute('aria-selected', String(isSelected));
+    tab.tabIndex = isSelected ? 0 : -1;
+    document.getElementById(tab.getAttribute('aria-controls')).hidden = !isSelected;
+  }
+})(document.currentScript.previousElementSibling);`;
+---
+
+<distr-tabs data-sync-key={syncKey}>
+  <div role="tablist" class="not-content">
+    {tabs.map(({label, tabId, panelId}, index) => (
+      <button
+        type="button"
+        role="tab"
+        id={tabId}
+        aria-controls={panelId}
+        aria-selected={index === 0}
+        tabindex={index === 0 ? 0 : -1}>
+        {label}
+      </button>
+    ))}
+  </div>
+  <Fragment set:html={root.toString()} />
+</distr-tabs>
+{syncKey && <script is:inline set:html={restoreScript} />}
+
+<script>
+  const storageKey = (syncKey: string) => `distr-tabs:${syncKey}`;
+
+  class DistrTabs extends HTMLElement {
+    private readonly tabs = [
+      ...this.querySelectorAll<HTMLButtonElement>(
+        ':scope > [role=tablist] > [role=tab]',
+      ),
+    ];
+
+    connectedCallback() {
+      this.tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => this.choose(tab));
+        tab.addEventListener('keydown', event => {
+          const last = this.tabs.length - 1;
+          const target = {
+            ArrowLeft: index === 0 ? last : index - 1,
+            ArrowRight: index === last ? 0 : index + 1,
+            Home: 0,
+            End: last,
+          }[event.key];
+          if (target === undefined) return;
+          event.preventDefault();
+          this.tabs[target].focus();
+          this.choose(this.tabs[target]);
+        });
+      });
+    }
+
+    get label() {
+      return this.tabs
+        .find(tab => tab.getAttribute('aria-selected') === 'true')
+        ?.textContent.trim();
+    }
+
+    selectLabel(label: string) {
+      const tab = this.tabs.find(tab => tab.textContent.trim() === label);
+      if (tab) this.select(tab);
+    }
+
+    private choose(tab: HTMLButtonElement) {
+      this.select(tab);
+      const syncKey = this.dataset['syncKey'];
+      const label = this.label;
+      if (!syncKey || !label) return;
+      localStorage.setItem(storageKey(syncKey), label);
+      document
+        .querySelectorAll<DistrTabs>(
+          `distr-tabs[data-sync-key="${CSS.escape(syncKey)}"]`,
+        )
+        .forEach(other => other !== this && other.selectLabel(label));
+    }
+
+    private select(selected: HTMLButtonElement) {
+      for (const tab of this.tabs) {
+        const isSelected = tab === selected;
+        tab.setAttribute('aria-selected', String(isSelected));
+        tab.tabIndex = isSelected ? 0 : -1;
+        document
+          .getElementById(tab.getAttribute('aria-controls')!)
+          ?.toggleAttribute('hidden', !isSelected);
+      }
+    }
+  }
+
+  customElements.define('distr-tabs', DistrTabs);
+</script>

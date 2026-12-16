@@ -1,0 +1,164 @@
+/* Typography for Markdown and the pages that wrap it. Anything inside .not-content keeps the styles
+   it brings. The layer sits below the Tailwind utilities, so a class on an element still wins. */
+
+@layer content {
+  .markdown-content
+    :not(h1, h2, h3, h4, h5, h6)
+    + :is(h1, h2, h3, h4, h5, h6):not(:where(.not-content *)) {
+    margin-top: 1.5em;
+  }
+
+  .markdown-content li + li:not(:where(.not-content *)),
+  .markdown-content dt + dt:not(:where(.not-content *)),
+  .markdown-content dt + dd:not(:where(.not-content *)),
+  .markdown-content dd + dd:not(:where(.not-content *)) {
+    margin-top: 0.25rem;
+  }
+
+  .markdown-content li:not(:where(.not-content *)) {
+    overflow-wrap: anywhere;
+  }
+
+  /* A list item holding a block (most often a paragraph) spaces all items of its list alike. */
+  .markdown-content
+    :is(ol, ul):has(
+      > li > :not(a, strong, em, del, span, input, code, br, script, ol, ul)
+    )
+    > li
+    > :last-child:not(
+      a,
+      strong,
+      em,
+      del,
+      span,
+      input,
+      code,
+      br,
+      script,
+      :where(.not-content *)
+    ) {
+    margin-bottom: 1.25rem;
+  }
+
+  .markdown-content dt:not(:where(.not-content *)) {
+    font-weight: 700;
+  }
+
+  .markdown-content dd:not(:where(.not-content *)) {
+    padding-inline-start: 1rem;
+  }
+
+  .markdown-content :is(h1, h2, h3, h4, h5, h6):not(:where(.not-content *)) {
+    @apply font-semibold text-gray-900 dark:text-white;
+    line-height: 1.2;
+  }
+
+  .markdown-content
+    :is(img, picture, video, canvas, svg, iframe):not(:where(.not-content *)) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .markdown-content h1:not(:where(.not-content *)) {
+    font-size: 2.1875rem;
+  }
+
+  .markdown-content h2:not(:where(.not-content *)) {
+    font-size: 1.8125rem;
+  }
+
+  .markdown-content h3:not(:where(.not-content *)) {
+    font-size: 1.5rem;
+  }
+
+  .markdown-content h4:not(:where(.not-content *)) {
+    font-size: 1.25rem;
+  }
+
+  .markdown-content h5:not(:where(.not-content *)) {
+    font-size: 1.125rem;
+  }
+
+  @media (min-width: 50em) {
+    .markdown-content h1:not(:where(.not-content *)) {
+      font-size: 2.625rem;
+    }
+
+    .markdown-content h2:not(:where(.not-content *)) {
+      font-size: 2.1875rem;
+    }
+
+    .markdown-content h3:not(:where(.not-content *)) {
+      font-size: 1.8125rem;
+    }
+
+    .markdown-content h4:not(:where(.not-content *)) {
+      font-size: 1.5rem;
+    }
+  }
+
+  .markdown-content a:not(:where(.not-content *)) {
+    @apply text-primary-600 hover:text-gray-900 dark:text-primary-200 dark:hover:text-white;
+  }
+
+  .markdown-content code:not(:where(.not-content *)) {
+    @apply bg-gray-200 dark:bg-gray-700;
+    margin-block: -0.125rem;
+    padding: 0.125rem 0.375rem;
+    font-size: 0.8125rem;
+  }
+
+  .markdown-content :is(h1, h2, h3, h4, h5, h6) code {
+    font-size: inherit;
+  }
+
+  .markdown-content pre:not(:where(.not-content *)) {
+    @apply border border-gray-300 dark:border-gray-700;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    tab-size: 2;
+  }
+
+  .markdown-content pre code:not(:where(.not-content *)) {
+    all: unset;
+    font-family: var(--font-mono);
+  }
+
+  .markdown-content blockquote:not(:where(.not-content *)) {
+    @apply border-s border-gray-300 ps-4 dark:border-gray-700;
+  }
+
+  .markdown-content table:not(:where(.not-content *)) {
+    display: block;
+    overflow: auto;
+    border-spacing: 0;
+  }
+
+  .markdown-content :is(th, td):not(:where(.not-content *)) {
+    @apply border-b border-gray-300 px-4 py-2 dark:border-gray-700;
+    vertical-align: baseline;
+  }
+
+  .markdown-content
+    :is(th:first-child, td:first-child):not(:where(.not-content *)) {
+    padding-inline-start: 0;
+  }
+
+  .markdown-content
+    :is(th:last-child, td:last-child):not(:where(.not-content *)) {
+    padding-inline-end: 0;
+  }
+
+  .markdown-content th:not(:where(.not-content *)) {
+    @apply font-semibold text-gray-900 dark:text-white;
+  }
+
+  .markdown-content th:not([align]):not(:where(.not-content *)) {
+    text-align: start;
+  }
+
+  .markdown-content hr:not(:where(.not-content *)) {
+    @apply border-0 border-b border-gray-200 dark:border-gray-800;
+  }
+}

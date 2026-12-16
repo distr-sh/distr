@@ -1,5 +1,5 @@
 ---
-import {Icon} from '@astrojs/starlight/components';
+import {Icon} from 'astro-icon/components';
 import Image from '~/components/common/Image.astro';
 import type {ImageMetadata} from 'astro';
 
@@ -21,7 +21,7 @@ const intro = subheading ?? description;
   <a
     href="/compare/"
     class="inline-flex items-center text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 transition-colors no-underline">
-    <Icon name="left-arrow" class="w-4 h-4 mr-1" />
+    <Icon name="lucide:arrow-left" class="w-4 h-4 mr-1" />
     Compare
   </a>
 </div>

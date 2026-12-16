@@ -7,7 +7,7 @@ import Products from '~/components/frontpage/Products.astro';
 import Rail from '~/components/frontpage/Rail.astro';
 import Stage from '~/components/frontpage/Stage.astro';
 import Step from '~/components/frontpage/Step.astro';
-import StarlightLayout from '~/layouts/StarlightLayout.astro';
+import SiteLayout from '~/layouts/SiteLayout.astro';
 import noJs from '~/styles/frontpage-no-js.css?url';
 import {isKind, story} from '~/utils/frontpage';
 
@@ -15,7 +15,7 @@ const {sections, hero, chapters, finale} = await story();
 const ogImage = new URL('/og-frontpage.png', Astro.site).href;
 ---
 
-<StarlightLayout
+<SiteLayout
   title={hero.data.seo.title}
   description={hero.data.seo.description}
   head={[
@@ -51,7 +51,7 @@ const ogImage = new URL('/og-frontpage.png', Astro.site).href;
       <Finale section={finale} />
     </div>
   </div>
-</StarlightLayout>
+</SiteLayout>
 
 <style>
   @reference '../styles/global.css';
@@ -60,22 +60,12 @@ const ogImage = new URL('/og-frontpage.png', Astro.site).href;
      width, no stage), the main part (the copy and the sticky stage, which comes in with the first
      step and leaves after the products) and the finale (full width again). */
   .story {
-    --header: var(--sl-nav-height);
-    --gutter: clamp(20px, 3vw, 32px);
-    --margin: var(--gutter);
+    --header: var(--header-height);
     display: grid;
     overflow-x: clip;
-    grid-template-columns: minmax(var(--margin), 1fr) minmax(0, 1500px) minmax(
-        var(--margin),
-        1fr
-      );
-  }
-
-  /* the rail's column, mirrored on the right to keep the frame centered */
-  @media (min-width: 1280px) {
-    .story {
-      --margin: 160px;
-    }
+    grid-template-columns:
+      minmax(var(--site-margin), 1fr) minmax(0, var(--site-width))
+      minmax(var(--site-margin), 1fr);
   }
 
   .frame {
@@ -130,7 +120,7 @@ const ogImage = new URL('/og-frontpage.png', Astro.site).href;
     }
 
     .frame {
-      padding: 0 var(--gutter);
+      padding: 0 var(--site-gutter);
     }
 
     .copy {

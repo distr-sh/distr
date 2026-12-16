@@ -1,0 +1,48 @@
+---
+import {Icon} from 'astro-icon/components';
+
+export type AsideType = 'note' | 'tip' | 'caution' | 'danger';
+
+interface Props {
+  type?: AsideType;
+  title?: string;
+}
+
+const {type = 'note', title} = Astro.props;
+const heading =
+  title ??
+  {note: 'Note', tip: 'Tip', caution: 'Caution', danger: 'Danger'}[type];
+---
+
+<aside
+  aria-label={heading}
+  class:list={[
+    'callout not-content',
+    {
+      'distr-alert-info': type === 'note',
+      'distr-alert-success': type === 'tip',
+      'distr-alert-warning': type === 'caution',
+      'distr-alert-error': type === 'danger',
+    },
+  ]}>
+  {type === 'note' && (
+    <Icon name="lucide:info" class="callout-icon" aria-hidden="true" />
+  )}
+  {type === 'tip' && (
+    <Icon name="lucide:lightbulb" class="callout-icon" aria-hidden="true" />
+  )}
+  {type === 'caution' && (
+    <Icon
+      name="lucide:triangle-alert"
+      class="callout-icon"
+      aria-hidden="true"
+    />
+  )}
+  {type === 'danger' && (
+    <Icon name="lucide:circle-alert" class="callout-icon" aria-hidden="true" />
+  )}
+  <div class="callout-body">
+    <div class="font-semibold">{heading}</div>
+    <slot />
+  </div>
+</aside>

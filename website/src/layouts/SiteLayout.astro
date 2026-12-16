@@ -1,0 +1,47 @@
+---
+import '~/styles/global.css';
+import DistrFooter from '~/components/DistrFooter.astro';
+import SiteHead from '~/components/site/SiteHead.astro';
+import SiteHeader from '~/components/site/SiteHeader.astro';
+import type {HeadConfig} from '~/utils/head';
+
+interface Props {
+  title: string;
+  description: string;
+  head?: HeadConfig;
+  searchable?: boolean;
+}
+
+const {title, description, head, searchable = true} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="dark">
+  <head>
+    <SiteHead title={title} description={description} head={head} />
+  </head>
+  <body>
+    <a
+      href="#_top"
+      class="sr-only z-20 rounded-lg bg-white px-4 py-2 text-sm font-medium text-gray-900 focus:not-sr-only focus:fixed focus:start-4 focus:top-4 dark:bg-gray-800 dark:text-white">
+      Skip to content
+    </a>
+    <div class="flex min-h-screen flex-col">
+      <header class="fixed inset-x-0 top-0 z-10 h-(--header-height) border-b border-gray-200 bg-white/90 backdrop-blur dark:border-gray-800 dark:bg-gray-900/90">
+        <SiteHeader />
+      </header>
+      <div class="pt-(--header-height)">
+        <main
+          id="_top"
+          tabindex="-1"
+          class="outline-none"
+          data-pagefind-body={searchable ? '' : undefined}>
+          <div class="markdown-content">
+            <slot />
+          </div>
+        </main>
+        <DistrFooter />
+      </div>
+    </div>
+  </body>
+</html>

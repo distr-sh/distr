@@ -1,4 +1,4 @@
-@layer base, starlight, theme, components, utilities;
+@layer base, starlight, content, theme, components, utilities;
 
 @import '@astrojs/starlight-tailwind';
 @import 'tailwindcss/theme.css' layer(theme);
@@ -6,6 +6,8 @@
 
 @import 'tailwindcss';
 @import './distr.css';
+@import './markdown.css';
+@import './content-components.css';
 
 @plugin 'flowbite/plugin';
 
@@ -65,6 +67,46 @@
   --color-gray-950: oklch(13% 0.028 261.692);
 }
 
+@layer base {
+  :root {
+    --header-height: 3.5rem;
+    /* The content frame of the frontpage, which the header and the docs line up with. From 1280px
+       on, the margin makes room for the chapter rail on the left of the frontpage. */
+    --site-width: 1500px;
+    --site-gutter: clamp(20px, 3vw, 32px);
+    --site-margin: var(--site-gutter);
+
+    @media (min-width: 50rem) {
+      --header-height: 4rem;
+    }
+
+    @media (min-width: 1280px) {
+      --site-margin: 160px;
+    }
+  }
+
+  html {
+    color-scheme: dark;
+    accent-color: var(--color-primary-600);
+    /* Anchor targets stay clear of the fixed header */
+    scroll-padding-top: calc(var(--header-height) + 1.5rem);
+  }
+
+  html[data-theme='light'] {
+    color-scheme: light;
+  }
+
+  body {
+    @apply bg-white text-gray-700 antialiased dark:bg-gray-900 dark:text-gray-300;
+    line-height: 1.75;
+  }
+}
+
+@utility site-frame {
+  width: min(var(--site-width), 100% - 2 * var(--site-margin));
+  margin-inline: auto;
+}
+
 /*Add additional Tailwind styles to this file:*/
 /*https://tailwindcss.com/docs/adding-custom-styles#using-custom-css*/
 
@@ -75,20 +117,6 @@
   h3 {
     font-family: var(--font-display);
     font-weight: 600;
-  }
-
-  /* Show the header logo slightly larger than the Starlight default
-     (nav height minus 2 * nav padding) and closer to the title */
-  .site-title {
-    gap: 0.5rem;
-  }
-
-  .site-title img {
-    height: 2.25rem;
-  }
-
-  .distr-content {
-    --sl-content-gap-y: 0 !important;
   }
 
   /* Starlight's asides in the colors of the distr-alert-* classes: note is info, tip success,
@@ -143,7 +171,7 @@
   }
 
   /* Starlight's <Steps> renders an ol.sl-steps that draws its own numbers */
-  .sl-markdown-content {
+  :is(.sl-markdown-content, .markdown-content) {
     ul:not(:where(.not-content *)),
     ol:not(.sl-steps, :where(.not-content *)) {
       @apply space-y-1;

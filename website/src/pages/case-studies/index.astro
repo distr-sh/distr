@@ -1,10 +1,10 @@
 ---
 import {getCollection} from 'astro:content';
 import {Image} from 'astro:assets';
-import StarlightLayout from '~/layouts/StarlightLayout.astro';
+import SiteLayout from '~/layouts/SiteLayout.astro';
 import SignUpCta from '~/components/cta/standalone/SignUpCta.astro';
 import NewsletterSection from '~/components/sections/NewsletterSection.astro';
-import LinkButton from '~/components/overwrites/LinkButton.astro';
+import LinkButton from '~/components/common/LinkButton.astro';
 import MetricsSection from '~/components/sections/MetricsSection.astro';
 
 const title = 'Case Studies';
@@ -16,7 +16,7 @@ const customers = (await getCollection('customers')).sort((a, b) =>
 );
 ---
 
-<StarlightLayout title={title} description={description}>
+<SiteLayout title={title} description={description}>
   <!-- Header -->
   <section class="py-8 md:py-12 bg-gray-50 dark:bg-gray-800 text-center">
     <div class="container mx-auto px-4">
@@ -101,4 +101,4 @@ const customers = (await getCollection('customers')).sort((a, b) =>
   <SignUpCta />
 
   <NewsletterSection />
-</StarlightLayout>
+</SiteLayout>

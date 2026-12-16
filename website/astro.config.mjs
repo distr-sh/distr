@@ -44,7 +44,15 @@ export default defineConfig({
     icon({
       include: {
         lucide: ['*'],
-        'simple-icons': ['openai', 'claude', 'perplexity', 'x', 'googlegemini'],
+        'simple-icons': [
+          'openai',
+          'claude',
+          'perplexity',
+          'x',
+          'googlegemini',
+          'github',
+          'linkedin',
+        ],
       },
     }),
     preact(),
@@ -98,9 +106,10 @@ export default defineConfig({
         Footer: './src/components/overwrites/Footer.astro',
         Sidebar: './src/components/overwrites/Sidebar.astro',
         SocialIcons: './src/components/overwrites/SocialIcons.astro',
-        ThemeProvider: './src/components/overwrites/ThemeProvider.astro',
-        ThemeSelect: './src/components/overwrites/ThemeSelect.astro',
+        ThemeProvider: './src/components/site/ThemeScript.astro',
+        ThemeSelect: './src/components/site/ThemeToggle.astro',
       },
+      disable404Route: true,
       tableOfContents: {
         minHeadingLevel: 2,
         maxHeadingLevel: 6,

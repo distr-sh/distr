@@ -36,7 +36,7 @@ import {Icon} from 'astro-icon/components';
 <script>
   type Mode = 'light' | 'dark' | 'auto';
 
-  // The key and values ThemeProvider reads before the first paint, an empty string meaning auto
+  // The key and values ThemeScript reads before the first paint, an empty string meaning auto
   const storageKey = 'starlight-theme';
   const nextMode: Record<Mode, Mode> = {
     light: 'dark',

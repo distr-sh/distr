@@ -1,16 +1,8 @@
----
-const {starlightRoute} = Astro.locals;
-const isSplashTemplate = starlightRoute.entry.data.template === 'splash';
----
-
-{!isSplashTemplate && (
-  <div class="content-panel" class:list={[{'no-border': isSplashTemplate}]}>
-    <div class="sl-container">
-      <slot />
-    </div>
+<div class="content-panel">
+  <div class="sl-container">
+    <slot />
   </div>
-)}
-{isSplashTemplate && <slot />}
+</div>
 
 <style>
   @layer starlight.core {
@@ -18,7 +10,7 @@ const isSplashTemplate = starlightRoute.entry.data.template === 'splash';
       padding: 1.5rem var(--sl-content-pad-x);
     }
 
-    .content-panel + .content-panel:not(.no-border) {
+    .content-panel + .content-panel {
       border-top: 1px solid var(--sl-color-hairline);
     }
 

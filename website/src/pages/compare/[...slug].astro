@@ -1,7 +1,7 @@
 ---
 import {getCollection, render} from 'astro:content';
 import {marked} from 'marked';
-import Layout from '~/layouts/StarlightLayout.astro';
+import Layout from '~/layouts/SiteLayout.astro';
 import SignUpCta from '~/components/cta/standalone/SignUpCta.astro';
 import CompareHero from '~/components/compare/CompareHero.astro';
 import FAQ from '~/components/common/FAQ.astro';
@@ -85,6 +85,6 @@ const faqRendered = faqs.map(({question, answer}) => ({
     </section>
   </div>
   {faqRendered.length > 0 && <FAQ faqs={faqRendered} />}
-  <SignUpCta bgClass="bg-[var(--sl-color-bg)]" />
+  <SignUpCta bgClass="bg-white dark:bg-gray-900" />
   <TestimonialsSection />
 </Layout>
