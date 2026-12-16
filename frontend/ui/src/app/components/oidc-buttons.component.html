@@ -9,36 +9,68 @@
     <p class="text-center text-sm font-light text-gray-500 dark:text-gray-400">{{ label() }}</p>
     <div class="flex w-full flex-row justify-center gap-2">
       @if (loginConfig.oidcGithubEnabled) {
-        <a [href]="getLoginURL('github')" type="button" class="distr-btn-secondary distr-btn-sm flex w-full md:w-auto">
+        <a
+          [href]="getLoginURL('github')"
+          (click)="lastLoginMethod.set('github')"
+          type="button"
+          class="distr-btn-secondary distr-btn-sm flex w-full md:w-auto">
           <fa-icon [icon]="faGithub" />
           GitHub
+          @if (lastUsed() === 'github') {
+            <span class="distr-badge">Last used</span>
+          }
         </a>
       }
       @if (loginConfig.oidcGoogleEnabled) {
-        <a [href]="getLoginURL('google')" type="button" class="distr-btn-secondary distr-btn-sm flex w-full md:w-auto">
+        <a
+          [href]="getLoginURL('google')"
+          (click)="lastLoginMethod.set('google')"
+          type="button"
+          class="distr-btn-secondary distr-btn-sm flex w-full md:w-auto">
           <fa-icon [icon]="faGoogle" />
           Google
+          @if (lastUsed() === 'google') {
+            <span class="distr-badge">Last used</span>
+          }
         </a>
       }
       @if (loginConfig.oidcMicrosoftEnabled) {
         <a
           [href]="getLoginURL('microsoft')"
+          (click)="lastLoginMethod.set('microsoft')"
           type="button"
           class="distr-btn-secondary distr-btn-sm flex w-full md:w-auto">
           <fa-icon [icon]="faMicrosoft" />
           Microsoft
+          @if (lastUsed() === 'microsoft') {
+            <span class="distr-badge">Last used</span>
+          }
         </a>
       }
       @if (loginConfig.oidcGenericEnabled) {
-        <a [href]="getLoginURL('generic')" type="button" class="distr-btn-secondary distr-btn-sm flex w-full md:w-auto">
+        <a
+          [href]="getLoginURL('generic')"
+          (click)="lastLoginMethod.set('generic')"
+          type="button"
+          class="distr-btn-secondary distr-btn-sm flex w-full md:w-auto">
           <fa-icon [icon]="faArrowRightToBracket" />
           Generic OIDC Provider
+          @if (lastUsed() === 'generic') {
+            <span class="distr-badge">Last used</span>
+          }
         </a>
       }
       @for (provider of loginConfig.oidcProviders; track provider.loginPath) {
-        <a [href]="provider.loginPath" type="button" class="distr-btn-secondary distr-btn-sm flex w-full md:w-auto">
+        <a
+          [href]="provider.loginPath"
+          (click)="lastLoginMethod.set(provider.loginPath)"
+          type="button"
+          class="distr-btn-secondary distr-btn-sm flex w-full md:w-auto">
           <fa-icon [icon]="faArrowRightToBracket" />
           {{ provider.name }}
+          @if (lastUsed() === provider.loginPath) {
+            <span class="distr-badge">Last used</span>
+          }
         </a>
       }
     </div>
