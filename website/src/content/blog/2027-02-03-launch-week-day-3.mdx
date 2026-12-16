@@ -17,6 +17,10 @@ tags:
 ---
 
 import ThemedImage from '~/components/util/ThemedImage.astro';
+import DemoVideo from '~/components/util/DemoVideo.astro';
+import clipLogsAndMetricsMp4 from '~/assets/blog/2027-02-03-launch-week-day-3/clip-logs-and-metrics.mp4';
+import clipLogsAndMetricsWebm from '~/assets/blog/2027-02-03-launch-week-day-3/clip-logs-and-metrics.webm';
+import clipLogsAndMetricsPoster from '~/assets/blog/2027-02-03-launch-week-day-3/clip-logs-and-metrics-poster.png';
 import conceptDebugWithoutSsh from '~/assets/blog/2027-02-03-launch-week-day-3/concept-debug-without-ssh.png';
 import deploymentsWithMetrics from '~/assets/blog/2027-02-03-launch-week-day-3/01-deployments-with-metrics.png';
 import hostMetricsDetail from '~/assets/blog/2027-02-03-launch-week-day-3/02-host-metrics-detail.png';
@@ -89,6 +93,13 @@ Then the logs. You see what Atlas AI wrote at Globex Bank, live, and narrow it d
   alt="The same logs narrowed down to errors and warnings"
   lightSrc={applicationLogsFilteredErrors}
   darkSrc={applicationLogsFilteredErrors}
+/>
+
+<DemoVideo
+  label="Hovering the metrics of the Globex Bank deployment, opening its logs and filtering them to errors, which shows the failing migration"
+  mp4={clipLogsAndMetricsMp4}
+  webm={clipLogsAndMetricsWebm}
+  poster={clipLogsAndMetricsPoster}
 />
 
 The Distr Controller keeps a log of its own work as well: what it installed, what it updated and what went wrong on the way.

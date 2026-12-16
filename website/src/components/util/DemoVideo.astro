@@ -1,0 +1,61 @@
+---
+import {getImage} from 'astro:assets';
+
+export interface Props {
+  mp4: string;
+  webm?: string;
+  poster: ImageMetadata;
+  label: string;
+  class?: string;
+}
+
+const {mp4, webm, poster, label, class: className = ''} = Astro.props;
+const posterImage = await getImage({src: poster, format: 'webp'});
+---
+
+<div
+  class:list={[
+    'not-content overflow-hidden rounded-lg border border-gray-200 shadow-md dark:border-gray-700',
+    className,
+  ]}>
+  {/* Plays only through the script below, so it stays on the poster with controls without
+  JavaScript and for visitors who prefer reduced motion. */}
+  <video
+    data-demo-video
+    class="block h-auto max-w-full"
+    width={poster.width}
+    height={poster.height}
+    poster={posterImage.src}
+    aria-label={label}
+    muted
+    loop
+    playsinline
+    controls
+    preload="none">
+    {webm && <source src={webm} type="video/webm" />}
+    <source src={mp4} type="video/mp4" />
+  </video>
+</div>
+
+<script>
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  for (const video of document.querySelectorAll<HTMLVideoElement>(
+    '[data-demo-video]',
+  )) {
+    let onScreen = false;
+    const update = () => {
+      video.controls = reduced.matches;
+      if (onScreen && !reduced.matches) {
+        video.play().catch(() => (video.controls = true));
+      } else {
+        video.pause();
+      }
+    };
+    new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      update();
+    }).observe(video);
+    reduced.addEventListener('change', update);
+  }
+</script>

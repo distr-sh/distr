@@ -18,6 +18,13 @@ tags:
 ---
 
 import ThemedImage from '~/components/util/ThemedImage.astro';
+import DemoVideo from '~/components/util/DemoVideo.astro';
+import clipVendorHomeToCustomerMp4 from '~/assets/blog/2027-02-05-launch-week-day-5/clip-vendor-home-to-customer.mp4';
+import clipVendorHomeToCustomerWebm from '~/assets/blog/2027-02-05-launch-week-day-5/clip-vendor-home-to-customer.webm';
+import clipVendorHomeToCustomerPoster from '~/assets/blog/2027-02-05-launch-week-day-5/clip-vendor-home-to-customer-poster.png';
+import clipCommandPaletteMp4 from '~/assets/blog/2027-02-05-launch-week-day-5/clip-command-palette.mp4';
+import clipCommandPaletteWebm from '~/assets/blog/2027-02-05-launch-week-day-5/clip-command-palette.webm';
+import clipCommandPalettePoster from '~/assets/blog/2027-02-05-launch-week-day-5/clip-command-palette-poster.png';
 import vendorHome from '~/assets/blog/2027-02-05-launch-week-day-5/01-vendor-home.png';
 import customerList from '~/assets/blog/2027-02-05-launch-week-day-5/02-customer-list.png';
 import customerDetailOverview from '~/assets/blog/2027-02-05-launch-week-day-5/03-customer-detail-overview.png';
@@ -81,6 +88,13 @@ Every customer has its own page with everything you manage for them: users, depl
   darkSrc={customerDetailLicenses}
 />
 
+<DemoVideo
+  label="Going from the vendor home to the Globex Bank page and through its deployments, licenses and support tabs"
+  mp4={clipVendorHomeToCustomerMp4}
+  webm={clipVendorHomeToCustomerWebm}
+  poster={clipVendorHomeToCustomerPoster}
+/>
+
 ## One list of all your deployments
 
 The deployments page shows every deployment across all customers in one list. Filter it to **outdated**, and the customers who still need an update are one click away.
@@ -105,6 +119,13 @@ Press <kbd>⌘</kbd>+<kbd>K</kbd> on macOS or <kbd>Ctrl</kbd>+<kbd>K</kbd> on Wi
   alt="Searching for Globex Bank in the command palette"
   lightSrc={commandPaletteSearch}
   darkSrc={commandPaletteSearch}
+/>
+
+<DemoVideo
+  label="Opening the command palette, jumping to Globex Bank and then to Security from the keyboard"
+  mp4={clipCommandPaletteMp4}
+  webm={clipCommandPaletteWebm}
+  poster={clipCommandPalettePoster}
 />
 
 ## One history across your customers
