@@ -57,12 +57,8 @@
         </tr>
       } @empty {
         @if (loaded()) {
-          <tr class="border-t border-gray-200 dark:border-gray-600">
-            <td
-              colspan="4"
-              class="px-4 py-6 text-center font-medium whitespace-nowrap text-gray-600 dark:text-gray-400">
-              No links found
-            </td>
+          <tr class="distr-table-empty">
+            <td colspan="4">No links found</td>
           </tr>
         } @else {
           <tr class="border-t border-gray-200 dark:border-gray-600">
