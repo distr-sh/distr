@@ -94,9 +94,7 @@
         </div>
       } @else {
         <div>
-          <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300" for="template-name"
-            >Name</label
-          >
+          <label for="template-name" class="distr-label distr-label-required mb-2">Name</label>
           <input id="template-name" type="text" formControlName="name" class="distr-input" />
           @if (templateForm.controls.name.invalid && templateForm.controls.name.touched) {
             <p class="distr-field-error mt-1">Name is required</p>
@@ -104,7 +102,7 @@
         </div>
 
         <div>
-          <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300" for="template-grace-period">
+          <label for="template-grace-period" class="distr-label distr-label-required mb-2">
             Expiration Grace Period (days)
           </label>
           <input
@@ -117,9 +115,7 @@
         </div>
 
         <div>
-          <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300" for="template-payload">
-            Payload Template
-          </label>
+          <label for="template-payload" class="distr-label distr-label-required mb-1">Payload Template</label>
           <p class="distr-hint mb-1">
             Go template that produces a JSON payload. The Stripe subscription is available as <code>.</code>. Available
             functions: <code>hasItem "lookup_key_1" "lookup_key_2"</code> and <code>itemQuantity "lookup_key"</code>.
