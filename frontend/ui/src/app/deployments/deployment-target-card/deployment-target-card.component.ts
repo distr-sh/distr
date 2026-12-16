@@ -1,4 +1,4 @@
-import {GlobalPositionStrategy, OverlayModule} from '@angular/cdk/overlay';
+import {OverlayModule} from '@angular/cdk/overlay';
 import {TextFieldModule} from '@angular/cdk/text-field';
 import {AsyncPipe, DatePipe, NgOptimizedImage} from '@angular/common';
 import {
@@ -538,7 +538,6 @@ export class DeploymentTargetCardComponent {
         )
       ) {
         const modalRef = this.overlay.showModal(this.deleteDeploymentProgressModal(), {
-          positionStrategy: new GlobalPositionStrategy().centerHorizontally().centerVertically(),
           backdropStyleOnly: true,
         });
 
@@ -681,9 +680,7 @@ export class DeploymentTargetCardComponent {
 
   protected showModal(templateRef: TemplateRef<unknown>) {
     this.hideModal();
-    this.modal = this.overlay.showModal(templateRef, {
-      positionStrategy: new GlobalPositionStrategy().centerHorizontally().centerVertically(),
-    });
+    this.modal = this.overlay.showModal(templateRef);
   }
 
   protected hideModal(): void {
@@ -748,9 +745,7 @@ export class DeploymentTargetCardComponent {
   protected openRevisionDetails(revision: DeploymentRevisionResponse) {
     this.revisionDetailsRef?.close();
     this.selectedRevision.set(revision);
-    this.revisionDetailsRef = this.overlay.showModal(this.revisionDetailsModal(), {
-      positionStrategy: new GlobalPositionStrategy().centerHorizontally().centerVertically(),
-    });
+    this.revisionDetailsRef = this.overlay.showModal(this.revisionDetailsModal());
   }
 
   protected hideRevisionDetails() {

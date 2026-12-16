@@ -1,4 +1,4 @@
-<form [formGroup]="form" (ngSubmit)="submit()" class="my-auto max-h-full w-4xl max-w-full overflow-y-auto">
+<form [formGroup]="form" (ngSubmit)="submit()" class="max-h-full w-4xl max-w-full overflow-y-auto">
   <app-modal [heading]="advisory() ? 'Edit Security Advisory' : 'New Security Advisory'" (closed)="dismissed.emit()">
     @if (!dataLoaded()) {
       <div class="flex items-center justify-center py-12">

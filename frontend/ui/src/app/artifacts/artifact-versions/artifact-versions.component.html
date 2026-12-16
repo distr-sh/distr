@@ -337,7 +337,7 @@
         (ngSubmit)="saveUpstreamURL(artifact)"
         animate.enter="animate-fly-in-top"
         animate.leave="animate-fly-out-top"
-        class="my-auto max-h-full w-128 overflow-y-auto">
+        class="max-h-full w-128 overflow-y-auto">
         <app-modal heading="Edit Upstream URL" (closed)="upstreamURLModalRef?.close()">
           <div>
             <label for="artifact-upstream-url" class="distr-label distr-label-required mb-2">Upstream URL</label>
@@ -371,7 +371,7 @@
         (ngSubmit)="saveUpstreamAuth(artifact)"
         animate.enter="animate-fly-in-top"
         animate.leave="animate-fly-out-top"
-        class="my-auto max-h-full w-128 overflow-y-auto">
+        class="max-h-full w-128 overflow-y-auto">
         <app-modal heading="Edit Upstream Credentials" (closed)="upstreamAuthModalRef?.close()">
           <div>
             <label for="artifact-upstream-auth-type" class="distr-label mb-2">Upstream Authentication</label>

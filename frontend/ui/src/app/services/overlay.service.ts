@@ -77,7 +77,10 @@ export class OverlayService {
   ): DialogRef<T> {
     return this.show(templateRefOrComponentType, {
       hasBackdrop: true,
-      positionStrategy: new GlobalPositionStrategy().centerHorizontally().top(),
+      positionStrategy: new GlobalPositionStrategy().centerHorizontally().top('10vh'),
+      // The flex pane stretches the modal's outermost element to at most this height, so that element has to scroll
+      // itself with `max-h-full overflow-y-auto`. A scrolling pane would clip the fly-in animation.
+      maxHeight: '80vh',
       ...config,
     });
   }

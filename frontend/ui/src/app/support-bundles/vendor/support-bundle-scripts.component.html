@@ -66,7 +66,7 @@
   <form
     [formGroup]="scriptForm"
     (ngSubmit)="saveScript()"
-    class="relative max-h-full w-3xl max-w-full p-4 lg:mt-16"
+    class="relative max-h-full w-3xl max-w-full overflow-y-auto"
     animate.enter="animate-fly-in-top"
     animate.leave="animate-fly-out-top">
     <app-modal heading="Custom Script" (closed)="closeScriptModal()">

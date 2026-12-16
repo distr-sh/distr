@@ -479,7 +479,7 @@
     (closed)="hideModal()"
     animate.enter="animate-fly-in-top"
     animate.leave="animate-fly-out-top"
-    class="mt-12 max-h-full w-full max-w-4xl">
+    class="max-h-full w-full max-w-4xl overflow-y-auto">
     <p class="text-base leading-relaxed text-gray-500 dark:text-gray-400">
       To setup this Deployment, the Distr Controller must be installed on the target server/VM. Simply connect to the
       target (e.g. via SSH) and execute the following:
@@ -501,7 +501,7 @@
   <div
     animate.enter="animate-fly-in-top"
     animate.leave="animate-fly-out-top"
-    class="mt-12 max-h-full w-full max-w-4xl rounded-lg bg-white p-4 shadow-sm dark:bg-gray-700">
+    class="max-h-full w-full max-w-4xl rounded-lg bg-white p-4 shadow-sm dark:bg-gray-800">
     <!-- Modal body -->
     <div class="flex items-center gap-3 p-4 md:p-5">
       <div role="status">
@@ -893,7 +893,7 @@
     (closed)="hideRevisionDetails()"
     animate.enter="animate-fly-in-top"
     animate.leave="animate-fly-out-top"
-    class="max-h-full w-3xl">
+    class="max-h-full w-3xl overflow-y-auto">
     <ng-container modalHeading>
       {{ deploymentTarget().name }}: {{ selectedDeployment()?.application?.name }} revision details
     </ng-container>
@@ -911,7 +911,7 @@
     (closed)="hideModal()"
     animate.enter="animate-fly-in-top"
     animate.leave="animate-fly-out-top"
-    class="max-h-full w-3xl">
+    class="max-h-full w-3xl overflow-y-auto">
     <ng-container modalHeading>{{ selectedDeployment()?.application?.name }} resource metrics</ng-container>
     <div class="max-h-[70vh] overflow-y-auto">
       @if (selectedDeployment()?.id; as deploymentId) {

@@ -1,4 +1,4 @@
-import {GlobalPositionStrategy, OverlayModule} from '@angular/cdk/overlay';
+import {OverlayModule} from '@angular/cdk/overlay';
 import {AsyncPipe} from '@angular/common';
 import {ChangeDetectionStrategy, Component, inject, TemplateRef} from '@angular/core';
 import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
@@ -126,9 +126,7 @@ export class ArtifactsComponent {
 
   openCreateModal(templateRef: TemplateRef<unknown>) {
     this.hideCreateModal();
-    this.createModalRef = this.overlay.showModal(templateRef, {
-      positionStrategy: new GlobalPositionStrategy().centerHorizontally().centerVertically(),
-    });
+    this.createModalRef = this.overlay.showModal(templateRef);
   }
 
   hideCreateModal() {

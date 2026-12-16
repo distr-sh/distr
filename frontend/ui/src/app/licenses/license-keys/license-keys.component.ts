@@ -1,4 +1,4 @@
-import {GlobalPositionStrategy, OverlayModule} from '@angular/cdk/overlay';
+import {OverlayModule} from '@angular/cdk/overlay';
 import {AsyncPipe, DatePipe} from '@angular/common';
 import {HttpErrorResponse} from '@angular/common/http';
 import {
@@ -309,9 +309,7 @@ export class LicenseKeysComponent implements OnInit {
       this.hideViewLicenseModal();
       this.selectedLicense.set(fresh);
       this.selectedToken.set(token);
-      this.viewLicenseModalRef = this.overlay.showModal(this.viewLicenseModalTemplate(), {
-        positionStrategy: new GlobalPositionStrategy().centerHorizontally().centerVertically(),
-      });
+      this.viewLicenseModalRef = this.overlay.showModal(this.viewLicenseModalTemplate());
     } catch (e) {
       const msg = getFormDisplayedError(e);
       if (msg) {

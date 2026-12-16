@@ -1,4 +1,4 @@
-import {GlobalPositionStrategy, OverlayModule} from '@angular/cdk/overlay';
+import {OverlayModule} from '@angular/cdk/overlay';
 import {AsyncPipe} from '@angular/common';
 import {
   AfterViewInit,
@@ -336,9 +336,7 @@ export class DeploymentTargetsComponent implements AfterViewInit {
     this.selectedDeployment.set(deployment);
     this.selectedApplicationVersionId.set(version?.id);
     this.hideModal();
-    this.modal = this.overlay.showModal(this.deploymentModal(), {
-      positionStrategy: new GlobalPositionStrategy().centerHorizontally().centerVertically(),
-    });
+    this.modal = this.overlay.showModal(this.deploymentModal());
   }
 
   protected openWizard() {
@@ -346,7 +344,6 @@ export class DeploymentTargetsComponent implements AfterViewInit {
     this.modal = this.overlay.showModal(this.deploymentWizard(), {
       hasBackdrop: true,
       backdropStyleOnly: true,
-      positionStrategy: new GlobalPositionStrategy().centerHorizontally().centerVertically(),
     });
   }
 

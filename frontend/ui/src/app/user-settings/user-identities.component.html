@@ -49,7 +49,7 @@
   <app-modal
     heading="Disconnect Account"
     (closed)="disconnectOidcIdentityDialogRef?.dismiss()"
-    class="mt-12 max-h-full max-w-lg"
+    class="max-h-full max-w-lg overflow-y-auto"
     animate.enter="animate-fly-in-top"
     animate.leave="animate-fly-out-top">
     @if (oidcIdentityToDisconnect(); as identity) {

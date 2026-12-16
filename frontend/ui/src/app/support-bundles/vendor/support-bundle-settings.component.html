@@ -149,7 +149,7 @@
 
 <ng-template #importModal>
   <div
-    class="relative max-h-full w-full max-w-2xl p-4 lg:mt-32"
+    class="relative max-h-full w-full max-w-2xl overflow-y-auto"
     animate.enter="animate-fly-in-top"
     animate.leave="animate-fly-out-top">
     <app-modal heading="Import Environment Variables" (closed)="closeImportModal()">

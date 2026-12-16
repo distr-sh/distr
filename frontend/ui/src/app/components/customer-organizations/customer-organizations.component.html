@@ -264,7 +264,7 @@
     (ngSubmit)="submitCreateForm()"
     animate.enter="animate-fly-in-top"
     animate.leave="animate-fly-out-top"
-    class="mt-12 max-h-full w-full">
+    class="max-h-full w-full overflow-y-auto">
     <app-modal heading="New Customer" (closed)="closeCreateDialog()">
       @if (featureFlags.isLicensingEnabled$ | async) {
         <app-alert type="warning">

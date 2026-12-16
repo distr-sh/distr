@@ -169,7 +169,7 @@
   <form
     [formGroup]="secretForm"
     (ngSubmit)="createSecret()"
-    class="mt-12 max-h-full w-lg"
+    class="max-h-full w-lg overflow-y-auto"
     animate.enter="animate-fly-in-top"
     animate.leave="animate-fly-out-top">
     <app-modal heading="Add token" (closed)="closeSecretModal()">

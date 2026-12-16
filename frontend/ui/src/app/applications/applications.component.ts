@@ -1,4 +1,4 @@
-import {GlobalPositionStrategy, OverlayModule} from '@angular/cdk/overlay';
+import {OverlayModule} from '@angular/cdk/overlay';
 import {AsyncPipe, DatePipe} from '@angular/common';
 import {ChangeDetectionStrategy, Component, inject, input, OnDestroy, TemplateRef} from '@angular/core';
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
@@ -79,9 +79,7 @@ export class ApplicationsComponent implements OnDestroy {
 
   openCreateModal(templateRef: TemplateRef<unknown>) {
     this.hideCreateModal();
-    this.applicationCreateModalRef = this.overlay.showModal(templateRef, {
-      positionStrategy: new GlobalPositionStrategy().centerHorizontally().centerVertically(),
-    });
+    this.applicationCreateModalRef = this.overlay.showModal(templateRef);
   }
 
   hideCreateModal() {

@@ -81,7 +81,7 @@
   <form
     [formGroup]="createUpdateForm"
     (ngSubmit)="submitForm()"
-    class="mt-12 max-h-full w-xl max-w-full"
+    class="max-h-full w-xl max-w-full overflow-y-auto"
     animate.enter="animate-fly-in-top"
     animate.leave="animate-fly-out-top">
     <app-modal [heading]="createUpdateForm.value.id ? 'Edit Link' : 'Create Link'" (closed)="closeDialog()">
