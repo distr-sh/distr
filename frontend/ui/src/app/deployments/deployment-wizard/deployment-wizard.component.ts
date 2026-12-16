@@ -132,11 +132,11 @@ export class DeploymentWizardComponent extends ClosableDialog implements OnInit 
     }),
     customResources: new FormControl<boolean>(false, {nonNullable: true}),
     resources: new FormGroup({
-      cpuRequest: new FormControl<string>('100m', {
+      cpuRequest: new FormControl<string>('50m', {
         nonNullable: true,
         validators: [Validators.required, Validators.pattern(RESOURCE_QUANTITY_REGEX)],
       }),
-      memoryRequest: new FormControl<string>('256Mi', {
+      memoryRequest: new FormControl<string>('128Mi', {
         nonNullable: true,
         validators: [Validators.required, Validators.pattern(RESOURCE_QUANTITY_REGEX)],
       }),
@@ -144,7 +144,7 @@ export class DeploymentWizardComponent extends ClosableDialog implements OnInit 
         nonNullable: true,
         validators: [Validators.required, Validators.pattern(RESOURCE_QUANTITY_REGEX)],
       }),
-      memoryLimit: new FormControl<string>('256Mi', {
+      memoryLimit: new FormControl<string>('1Gi', {
         nonNullable: true,
         validators: [Validators.required, Validators.pattern(RESOURCE_QUANTITY_REGEX)],
       }),
