@@ -2,8 +2,15 @@ import {getCollection, render, type RenderResult} from 'astro:content';
 import type {BlogPostConfig} from '../content.config';
 import type {Post} from '../types';
 
+// A post with a future publishDate gets no page and no listing in a production build, so it can be
+// merged ahead of its launch day. The site has to be rebuilt on that day to publish it.
+const isPublished = (publishDate: Date) =>
+  import.meta.env.DEV || publishDate <= new Date();
+
 const load = async function (): Promise<Array<Post>> {
-  return (await getCollection('blog'))
+  return (
+    await getCollection('blog', post => isPublished(post.data.publishDate))
+  )
     .map(
       post =>
         ({

@@ -2,7 +2,7 @@
 import {existsSync} from 'node:fs';
 import {join} from 'node:path';
 import {Icon} from 'astro-icon/components';
-import {getCollection} from 'astro:content';
+import {getSortedPosts} from '~/utils/blog';
 import SignUpCta from '~/components/cta/standalone/SignUpCta.astro';
 import LinkButton from '~/components/common/LinkButton.astro';
 import NewsletterSection from '~/components/sections/NewsletterSection.astro';
@@ -84,7 +84,7 @@ const days: LaunchDay[] = [
 
 const now = new Date();
 const publishedSlugs = new Set(
-  (await getCollection('blog')).map(post => post.data.slug),
+  (await getSortedPosts()).map(post => post.data.slug),
 );
 const launchDays = days.map(day => ({
   ...day,
