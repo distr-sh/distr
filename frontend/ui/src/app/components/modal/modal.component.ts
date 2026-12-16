@@ -17,7 +17,7 @@ let nextHeadingId = 0;
   templateUrl: './modal.component.html',
   imports: [FaIconComponent],
   host: {
-    class: 'block rounded-lg bg-white shadow-sm outline-none dark:bg-gray-800',
+    class: 'block rounded-lg bg-white shadow-sm outline-none dark:border dark:border-gray-700 dark:bg-gray-800',
     role: 'dialog',
     'aria-modal': 'true',
     '[attr.aria-labelledby]': 'headingId',
