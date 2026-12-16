@@ -1,4 +1,4 @@
-<div class="flex shrink-0 items-start gap-4 px-4 pt-4 pb-6">
+<div class="flex shrink-0 items-start gap-4 border-b border-gray-200 p-4 dark:border-gray-700">
   <div class="min-w-0 flex-1">
     <div class="flex min-h-8 items-center gap-3">
       <h2 [id]="headingId" class="text-sm font-semibold text-gray-500 uppercase dark:text-gray-400">{{ heading() }}</h2>
@@ -12,7 +12,7 @@
   </button>
 </div>
 <!-- Browsers make a scroll container a tab stop of its own, which would come before every field. -->
-<div class="flex min-h-0 flex-col gap-4 overflow-y-auto px-4 pb-4" tabindex="-1">
+<div class="flex min-h-0 flex-col gap-4 overflow-y-auto p-4" tabindex="-1">
   <ng-content />
 </div>
 <div class="shrink-0 border-t border-gray-200 p-4 empty:hidden dark:border-gray-700">

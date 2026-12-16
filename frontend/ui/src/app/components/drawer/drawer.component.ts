@@ -16,7 +16,7 @@ let nextHeadingId = 0;
   imports: [FaIconComponent],
   hostDirectives: [DialogFocusDirective],
   host: {
-    class: 'flex h-screen flex-col bg-white dark:bg-gray-800',
+    class: 'flex h-screen flex-col bg-white dark:border-s dark:border-gray-700 dark:bg-gray-800',
     '[attr.aria-labelledby]': 'headingId',
   },
 })
