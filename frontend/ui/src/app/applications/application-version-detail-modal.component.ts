@@ -2,6 +2,7 @@ import {ChangeDetectionStrategy, Component, computed, effect, input, linkedSigna
 import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
 import {Application, ApplicationVersion, ApplicationVersionResource} from '@distr-sh/distr-sdk';
 import {EditorComponent} from '../components/editor.component';
+import {ModalComponent} from '../components/modal/modal.component';
 import {TabBarComponent, TabItem} from '../components/tab-bar.component';
 import {InnerMarkdownDirective} from '../directives/inner-markdown.directive';
 
@@ -26,7 +27,7 @@ export interface ApplicationVersionDetail {
   selector: 'app-application-version-detail-modal',
   templateUrl: './application-version-detail-modal.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ReactiveFormsModule, EditorComponent, InnerMarkdownDirective, TabBarComponent],
+  imports: [ReactiveFormsModule, EditorComponent, InnerMarkdownDirective, TabBarComponent, ModalComponent],
 })
 export class ApplicationVersionDetailModalComponent {
   versionDetail = input.required<ApplicationVersionDetail>();

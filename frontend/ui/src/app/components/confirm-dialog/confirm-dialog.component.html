@@ -4,60 +4,44 @@
     animate.enter="animate-fly-in-top"
     animate.leave="animate-fly-out-top"
     (animationend)="animationComplete()">
-    <!-- Modal content -->
-    <div class="relative rounded-lg bg-white shadow-sm dark:bg-gray-700">
-      <!-- Modal header -->
-      <div class="flex items-center justify-between rounded-t border-b border-gray-200 p-4 md:p-5 dark:border-gray-600">
-        <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Confirm</h3>
-        <button
-          type="button"
-          class="ms-auto inline-flex h-8 w-8 items-center justify-center rounded-lg bg-transparent text-sm text-gray-400 hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-600 dark:hover:text-white"
-          (click)="dialogRef.dismiss()">
-          <fa-icon [icon]="faXmark" />
-          <span class="sr-only">Close modal</span>
-        </button>
-      </div>
-      <!-- Modal body -->
-      <div class="space-y-4 p-4 md:p-5">
-        @if (data.message?.alert; as alert) {
-          <app-alert [type]="alert.type">{{ alert.message }}</app-alert>
-        }
+    <app-modal heading="Confirm" (closed)="dialogRef.dismiss()">
+      @if (data.message?.alert; as alert) {
+        <app-alert [type]="alert.type">{{ alert.message }}</app-alert>
+      }
 
-        @if (data.customTemplate) {
-          <ng-container *ngTemplateOutlet="data.customTemplate" />
-        } @else {
-          <p class="text-base leading-relaxed text-gray-500 dark:text-gray-200">
-            {{ data.message?.message }}
+      @if (data.customTemplate) {
+        <ng-container *ngTemplateOutlet="data.customTemplate" />
+      } @else {
+        <p class="text-base leading-relaxed text-gray-500 dark:text-gray-200">
+          {{ data.message?.message }}
+        </p>
+      }
+
+      @if (requiredConfirmInputText) {
+        <div>
+          <input
+            autotrim
+            type="text"
+            [formControl]="confirmInput"
+            name="title"
+            id="deleteConfirm"
+            class="distr-input distr-input-raised"
+            value="" />
+          <p class="mt-1 text-sm text-red-600 dark:text-red-500">
+            Type "<span class="whitespace-pre-wrap">{{ requiredConfirmInputText }}</span
+            >" to confirm this action.
           </p>
-        }
+        </div>
+      }
 
-        @if (requiredConfirmInputText) {
-          <div>
-            <input
-              autotrim
-              type="text"
-              [formControl]="confirmInput"
-              name="title"
-              id="deleteConfirm"
-              class="distr-input"
-              value="" />
-            <p class="mt-1 text-sm text-red-600 dark:text-red-500">
-              Type "<span class="whitespace-pre-wrap">{{ requiredConfirmInputText }}</span
-              >" to confirm this action.
-            </p>
-          </div>
-        }
-      </div>
-      <!-- Modal footer -->
-      <div
-        class="flex items-center justify-end gap-2 rounded-b border-t border-gray-200 p-4 md:p-5 dark:border-gray-600">
+      <ng-container modalFooter>
         <button (click)="dialogRef.close(false)" type="button" class="distr-btn-secondary">
           {{ data.cancelLabel ?? 'Cancel' }}
         </button>
         <button (click)="dialogRef.close(true)" type="button" [disabled]="confirmDisabled()" class="distr-btn-primary">
           {{ data.confirmLabel ?? 'Confirm' }}
         </button>
-      </div>
-    </div>
+      </ng-container>
+    </app-modal>
   </div>
 }

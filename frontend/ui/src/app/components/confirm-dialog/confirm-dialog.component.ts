@@ -2,11 +2,10 @@ import {NgTemplateOutlet} from '@angular/common';
 import {Component, computed, inject, TemplateRef} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
-import {FaIconComponent} from '@fortawesome/angular-fontawesome';
-import {faXmark} from '@fortawesome/free-solid-svg-icons';
 import {AutotrimDirective} from '../../directives/autotrim.directive';
 import {OverlayData} from '../../services/overlay.service';
 import {AlertComponent, AlertType} from '../alert/alert.component';
+import {ModalComponent} from '../modal/modal.component';
 import {ClosableDialog} from './closable-dialog';
 
 export interface Message {
@@ -30,11 +29,10 @@ export interface ConfirmConfig {
 }
 
 @Component({
-  imports: [FaIconComponent, NgTemplateOutlet, AutotrimDirective, ReactiveFormsModule, AlertComponent],
+  imports: [NgTemplateOutlet, AutotrimDirective, ReactiveFormsModule, AlertComponent, ModalComponent],
   templateUrl: './confirm-dialog.component.html',
 })
 export class ConfirmDialogComponent extends ClosableDialog<boolean> {
-  protected readonly faXmark = faXmark;
   protected readonly data = inject(OverlayData) as ConfirmConfig;
   protected readonly confirmInput = new FormControl<string>('', {nonNullable: true});
 

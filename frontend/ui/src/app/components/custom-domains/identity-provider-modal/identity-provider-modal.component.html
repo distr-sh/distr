@@ -1,24 +1,13 @@
 @if (!isClosing()) {
-  <div
-    class="mt-12 max-h-full w-4xl max-w-full overflow-y-auto rounded-lg bg-white p-4 shadow-sm dark:bg-gray-900"
+  <form
+    [formGroup]="form"
+    (ngSubmit)="save()"
+    class="mt-12 max-h-full w-4xl max-w-full overflow-y-auto"
     animate.enter="animate-fly-in-top"
     animate.leave="animate-fly-out-top"
     (animationend)="animationComplete()">
-    <div class="flex items-center justify-between rounded-t border-b border-gray-200 p-4 md:p-5 dark:border-gray-600">
-      <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
-        {{ editing ? 'Edit identity provider' : 'Add identity provider' }}
-      </h2>
-      <button
-        type="button"
-        (click)="dialogRef.dismiss()"
-        class="ms-auto inline-flex h-8 w-8 items-center justify-center rounded-lg bg-transparent text-sm text-gray-400 hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-600 dark:hover:text-white">
-        <fa-icon [icon]="faXmark" />
-        <span class="sr-only">Close modal</span>
-      </button>
-    </div>
-
-    <div class="p-4 md:p-5">
-      <form [formGroup]="form" (ngSubmit)="save()" class="flex flex-col space-y-5">
+    <app-modal [heading]="editing ? 'Edit identity provider' : 'Add identity provider'" (closed)="dialogRef.dismiss()">
+      <div class="flex flex-col space-y-5">
         <div class="grid grid-cols-2 gap-4">
           <div class="space-y-2">
             <label for="oidcName" class="distr-label distr-label-required">Display name</label>
@@ -28,7 +17,7 @@
               formControlName="name"
               autotrim
               placeholder="Acme SSO"
-              class="distr-input" />
+              class="distr-input distr-input-raised" />
             <p class="distr-hint">Shown on the login button.</p>
           </div>
 
@@ -40,7 +29,7 @@
               formControlName="issuer"
               autotrim
               placeholder="https://login.microsoftonline.com/<tenant-id>/v2.0"
-              class="distr-input" />
+              class="distr-input distr-input-raised" />
             <p class="distr-hint">
               The provider has to serve an OpenID configuration here. Distr checks and normalizes it when you save.
             </p>
@@ -61,7 +50,7 @@
                   aria-label="Slug"
                   placeholder="acme-sso"
                   [attr.size]="slugValue().length || 8"
-                  class="distr-input inline w-auto px-1 py-0 font-mono text-sm" />
+                  class="distr-input distr-input-raised inline w-auto px-1 py-0 font-mono text-sm" />
               } @else {
                 <span class="font-semibold">{{ slugValue() || 'acme-sso' }}</span>
               }
@@ -108,7 +97,7 @@
               data-1p-ignore
               data-lpignore="true"
               data-bwignore
-              class="distr-input" />
+              class="distr-input distr-input-raised" />
           </div>
 
           <div class="space-y-2">
@@ -125,7 +114,7 @@
               data-1p-ignore
               data-lpignore="true"
               data-bwignore
-              class="distr-input" />
+              class="distr-input distr-input-raised" />
             @if (editing) {
               <p class="distr-hint">
                 {{ editing.clientSecretSet ? 'A secret is stored. Leave empty to keep it.' : 'No secret stored yet.' }}
@@ -173,7 +162,7 @@
                 formControlName="allowedEmailDomains"
                 autotrim
                 placeholder="your-company.com"
-                class="distr-input" />
+                class="distr-input distr-input-raised" />
               @if (form.hasError('emailDomainsRequired') && form.controls.allowedEmailDomains.touched) {
                 <p class="distr-field-error">Name the domains you own before letting your provider create accounts.</p>
               } @else {
@@ -183,7 +172,7 @@
 
             <div class="space-y-2">
               <label for="oidcDefaultUserRole" class="distr-label">Role for new users</label>
-              <select id="oidcDefaultUserRole" formControlName="defaultUserRole" class="distr-input">
+              <select id="oidcDefaultUserRole" formControlName="defaultUserRole" class="distr-input distr-input-raised">
                 <option value="read_only">Read only</option>
                 <option value="read_write">Read &amp; write</option>
                 <option value="admin">Admin</option>
@@ -206,11 +195,13 @@
             gets in while the provider is unavailable.
           </p>
         </div>
+      </div>
 
-        <button type="submit" [disabled]="saving() || form.invalid" class="distr-btn-primary self-end">
+      <ng-container modalFooter>
+        <button type="submit" [disabled]="saving() || form.invalid" class="distr-btn-primary">
           {{ editing ? 'Save' : 'Create' }}
         </button>
-      </form>
-    </div>
-  </div>
+      </ng-container>
+    </app-modal>
+  </form>
 }

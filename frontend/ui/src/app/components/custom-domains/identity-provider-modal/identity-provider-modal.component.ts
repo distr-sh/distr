@@ -2,7 +2,7 @@ import {Component, computed, inject, signal} from '@angular/core';
 import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators} from '@angular/forms';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
-import {faPen, faXmark} from '@fortawesome/free-solid-svg-icons';
+import {faPen} from '@fortawesome/free-solid-svg-icons';
 import {firstValueFrom, map} from 'rxjs';
 import {getFormDisplayedError} from '../../../../util/errors';
 import {slugMaxLength, slugPattern, toSlug} from '../../../../util/slug';
@@ -15,6 +15,7 @@ import {CustomDomain} from '../../../types/custom-domain';
 import {CustomOidcConfiguration} from '../../../types/custom-oidc';
 import {ClipComponent} from '../../clip.component';
 import {ClosableDialog} from '../../confirm-dialog/closable-dialog';
+import {ModalComponent} from '../../modal/modal.component';
 
 const DEFAULT_SCOPES = ['openid', 'profile', 'email'];
 
@@ -26,11 +27,10 @@ export interface IdentityProviderModalData {
 
 @Component({
   templateUrl: './identity-provider-modal.component.html',
-  imports: [FaIconComponent, ReactiveFormsModule, AutotrimDirective, ClipComponent],
+  imports: [FaIconComponent, ReactiveFormsModule, AutotrimDirective, ClipComponent, ModalComponent],
 })
 export class IdentityProviderModalComponent extends ClosableDialog<boolean> {
   protected readonly faPen = faPen;
-  protected readonly faXmark = faXmark;
 
   private readonly customOidcService = inject(CustomOidcService);
   private readonly organizationService = inject(OrganizationService);

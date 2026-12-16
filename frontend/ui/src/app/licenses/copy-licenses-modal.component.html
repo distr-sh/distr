@@ -4,23 +4,13 @@
     animate.enter="animate-fly-in-top"
     animate.leave="animate-fly-out-top"
     (animationend)="animationComplete()">
-    <div class="relative rounded-lg bg-white shadow-sm dark:bg-gray-700">
-      <div class="flex items-center justify-between rounded-t border-b border-gray-200 p-4 dark:border-gray-600">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Copy licenses from another customer</h3>
-        <button
-          type="button"
-          (click)="dialogRef.dismiss()"
-          class="ms-auto inline-flex h-8 w-8 items-center justify-center rounded-lg bg-transparent text-sm text-gray-400 hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-600 dark:hover:text-white">
-          <fa-icon [icon]="faXmark" />
-          <span class="sr-only">Close modal</span>
-        </button>
-      </div>
+    <app-modal heading="Copy licenses from another customer" (closed)="dialogRef.dismiss()">
       @if (loading()) {
-        <div class="flex items-center justify-center p-8">
+        <div class="flex items-center justify-center py-3">
           <app-spinner class="size-8" />
         </div>
       } @else {
-        <div class="space-y-4 p-4">
+        <div class="space-y-4">
           <p class="text-sm text-gray-500 dark:text-gray-400">
             Select a customer to copy all their licenses to
             <span class="font-medium text-gray-900 dark:text-white">{{ targetName() }}</span>. You can edit the licenses
@@ -152,7 +142,7 @@
           </form>
         </div>
       }
-      <div class="flex items-center justify-end gap-2 rounded-b border-t border-gray-200 p-4 dark:border-gray-600">
+      <ng-container modalFooter>
         <button type="button" (click)="dialogRef.dismiss()" class="distr-btn-secondary">Cancel</button>
         <button
           type="button"
@@ -161,7 +151,7 @@
           class="distr-btn-primary">
           Copy licenses
         </button>
-      </div>
-    </div>
+      </ng-container>
+    </app-modal>
   </div>
 }

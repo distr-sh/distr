@@ -2,13 +2,12 @@ import {DatePipe} from '@angular/common';
 import {Component, computed, effect, inject, signal, untracked} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
-import {FaIconComponent} from '@fortawesome/angular-fontawesome';
-import {faXmark} from '@fortawesome/free-solid-svg-icons';
 import dayjs from 'dayjs';
 import {firstValueFrom, Observable} from 'rxjs';
 import {getFormDisplayedError, toastDisplayedError} from '../../util/errors';
 import {ClosableDialog} from '../components/confirm-dialog/closable-dialog';
 import {ExpiresAtPickerComponent} from '../components/expires-at-picker/expires-at-picker.component';
+import {ModalComponent} from '../components/modal/modal.component';
 import {SpinnerComponent} from '../components/spinner/spinner.component';
 import {ApplicationEntitlementsService} from '../services/application-entitlements.service';
 import {ArtifactEntitlementsService} from '../services/artifact-entitlements.service';
@@ -25,7 +24,7 @@ export interface CopyLicensesContext {
 /** Copies every license key and entitlement of another customer to the target customer. Closes with true once copied. */
 @Component({
   templateUrl: './copy-licenses-modal.component.html',
-  imports: [DatePipe, ReactiveFormsModule, FaIconComponent, ExpiresAtPickerComponent, SpinnerComponent],
+  imports: [DatePipe, ReactiveFormsModule, ExpiresAtPickerComponent, SpinnerComponent, ModalComponent],
 })
 export class CopyLicensesModalComponent extends ClosableDialog<boolean> {
   private readonly targetCustomerOrganizationId = (inject(OverlayData) as CopyLicensesContext)
@@ -35,8 +34,6 @@ export class CopyLicensesModalComponent extends ClosableDialog<boolean> {
   private readonly applicationEntitlementsService = inject(ApplicationEntitlementsService);
   private readonly artifactEntitlementsService = inject(ArtifactEntitlementsService);
   private readonly toast = inject(ToastService);
-
-  protected readonly faXmark = faXmark;
 
   protected readonly loading = signal(true);
   protected readonly copying = signal(false);

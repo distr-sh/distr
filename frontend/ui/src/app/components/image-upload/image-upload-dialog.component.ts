@@ -1,14 +1,13 @@
 import {AsyncPipe} from '@angular/common';
 import {ChangeDetectionStrategy, Component, inject, OnDestroy, signal} from '@angular/core';
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
-import {FaIconComponent} from '@fortawesome/angular-fontawesome';
-import {faXmark} from '@fortawesome/free-solid-svg-icons';
 import {lastValueFrom, map, Observable, Subject, takeUntil} from 'rxjs';
 import {getFormDisplayedError} from '../../../util/errors';
 import {FileScope, FilesService} from '../../services/files.service';
 import {OverlayData} from '../../services/overlay.service';
 import {ToastService} from '../../services/toast.service';
 import {ClosableDialog} from '../confirm-dialog/closable-dialog';
+import {ModalComponent} from '../modal/modal.component';
 
 const DEFAULT_ACCEPT = 'image/svg+xml,image/png,image/jpeg,image/gif';
 const DEFAULT_ACCEPT_DESCRIPTION = 'SVG, PNG, JPG or GIF (recommended size 64px x 64px - square)';
@@ -25,12 +24,11 @@ export interface ImageUploadContext {
 }
 
 @Component({
-  imports: [FaIconComponent, ReactiveFormsModule, AsyncPipe],
+  imports: [ReactiveFormsModule, AsyncPipe, ModalComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './image-upload-dialog.component.html',
 })
 export class ImageUploadDialogComponent extends ClosableDialog<string> implements OnDestroy {
-  public readonly faXmark = faXmark;
   public readonly data = inject(OverlayData) as ImageUploadContext;
   protected readonly accept = this.data.accept ?? DEFAULT_ACCEPT;
   protected readonly acceptDescription = this.data.acceptDescription ?? DEFAULT_ACCEPT_DESCRIPTION;

@@ -1,0 +1,16 @@
+<div class="flex items-center justify-between gap-4 border-b border-gray-200 p-5 dark:border-gray-600">
+  <h3 [id]="headingId" class="text-lg font-semibold text-gray-900 dark:text-white">
+    {{ heading() }}
+    <ng-content select="[modalHeading]" />
+  </h3>
+  <button type="button" [disabled]="closeDisabled()" (click)="closed.emit()" class="distr-btn-icon">
+    <fa-icon [icon]="faXmark" />
+    <span class="sr-only">Close modal</span>
+  </button>
+</div>
+<div class="space-y-4 p-5">
+  <ng-content />
+</div>
+<div class="flex items-center justify-end gap-2 border-t border-gray-200 p-5 empty:hidden dark:border-gray-600">
+  <ng-content select="[modalFooter]" />
+</div>
