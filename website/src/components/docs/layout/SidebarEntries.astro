@@ -1,0 +1,64 @@
+---
+import {Icon} from 'astro-icon/components';
+import {isSamePath, type SidebarEntry} from '~/docs/navigation';
+
+interface Props {
+  entries: SidebarEntry[];
+  currentPath: string;
+  // The labels leading here, which key the open state DocsLayout remembers per group
+  path: string;
+  nested?: boolean;
+}
+
+const {entries, currentPath, path, nested = false} = Astro.props;
+---
+
+<ul
+  class:list={[
+    'space-y-0.5',
+    {'ms-3 border-s border-gray-200 ps-2 dark:border-gray-700': nested},
+  ]}>
+  {entries.map(entry =>
+    entry.type === 'link' ? (
+      <li>
+        <a
+          href={entry.href}
+          aria-current={
+            isSamePath(entry.href, currentPath) ? 'page' : undefined
+          }
+          class="flex items-center gap-1 rounded-lg px-2 py-1 text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900 aria-[current=page]:bg-primary-50 aria-[current=page]:font-medium aria-[current=page]:text-primary-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white dark:aria-[current=page]:bg-gray-700 dark:aria-[current=page]:text-white"
+          {...entry.attrs}>
+          {entry.label}
+          {entry.attrs.target === '_blank' && (
+            <Icon
+              name="lucide:external-link"
+              class="size-3.5 shrink-0 text-gray-400"
+              aria-hidden="true"
+            />
+          )}
+        </a>
+      </li>
+    ) : (
+      <li>
+        <details open class="group" data-group={`${path}/${entry.label}`}>
+          <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-2 py-1.5 text-sm font-semibold text-gray-900 hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700 [&::-webkit-details-marker]:hidden">
+            {entry.label}
+            <Icon
+              name="lucide:chevron-down"
+              class="size-4 shrink-0 text-gray-400 -rotate-90 transition-transform group-open:rotate-0"
+              aria-hidden="true"
+            />
+          </summary>
+          <div class="mt-0.5">
+            <Astro.self
+              entries={entry.entries}
+              currentPath={currentPath}
+              path={`${path}/${entry.label}`}
+              nested
+            />
+          </div>
+        </details>
+      </li>
+    ),
+  )}
+</ul>

@@ -130,7 +130,7 @@ import {Icon} from 'astro-icon/components';
   }
 
   interface ResultData extends SubResult {
-    meta: {title?: string};
+    meta: {title?: string; topic?: string};
     sub_results: SubResult[];
   }
 
@@ -265,13 +265,15 @@ import {Icon} from 'astro-icon/components';
         result.meta.title ?? result.url,
         result.excerpt,
       );
-      if (new URL(result.url, location.href).pathname.startsWith('/docs/')) {
+      // DocsLayout records the topic of a docs page in data-pagefind-meta
+      if (result.meta.topic) {
         const badge = item.querySelector<HTMLElement>('[data-badge]')!;
-        badge.textContent = 'Docs';
+        badge.textContent = result.meta.topic;
         badge.hidden = false;
       }
       const subResults = result.sub_results
-        .filter(sub => sub.url !== result.url)
+        // The section of the page title repeats the result itself
+        .filter(sub => sub.url !== result.url && !sub.url.endsWith('#_top'))
         .slice(0, maxSubResults)
         .map(sub => {
           const subItem = this.fromTemplate('[data-sub-result-template]');

@@ -1,0 +1,97 @@
+---
+import {Icon} from 'astro-icon/components';
+import TocList from '~/components/docs/layout/TocList.astro';
+import type {TocItem} from '~/docs/toc';
+
+interface Props {
+  toc: TocItem[];
+  // The dropdown shown above the content on screens without room for the column
+  compact?: boolean;
+}
+
+const {toc, compact = false} = Astro.props;
+---
+
+<docs-toc>
+  {compact ? (
+    <details class="group relative">
+      <summary class="flex cursor-pointer list-none items-center gap-1 rounded-lg px-2 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 [&::-webkit-details-marker]:hidden">
+        On this page
+        <Icon
+          name="lucide:chevron-down"
+          class="size-4 text-gray-400 transition-transform group-open:rotate-180"
+          aria-hidden="true"
+        />
+      </summary>
+      <nav
+        aria-label="On this page"
+        class="distr-dropdown-panel absolute end-0 top-full z-20 mt-1 max-h-[60vh] w-72 overflow-y-auto border p-3">
+        <TocList items={toc} />
+      </nav>
+    </details>
+  ) : (
+    <nav aria-labelledby="on-this-page">
+      <h2
+        id="on-this-page"
+        class="mb-2 text-sm font-semibold text-gray-900 dark:text-white">
+        On this page
+      </h2>
+      <TocList items={toc} />
+    </nav>
+  )}
+</docs-toc>
+
+<script>
+  class DocsToc extends HTMLElement {
+    private readonly links = [
+      ...this.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'),
+    ];
+    private frame = 0;
+
+    connectedCallback() {
+      this.highlight();
+      addEventListener('scroll', this.onScroll, {passive: true});
+      addEventListener('resize', this.onScroll, {passive: true});
+      const details = this.querySelector('details');
+      for (const link of this.links) {
+        link.addEventListener('click', () => details?.removeAttribute('open'));
+      }
+    }
+
+    disconnectedCallback() {
+      removeEventListener('scroll', this.onScroll);
+      removeEventListener('resize', this.onScroll);
+    }
+
+    private readonly onScroll = () => {
+      cancelAnimationFrame(this.frame);
+      this.frame = requestAnimationFrame(() => this.highlight());
+    };
+
+    // The current section is the last one whose heading has scrolled past the header
+    private highlight() {
+      const threshold =
+        parseFloat(
+          getComputedStyle(document.documentElement).scrollPaddingTop,
+        ) || 0;
+      let current = this.links[0];
+      for (const link of this.links) {
+        const heading = document.getElementById(
+          decodeURIComponent(link.hash.slice(1)),
+        );
+        // A heading in a hidden tab panel has no box, and its rect reports a top of 0
+        if (
+          heading?.getClientRects().length &&
+          heading.getBoundingClientRect().top <= threshold + 1
+        ) {
+          current = link;
+        }
+      }
+      for (const link of this.links) {
+        link.setAttribute('aria-current', String(link === current));
+      }
+    }
+  }
+
+  customElements.define('docs-toc', DocsToc);
+</script>

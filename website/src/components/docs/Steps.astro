@@ -1,0 +1,19 @@
+---
+import {HTMLElement, parse} from 'node-html-parser';
+
+const root = parse(await Astro.slots.render('default'));
+const elements = root.childNodes.filter(
+  (node): node is HTMLElement => node instanceof HTMLElement,
+);
+const [list] = elements;
+if (elements.length !== 1 || list?.tagName !== 'OL') {
+  throw new Error(
+    `<Steps> must wrap exactly one ordered list, found ${elements.map(e => `<${e.tagName.toLowerCase()}>`).join(', ') || 'nothing'} in ${Astro.url.pathname}`,
+  );
+}
+list.classList.add('steps');
+// list-style: none removes the list semantics in Safari
+list.setAttribute('role', 'list');
+---
+
+<Fragment set:html={root.toString()} />

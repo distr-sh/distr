@@ -32,6 +32,34 @@
     }
   }
 
+  .steps {
+    counter-reset: steps;
+    @apply list-none ps-0;
+
+    & > li {
+      counter-increment: steps;
+      @apply relative min-h-8 ps-11 not-last:pb-6;
+    }
+
+    & > li + li {
+      @apply mt-0;
+    }
+
+    & > li > :first-child {
+      @apply mt-0;
+    }
+
+    & > li::before {
+      content: counter(steps);
+      @apply absolute start-0 top-0 grid size-7 place-items-center rounded-full bg-primary-100 text-sm font-semibold text-primary-800 dark:bg-primary-900 dark:text-primary-300;
+    }
+
+    & > li:not(:last-child)::after {
+      content: '';
+      @apply absolute start-[calc(0.875rem-1px)] top-8 bottom-1 w-0.5 bg-gray-200 dark:bg-gray-700;
+    }
+  }
+
   distr-tabs {
     @apply my-6 block;
 

@@ -2,10 +2,87 @@
    it brings. The layer sits below the Tailwind utilities, so a class on an element still wins. */
 
 @layer content {
+  /* Only the docs space their blocks evenly. Expressive Code lays out its lines itself. */
+  .docs-content
+    :not(a, strong, em, del, span, input, code, br)
+    + :not(
+      a,
+      strong,
+      em,
+      del,
+      span,
+      input,
+      code,
+      br,
+      :where(.not-content *, .expressive-code *)
+    ) {
+    margin-top: 1rem;
+  }
+
   .markdown-content
-    :not(h1, h2, h3, h4, h5, h6)
-    + :is(h1, h2, h3, h4, h5, h6):not(:where(.not-content *)) {
+    :not(h1, h2, h3, h4, h5, h6, .heading-wrapper)
+    + :is(h1, h2, h3, h4, h5, h6, .heading-wrapper):not(
+      :where(.not-content *)
+    ) {
     margin-top: 1.5em;
+  }
+
+  /* The heading's own size, so the margin above and the anchor scale with the level. Kept out of
+     .not-content, whose headings would inherit it. */
+  .markdown-content .heading-wrapper:has(> h2):not(:where(.not-content *)) {
+    font-size: 1.8125rem;
+  }
+
+  .markdown-content .heading-wrapper:has(> h3):not(:where(.not-content *)) {
+    font-size: 1.5rem;
+  }
+
+  .markdown-content .heading-wrapper:has(> h4):not(:where(.not-content *)) {
+    font-size: 1.25rem;
+  }
+
+  .markdown-content .heading-wrapper:has(> h5):not(:where(.not-content *)) {
+    font-size: 1.125rem;
+  }
+
+  @media (min-width: 50em) {
+    .markdown-content .heading-wrapper:has(> h2):not(:where(.not-content *)) {
+      font-size: 2.1875rem;
+    }
+
+    .markdown-content .heading-wrapper:has(> h3):not(:where(.not-content *)) {
+      font-size: 1.8125rem;
+    }
+
+    .markdown-content .heading-wrapper:has(> h4):not(:where(.not-content *)) {
+      font-size: 1.5rem;
+    }
+  }
+
+  .markdown-content .heading-wrapper:not(:where(.not-content *)) {
+    line-height: 1.2;
+  }
+
+  .heading-wrapper > :first-child {
+    display: inline;
+  }
+
+  /* More specific than .markdown-content a, whose link colors it replaces */
+  .markdown-content .heading-anchor {
+    @apply ms-2 inline-flex align-middle text-gray-400 hover:text-primary-600 dark:hover:text-primary-400;
+    font-size: 0.75em;
+  }
+
+  /* Touch screens cannot hover, so the anchor stays visible there */
+  @media (hover: hover) {
+    .heading-anchor {
+      opacity: 0;
+    }
+
+    .heading-wrapper:hover .heading-anchor,
+    .heading-anchor:focus-visible {
+      opacity: 1;
+    }
   }
 
   .markdown-content li + li:not(:where(.not-content *)),

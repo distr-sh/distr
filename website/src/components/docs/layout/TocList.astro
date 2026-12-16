@@ -1,0 +1,27 @@
+---
+import type {TocItem} from '~/docs/toc';
+
+interface Props {
+  items: TocItem[];
+  nested?: boolean;
+}
+
+const {items, nested = false} = Astro.props;
+---
+
+<ul
+  class:list={[
+    'space-y-1.5',
+    {'ms-3 mt-1.5 border-s border-gray-200 ps-3 dark:border-gray-700': nested},
+  ]}>
+  {items.map(item => (
+    <li>
+      <a
+        href={`#${item.slug}`}
+        class="block py-0.5 text-sm leading-snug text-gray-500 hover:text-gray-900 aria-[current=true]:font-medium aria-[current=true]:text-primary-700 dark:text-gray-400 dark:hover:text-white dark:aria-[current=true]:text-primary-400">
+        {item.text}
+      </a>
+      {item.children.length > 0 && <Astro.self items={item.children} nested />}
+    </li>
+  ))}
+</ul>
