@@ -18,7 +18,11 @@
         <code class="rounded-sm bg-gray-100 px-2 py-1.5 font-mono text-sm dark:bg-gray-600 dark:text-white">
           {{ domain.domain }}
         </code>
-        <button type="button" (click)="remove.emit()" [attr.aria-label]="removeAriaLabel()" class="distr-btn-icon">
+        <button
+          type="button"
+          (click)="remove.emit()"
+          [attr.aria-label]="removeAriaLabel()"
+          class="distr-btn-danger size-8 p-0">
           <fa-icon [icon]="faTrash" />
         </button>
       </div>
