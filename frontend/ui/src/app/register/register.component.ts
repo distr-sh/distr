@@ -13,8 +13,8 @@ import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {firstValueFrom, take} from 'rxjs';
 import {getFormDisplayedError} from '../../util/errors';
+import {AuthPageComponent} from '../components/auth-page/auth-page.component';
 import {OidcButtonsComponent} from '../components/oidc-buttons.component';
-import {PortalLogoComponent} from '../components/portal-logo/portal-logo.component';
 import {TurnstileComponent} from '../components/turnstile.component';
 import {AutotrimDirective} from '../directives/autotrim.directive';
 import {InnerMarkdownDirective} from '../directives/inner-markdown.directive';
@@ -32,7 +32,7 @@ import {ToastService} from '../services/toast.service';
     InnerMarkdownDirective,
     PlaceholderDirective,
     OidcButtonsComponent,
-    PortalLogoComponent,
+    AuthPageComponent,
     TurnstileComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
