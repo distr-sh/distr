@@ -90,12 +90,14 @@
     color: #b91c1c;
   }
 
+  /* Mail clients override the color of links (Outlook's Hyperlink style, injected a:link rules,
+     dark mode), so the button must stay readable in whatever color the text ends up in. */
   .cta {
     display: inline-block;
     padding: 0.8rem 1.2rem;
-    background: #1d4ed8;
+    border: 2px solid #1d4ed8;
     border-radius: 0.5rem;
-    color: #ffffff;
+    color: #1d4ed8;
     font-weight: 600;
     text-decoration: none;
   }
