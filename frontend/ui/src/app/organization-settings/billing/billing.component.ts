@@ -3,11 +3,12 @@ import {ChangeDetectionStrategy, Component, inject, signal, TemplateRef, viewChi
 import {toSignal} from '@angular/core/rxjs-interop';
 import {FormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
-import {faGear, faPen, faPlus, faTrash, faXmark} from '@fortawesome/free-solid-svg-icons';
+import {faGear, faPen, faPlus, faTrash} from '@fortawesome/free-solid-svg-icons';
 import {catchError, EMPTY, filter, firstValueFrom, switchMap} from 'rxjs';
 import {getFormDisplayedError} from '../../../util/errors';
 import {loadWhileOpen, refreshInBackground} from '../../../util/refresh';
 import {AlertComponent} from '../../components/alert/alert.component';
+import {DrawerComponent} from '../../components/drawer/drawer.component';
 import {SpinnerComponent} from '../../components/spinner/spinner.component';
 import {ClickableRowDirective} from '../../directives/clickable-row.directive';
 import {AuthService} from '../../services/auth.service';
@@ -30,6 +31,7 @@ import {BillingSettingsComponent} from './billing-settings.component';
     NgPluralCase,
     ClickableRowDirective,
     SpinnerComponent,
+    DrawerComponent,
   ],
 })
 export class BillingComponent {
@@ -46,8 +48,6 @@ export class BillingComponent {
   protected readonly faPen = faPen;
   protected readonly faPlus = faPlus;
   protected readonly faTrash = faTrash;
-  protected readonly faXmark = faXmark;
-
   protected readonly templates = toSignal(this.templatesService.list(), {initialValue: [] as LicenseTemplate[]});
   protected readonly organization = toSignal(this.organizationService.get());
 

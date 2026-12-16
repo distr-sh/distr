@@ -3,13 +3,14 @@ import {toObservable, toSignal} from '@angular/core/rxjs-interop';
 import {ActivatedRoute} from '@angular/router';
 import {CustomerOrganizationFeature} from '@distr-sh/distr-sdk';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
-import {faClockRotateLeft, faXmark} from '@fortawesome/free-solid-svg-icons';
+import {faClockRotateLeft} from '@fortawesome/free-solid-svg-icons';
 import {EMPTY, switchMap} from 'rxjs';
 import {NotificationRecordsComponent} from '../../../notification-records/notification-records.component';
 import {NotificationsComponent} from '../../../notifications/notifications.component';
 import {CustomerOrganizationsService} from '../../../services/customer-organizations.service';
 import {NotificationRecordsService} from '../../../services/notification-records.service';
 import {DialogRef, OverlayService} from '../../../services/overlay.service';
+import {DrawerComponent} from '../../drawer/drawer.component';
 import {CustomerFeatureDisabledAlertComponent} from './customer-feature-disabled-alert.component';
 
 @Component({
@@ -19,13 +20,12 @@ import {CustomerFeatureDisabledAlertComponent} from './customer-feature-disabled
     FaIconComponent,
     NotificationRecordsComponent,
     NotificationsComponent,
+    DrawerComponent,
   ],
   host: {class: 'flex flex-col gap-4'},
 })
 export class CustomerNotificationsTabComponent {
   protected readonly faClockRotateLeft = faClockRotateLeft;
-  protected readonly faXmark = faXmark;
-
   private readonly overlay = inject(OverlayService);
   private readonly notificationRecordsService = inject(NotificationRecordsService);
   private readonly historyDrawer = viewChild.required<TemplateRef<unknown>>('historyDrawer');

@@ -41,7 +41,6 @@ import {
   faRotate,
   faTrash,
   faTriangleExclamation,
-  faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import dayjs from 'dayjs';
 import {EMPTY, filter, firstValueFrom, lastValueFrom, switchMap} from 'rxjs';
@@ -59,6 +58,7 @@ import {
 } from '../../../util/versions';
 import {AlertComponent} from '../../components/alert/alert.component';
 import {ConnectInstructionsComponent} from '../../components/connect-instructions/connect-instructions.component';
+import {DrawerComponent} from '../../components/drawer/drawer.component';
 import {ModalComponent} from '../../components/modal/modal.component';
 import {SpinnerComponent} from '../../components/spinner/spinner.component';
 import {UuidComponent} from '../../components/uuid';
@@ -117,6 +117,7 @@ import {DeploymentTargetMetricsComponent} from './deployment-target-metrics.comp
     AsyncPipe,
     SecureImagePipe,
     ModalComponent,
+    DrawerComponent,
   ],
 })
 export class DeploymentTargetCardComponent {
@@ -176,8 +177,6 @@ export class DeploymentTargetCardComponent {
   protected readonly faRotate = faRotate;
   protected readonly faTrash = faTrash;
   protected readonly faTriangleExclamation = faTriangleExclamation;
-  protected readonly faXmark = faXmark;
-
   protected readonly githubUrl = GITHUB_URL;
   protected readonly websiteUrl = WEBSITE_URL;
 

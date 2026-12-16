@@ -4,7 +4,7 @@
       <app-search-bar [control]="filterForm.controls.search" placeholder="Filter tokens" />
       <div class="distr-toolbar-actions">
         <button
-          (click)="openDrawer(manageApplicationDrawer)"
+          (click)="openDrawer(createAccessTokenDrawer)"
           type="button"
           id="createTokenButton"
           class="distr-btn-secondary distr-btn-sm flex w-full md:w-auto">
@@ -94,67 +94,51 @@
   </div>
 </app-page>
 
-<ng-template #manageApplicationDrawer>
-  <div
+<ng-template #createAccessTokenDrawer>
+  <form
+    [formGroup]="editForm"
+    (ngSubmit)="createAccessToken()"
     animate.enter="animate-fly-in-right"
     animate.leave="animate-fly-out-right"
-    id="manage-application-drawer"
-    class="h-screen w-80 overflow-y-auto bg-white p-4 dark:bg-gray-800"
-    tabindex="-1"
-    aria-labelledby="drawer-right-label">
-    <h5
-      id="drawer-label"
-      class="mb-6 inline-flex items-center text-sm font-semibold text-gray-500 uppercase dark:text-gray-400">
-      Create a Personal Access Token
-    </h5>
-    <button
-      type="button"
-      (click)="hideDrawer()"
-      class="absolute top-2.5 right-2.5 inline-flex items-center rounded-lg bg-transparent p-1.5 text-sm text-gray-400 hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-600 dark:hover:text-white">
-      <fa-icon [icon]="faXmark" class="h-5 w-5" />
-      <span class="sr-only">Close menu</span>
-    </button>
-    <form [formGroup]="editForm" (ngSubmit)="createAccessToken()">
-      <div class="space-y-4">
-        <div>
-          <label for="label" class="distr-label mb-2">Label</label>
-          <input
-            formControlName="label"
-            autotrim
-            type="text"
-            id="label"
-            class="distr-input"
-            placeholder="Label your PAT" />
-        </div>
-        <div>
-          <label for="expiresAt" class="distr-label mb-2">Expires At</label>
-          <app-expires-at-picker formControlName="expiresAt" inputId="expiresAt" />
-          <p class="distr-hint mt-1">
-            Fixed when the token is created and cannot be changed afterwards. To keep it alive, add a second token on
-            its page that expires later.
-          </p>
-        </div>
-        <div>
-          <label for="userRole" class="distr-label mb-2">Role</label>
-          <app-user-role-select
-            id="userRole"
-            formControlName="userRole"
-            [maxRole]="currentUserRole()"
-            [emptyOptionLabel]="inheritOptionLabel()"
-            selectClass="distr-input" />
-          <p class="distr-hint mt-1">
-            Leave as "Inherit" to use your current role ({{ currentUserRole() | userRoleLabel }}). The token's effective
-            permissions are always capped by your own role.
-          </p>
-        </div>
-
-        <div class="flex w-full justify-center space-x-4 pb-4 sm:mt-0">
-          <button type="submit" [disabled]="editFormLoading() || editForm.invalid" class="distr-btn-primary w-full">
-            <fa-icon [icon]="faPlus" />
-            Create
-          </button>
-        </div>
+    class="w-80">
+    <app-drawer heading="Create Personal Access Token" (closed)="hideDrawer()">
+      <div>
+        <label for="label" class="distr-label mb-2">Label</label>
+        <input
+          formControlName="label"
+          autotrim
+          type="text"
+          id="label"
+          class="distr-input"
+          placeholder="Label your PAT" />
       </div>
-    </form>
-  </div>
+      <div>
+        <label for="expiresAt" class="distr-label mb-2">Expires At</label>
+        <app-expires-at-picker formControlName="expiresAt" inputId="expiresAt" />
+        <p class="distr-hint mt-1">
+          Fixed when the token is created and cannot be changed afterwards. To keep it alive, add a second token on its
+          page that expires later.
+        </p>
+      </div>
+      <div>
+        <label for="userRole" class="distr-label mb-2">Role</label>
+        <app-user-role-select
+          id="userRole"
+          formControlName="userRole"
+          [maxRole]="currentUserRole()"
+          [emptyOptionLabel]="inheritOptionLabel()"
+          selectClass="distr-input" />
+        <p class="distr-hint mt-1">
+          Leave as "Inherit" to use your current role ({{ currentUserRole() | userRoleLabel }}). The token's effective
+          permissions are always capped by your own role.
+        </p>
+      </div>
+      <ng-container drawerFooter>
+        <button type="submit" [disabled]="editFormLoading() || editForm.invalid" class="distr-btn-primary w-full">
+          <fa-icon [icon]="faPlus" />
+          Create
+        </button>
+      </ng-container>
+    </app-drawer>
+  </form>
 </ng-template>
