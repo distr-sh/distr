@@ -68,7 +68,7 @@ func GetHelmActionConfig(
 		}
 	}
 
-	if err := cfg.Init(k8sConfigFlags, namespace, "secret"); err != nil {
+	if err := cfg.Init(k8sClientGetter, namespace, "secret"); err != nil {
 		return nil, err
 	}
 

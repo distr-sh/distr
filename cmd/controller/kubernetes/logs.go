@@ -130,7 +130,7 @@ func (lw *logsWatcher) collect(ctx context.Context) {
 			logger.Debug("get logs for resource", zap.Timep("sinceTime", sinceTime))
 
 			resourceResponseMap, err := polymorphichelpers.AllPodLogsForObjectFn(
-				k8sConfigFlags, obj, &logOptions, 10*time.Second, true,
+				k8sClientGetter, obj, &logOptions, 10*time.Second, true,
 			)
 			if err != nil {
 				// not being able to get logs for all resource types is normal so we only want to call abort when an

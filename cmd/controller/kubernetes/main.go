@@ -29,6 +29,7 @@ import (
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 	"helm.sh/helm/v4/pkg/storage/driver"
+	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/cli-runtime/pkg/genericclioptions"
 	applyconfigurationscorev1 "k8s.io/client-go/applyconfigurations/core/v1"
@@ -57,7 +58,8 @@ var (
 	k8sClient            = util.Require(kubernetes.NewForConfig(util.Require(k8sConfigFlags.ToRESTConfig())))
 	metricsClientSet     = util.Require(metricsv.NewForConfig(util.Require(k8sConfigFlags.ToRESTConfig())))
 	k8sDynamicClient     = util.Require(dynamic.NewForConfig(util.Require(k8sConfigFlags.ToRESTConfig())))
-	k8sRestMapper        = util.Require(k8sConfigFlags.ToRESTMapper())
+	k8sRestMapper        = selfHealingRESTMapper{util.Require(k8sConfigFlags.ToRESTMapper()).(meta.ResettableRESTMapper)}
+	k8sClientGetter      = restClientGetter{k8sConfigFlags, k8sRestMapper}
 	controllerConfigDirs []string
 	logCollector         = &deploymenttargetlogs.BufferedCollector{}
 	// controllerNamespace is published by the main loop for the goroutines that have no access to the resource.
