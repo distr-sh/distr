@@ -1,22 +1,22 @@
 ---
-title: Infrastructure Controllers
-description: 'Distr infrastructure controllers provision and reconcile cloud infrastructure in customer environments. The OpenTofu controller runs your Terraform configuration as a regular Distr application, for BYOC and any other Terraform use case.'
+title: Infra Controllers
+description: 'Distr Infra Controllers provision and reconcile cloud infrastructure in customer environments. The OpenTofu controller runs your Terraform configuration as a regular Distr application, for BYOC and any other Terraform use case.'
 slug: docs/controllers/infrastructure-controllers
 sidebar:
-  label: Infrastructure Controllers
+  label: Infra Controllers
   order: 5
 ---
 
 import {Aside, Steps} from '~/components/docs';
 
-Infrastructure controllers provision the cloud resources your application needs in the customer's environment: a Kubernetes cluster, a database, object storage, networks and IAM roles.
-The [deployment controllers](/docs/controllers/) deploy applications, while the infrastructure controllers create and reconcile what those applications run on.
+Infra Controllers provision the cloud resources your application needs in the customer's environment: a Kubernetes cluster, a database, object storage, networks and IAM roles.
+The [deployment controllers](/docs/controllers/) deploy applications, while the Infra Controllers create and reconcile what those applications run on.
 
-An infrastructure controller is not a new kind of deployment target. It is a container image that you release as a regular Distr application, with a Docker Compose file or a Helm chart.
+An Infra Controller is not a new kind of deployment target. It is a container image that you release as a regular Distr application, with a Docker Compose file or a Helm chart.
 The [Docker controller](/docs/controllers/docker-controller/) runs it on a VM, or the [Kubernetes controller](/docs/controllers/kubernetes-controller/) runs it in an existing cluster.
 Versions, entitlements, secrets, logs, health and updates work exactly as they do for every other application.
 
-The infrastructure controllers are open source and available in the [distr-infrastructure-controllers](https://github.com/distr-sh/distr-infrastructure-controllers) repository.
+The Infra Controllers are open source and available in the [distr-infrastructure-controllers](https://github.com/distr-sh/distr-infrastructure-controllers) repository.
 
 | Controller          | Manages                                                     | Image                                                                   |
 | ------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------- |
