@@ -172,6 +172,12 @@ Both sides talk on the request until the problem is solved, and a request that t
 
 A bundle is plain text, so it is good input for your coding agent too. Download it, hand it to the agent together with your repository and ask what the settings and the logs have in common.
 
+## When you need to look yourself
+
+Logs, metrics and support bundles answer most questions. For the rare case where your engineers have to look at the running system themselves, you can ship remote access the same way you ship your product: as a separate application in Distr, deployed next to Atlas AI for the length of a support case.
+
+It is a tunnel that connects out from the customer's environment, so the customer opens no port. The customer sees it in their portal, decides what your engineers may do and can remove it at any time. Agree with the customer before you use it. Our [guide for Kubernetes with Cloudflare Tunnel](/docs/integrations/remote-access/cloudflare-tunnel/) walks through the setup.
+
 ## Good to know
 
 - **Your software has to write its logs where Distr can see them,** not into files hidden inside the application.
