@@ -79,7 +79,11 @@ const {toc, compact = false} = Astro.props;
         const heading = document.getElementById(
           decodeURIComponent(link.hash.slice(1)),
         );
-        if (heading && heading.getBoundingClientRect().top <= threshold + 1) {
+        // A heading in a hidden tab panel has no box, and its rect reports a top of 0
+        if (
+          heading?.getClientRects().length &&
+          heading.getBoundingClientRect().top <= threshold + 1
+        ) {
           current = link;
         }
       }

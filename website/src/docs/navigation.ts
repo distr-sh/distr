@@ -180,17 +180,10 @@ function applyPaginationConfig(
   config: PaginationConfig,
 ): SidebarLink | undefined {
   if (config === false) return undefined;
-  if (config && link) {
-    return {
-      ...link,
-      label: config.label ?? link.label,
-      href: config.link ?? link.href,
-      attrs: {},
-    };
-  }
-  if (config?.label && config.link) {
+  if (config && 'link' in config) {
     return {type: 'link', label: config.label, href: config.link, attrs: {}};
   }
+  if (config && link) return {...link, label: config.label};
   return link;
 }
 

@@ -27,38 +27,39 @@
     margin-top: 1.5em;
   }
 
-  /* The heading's own size, so the margin above and the anchor scale with the level */
-  .heading-wrapper:has(> h2) {
+  /* The heading's own size, so the margin above and the anchor scale with the level. Kept out of
+     .not-content, whose headings would inherit it. */
+  .markdown-content .heading-wrapper:has(> h2):not(:where(.not-content *)) {
     font-size: 1.8125rem;
   }
 
-  .heading-wrapper:has(> h3) {
+  .markdown-content .heading-wrapper:has(> h3):not(:where(.not-content *)) {
     font-size: 1.5rem;
   }
 
-  .heading-wrapper:has(> h4) {
+  .markdown-content .heading-wrapper:has(> h4):not(:where(.not-content *)) {
     font-size: 1.25rem;
   }
 
-  .heading-wrapper:has(> h5) {
+  .markdown-content .heading-wrapper:has(> h5):not(:where(.not-content *)) {
     font-size: 1.125rem;
   }
 
   @media (min-width: 50em) {
-    .heading-wrapper:has(> h2) {
+    .markdown-content .heading-wrapper:has(> h2):not(:where(.not-content *)) {
       font-size: 2.1875rem;
     }
 
-    .heading-wrapper:has(> h3) {
+    .markdown-content .heading-wrapper:has(> h3):not(:where(.not-content *)) {
       font-size: 1.8125rem;
     }
 
-    .heading-wrapper:has(> h4) {
+    .markdown-content .heading-wrapper:has(> h4):not(:where(.not-content *)) {
       font-size: 1.5rem;
     }
   }
 
-  .heading-wrapper {
+  .markdown-content .heading-wrapper:not(:where(.not-content *)) {
     line-height: 1.2;
   }
 

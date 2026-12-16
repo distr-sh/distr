@@ -80,7 +80,9 @@ export const CraGuideConfigSchema = z.object({
 const DocsPaginationLinkSchema = z
   .union([
     z.literal(false),
-    z.object({label: z.string().optional(), link: z.string().optional()}),
+    // A link to another page needs its label, since the neighbour's would name the wrong page
+    z.object({label: z.string(), link: z.string()}),
+    z.object({label: z.string()}),
   ])
   .optional();
 
