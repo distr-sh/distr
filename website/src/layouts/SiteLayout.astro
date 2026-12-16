@@ -31,7 +31,11 @@ const {title, description, head, searchable = true} = Astro.props;
         <SiteHeader />
       </header>
       <div class="pt-(--header-height)">
-        <main id="_top" data-pagefind-body={searchable ? '' : undefined}>
+        <main
+          id="_top"
+          tabindex="-1"
+          class="outline-none"
+          data-pagefind-body={searchable ? '' : undefined}>
           <div class="markdown-content">
             <slot />
           </div>

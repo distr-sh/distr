@@ -299,6 +299,8 @@ import {Icon} from 'astro-icon/components';
       option.href = url;
       option.id = `search-option-${++optionCount}`;
       option.addEventListener('mousemove', () => this.select(option));
+      // A result on the current page only changes the hash, which keeps the page and the dialog
+      option.addEventListener('click', () => this.dialog.close());
       option.querySelector('[data-title]')!.textContent = title;
       // Pagefind escapes the page text and only adds <mark> around the matches.
       option.querySelector('[data-excerpt]')!.innerHTML = excerpt;
