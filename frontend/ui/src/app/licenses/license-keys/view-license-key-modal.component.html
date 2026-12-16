@@ -31,7 +31,7 @@
 
         @if (activeTab() === 'revisions') {
           <table class="distr-table">
-            <thead class="bg-gray-100 text-xs text-gray-700 uppercase dark:bg-gray-700 dark:text-gray-400">
+            <thead class="distr-table-head">
               <tr>
                 <th scope="col" class="px-4 py-2">Created</th>
                 <th scope="col" class="px-4 py-2">Not Before</th>
@@ -43,9 +43,8 @@
             <tbody>
               @for (revision of revisionsResource.value() ?? []; track revision.id; let first = $first, i = $index) {
                 <tr
-                  class="border-t border-gray-200 dark:border-gray-600"
-                  [class.bg-blue-50]="first"
-                  [class.dark:bg-gray-600]="first">
+                  class="border-t border-gray-200 aria-current:bg-blue-50 dark:border-gray-600 dark:aria-current:bg-blue-900/20"
+                  [attr.aria-current]="first">
                   <td class="px-4 py-2 whitespace-nowrap">{{ revision.createdAt | date: 'medium' }}</td>
                   <td class="px-4 py-2 whitespace-nowrap">{{ revision.notBefore | date }}</td>
                   <td class="px-4 py-2 whitespace-nowrap">{{ revision.expiresAt | date }}</td>

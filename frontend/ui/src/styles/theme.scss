@@ -340,6 +340,16 @@
     @apply px-4 py-3 font-medium whitespace-nowrap text-gray-900 dark:text-white;
   }
 
+  // the `<tr>` of an empty table body, around a single `<td>` spanning all columns
+  .distr-table-empty {
+    @apply border-t border-gray-200 text-center font-medium text-gray-600 *:p-4 dark:border-gray-600 dark:text-gray-400;
+  }
+
+  // the message of a list without entries
+  .distr-empty-state {
+    @apply p-8 text-center text-gray-500 dark:text-gray-400;
+  }
+
   // a row of a tree, indented by the nesting level bound to `--depth`
   .distr-tree-indent {
     padding-left: calc(var(--spacing) * (4 + 5 * var(--depth, 0)));
