@@ -37,7 +37,9 @@ An advisory carries what a customer's security team expects: a title, a severity
 
 ## How to publish a security advisory
 
-1. **Create the advisory.** It starts as a **Draft** that only your team sees. Issues reported through the API or the SDK, for example from a researcher intake form or a scanner pipeline, land in **Triage** first.
+Take Atlas AI. By now it runs at twelve customers, Globex Bank among them. A researcher reports that the agent sandbox in Atlas AI 1.0.0 to 1.1.0 lets a crafted prompt read files outside its working directory. Atlas AI ships the fix as 1.1.1 and backports it to the 1.0 line as 1.0.2. Here is what happens next.
+
+1. **Create the advisory.** It starts as a **Draft** that only your team sees. Reports that arrive automatically, for example from a researcher intake form or a scanner pipeline, land in **Triage** first.
 2. **Mark the affected and the patched versions.** Both application versions and registry artifact versions work. Marking an artifact version covers every tag that points at the same image digest, so you do not miss a customer who pulled by tag.
 3. **Check the impact.** The advisory lists every deployment that has run an affected version, labelled **Affected**, **Patched** or **Not affected** by what it runs now, and every registry pull of an affected artifact version.
 4. **Publish.** The status changes to **Active** and the affected customers see the advisory under **Security** in their portal. Distr asks you to confirm first, because a disclosure cannot be taken back.
@@ -53,7 +55,7 @@ A customer sees an advisory only when one of their deployments ran an affected v
 
 Instead of your internal status, they see whether the advisory is a live problem for them: **Affected** or **Not affected**. **Your Exposure** shows their own deployments and downloads with the same states you see, and a summary tells them whether they are still exposed and what to do about it.
 
-Entitlements decide which versions an advisory names. If you backport a fix to `1.3.1` and `1.5.1`, a customer on the 1.3 line is told about `1.3.1` and never pointed to a release they cannot obtain. A customer who has none of the patched versions yet sees that no patch has been released for them, rather than a version number they cannot use.
+Entitlements decide which versions an advisory names. Globex Bank is entitled to the Atlas AI 1.0 line only, so its advisory names `1.0.2` as the patch and never points it to `1.1.1`, a release it cannot obtain. A customer who has none of the patched versions yet sees that no patch has been released for them, rather than a version number they cannot use.
 
 ## From advisory to update
 
@@ -70,7 +72,7 @@ An advisory tells customers where to go. Getting them there uses what Distr alre
 - **Mark at least one affected version.** An advisory without one is not shown to customers.
 - **Mark the patched versions too.** Without them, deployments that moved on show up as **Not affected** rather than **Patched**, and customers who pulled an affected artifact stay **Affected**.
 - **A download is not a deployment.** For artifacts, Distr knows who pulled an affected version, not what each customer is running right now. The customer view words its summary as a possibility for that reason.
-- **Pinned entitlements hide the patch.** A customer whose entitlement pins exactly `1.3.0` sees no patch until you entitle them to `1.3.1`.
+- **Pinned entitlements hide the patch.** A customer whose entitlement pins exactly `1.0.1` sees no patch until you entitle them to `1.0.2`.
 - **Severity is your call.** Distr does not compute a CVSS score. Add the vector to the description or link the CVE entry if you want to publish it.
 - **Vulnerability Management is available on the Business and Enterprise plans.**
 

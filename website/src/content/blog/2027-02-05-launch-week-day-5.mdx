@@ -17,7 +17,19 @@ tags:
   - Features
 ---
 
+import ThemedImage from '~/components/util/ThemedImage.astro';
+import homeLight from '~/assets/blog/2027-02-05-launch-week-day-5/home-light.webp';
+import homeDark from '~/assets/blog/2027-02-05-launch-week-day-5/home-dark.webp';
+import customerDetailLight from '~/assets/blog/2027-02-05-launch-week-day-5/customer-detail-light.webp';
+import customerDetailDark from '~/assets/blog/2027-02-05-launch-week-day-5/customer-detail-dark.webp';
+import deploymentsLight from '~/assets/blog/2027-02-05-launch-week-day-5/deployments-light.webp';
+import deploymentsDark from '~/assets/blog/2027-02-05-launch-week-day-5/deployments-dark.webp';
+import activityLight from '~/assets/blog/2027-02-05-launch-week-day-5/activity-light.webp';
+import activityDark from '~/assets/blog/2027-02-05-launch-week-day-5/activity-dark.webp';
+
 Day 5 of Distr Launch Week is about Distr itself. We rebuilt the way you work in it around one idea: whether you serve three customers or three hundred, Distr should show you where to look.
+
+Atlas AI started the week with Globex Bank as its first enterprise customer. By now it serves twelve, from a bank VM to a BYOC cluster in a customer's cloud account. This is what running all of them looks like.
 
 ## When fifty cards stop telling you anything
 
@@ -39,6 +51,12 @@ The home page counts what needs your attention across all your customers:
 
 A click on a card opens the matching list, already filtered, so you go straight from a number to what is behind it. Below the cards you find your customers with their status and the most recent activity in your organization. New organizations find the Getting started tutorials here as well.
 
+<ThemedImage
+  alt="The Distr home page with attention cards, customers and recent activity"
+  lightSrc={homeLight}
+  darkSrc={homeDark}
+/>
+
 ## Everything about a customer on one page
 
 Every customer has a detail page with tabs for everything you manage for them: **Overview**, **Users**, **Deployments**, **Registry**, **Secrets**, **Licenses**, **Notifications**, **Support** and **Settings**. On the same page you brand their Customer Portal, choose which features they get and configure their individual settings.
@@ -47,15 +65,27 @@ Onboarding a new customer, changing what they can access and helping an existing
 
 The customer list has a search and filters for update and license status, so the customers who need you are easy to find.
 
+<ThemedImage
+  alt="The overview of a customer on its detail page"
+  lightSrc={customerDetailLight}
+  darkSrc={customerDetailDark}
+/>
+
 ## One list of all your deployments
 
 The deployments page shows every deployment across all customers and environments in one list, with the filters right above it. Filter by status, including **outdated** for deployments that run an older version of your software, and the deployments that need an update are one click away.
 
 Together with the home page, this keeps working when the number of deployments grows.
 
+<ThemedImage
+  alt="All deployments filtered to the outdated status"
+  lightSrc={deploymentsLight}
+  darkSrc={deploymentsDark}
+/>
+
 ## Keyboard first with the command palette
 
-Press <kbd>⌘</kbd>+<kbd>K</kbd> on macOS or <kbd>Ctrl</kbd>+<kbd>K</kbd> on Windows and Linux to open the command palette. Type a few letters of a customer, an application, an artifact or a deployment and jump straight to it, filter the deployments by status, switch organizations or enter a customer's portal with Customer Lens.
+Press <kbd>⌘</kbd>+<kbd>K</kbd> on macOS or <kbd>Ctrl</kbd>+<kbd>K</kbd> on Windows and Linux to open the command palette. Type a few letters of a customer, an application, an artifact or a deployment and jump straight to it (`glo` takes you to Globex Bank), filter the deployments by status, switch organizations or enter a customer's portal with Customer Lens.
 
 The pages you open most often have go-to shortcuts of their own, so you can move through Distr without touching the mouse.
 
@@ -72,6 +102,12 @@ The current status of a deployment rarely tells the whole story. The activity hi
 Entries link to what they are about. A license key entry, for example, opens the licenses page filtered to that key.
 
 Customers get the same history for their own environments on their Customer Portal home page, so when something breaks, both sides look at the same record.
+
+<ThemedImage
+  alt="The activity history with deployments, license keys and support requests"
+  lightSrc={activityLight}
+  darkSrc={activityDark}
+/>
 
 ## See what your customer sees with Customer Lens
 
@@ -92,6 +128,10 @@ The [Customer Portal](/docs/platform/customer-portal/) has its own home page. It
 - Recent activity
 
 What shows up depends on the features you enabled for the customer and on how they consume your software. New customers get a short guide through their first steps, such as inviting their team, creating their first deployment or downloading an artifact.
+
+## Built for you and your coding agent
+
+On Monday, Atlas AI's coding agent created versions and read logs with the Distr skill. Everything it does lands in the same places you look: a version it creates shows up in the activity history, a deployment it updates appears in the deployments list with its new status, and the customer page shows the result for Globex Bank. You hand a task to your agent and check the outcome in Distr, without asking it what it did.
 
 ## Simpler navigation and organization settings
 

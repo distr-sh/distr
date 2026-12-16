@@ -1,6 +1,6 @@
 ---
-title: 'Distr Launch Week: BYOC With Unified Applications'
-description: "Provision the infrastructure in your customer's cloud account and deploy your application onto it as one application with one version and one update."
+title: 'Distr Launch Week: BYOC With Infra Controllers'
+description: "Distr now manages the infrastructure in your customers' cloud accounts as well as the applications that run on it, each with its own versions and lifecycle."
 publishDate: 2027-02-02
 lastUpdated: 2027-02-02
 slug: 'launch-week-day-2'
@@ -16,66 +16,51 @@ tags:
   - Features
 ---
 
-Day 2 of Distr Launch Week is about [Bring Your Own Cloud (BYOC)](/glossary/byoc-definition/): your software runs in your customer's cloud account, and you operate it from Distr.
+Day 2 of Distr Launch Week is about [Bring Your Own Cloud (BYOC)](/glossary/byoc-definition/). Until now, Distr delivered applications into environments your customers already had. With the Infra Controllers, Distr also creates and manages the infrastructure those applications run on, inside your customer's own cloud account.
 
-## Why BYOC is two problems in a trench coat
+## When the customer has a cloud account, not a server
 
-BYOC customers want the convenience of SaaS and the ownership of self-hosting. Their data stays in their account, their cloud bill pays for the compute and their security team keeps the keys. You are expected to make it feel like a managed service anyway.
+On Monday, Globex Bank ran Atlas AI on a VM it had prepared. Not every enterprise works that way. Globex Bank's cloud team would rather hand Atlas AI an AWS account and say: run it here, the way you run it for everyone else, but in our account and on our bill.
 
-That means you deliver two things, not one:
+That is BYOC. The data stays in the customer's account, the customer pays the cloud provider directly and their security team keeps control. Atlas AI is expected to run it like a managed service anyway.
 
-1. **The infrastructure.** A Kubernetes cluster, a database, a bucket, networks and IAM roles, created in an account you do not own.
-2. **The application** that runs on top of it.
+The catch is that someone has to build what Atlas AI needs first: a Kubernetes cluster, a PostgreSQL database, a bucket, networks and permissions. It has to happen in a cloud account Atlas AI does not own, once per customer, and stay up to date for as long as the customer stays.
 
-They depend on each other. The application cannot deploy before the cluster exists. A new application version sometimes needs a new database setting. And when something goes wrong, the customer wants one answer to "is it working?", not two.
+Most vendors solve this with a script and a long call. A year later, every customer runs a slightly different version of that script.
 
-## BYOC in Distr today
+## Distr now manages infrastructure as well as applications
 
-Distr already ships both halves. The [OpenTofu controller](/docs/controllers/infrastructure-controllers/), one of the open source Distr infrastructure controllers, runs your OpenTofu or Terraform configuration as a regular Distr application on a small management VM in the customer's account. It plans and applies the configuration on a loop, keeps the state and the cloud credentials in the customer's account and writes every step to the deployment logs in Distr. The Kubernetes controller then deploys your application into the cluster that configuration created.
+The Distr [infrastructure controllers](/docs/controllers/infrastructure-controllers/), Infra Controllers for short, bring infrastructure into the same workflow you already use for applications.
 
-Both are versioned Distr applications, so an infrastructure change ships like any application update: you publish a new image version and roll it out.
+The first one is the OpenTofu controller. It runs your OpenTofu or Terraform configuration inside the customer's environment and keeps the infrastructure it describes up to date. OpenTofu is the open source fork of Terraform, so existing configurations and providers work without changes. The Infra Controllers are open source too.
 
-What has been missing is the handoff between the two. Today they are two applications with two entitlements and two versions. Once the cluster exists, someone still connects the Kubernetes controller to it and deploys the second application by hand.
+An Infra Controller is not a new kind of target. Your infrastructure becomes a regular Distr application with versions, entitlements, secrets, logs, health and updates, exactly like Atlas AI itself.
 
-## Unified applications: one application for the whole stack
+## How BYOC works with Distr
 
-[VERIFY BEFORE PUBLISH: this entire section describes unshipped functionality. Rewrite against the beta that passes the Jan 8 gate, or remove it.]
+1. **Atlas AI defines the infrastructure.** Its engineers describe the cluster, the database and the bucket in OpenTofu, starting from one of the open source examples, and package the configuration into an image on top of the OpenTofu controller.
+2. **Atlas AI releases it like an application.** The infrastructure gets its own application in Distr with its own versions, for example Atlas AI Infrastructure 0.2.0.
+3. **Globex Bank brings its cloud account.** The cloud credentials stay in Globex Bank's account and are passed to the controller as secrets.
+4. **Distr provisions the infrastructure.** The OpenTofu controller plans and applies the configuration, keeps its state in the customer's account and writes every step to the deployment logs in Distr. Atlas AI sees what was created, changed or destroyed, and the logs say why.
+5. **Atlas AI deploys onto it.** Once the cluster is ready, the Distr Kubernetes controller deploys the Atlas AI Helm chart into it, like any other Kubernetes deployment. [VERIFY BEFORE PUBLISH: matches how the application reaches the new cluster in the recorded demo]
 
-A unified application combines the infrastructure and the workload into one parent application in Distr. You publish one version that pins which infrastructure version and which application version belong together.
+## Two lifecycles, managed from one place
 
-For your customer, that means:
+Infrastructure and applications change at different speeds. Atlas AI might ship a new application version every week and touch the database configuration twice a year. Distr keeps the two apart:
 
-- **One entitlement.** The customer is granted one application, not two.
-- **Inputs once.** The customer supplies the cloud credentials and the configuration in a single form.
-- **Automated handoff.** When the infrastructure is ready, the new cluster registers itself as a deployment target and the workload deploys. Nobody copies a kubeconfig, creates a namespace, runs `kubectl` or pastes a connect command.
-- **One update.** A new version updates the infrastructure first and the application after it, and Distr shows one aggregate status for the whole stack.
-
-## How a unified BYOC rollout works
-
-[VERIFY BEFORE PUBLISH: every step depends on the unified applications beta. Steps 1 and 2 already work today with two separate applications.]
-
-1. **Package the infrastructure.** Build an image on top of the OpenTofu controller that contains your configuration, starting from the [`aws-eks` example](https://github.com/distr-sh/distr-infrastructure-controllers/tree/main/examples/opentofu/aws-eks), and push it to the Distr registry.
-2. **Package the application** as a Helm chart, as you do today.
-3. **Create the unified application** and add both as components, with the application depending on the infrastructure. [VERIFY BEFORE PUBLISH]
-4. **Entitle the customer** to the unified application. [VERIFY BEFORE PUBLISH]
-5. **The customer deploys once.** They connect a management VM in their account, enter their inputs and start the deployment. The OpenTofu controller provisions the cluster and the deployment logs show what it creates. [VERIFY BEFORE PUBLISH: the provisioning logs are real today, the single entry point is not]
-6. **The workload follows.** When the cluster is ready, Distr registers it as a target with credentials that never leave the customer's account and deploys the application. [VERIFY BEFORE PUBLISH: describe the registration and credential transfer exactly as implemented]
-
-## Coordinated updates and an honest status
-
-[VERIFY BEFORE PUBLISH]
-
-When you publish a new version of a unified application, Distr updates the components in order and shows the status of each one next to the aggregate. If the infrastructure update succeeds and the application update fails, you see exactly that, and you fix it by publishing another version or rolling the failed component back. Distr does not pretend the two updates are one atomic transaction, because a cloud resource that has been changed cannot always be changed back.
+- **Separate versions.** The infrastructure and Atlas AI each have their own versions, so a new Atlas AI release never forces an infrastructure change and the other way round.
+- **Infrastructure changes ship like releases.** To give every customer a larger database, Atlas AI changes the configuration, builds a new infrastructure version and rolls it out. Every BYOC customer ends up on the same infrastructure version instead of a hand-edited copy.
+- **Continuous reconciliation.** The controller applies the configuration on a schedule. It tells an upgrade, a changed variable and drift apart, and says which one caused a change.
+- **Honest status.** When a run fails, the infrastructure deployment turns unhealthy in Distr and can trigger an [alert](/docs/controllers/alerts/), just like a failing application.
 
 ## Limitations
 
-- **No atomic rollback.** A failed component stays visible and recoverable, but Distr does not roll the infrastructure back automatically. [VERIFY BEFORE PUBLISH]
-- **The state lives in the customer's account.** The OpenTofu controller keeps its state in a persistent volume. Undeploying a Docker deployment removes that volume, so destroy the infrastructure first by setting `DESTROY_CONFIRM`, as the [infrastructure controllers documentation](/docs/controllers/infrastructure-controllers/) describes.
-- **The customer provides the cloud credentials.** Distr stores them as secrets and passes them to the OpenTofu controller. Scope them to what your configuration needs.
-- **Which clouds and components a unified application supports at launch.** [VERIFY BEFORE PUBLISH: list what the beta was tested against]
+- **OpenTofu first.** At launch the OpenTofu controller is the only Infra Controller. Anything OpenTofu or Terraform can describe works with it.
+- **You write the infrastructure configuration.** Distr runs and versions it, but the configuration for each cloud is yours. The examples cover a placeholder setup, an Azure static website and an EKS cluster with a database and a bucket on AWS.
+- **The customer provides the cloud credentials.** Scope them to what your configuration needs.
+- **You decide the order.** Infrastructure and application roll out independently. When a release needs both, roll out the infrastructure version first.
+- **Removing infrastructure is deliberate.** The controller destroys what it created only after an explicit confirmation, so undeploying it never deletes a customer's database by accident. Destroy the infrastructure before you remove the controller, because its state lives with it.
 
-## See it in action
+## Bring your infrastructure into Distr
 
-[VERIFY BEFORE PUBLISH: point the CTA at the unified applications docs once they exist, otherwise at the BYOC page]
-
-- [Read the BYOC guide](/docs/use-cases/byoc-bring-your-own-cloud/)
+- [Read the Infra Controllers documentation](/docs/controllers/infrastructure-controllers/)
