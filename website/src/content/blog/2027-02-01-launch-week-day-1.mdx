@@ -1,6 +1,6 @@
 ---
 title: 'Distr Launch Week: Ship Your AI Agent Into the Enterprise'
-description: 'Enterprises want AI agents inside their own infrastructure. With Distr and the Distr skill, your coding agent packages, delivers, licenses and operates your self-hosted edition.'
+description: 'Enterprises want AI agents inside their own infrastructure. With Distr and the Distr skill, your coding agent gets your self-hosted edition there in an afternoon and helps you run it afterwards.'
 publishDate: 2027-02-01
 lastUpdated: 2027-02-01
 slug: 'launch-week-day-1'
@@ -16,80 +16,116 @@ tags:
   - Features
 ---
 
-Welcome to Distr Launch Week. Every day this week we ship one thing that makes it easier to deliver software to customers who run it on their own infrastructure. We start with the biggest change in how that works: self-hosting is easy now.
+import ThemedImage from '~/components/util/ThemedImage.astro';
+import conceptHowDistrWorks from '~/assets/blog/2027-02-01-launch-week-day-1/concept-how-distr-works.png';
+import skillInstallTerminal from '~/assets/blog/2027-02-01-launch-week-day-1/02-skill-install-terminal.png';
+import globexCustomerPortal from '~/assets/blog/2027-02-01-launch-week-day-1/globex-customer-portal.png';
+import onboardingPage from '~/assets/blog/2027-02-01-launch-week-day-1/01-onboarding-page.png';
+import globexBackendErrorLogs from '~/assets/blog/2027-02-01-launch-week-day-1/05-globex-backend-error-logs.png';
+import globexLicenseKey from '~/assets/blog/2027-02-01-launch-week-day-1/globex-license-key.png';
+
+Welcome to Distr Launch Week. Every day this week we ship something that makes it easier to deliver software to customers who run it in their own infrastructure. We start with the biggest change of all: self-hosting is easy now.
 
 Getting a self-hosted edition of your product into a customer's infrastructure used to take months. With Distr and your coding agent, it takes an afternoon.
 
-## Every enterprise wants your agent, inside its own walls
+<ThemedImage
+  alt="Atlas AI ships its agent to Globex Bank through Distr: the coding agent prepares the release, Distr delivers it and the Distr Controller runs it inside the bank"
+  lightSrc={conceptHowDistrWorks}
+  darkSrc={conceptHowDistrWorks}
+  dropShadow={false}
+/>
+
+## Every enterprise wants your agent inside its own walls
 
 AI agents are only as useful as the data they can reach. In a bank, a hospital or a government agency, that data does not leave the building. So when an enterprise buys an agent, its security team asks the same question every time: can it run in our infrastructure?
 
-For most agent companies, the honest answer has been "yes, with a project". The self-hosted edition is a separate build that only sales can unlock. Every install starts with a setup call. Every upgrade needs someone from your team. Licensing is a spreadsheet. The product your customers love in the cloud turns into a professional services engagement the moment it has to run somewhere else.
+For most agent companies, the honest answer has been "yes, with a project". A separate build, a setup call for every install, someone from your team for every upgrade and licensing in a spreadsheet. The product customers love in your cloud turns into consulting work the moment it has to run somewhere else.
 
-Distr turns that project back into a product. And with this launch, your coding agent does most of the work.
+Distr turns that project back into a product, and with this launch your coding agent does most of the work.
 
-Throughout this week we follow one example. You are **Atlas AI**, an agent platform with a frontend, a backend, PostgreSQL and an agent sandbox. Your first enterprise customer, **Globex Bank**, wants to run Atlas AI on its own servers.
+All week we follow one example. You are **Atlas AI**, a company that builds an AI agent platform. Your first enterprise customer, **Globex Bank**, wants to run Atlas AI on its own servers.
 
 ## Agents belong next to the data
 
-Distr is the open source platform for shipping software into environments your customers control: their servers, their Kubernetes clusters, their cloud accounts.
+Distr is the open source platform for shipping software into environments your customers control: their servers, their Kubernetes clusters and their cloud accounts.
 
-Your customer installs a Distr Controller next to your application. It connects outbound to Distr, so the customer opens no inbound port and sets up no VPN. It deploys your Docker Compose application on a single VM or your Helm chart on a Kubernetes cluster, and it reports status, logs and metrics back. Air-gapped sites get the same release as a bundle.
-
-Prompts, documents and model outputs stay inside the customer's environment, because your agent runs there.
+Globex Bank runs a small Distr Controller next to Atlas AI. It reaches out to Distr on its own, so the bank opens no door into its network. It installs Atlas AI, keeps it up to date and tells you how it is doing. Prompts, documents and answers stay inside the bank, because that is where your agent runs.
 
 ## Onboard with your coding agent
 
-The Distr skill teaches coding agents like Claude Code, Codex, Cursor and GitHub Copilot how to work with Distr. It follows the [Agent Skills](https://agentskills.io) format and is released together with every Distr version, so your agent always reads the documentation of the version it works with.
-
-Install it with one command:
+The [Distr skill](/docs/integrations/skills/) teaches the coding agent you already use, such as Claude Code, Codex, Cursor or GitHub Copilot, how to work with Distr. You install it once:
 
 ```shell
 npx skills add https://distr.sh --skill distr --global
 ```
 
-The skills CLI finds the coding agents on your machine and installs the skill into each of them. On first use, your agent tells you where to create a [personal access token](/docs/integrations/personal-access-token/) and asks you to paste it into a file in `~/.config/distr/`. The token never appears in the chat or in your shell history.
+<ThemedImage
+  alt="The Distr skill installing into the coding agents on a developer machine"
+  lightSrc={skillInstallTerminal}
+  darkSrc={skillInstallTerminal}
+/>
 
-Then open the Atlas AI repository and ask:
+Then you open the Atlas AI repository and ask your agent to bring Atlas AI into Distr. It checks whether Atlas AI can run outside your cloud and tells you what has to change first, for example replacing a managed database with one that ships with the product. Then it packages Atlas AI for a single server and for Kubernetes and publishes the first version, Atlas AI 1.0.0. [VERIFY BEFORE PUBLISH: the recorded demo shows the agent producing the packaging and version 1.0.0]
 
-```text
-Bring Atlas AI into Distr.
-```
+Globex Bank's admin logs in to the Atlas AI customer portal, copies one command and runs it on the bank's server. A few minutes later Atlas AI is running there. Nobody from Atlas AI ever needs access to that server.
 
-Your agent first checks that Atlas AI can run without your cloud. A managed database becomes PostgreSQL that ships with the application, and a hosted model API becomes an OpenAI-compatible endpoint that Globex Bank configures. Then it writes a Docker Compose file and a Helm chart with health checks and an environment template, pushes the images to your Distr registry and creates Atlas AI 1.0.0. A GitHub Action turns every later tag into a new version. [VERIFY BEFORE PUBLISH: the recorded demo shows each of these results]
+<ThemedImage
+  alt="Globex Bank in the Atlas AI customer portal, ready to install with one command"
+  lightSrc={globexCustomerPortal}
+  darkSrc={globexCustomerPortal}
+/>
 
-Globex Bank logs in to Atlas AI's customer portal, on your domain and with your logo. The bank's admin fills in the environment template and copies one command. A Distr Controller starts on their VM, connects out to your domain and pulls Atlas AI 1.0.0. No setup call, and you never need access to that VM.
+The skill is also how new teams start with Distr. On the [onboarding page](/onboarding/), agentic self-onboarding gets you from the install command to your first shipped version without a call.
+
+<ThemedImage
+  alt="The Distr onboarding page with agentic self-onboarding next to a guided onboarding call"
+  lightSrc={onboardingPage}
+  darkSrc={onboardingPage}
+/>
 
 ## Operate with your coding agent
 
-A week later, Distr sends an alert: the backend at Globex Bank is unhealthy. You open your coding agent and type:
+A week later, Distr reports that Atlas AI at Globex Bank is unhealthy. You ask your coding agent:
 
-```text
-The backend at Globex Bank is unhealthy. Find out why.
-```
+> The backend at Globex Bank is unhealthy. Find out why.
 
-With the Distr skill, your agent knows where to look and in which order: the status the Distr Controller reported, the revision history of the deployment and then the backend logs. It finds the cause, a database migration that fails when it runs twice. It makes the migration idempotent in your repository and, once you have reviewed the change, tags 1.0.1. The GitHub Action creates the new version, the deployment updates and the backend turns healthy. [VERIFY BEFORE PUBLISH: the recorded demo shows the agent reading the status, revisions and logs and the update to 1.0.1]
+The Distr skill tells your agent where to look and in which order: the status of the deployment, what changed recently and then the backend logs. There it finds the cause, a database update that fails when it runs a second time. The agent fixes it in your repository and, once you have reviewed the change, releases Atlas AI 1.0.1. Globex Bank updates and the backend is healthy again. [VERIFY BEFORE PUBLISH: the recorded demo shows the agent reading the status and logs and the update to 1.0.1]
 
-The agent never touches Globex Bank's environment: it works with what Distr already collects.
+These are the same logs you see in Distr. The agent never touches Globex Bank's environment: it works with what Distr already collects.
+
+<ThemedImage
+  alt="The failing database migration in the backend logs of Globex Bank's deployment"
+  lightSrc={globexBackendErrorLogs}
+  darkSrc={globexBackendErrorLogs}
+/>
+
+On Wednesday we go deeper into debugging customer environments you cannot log in to.
 
 ## Your brand, your license, your rules
 
 The self-hosted edition stays your product:
 
-- **Your brand.** Globex Bank sees Atlas AI's portal on Atlas AI's domain. Distr does not appear anywhere.
-- **Your license.** Decide what Globex Bank gets: Atlas AI 1.x, its images and a validity period, plus your own claims such as 20 workers on the enterprise plan. Distr signs them into a [license key](/docs/platform/license-keys/). Atlas AI checks it with a public key built into its image, so there is no call home and it works offline and air-gapped.
-- **Your rules.** Entitlements decide which versions and images each customer may pull from your registry, and Distr records who pulled what.
+- **Your brand.** Globex Bank sees an Atlas AI portal on an Atlas AI domain. Distr stays in the background.
+- **Your license.** You decide what Globex Bank gets: which versions, for how long and on which plan. Distr turns that into a [license key](/docs/platform/license-keys/) that Atlas AI checks on its own, even in a network without internet access.
+- **Your rules.** You decide which versions each customer may download, and Distr records who downloaded what.
 - **Open source.** Distr is open source. Use Distr Cloud or run Distr on your own servers.
 
-## What to keep in mind
+<ThemedImage
+  alt="The license key Atlas AI issued to Globex Bank"
+  lightSrc={globexLicenseKey}
+  darkSrc={globexLicenseKey}
+/>
 
-- **The intelligence is your coding agent.** Distr does not run a model. The Distr skill gives the agent you already use the knowledge to work with Distr, and it acts with your personal access token in your Distr organization.
-- **You stay in the loop.** The agent changes your repository and your Distr organization. Review its changes before they reach a customer, as you would with any teammate.
-- **Not every project fits as is.** A dependency on a managed service needs a self-hosted replacement first. The skill tells you which ones instead of packaging something that will not run at the customer.
-- **License keys stay valid until they expire.** An application that checks its key offline cannot learn about a revocation. If you need one, build the check into your application.
+## Good to know
+
+- **The intelligence is your coding agent.** Distr does not run an AI model. The Distr skill gives the agent you already use the knowledge it needs, and it acts with your permissions.
+- **You stay in the loop.** Review what the agent changes before it reaches a customer, as you would with any teammate.
+- **Not every product fits as it is.** If yours depends on a cloud service, the agent tells you what to replace first instead of shipping something that will not run.
+
+The [Distr skill documentation](/docs/integrations/skills/) covers what the skill knows and how it keeps your credentials out of the chat.
 
 ## Start with your own repository
 
-Install the Distr skill, open the repository of your agent and ask your coding agent to bring it into Distr. Your 30-day trial starts on the way.
+Install the Distr skill, open your repository and ask your coding agent to bring your product into Distr. Your free trial starts on the way.
 
 - [Start with the Distr skill](/onboarding/)

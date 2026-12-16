@@ -1,6 +1,6 @@
 ---
 title: 'Distr Launch Week: Security Advisories for Self-Hosted Software'
-description: 'Record a vulnerability once, see which customers run an affected version and disclose it to exactly those customers with the version that fixes it.'
+description: 'Record a vulnerability once, see which customers run an affected version and tell exactly those customers which version fixes it.'
 publishDate: 2027-02-04
 lastUpdated: 2027-02-04
 slug: 'launch-week-day-4'
@@ -17,67 +17,137 @@ tags:
   - Security
 ---
 
-Day 4 of Distr Launch Week is about the worst kind of support request: the one you have to send yourself. A vulnerability in your product, running in environments you do not control.
+import ThemedImage from '~/components/util/ThemedImage.astro';
+import conceptAdvisoryLifecycle from '~/assets/blog/2027-02-04-launch-week-day-4/concept-advisory-lifecycle.png';
+import advisoryList from '~/assets/blog/2027-02-04-launch-week-day-4/01-advisory-list.png';
+import advisoryEditVersions from '~/assets/blog/2027-02-04-launch-week-day-4/03-advisory-edit-versions.png';
+import advisoryDetailVendor from '~/assets/blog/2027-02-04-launch-week-day-4/02-advisory-detail-vendor.png';
+import customerAdvisoryList from '~/assets/blog/2027-02-04-launch-week-day-4/04-customer-advisory-list.png';
+import customerExposure from '~/assets/blog/2027-02-04-launch-week-day-4/05-customer-exposure.png';
+import conceptPatchPerReleaseLine from '~/assets/blog/2027-02-04-launch-week-day-4/concept-patch-per-release-line.png';
+import customerUpdateAvailable from '~/assets/blog/2027-02-04-launch-week-day-4/06-customer-update-available.png';
+import customerUpdateDialog from '~/assets/blog/2027-02-04-launch-week-day-4/07-customer-update-dialog.png';
+import vendorHomeSecurityCard from '~/assets/blog/2027-02-04-launch-week-day-4/vendor-home-security-card.png';
+
+Day 4 of Distr Launch Week is about the worst kind of support request: the one you have to send yourself. A vulnerability in your product, running in places you do not control.
 
 ## Who is affected, and how do you tell them?
 
 When you run SaaS, a security fix is one deployment. When customers run your software themselves, the same fix raises two questions you have to answer fast.
 
-**Which customers are exposed?** That depends on which version each of them runs, which is spread across deployment records, registry pull logs and a spreadsheet someone last updated in the autumn.
+**Which customers are exposed?** That depends on which version each of them runs, and that knowledge is usually spread across deployment records, download logs and a spreadsheet someone last updated in the autumn.
 
-**How do you tell them?** A mass email warns customers who already upgraded, and it tells customers on an older release line to upgrade to a version they are not entitled to. Their security teams then ask for proof that they are covered, which takes you back to the first question.
+**How do you tell them?** A mass email alarms customers who already updated and confuses those who cannot get the latest version. Their security teams then ask for proof that they are covered, which takes you back to the first question.
 
-Most vendors end up answering both by hand, under time pressure, for every advisory.
+Most vendors answer both by hand, under time pressure, for every advisory.
 
 ## Vulnerability Management in Distr
 
-[Vulnerability Management](/docs/platform/vulnerability-management/) answers both questions from the data Distr already has. You record the issue once as a security advisory and mark the versions it affects and the versions that carry the patch. Distr works out which customers deployed or downloaded an affected version, and when you publish, those customers see the advisory in their Customer Portal.
+[Vulnerability Management](/docs/platform/vulnerability-management/) answers both questions from what Distr already knows. You describe the issue once as a security advisory and mark which versions it affects and which version fixes it. Distr works out which customers installed or downloaded an affected version, and when you publish, exactly those customers see the advisory in their customer portal.
 
-An advisory carries what a customer's security team expects: a title, a severity from None to Critical, an optional CVE ID, a Markdown description, tags and references to the NVD, the GitHub Advisory Database or your release notes.
+<ThemedImage
+  alt="From advisory to update: describe the issue, mark the versions, see who is affected, tell them and watch them update"
+  lightSrc={conceptAdvisoryLifecycle}
+  darkSrc={conceptAdvisoryLifecycle}
+  dropShadow={false}
+/>
 
-## How to publish a security advisory
+## An advisory at Atlas AI
 
-Take Atlas AI. By now it runs at twelve customers, Globex Bank among them. A researcher reports that the agent sandbox in Atlas AI 1.0.0 to 1.1.0 lets a crafted prompt read files outside its working directory. Atlas AI ships the fix as 1.1.1 and backports it to the 1.0 line as 1.0.2. Here is what happens next.
+By now Atlas AI runs at several enterprise customers. A security researcher reports that the document upload tool of Atlas AI's agent sandbox can be tricked into writing files outside its workspace. Atlas AI fixes it in version 1.1.0.
 
-1. **Create the advisory.** It starts as a **Draft** that only your team sees. Reports that arrive automatically, for example from a researcher intake form or a scanner pipeline, land in **Triage** first.
-2. **Mark the affected and the patched versions.** Both application versions and registry artifact versions work. Marking an artifact version covers every tag that points at the same image digest, so you do not miss a customer who pulled by tag.
-3. **Check the impact.** The advisory lists every deployment that has run an affected version, labelled **Affected**, **Patched** or **Not affected** by what it runs now, and every registry pull of an affected artifact version.
-4. **Publish.** The status changes to **Active** and the affected customers see the advisory under **Security** in their portal. Distr asks you to confirm first, because a disclosure cannot be taken back.
-5. **Resolve it** once the patch has shipped. The advisory stays visible, so customers can confirm they are covered.
+All of Atlas AI's advisories live on one page in Distr, from the first draft to the resolved ones.
 
-Advisories are curated by hand. To find candidates automatically, [scan every release for known vulnerabilities](/blog/vulnerability-scanning-software-releases/) in CI and turn the findings that matter into advisories.
+<ThemedImage
+  alt="Atlas AI's security advisories with their severity and status"
+  lightSrc={advisoryList}
+  darkSrc={advisoryList}
+/>
 
-From the moment you publish, an internal timeline records every status change and edit, together with the notes your team adds. Customers never see it.
+Atlas AI writes the advisory and marks 1.0.0 and 1.0.1 as affected and 1.1.0 as the fix.
+
+<ThemedImage
+  alt="Marking the affected versions and the version with the fix"
+  lightSrc={advisoryEditVersions}
+  darkSrc={advisoryEditVersions}
+/>
+
+Before anything is published, the advisory already shows who is exposed: Globex Bank and Initech still run an affected version. Customers who already moved on are shown as patched, and everyone else stays out of it. Atlas AI's team keeps its own notes on a timeline customers never see.
+
+<ThemedImage
+  alt="The advisory in Distr with the affected customers and the internal timeline"
+  lightSrc={advisoryDetailVendor}
+  darkSrc={advisoryDetailVendor}
+/>
+
+Then Atlas AI publishes. Distr asks for a confirmation first, because a disclosure cannot be taken back.
 
 ## What your customers see
 
-A customer sees an advisory only when one of their deployments ran an affected version or they are entitled to one. Everyone else is not bothered.
+A customer sees an advisory only if it concerns them. Everyone else is not bothered.
 
-Instead of your internal status, they see whether the advisory is a live problem for them: **Affected** or **Not affected**. **Your Exposure** shows their own deployments and downloads with the same states you see, and a summary tells them whether they are still exposed and what to do about it.
+Globex Bank's security team finds it under **Security** in the Atlas AI customer portal. Instead of Atlas AI's internal status, they see the question that matters to them answered: are we affected?
 
-Entitlements decide which versions an advisory names. Globex Bank is entitled to the Atlas AI 1.0 line only, so its advisory names `1.0.2` as the patch and never points it to `1.1.1`, a release it cannot obtain. A customer who has none of the patched versions yet sees that no patch has been released for them, rather than a version number they cannot use.
+<ThemedImage
+  alt="The advisories in Globex Bank's customer portal, each showing whether Globex Bank is affected"
+  lightSrc={customerAdvisoryList}
+  darkSrc={customerAdvisoryList}
+/>
+
+The advisory shows which of their own installations are exposed and what to do about it.
+
+<ThemedImage
+  alt="Globex Bank's exposure: which installation is affected and that action is required"
+  lightSrc={customerExposure}
+  darkSrc={customerExposure}
+/>
+
+Customers are only ever pointed to a fix they can actually get. If you fix an older release line separately, its customers are told about that fix rather than a version they are not entitled to.
+
+<ThemedImage
+  alt="Each customer is pointed to the fix on the release line they can get"
+  lightSrc={conceptPatchPerReleaseLine}
+  darkSrc={conceptPatchPerReleaseLine}
+  dropShadow={false}
+/>
 
 ## From advisory to update
 
-An advisory tells customers where to go. Getting them there uses what Distr already does for every release:
+An advisory tells customers where to go. Getting them there uses what Distr already does for every release. Globex Bank's home page shows that 1.1.0 is available, and the update is a few clicks away.
 
-- **Update the deployments you operate.** For a Distr Controller deployment, you or the customer roll out the patched version from Distr, and the impact table turns the row from **Affected** to **Patched**.
-- **Notify the people who update themselves.** [Update notifications](/docs/controllers/update-notifications/) email the users you select, including your customers' users, when a new application or artifact version is available.
-- **Keep an eye on what is left.** The Distr home page counts unresolved advisories next to failing deployments and expiring licenses.
+<ThemedImage
+  alt="Globex Bank's deployment with the update to 1.1.0 available"
+  lightSrc={customerUpdateAvailable}
+  darkSrc={customerUpdateAvailable}
+/>
 
-## Limitations
+<ThemedImage
+  alt="Choosing version 1.1.0 in the update dialog"
+  lightSrc={customerUpdateDialog}
+  darkSrc={customerUpdateDialog}
+/>
 
-- **Publishing does not send an email.** Customers see the advisory in their Customer Portal. Use update notifications to email them about the patched version, or contact them through your usual channel.
-- **Disclosure cannot be undone.** Moving an advisory back to a status customers cannot see removes it from their portal, but not from what they have already read.
-- **Mark at least one affected version.** An advisory without one is not shown to customers.
-- **Mark the patched versions too.** Without them, deployments that moved on show up as **Not affected** rather than **Patched**, and customers who pulled an affected artifact stay **Affected**.
-- **A download is not a deployment.** For artifacts, Distr knows who pulled an affected version, not what each customer is running right now. The customer view words its summary as a possibility for that reason.
-- **Pinned entitlements hide the patch.** A customer whose entitlement pins exactly `1.0.1` sees no patch until you entitle them to `1.0.2`.
-- **Severity is your call.** Distr does not compute a CVSS score. Add the vector to the description or link the CVE entry if you want to publish it.
-- **Vulnerability Management is available on the Business and Enterprise plans.**
+Once the update has run, Globex Bank turns from **Affected** to **Patched** in the advisory. Customers who update themselves can get an email about the new version through [update notifications](/docs/controllers/update-notifications/), and the Distr home page keeps counting the advisories that are still open.
+
+<ThemedImage
+  alt="The Distr home page counting open security advisories"
+  lightSrc={vendorHomeSecurityCard}
+  darkSrc={vendorHomeSecurityCard}
+/>
+
+To find candidates for advisories in the first place, [scan every release for known vulnerabilities](/blog/vulnerability-scanning-software-releases/) and turn the findings that matter into advisories.
+
+## Good to know
+
+- **Publishing does not send an email.** Customers see the advisory in their customer portal. Email them about the fixed version with update notifications or through your usual channel.
+- **A download is not an installation.** For downloads, Distr knows who fetched an affected version, not what each customer runs right now, and words the customer's summary carefully for that reason.
+- **Severity is your call.** Distr does not calculate a score for you.
+- **Security advisories are available on the Business and Enterprise plans.** See [pricing](/pricing/) for what each plan includes.
+
+Statuses, version rules and plan availability are in the [Vulnerability Management documentation](/docs/platform/vulnerability-management/).
 
 ## Publish your first advisory
 
-Open **Security** in Distr, create a draft and mark the versions it affects to see which customers are exposed before you disclose anything.
+Open **Security** in Distr, create a draft and mark the versions it affects to see which customers are exposed before you tell anyone.
 
 - [Read the Vulnerability Management guide](/docs/platform/vulnerability-management/)

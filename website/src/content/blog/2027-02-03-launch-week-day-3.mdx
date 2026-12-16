@@ -1,6 +1,6 @@
 ---
 title: 'Distr Launch Week: Debug Customer Environments Without SSH'
-description: 'Logs, metrics and support bundles for Docker and Kubernetes: how you and your coding agent find out what is wrong in an environment you cannot log in to.'
+description: 'Logs, metrics and support bundles: how you and your coding agent find out what is wrong in an environment you cannot log in to.'
 publishDate: 2027-02-03
 lastUpdated: 2027-02-03
 slug: 'launch-week-day-3'
@@ -16,61 +16,161 @@ tags:
   - Features
 ---
 
+import ThemedImage from '~/components/util/ThemedImage.astro';
+import conceptDebugWithoutSsh from '~/assets/blog/2027-02-03-launch-week-day-3/concept-debug-without-ssh.png';
+import deploymentsWithMetrics from '~/assets/blog/2027-02-03-launch-week-day-3/01-deployments-with-metrics.png';
+import hostMetricsDetail from '~/assets/blog/2027-02-03-launch-week-day-3/02-host-metrics-detail.png';
+import containerResourceMetrics from '~/assets/blog/2027-02-03-launch-week-day-3/06-container-resource-metrics.png';
+import applicationLogsBackend from '~/assets/blog/2027-02-03-launch-week-day-3/03-application-logs-backend.png';
+import applicationLogsFilteredErrors from '~/assets/blog/2027-02-03-launch-week-day-3/04-application-logs-filtered-errors.png';
+import controllerLogs from '~/assets/blog/2027-02-03-launch-week-day-3/05-controller-logs.png';
+import customerSupportRequests from '~/assets/blog/2027-02-03-launch-week-day-3/07-customer-support-requests.png';
+import customerNewSupportRequest from '~/assets/blog/2027-02-03-launch-week-day-3/08-customer-new-support-request.png';
+import supportCollectorTerminal from '~/assets/blog/2027-02-03-launch-week-day-3/13-support-collector-terminal.png';
+import vendorSupportInbox from '~/assets/blog/2027-02-03-launch-week-day-3/09-vendor-support-inbox.png';
+import supportBundleDetail from '~/assets/blog/2027-02-03-launch-week-day-3/10-support-bundle-detail.png';
+import supportBundleContainerLogs from '~/assets/blog/2027-02-03-launch-week-day-3/11-support-bundle-container-logs.png';
+import supportBundleSettings from '~/assets/blog/2027-02-03-launch-week-day-3/12-support-bundle-settings.png';
+
 Day 3 of Distr Launch Week is about the moment every vendor of self-hosted software knows: a customer writes "it's broken" and you have no way to look.
 
 ## The support ticket you cannot open
 
-Atlas AI's own cloud runs with dashboards, log search and alerts. Globex Bank's installation of the same software runs in a network Atlas AI cannot reach, on a VM nobody at Atlas AI has ever seen, operated by bank IT staff who do not know which container matters.
+Atlas AI's own cloud runs with dashboards, log search and alerts. Globex Bank's copy of the same software runs in a network Atlas AI cannot reach, on a server nobody at Atlas AI has ever seen, looked after by bank IT staff who do not know which part of Atlas AI matters.
 
-So debugging turns into a chat thread. "Can you run `docker logs` on the backend container?" The wrong container comes back. Then a screenshot of a terminal. Then a call. A day passes before you see the line that would have told you the database ran out of disk.
+So debugging turns into a chat thread. Can you send us the logs? The wrong ones come back. Then a screenshot. Then a call. A day passes before you see the one line that explains everything.
 
-SSH is not the answer. A bank will not grant it, and the few customers who do attach a security review to it.
+Logging in to the customer's server is not the answer either. A bank will not allow it, and the few customers who do attach a security review to it.
 
-What helps is two steps: start with what Distr already collects, and ask the customer for a structured snapshot when that is not enough. Neither needs a login to the customer's machines, and your coding agent can help with both.
+Distr gives you two ways to look that need no login at all: what the Distr Controller already reports and a support bundle the customer collects for you.
 
-## Step 1: Look at what the Distr Controller already reports
+<ThemedImage
+  alt="The Distr Controller reports logs and metrics out to Distr, the customer uploads support bundles and Atlas AI looks at both without logging in"
+  lightSrc={conceptDebugWithoutSsh}
+  darkSrc={conceptDebugWithoutSsh}
+  dropShadow={false}
+/>
 
-The Distr Controller that deploys your application in the customer's environment also reports back to Distr, over the same outbound connection. Nothing new has to be installed or opened.
+## Look at what Distr already knows
 
-- **Deployment status.** Every deployment shows whether it is healthy, progressing, stale or in error, together with the message the controller reported. The revision history shows which version was healthy last.
-- **Controller logs.** What the controller itself did: image pulls, Helm and Docker Compose errors, reconnects.
-- **Container logs.** The stdout and stderr of your containers or Kubernetes resources. Filter by service, time range or regular expression, pin a line and export the selection.
-- **Metrics.** CPU and memory of the host or cluster and, on Docker, disk usage per device as well as the space taken by container logs and images.
+The Distr Controller that installs Atlas AI at Globex Bank also reports back, over the same connection it already uses. There is nothing extra to install and nothing to open.
+
+The deployments page shows every customer at a glance, with its health and how busy its server is. On Monday, Globex Bank was the one in red.
+
+<ThemedImage
+  alt="All customer deployments with their health and resource usage"
+  lightSrc={deploymentsWithMetrics}
+  darkSrc={deploymentsWithMetrics}
+/>
+
+A closer look shows whether the server is running out of something, such as memory or disk.
+
+<ThemedImage
+  alt="CPU, memory and disk usage of Globex Bank's server"
+  lightSrc={hostMetricsDetail}
+  darkSrc={hostMetricsDetail}
+/>
+
+<ThemedImage
+  alt="Resource usage per part of Atlas AI"
+  lightSrc={containerResourceMetrics}
+  darkSrc={containerResourceMetrics}
+/>
+
+Then the logs. You see what Atlas AI wrote at Globex Bank, live, and narrow it down to the errors.
+
+<ThemedImage
+  alt="The backend logs of Atlas AI at Globex Bank"
+  lightSrc={applicationLogsBackend}
+  darkSrc={applicationLogsBackend}
+/>
+
+<ThemedImage
+  alt="The same logs narrowed down to errors and warnings"
+  lightSrc={applicationLogsFilteredErrors}
+  darkSrc={applicationLogsFilteredErrors}
+/>
+
+The Distr Controller keeps a log of its own work as well: what it installed, what it updated and what went wrong on the way.
+
+<ThemedImage
+  alt="The log of the Distr Controller at Globex Bank"
+  lightSrc={controllerLogs}
+  darkSrc={controllerLogs}
+/>
+
+Details such as what is collected and for how long are in the [logs and metrics documentation](/docs/controllers/logs-and-metrics/).
 
 ### Your coding agent reads them too
 
-On Monday, Atlas AI's coding agent found a broken migration at Globex Bank from a single prompt. That works because the [Distr skill](/docs/integrations/skills/) teaches it [the order we debug in](/docs/controllers/logs-and-metrics/#debugging-through-the-api): the status message, the revision history, a comparison with the last working version, the controller logs and the container logs. Ask it why a deployment is failing, and it reads the same data you see in the log viewer before it suggests a fix.
+On Monday, Atlas AI's coding agent found a broken database update at Globex Bank from a single prompt. It read the same data you just saw: the [Distr skill](/docs/integrations/skills/) teaches it to check the health first, then what changed recently and then the logs, the same order an experienced engineer would follow. You ask why a deployment is failing, and it comes back with the line that matters and a fix.
 
-## Step 2: Ask for a support bundle
+## Ask for a support bundle
 
-Logs cover a lot, but not the environment variables, the cluster events or the output of a diagnostic command you wrote yourself. [Support bundles](/docs/platform/support-bundles/) collect those, and since our [first post on them](/blog/support-bundles/) they work for Kubernetes deployments too.
+Logs cover a lot, but not everything: the settings Atlas AI runs with, the state of the server or the output of a check you wrote yourself. For that, the customer collects a [support bundle](/docs/platform/support-bundles/) for you.
 
-1. Globex Bank's admin opens a support request in the Atlas AI customer portal and picks Docker or Kubernetes.
-2. Distr generates a one-time `curl` command, valid for 24 hours.
-3. The customer runs it on the Docker host or, for Kubernetes, on the machine they run `kubectl` from. Nothing is installed in the cluster.
-4. An interactive script shows what it will collect and lets the customer exclude anything before a single byte leaves their machine.
-5. The bundle appears on the request in Distr, and both sides comment on it until you mark it resolved.
+Globex Bank's admin opens a support request in the Atlas AI customer portal and describes the problem.
 
-A Kubernetes bundle can contain the cluster information, all resources of the namespaces the customer selects, the Helm releases with their values, the events and the last 1000 lines of every container log, including the previous run of restarted containers. You decide whether ConfigMap and Secret values are included, and the customer can override that choice. Custom scripts you write run after the collector, with `kubectl` and `helm` already pointed at the right cluster and namespace.
+<ThemedImage
+  alt="Globex Bank's support requests in the Atlas AI customer portal"
+  lightSrc={customerSupportRequests}
+  darkSrc={customerSupportRequests}
+/>
 
-Distr redacts every resource before storing it: the customer's secrets, credentials in URLs, values of keys that look like passwords or tokens, well-known token formats and private keys.
+<ThemedImage
+  alt="Creating a new support request"
+  lightSrc={customerNewSupportRequest}
+  darkSrc={customerNewSupportRequest}
+/>
 
-A support request that turns out not to be fixed can be reopened, which gives the customer a fresh collection command.
+The portal gives the admin one command to run on their server. Before anything is sent, it shows what it is about to collect, and the admin can leave anything out. The customer stays in control of what leaves their network.
 
-A bundle is a folder of plain text files, so it is also good input for your coding agent. Download it from the request, hand it to the agent together with your repository and ask it what the configuration, the events and the logs have in common.
+<ThemedImage
+  alt="The support collector asking the customer what to include"
+  lightSrc={supportCollectorTerminal}
+  darkSrc={supportCollectorTerminal}
+/>
 
-## Limitations
+The bundle lands in Atlas AI's support inbox, already cleaned of passwords and other secrets.
 
-- **Log retention depends on the plan:** 24 hours on Community, 30 days on Business and 7 days on all other plans. [VERIFY BEFORE PUBLISH: plan names and retention against the pricing page on launch day]
-- **Kubernetes metrics need `metrics-server`** in the cluster and a cluster-scoped Distr Controller.
-- **Your containers have to log to stdout and stderr.** Logs written to files inside the container do not show up.
-- **Support bundles cap every resource at 1 MiB** and container logs at the last 1000 lines. Self-hosted instances can raise both limits.
-- **The Kubernetes collector needs `github.com`.** It downloads the collector of your Distr version from the Distr releases and checks it against the release checksums, so it does not work on a machine without access to GitHub.
-- **Redaction is pattern based.** Treat it as a safety net and mark sensitive environment variables as redacted as well.
-- **Your coding agent works with your access.** It reads what your personal access token allows in your Distr organization and never reaches into the customer's environment.
+<ThemedImage
+  alt="The support inbox with Globex Bank's uploaded bundle"
+  lightSrc={vendorSupportInbox}
+  darkSrc={vendorSupportInbox}
+/>
+
+<ThemedImage
+  alt="The collected settings and logs of Globex Bank's installation"
+  lightSrc={supportBundleDetail}
+  darkSrc={supportBundleDetail}
+/>
+
+<ThemedImage
+  alt="The backend logs inside the support bundle"
+  lightSrc={supportBundleContainerLogs}
+  darkSrc={supportBundleContainerLogs}
+/>
+
+Both sides talk on the request until the problem is solved, and a request that turns out not to be fixed can be reopened. Support bundles work for Docker and Kubernetes installations, and you decide what they collect, including checks of your own.
+
+<ThemedImage
+  alt="The support bundle settings, where Atlas AI decides what is collected and hidden"
+  lightSrc={supportBundleSettings}
+  darkSrc={supportBundleSettings}
+/>
+
+A bundle is plain text, so it is good input for your coding agent too. Download it, hand it to the agent together with your repository and ask what the settings and the logs have in common.
+
+## Good to know
+
+- **Your software has to write its logs where Distr can see them,** not into files hidden inside the application.
+- **Hiding secrets is a safety net.** Distr removes what looks like a password or token, so mark sensitive settings in your configuration as well.
+- **Your coding agent works with your access.** It sees what you can see in Distr and never reaches into the customer's environment.
+
+How long logs are kept, size limits and what the collector needs are in the [logs and metrics](/docs/controllers/logs-and-metrics/) and [support bundles](/docs/platform/support-bundles/) documentation.
 
 ## Start debugging without SSH
 
-Logs and metrics are on for every connected deployment. Support bundles are enabled per customer.
+Logs and metrics are on for every connected deployment. Support bundles are switched on per customer.
 
 - [Read the support bundles guide](/docs/platform/support-bundles/)
