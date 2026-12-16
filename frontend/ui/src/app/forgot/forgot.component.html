@@ -31,12 +31,7 @@
             @if (errorMessage) {
               <div class="text-sm text-red-500">{{ errorMessage }}</div>
             }
-            <button
-              type="submit"
-              [disabled]="loading"
-              class="w-full rounded-lg bg-primary-600 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-primary-700 focus:ring-4 focus:ring-primary-300 focus:outline-none dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">
-              Send E-Mail
-            </button>
+            <button type="submit" [disabled]="loading" class="distr-btn-primary w-full">Send E-Mail</button>
             <p class="text-center text-sm font-light text-gray-500 dark:text-gray-400">
               <a routerLink="/login" class="distr-link">Back to login</a>
             </p>

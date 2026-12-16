@@ -109,11 +109,8 @@
                 Access the Stripe Customer Portal to manage your subscription, download invoices, and update your
                 payment method.
               </p>
-              <button
-                type="button"
-                (click)="manageSubscription()"
-                class="inline-flex items-center justify-center rounded-lg bg-primary-700 px-6 py-3 text-center text-sm font-medium text-white hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 focus:outline-none dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">
-                <fa-icon [icon]="faCreditCard" size="lg" class="mr-2 h-4 w-4" />
+              <button type="button" (click)="manageSubscription()" class="distr-btn-primary">
+                <fa-icon [icon]="faCreditCard" />
                 Manage Subscription & Billing
               </button>
             </div>
@@ -179,8 +176,8 @@
                 type="button"
                 (click)="updateQuantities()"
                 [disabled]="form.invalid || !hasQuantitiesChanged()"
-                class="inline-flex items-center justify-center rounded-lg bg-primary-700 px-6 py-3 text-center text-sm font-medium text-white hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">
-                <fa-icon [icon]="faShoppingCart" size="lg" class="mr-2 h-4 w-4" />
+                class="distr-btn-primary">
+                <fa-icon [icon]="faShoppingCart" />
                 Proceed
               </button>
             </div>
@@ -221,8 +218,8 @@
                     type="button"
                     (click)="upgradeToBusiness()"
                     [disabled]="form.invalid"
-                    class="inline-flex items-center justify-center rounded-lg bg-primary-700 px-6 py-3 text-center text-sm font-medium text-white hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">
-                    <fa-icon [icon]="faShoppingCart" size="lg" class="mr-2 h-4 w-4" />
+                    class="distr-btn-primary">
+                    <fa-icon [icon]="faShoppingCart" />
                     Upgrade to Business
                   </button>
                 </div>
@@ -359,11 +356,8 @@
                   </span>
                 </p>
               </div>
-              <button
-                type="submit"
-                [disabled]="form.invalid"
-                class="inline-flex items-center justify-center rounded-lg bg-primary-700 px-6 py-3 text-center text-sm font-medium text-white hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">
-                <fa-icon [icon]="faShoppingCart" size="lg" class="mr-2 h-4 w-4" />
+              <button type="submit" [disabled]="form.invalid" class="distr-btn-primary">
+                <fa-icon [icon]="faShoppingCart" />
                 Proceed to Checkout
               </button>
             </div>

@@ -116,11 +116,8 @@
 
     @if (enabled() || configuration()) {
       <div class="flex gap-4">
-        <button
-          type="submit"
-          [disabled]="saveLoading() || testLoading()"
-          class="distr-btn-primary inline-flex items-center justify-center text-white disabled:cursor-not-allowed disabled:opacity-60">
-          <fa-icon [icon]="faFloppyDisk" size="lg" class="mr-2 mb-1 -ml-0.5 h-4 w-4" />
+        <button type="submit" [disabled]="saveLoading() || testLoading()" class="distr-btn-primary">
+          <fa-icon [icon]="faFloppyDisk" />
           Save
         </button>
         @if (enabled()) {
@@ -128,18 +125,14 @@
             type="button"
             (click)="sendTest()"
             [disabled]="saveLoading() || testLoading()"
-            class="distr-btn-secondary inline-flex items-center justify-center px-5 py-2.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60">
-            <fa-icon [icon]="faPaperPlane" size="lg" class="mr-2 mb-1 -ml-0.5 h-4 w-4" />
+            class="distr-btn-secondary">
+            <fa-icon [icon]="faPaperPlane" />
             Send test email
           </button>
         }
         @if (configuration()) {
-          <button
-            type="button"
-            (click)="remove()"
-            [disabled]="saveLoading() || testLoading()"
-            class="distr-btn-danger inline-flex items-center justify-center px-5 py-2.5 disabled:cursor-not-allowed disabled:opacity-60">
-            <fa-icon [icon]="faTrash" size="lg" class="mr-2 mb-1 -ml-0.5 h-4 w-4" />
+          <button type="button" (click)="remove()" [disabled]="saveLoading() || testLoading()" class="distr-btn-danger">
+            <fa-icon [icon]="faTrash" />
             Remove
           </button>
         }

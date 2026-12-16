@@ -78,12 +78,8 @@
   }
   <!-- Modal footer -->
   <div class="flex items-center justify-end p-4 md:p-5">
-    <button
-      type="button"
-      [disabled]="editFormLoading"
-      (click)="confirmUpdate()"
-      class="distr-btn-primary inline-flex items-center text-white disabled:opacity-60">
-      <fa-icon [icon]="checkIcon" class="mr-2" />
+    <button type="button" [disabled]="editFormLoading" (click)="confirmUpdate()" class="distr-btn-primary">
+      <fa-icon [icon]="checkIcon" />
       Confirm Update
     </button>
   </div>

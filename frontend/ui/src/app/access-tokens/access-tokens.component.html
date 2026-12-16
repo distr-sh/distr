@@ -7,8 +7,8 @@
           (click)="openDrawer(manageApplicationDrawer)"
           type="button"
           id="createTokenButton"
-          class="distr-btn-secondary flex w-full items-center justify-center px-4 py-2 text-sm font-medium md:w-auto">
-          <fa-icon [icon]="faPlus" class="mr-2 text-gray-500 dark:text-gray-400" />
+          class="distr-btn-secondary distr-btn-sm flex w-full md:w-auto">
+          <fa-icon [icon]="faPlus" class="text-gray-500 dark:text-gray-400" />
           Create token
         </button>
       </div>
@@ -82,8 +82,8 @@
                   type="button"
                   aria-label="Delete"
                   (click)="deleteAccessToken(row)"
-                  class="distr-btn-danger px-3 py-2">
-                  <fa-icon [icon]="faTrash" class="h-4 w-4" />
+                  class="distr-btn-danger distr-btn-sm">
+                  <fa-icon [icon]="faTrash" />
                 </button>
               </td>
             </tr>
@@ -149,11 +149,8 @@
         </div>
 
         <div class="flex w-full justify-center space-x-4 pb-4 sm:mt-0">
-          <button
-            type="submit"
-            [disabled]="editFormLoading() || editForm.invalid"
-            class="distr-btn-primary inline-flex w-full items-center justify-center text-white">
-            <fa-icon [icon]="faPlus" class="me-2" />
+          <button type="submit" [disabled]="editFormLoading() || editForm.invalid" class="distr-btn-primary w-full">
+            <fa-icon [icon]="faPlus" />
             Create
           </button>
         </div>

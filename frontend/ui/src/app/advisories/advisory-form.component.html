@@ -77,7 +77,7 @@
                 <button
                   type="button"
                   (click)="descriptionPreview.set(!descriptionPreview())"
-                  class="distr-btn-secondary flex items-center px-3 py-2 text-center text-sm font-medium">
+                  class="distr-btn-secondary distr-btn-sm flex">
                   {{ descriptionPreview() ? 'Write' : 'Preview' }}
                 </button>
               </div>
@@ -123,10 +123,7 @@
             <div>
               <div class="mb-2 flex items-center justify-between">
                 <span class="distr-label">References</span>
-                <button
-                  type="button"
-                  (click)="addReference()"
-                  class="distr-btn-secondary flex items-center gap-2 px-3 py-2 text-center text-sm font-medium">
+                <button type="button" (click)="addReference()" class="distr-btn-secondary distr-btn-sm flex">
                   <fa-icon [icon]="faPlus" />
                   Add reference
                 </button>
@@ -293,13 +290,8 @@
       </div>
 
       <div class="flex items-center justify-end gap-2 p-4">
-        <button type="button" (click)="cancel()" class="distr-btn-secondary px-5 py-2.5 text-sm font-medium">
-          Cancel
-        </button>
-        <button
-          type="submit"
-          [disabled]="loading() || form.invalid"
-          class="distr-btn-primary inline-flex items-center justify-center text-white disabled:cursor-not-allowed disabled:opacity-60">
+        <button type="button" (click)="cancel()" class="distr-btn-secondary">Cancel</button>
+        <button type="submit" [disabled]="loading() || form.invalid" class="distr-btn-primary">
           {{ advisory() ? 'Save' : 'Create' }}
         </button>
       </div>

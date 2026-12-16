@@ -82,12 +82,7 @@
           @if (turnstileSiteKey(); as siteKey) {
             <app-turnstile class="-mt-2 mb-2 md:-mt-3 md:mb-3" [siteKey]="siteKey" (token)="onTurnstileToken($event)" />
           }
-          <button
-            type="submit"
-            [disabled]="loading()"
-            class="w-full rounded-lg bg-primary-600 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-primary-700 focus:ring-4 focus:ring-primary-300 focus:outline-none dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">
-            Create an account
-          </button>
+          <button type="submit" [disabled]="loading()" class="distr-btn-primary w-full">Create an account</button>
           <app-oidc-buttons
             class="block space-y-4 empty:hidden md:space-y-6"
             label="Or sign up with one of these:"

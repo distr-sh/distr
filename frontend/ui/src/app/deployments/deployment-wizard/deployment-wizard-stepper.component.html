@@ -82,13 +82,11 @@
           <button
             type="button"
             (click)="this.attemptGoBackOutput.emit()"
-            class="flex-1 rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-900 hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 focus:outline-none sm:flex-none dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:hover:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700">
+            class="distr-btn-secondary flex-1 sm:flex-none">
             Back
           </button>
         }
-        <button
-          type="submit"
-          class="distr-btn-primary inline-flex flex-1 items-center justify-center text-white sm:flex-none">
+        <button type="submit" class="distr-btn-primary flex-1 sm:flex-none">
           @if (isConfigurationStep()) {
             Create Deployment
           } @else {
@@ -101,10 +99,7 @@
     <ng-container *ngTemplateOutlet="selected ? selected.content : null" />
 
     <div class="mt-4 flex justify-stretch gap-4 sm:justify-end">
-      <button
-        type="button"
-        (click)="this.attemptContinueOutput.emit()"
-        class="distr-btn-primary inline-flex flex-1 items-center justify-center text-white sm:flex-none">
+      <button type="button" (click)="this.attemptContinueOutput.emit()" class="distr-btn-primary flex-1 sm:flex-none">
         Done
       </button>
     </div>

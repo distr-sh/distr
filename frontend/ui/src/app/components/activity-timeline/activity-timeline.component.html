@@ -40,11 +40,8 @@
         class="distr-input"></textarea>
       <div class="mt-3 flex items-center justify-end gap-3">
         <span class="text-xs text-gray-500 dark:text-gray-400">Ctrl + Enter</span>
-        <button
-          type="submit"
-          [disabled]="submitting() || commentForm.invalid"
-          class="distr-btn-primary inline-flex items-center justify-center text-white disabled:cursor-not-allowed disabled:opacity-60">
-          <fa-icon [icon]="faPaperPlane" class="mr-2" />
+        <button type="submit" [disabled]="submitting() || commentForm.invalid" class="distr-btn-primary">
+          <fa-icon [icon]="faPaperPlane" />
           Comment
         </button>
       </div>

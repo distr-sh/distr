@@ -207,10 +207,7 @@
           </p>
         </div>
 
-        <button
-          type="submit"
-          [disabled]="saving() || form.invalid"
-          class="distr-btn-primary self-end disabled:cursor-not-allowed disabled:opacity-60">
+        <button type="submit" [disabled]="saving() || form.invalid" class="distr-btn-primary self-end">
           {{ editing ? 'Save' : 'Create' }}
         </button>
       </form>

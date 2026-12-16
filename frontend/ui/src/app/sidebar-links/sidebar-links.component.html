@@ -6,11 +6,8 @@
     </p>
   </div>
   @if (canEdit) {
-    <button
-      type="button"
-      (click)="showDialog()"
-      class="distr-btn-secondary flex shrink-0 items-center px-4 py-2 text-sm font-medium">
-      <fa-icon [icon]="faPlus" class="mr-2 text-gray-500 dark:text-gray-400" />
+    <button type="button" (click)="showDialog()" class="distr-btn-secondary distr-btn-sm flex shrink-0">
+      <fa-icon [icon]="faPlus" class="text-gray-500 dark:text-gray-400" />
       Add link
     </button>
   }
@@ -48,8 +45,12 @@
           </td>
           <td class="px-4 py-3 text-end">
             @if (canEdit) {
-              <button type="button" aria-label="Delete" (click)="deleteLink(link)" class="distr-btn-danger px-3 py-2">
-                <fa-icon [icon]="faTrash" class="h-4 w-4" />
+              <button
+                type="button"
+                aria-label="Delete"
+                (click)="deleteLink(link)"
+                class="distr-btn-danger distr-btn-sm">
+                <fa-icon [icon]="faTrash" />
               </button>
             }
           </td>
@@ -136,7 +137,7 @@
               <button
                 type="submit"
                 [disabled]="!createUpdateForm.valid"
-                class="w-full self-end rounded-lg bg-blue-700 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 focus:outline-none sm:w-auto dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
+                class="distr-btn-primary w-full self-end sm:w-auto">
                 Submit
               </button>
             </div>

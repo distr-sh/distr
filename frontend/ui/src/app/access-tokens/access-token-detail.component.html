@@ -14,8 +14,8 @@
             textClass="block max-w-lg overflow-hidden text-ellipsis whitespace-nowrap text-2xl font-bold tracking-tight text-gray-900 dark:text-white"
             [loading]="savingLabel()"
             (save)="saveLabel($event)" />
-          <button type="button" (click)="deleteAccessToken()" class="distr-btn-danger shrink-0 px-3 py-2">
-            <fa-icon [icon]="faTrash" class="mr-2 h-4 w-4" />
+          <button type="button" (click)="deleteAccessToken()" class="distr-btn-danger distr-btn-sm shrink-0">
+            <fa-icon [icon]="faTrash" />
             Delete Token
           </button>
         </div>
@@ -62,8 +62,8 @@
               <button
                 type="button"
                 (click)="openSecretModal(secretModalTemplate)"
-                class="distr-btn-secondary flex w-full items-center justify-center px-4 py-2 text-sm font-medium md:w-auto">
-                <fa-icon [icon]="faPlus" class="mr-2 text-gray-500 dark:text-gray-400" />
+                class="distr-btn-secondary distr-btn-sm flex w-full md:w-auto">
+                <fa-icon [icon]="faPlus" class="text-gray-500 dark:text-gray-400" />
                 Add token
               </button>
             }
@@ -150,8 +150,8 @@
                         type="button"
                         aria-label="Delete token"
                         (click)="deleteCredential(credential)"
-                        class="distr-btn-danger px-3 py-2">
-                        <fa-icon [icon]="faTrash" class="h-4 w-4" />
+                        class="distr-btn-danger distr-btn-sm">
+                        <fa-icon [icon]="faTrash" />
                       </button>
                     }
                   </td>
@@ -192,13 +192,11 @@
       </div>
 
       <div class="flex justify-end gap-2">
-        <button type="button" (click)="closeSecretModal()" class="distr-btn-secondary px-4 py-2 text-sm font-medium">
-          Cancel
-        </button>
+        <button type="button" (click)="closeSecretModal()" class="distr-btn-secondary distr-btn-sm">Cancel</button>
         <button
           type="submit"
           [disabled]="secretFormLoading() || secretForm.invalid"
-          class="distr-btn-primary px-4 py-2 text-sm font-medium">
+          class="distr-btn-primary distr-btn-sm">
           Add token
         </button>
       </div>

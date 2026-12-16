@@ -219,11 +219,8 @@
 
     @if (!auth.isSuperAdmin()) {
       <div class="mt-4 flex w-full justify-center space-x-4">
-        <button
-          type="submit"
-          [disabled]="formLoading() || form.invalid"
-          class="distr-btn-primary inline-flex w-full items-center justify-center text-white disabled:cursor-not-allowed disabled:opacity-60">
-          <fa-icon [icon]="faFloppyDisk" size="lg" class="mr-2 mb-1 -ml-0.5 h-4 w-4" />
+        <button type="submit" [disabled]="formLoading() || form.invalid" class="distr-btn-primary w-full">
+          <fa-icon [icon]="faFloppyDisk" />
           Save
         </button>
       </div>

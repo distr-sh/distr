@@ -121,20 +121,41 @@
     @apply p-2 text-xs leading-none;
   }
 
+  // the shape every button shares, so buttons of different variants line up next to each other; the
+  // variants below only set colors and must come after it, the sizes after them
+  .distr-btn-primary,
+  .distr-btn-secondary,
+  .distr-btn-danger,
+  .distr-btn-danger-solid {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border px-5 py-2.25 text-center text-sm font-medium focus:ring-4 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60;
+    // Font Awesome's default icon width of 1.25em leaves empty space next to the glyph, which adds to the
+    // gap and the padding
+    --fa-width: 1em;
+  }
+
   .distr-btn-primary {
-    @apply rounded-lg bg-primary-700 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800;
+    @apply border-transparent bg-primary-700 text-white not-disabled:hover:bg-primary-800 focus:ring-primary-300 dark:bg-primary-600 dark:not-disabled:hover:bg-primary-700 dark:focus:ring-primary-800;
   }
 
   .distr-btn-secondary {
-    @apply rounded-lg border border-gray-200 bg-white text-gray-900 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-4 focus:ring-gray-200 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700;
+    @apply border-gray-200 bg-white text-gray-900 not-disabled:hover:bg-gray-100 not-disabled:hover:text-primary-700 focus:z-10 focus:ring-gray-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400 dark:not-disabled:hover:bg-gray-700 dark:not-disabled:hover:text-white dark:focus:ring-gray-700;
   }
 
   .distr-btn-danger {
-    @apply rounded-lg border border-red-700 text-center text-sm font-medium text-red-700 hover:bg-red-800 hover:text-white focus:ring-4 focus:ring-red-300 focus:outline-none dark:border-red-500 dark:text-red-500 dark:hover:bg-red-600 dark:hover:text-white dark:focus:ring-red-900;
+    @apply border-red-700 text-red-700 not-disabled:hover:bg-red-800 not-disabled:hover:text-white focus:ring-red-300 dark:border-red-500 dark:text-red-500 dark:not-disabled:hover:bg-red-600 dark:not-disabled:hover:text-white dark:focus:ring-red-900;
   }
 
   .distr-btn-danger-solid {
-    @apply rounded-lg bg-red-700 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-red-800 focus:ring-4 focus:ring-red-300 focus:outline-none dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-800;
+    @apply border-transparent bg-red-700 text-white not-disabled:hover:bg-red-800 focus:ring-red-300 dark:bg-red-600 dark:not-disabled:hover:bg-red-700 dark:focus:ring-red-800;
+  }
+
+  .distr-btn-sm {
+    @apply px-3 py-2;
+  }
+
+  // a button in a compact filter row, as high as the `distr-input-sm` next to it
+  .distr-btn-xs {
+    @apply p-2 text-xs leading-none;
   }
 
   // a one-line caution under a form field, in the colors of a warning `app-alert`

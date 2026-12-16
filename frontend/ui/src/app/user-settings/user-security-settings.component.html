@@ -18,7 +18,7 @@
         type="button"
         [disabled]="passwordResetLoading()"
         (click)="requestPasswordReset()"
-        class="distr-btn-secondary inline-flex items-center justify-center px-5 py-2.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60">
+        class="distr-btn-secondary">
         Request Password Reset
       </button>
     }
@@ -60,22 +60,9 @@
           </div>
 
           <div class="mt-4 flex gap-2">
-            <button
-              type="button"
-              (click)="copyRecoveryCodes()"
-              class="distr-btn-secondary inline-flex items-center justify-center px-5 py-2.5 text-sm font-medium">
-              Copy Codes
-            </button>
-            <button
-              type="button"
-              (click)="downloadRecoveryCodes()"
-              class="distr-btn-secondary inline-flex items-center justify-center px-5 py-2.5 text-sm font-medium">
-              Download Codes
-            </button>
-            <button
-              type="button"
-              (click)="acknowledgeRecoveryCodes()"
-              class="distr-btn-secondary ml-auto inline-flex items-center justify-center px-5 py-2.5 text-sm font-medium">
+            <button type="button" (click)="copyRecoveryCodes()" class="distr-btn-secondary">Copy Codes</button>
+            <button type="button" (click)="downloadRecoveryCodes()" class="distr-btn-secondary">Download Codes</button>
+            <button type="button" (click)="acknowledgeRecoveryCodes()" class="distr-btn-secondary ml-auto">
               I've Saved My Codes
             </button>
           </div>
@@ -97,21 +84,13 @@
               }
             </div>
           </div>
-          <button
-            type="button"
-            (click)="showRegenerateRecoveryCodesDialog()"
-            class="distr-btn-secondary inline-flex items-center justify-center px-5 py-2.5 text-sm font-medium">
+          <button type="button" (click)="showRegenerateRecoveryCodesDialog()" class="distr-btn-secondary">
             Regenerate
           </button>
         </div>
       }
 
-      <button
-        type="button"
-        (click)="disableMfa()"
-        class="distr-btn-danger-solid inline-flex items-center justify-center disabled:cursor-not-allowed disabled:opacity-60">
-        Disable MFA
-      </button>
+      <button type="button" (click)="disableMfa()" class="distr-btn-danger-solid">Disable MFA</button>
     } @else if (mfaSetupData(); as mfaSetupData) {
       <div class="text-sm dark:text-white">
         Scan the QR code below with your authenticator app and enter the generated code to enable MFA.
@@ -136,7 +115,7 @@
           <button
             type="submit"
             [disabled]="formLoading() || setupMfaForm.invalid"
-            class="distr-btn-secondary inline-flex w-full flex-0 items-center justify-center px-5 py-2.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60">
+            class="distr-btn-secondary w-full flex-0">
             Enable
           </button>
         </div>
@@ -148,12 +127,7 @@
       </div>
 
       @if (!customOidcSession) {
-        <button
-          type="button"
-          (click)="startMfaSetup()"
-          class="distr-btn-secondary inline-flex items-center justify-center px-5 py-2.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60">
-          Start Setup
-        </button>
+        <button type="button" (click)="startMfaSetup()" class="distr-btn-secondary">Start Setup</button>
       }
     }
   </div>
@@ -198,10 +172,7 @@
             }
           </div>
 
-          <button
-            type="submit"
-            [disabled]="formLoading()"
-            class="distr-btn-danger-solid inline-flex items-center justify-center self-end disabled:cursor-not-allowed disabled:opacity-60">
+          <button type="submit" [disabled]="formLoading()" class="distr-btn-danger-solid self-end">
             Really Disable MFA
           </button>
         </div>
@@ -246,16 +217,13 @@
           </div>
 
           <div class="flex justify-end gap-2">
-            <button
-              type="button"
-              (click)="regenerateRecoveryCodesDialogRef?.dismiss()"
-              class="distr-btn-secondary inline-flex items-center justify-center px-5 py-2.5 text-sm font-medium">
+            <button type="button" (click)="regenerateRecoveryCodesDialogRef?.dismiss()" class="distr-btn-secondary">
               Cancel
             </button>
             <button
               type="submit"
               [disabled]="formLoading() || regenerateRecoveryCodesForm.invalid"
-              class="distr-btn-primary disabled:cursor-not-allowed disabled:opacity-60">
+              class="distr-btn-primary">
               Regenerate Codes
             </button>
           </div>

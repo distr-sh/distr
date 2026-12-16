@@ -3,10 +3,8 @@
     <app-search-bar [control]="filterForm.controls.search" placeholder="Filter support requests" />
     <div class="distr-toolbar-actions">
       @if (auth.isVendor() && !customerOrganizationId()) {
-        <a
-          routerLink="/support/settings"
-          class="flex w-full items-center justify-center rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-4 focus:ring-gray-200 focus:outline-none md:w-auto dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700">
-          <fa-icon [icon]="faGear" class="mr-2 text-gray-500 dark:text-gray-400" />
+        <a routerLink="/support/settings" class="distr-btn-secondary distr-btn-sm flex w-full md:w-auto">
+          <fa-icon [icon]="faGear" class="text-gray-500 dark:text-gray-400" />
           Settings
         </a>
       }
@@ -16,8 +14,8 @@
           type="button"
           [disabled]="isLens"
           [title]="isLens ? 'Only customers can create support requests' : ''"
-          class="flex w-full items-center justify-center rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-4 focus:ring-gray-200 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 md:w-auto dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700">
-          <fa-icon [icon]="faPlus" class="mr-2 text-gray-500 dark:text-gray-400" />
+          class="distr-btn-secondary distr-btn-sm flex w-full md:w-auto">
+          <fa-icon [icon]="faPlus" class="text-gray-500 dark:text-gray-400" />
           New Request
         </button>
       }
@@ -28,12 +26,7 @@
     <app-alert type="info" heading="Support bundle configuration has not been set up yet." class="m-4">
       Configure the environment variables that should be collected from the host and Docker containers when customers
       create Docker support bundles.
-      <a
-        alertActions
-        routerLink="/support/settings"
-        class="shrink-0 rounded-lg bg-blue-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 focus:outline-none dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
-        Configure
-      </a>
+      <a alertActions routerLink="/support/settings" class="distr-btn-primary distr-btn-sm shrink-0"> Configure </a>
     </app-alert>
   }
 
@@ -89,8 +82,8 @@
                         (click)="downloadResources(bundle)"
                         [disabled]="downloadingBundleId() !== null"
                         title="Download resources"
-                        class="distr-btn-secondary px-3 py-2 text-sm">
-                        <fa-icon [icon]="faDownload" class="h-4 w-4" />
+                        class="distr-btn-secondary distr-btn-sm">
+                        <fa-icon [icon]="faDownload" />
                         <span class="sr-only">Download resources</span>
                       </button>
                     }
@@ -100,8 +93,8 @@
                         (click)="deleteBundle(bundle)"
                         [disabled]="deletingBundleId() !== null"
                         title="Delete support request"
-                        class="distr-btn-danger px-3 py-2">
-                        <fa-icon [icon]="faTrash" class="h-4 w-4" />
+                        class="distr-btn-danger distr-btn-sm">
+                        <fa-icon [icon]="faTrash" />
                         <span class="sr-only">Delete support request</span>
                       </button>
                     }

@@ -69,12 +69,7 @@
           @if (errorMessage(); as errorMessage) {
             <div class="text-sm text-red-500">{{ errorMessage }}</div>
           }
-          <button
-            type="submit"
-            [disabled]="submitted()"
-            class="w-full rounded-lg bg-primary-600 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-primary-700 focus:ring-4 focus:ring-primary-300 focus:outline-none dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">
-            Get started
-          </button>
+          <button type="submit" [disabled]="submitted()" class="distr-btn-primary w-full">Get started</button>
         </form>
       </div>
     </div>

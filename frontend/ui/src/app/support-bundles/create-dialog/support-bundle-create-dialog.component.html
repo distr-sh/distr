@@ -74,14 +74,9 @@
           </div>
         </div>
         <div class="mt-4 flex items-center justify-end gap-2 border-t border-gray-200 pt-4 dark:border-gray-600">
-          <button type="button" (click)="closed.emit()" class="distr-btn-secondary px-5 py-2.5 text-sm font-medium">
-            Cancel
-          </button>
-          <button
-            type="submit"
-            [disabled]="loading() || form.invalid"
-            class="distr-btn-primary inline-flex items-center justify-center text-white disabled:cursor-not-allowed disabled:opacity-60">
-            <fa-icon [icon]="faPlus" class="me-2" />
+          <button type="button" (click)="closed.emit()" class="distr-btn-secondary">Cancel</button>
+          <button type="submit" [disabled]="loading() || form.invalid" class="distr-btn-primary">
+            <fa-icon [icon]="faPlus" />
             Create
           </button>
         </div>

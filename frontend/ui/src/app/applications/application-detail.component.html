@@ -64,8 +64,8 @@
           [imageUrl]="application.titleImageUrl"
           (picked)="updateTitleImage(application, $event)" />
         @if (auth.hasAnyRole('read_write', 'admin')) {
-          <button type="button" (click)="deleteApplication(application)" class="distr-btn-danger shrink-0 px-3 py-2">
-            <fa-icon [icon]="faTrash" class="mr-2 h-4 w-4" />
+          <button type="button" (click)="deleteApplication(application)" class="distr-btn-danger distr-btn-sm shrink-0">
+            <fa-icon [icon]="faTrash" />
             Delete Application
           </button>
         }
@@ -111,14 +111,12 @@
                       {{ selectedVersions().length }} selected
                       <button
                         (click)="bulkArchiveVersions(application)"
-                        class="distr-btn-secondary ms-2 items-center px-3 py-1 text-center text-sm font-medium">
-                        <fa-icon [icon]="faArchive" class="h-4 w-4 text-gray-500 dark:text-gray-400" />
+                        class="distr-btn-secondary ms-2 gap-1 px-3 py-1">
+                        <fa-icon [icon]="faArchive" class="text-gray-500 dark:text-gray-400" />
                         Archive
                       </button>
-                      <button
-                        (click)="bulkDeleteVersions(application)"
-                        class="distr-btn-danger ms-2 items-center px-3 py-1 text-center text-sm font-medium">
-                        <fa-icon [icon]="faTrash" class="h-4 w-4" />
+                      <button (click)="bulkDeleteVersions(application)" class="distr-btn-danger ms-2 gap-1 px-3 py-1">
+                        <fa-icon [icon]="faTrash" />
                         Delete
                       </button>
                     </td>
@@ -193,33 +191,38 @@
                         </div>
                       }
                     </td>
-                    <td class="px-6 py-2 text-right">
+                    <td class="px-6 py-2">
                       @if (auth.hasAnyRole('read_write', 'admin')) {
-                        @if (!archived) {
+                        <div class="flex items-center justify-end gap-2">
+                          @if (!archived) {
+                            <button
+                              (click)="archiveVersion(application, version)"
+                              class="distr-btn-secondary distr-btn-sm gap-1">
+                              <fa-icon [icon]="faArchive" class="text-gray-500 dark:text-gray-400" />
+                              Archive
+                            </button>
+                          } @else {
+                            <button
+                              (click)="unArchiveVersion(application, version)"
+                              class="distr-btn-secondary distr-btn-sm gap-1">
+                              <fa-icon [icon]="faArchive" class="text-gray-500 dark:text-gray-400" />
+                              Unarchive
+                            </button>
+                          }
                           <button
-                            (click)="archiveVersion(application, version)"
-                            class="distr-btn-secondary mr-2 items-center px-3 py-2 text-center text-sm font-medium">
-                            <fa-icon [icon]="faArchive" class="h-4 w-4 text-gray-500 dark:text-gray-400" />
-                            Archive
+                            type="button"
+                            (click)="deleteVersion(application, version)"
+                            class="distr-btn-danger distr-btn-sm"
+                            title="Delete version">
+                            <fa-icon [icon]="faTrash" />
                           </button>
-                        } @else {
                           <button
-                            (click)="unArchiveVersion(application, version)"
-                            class="distr-btn-secondary mr-4 items-center px-3 py-2 text-center text-sm font-medium">
-                            <fa-icon [icon]="faArchive" class="h-4 w-4 text-gray-500 dark:text-gray-400" />
-                            Unarchive
+                            type="button"
+                            class="distr-link ms-2"
+                            (click)="fillVersionFormWith(application, version)">
+                            Copy from
                           </button>
-                        }
-                        <button
-                          type="button"
-                          (click)="deleteVersion(application, version)"
-                          class="distr-btn-danger mr-4 items-center px-3 py-2 text-center text-sm font-medium"
-                          title="Delete version">
-                          <fa-icon [icon]="faTrash" class="h-4 w-4" />
-                        </button>
-                        <button type="button" class="distr-link" (click)="fillVersionFormWith(application, version)">
-                          Copy from
-                        </button>
+                        </div>
                       }
                     </td>
                   </tr>
@@ -480,7 +483,7 @@
                         <label class="distr-label distr-label-required">Content (Markdown)</label>
                         <button
                           type="button"
-                          class="rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs font-medium text-gray-900 hover:bg-gray-100 hover:text-primary-700 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
+                          class="distr-btn-secondary distr-btn-xs"
                           (click)="toggleResourcePreview($index)">
                           @if (resourcePreviewIndices().has($index)) {
                             Write
@@ -526,7 +529,7 @@
                 <button
                   type="submit"
                   [disabled]="newVersionFormLoading()"
-                  class="distr-btn-primary inline-flex flex-1 items-center justify-center text-white sm:flex-none">
+                  class="distr-btn-primary flex-1 sm:flex-none">
                   Create New Version
                 </button>
               </div>

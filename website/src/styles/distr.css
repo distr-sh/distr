@@ -52,12 +52,21 @@
     }
   }
 
+  .distr-btn-primary,
+  .distr-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border px-5 py-2.25 text-center text-sm font-medium focus:ring-4 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
   .distr-btn-primary {
-    @apply rounded-lg bg-primary-700 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800;
+    @apply border-transparent bg-primary-700 text-white not-disabled:hover:bg-primary-800 focus:ring-primary-300 dark:bg-primary-600 dark:not-disabled:hover:bg-primary-700 dark:focus:ring-primary-800;
   }
 
   .distr-btn-secondary {
-    @apply rounded-lg border border-gray-200 bg-white text-gray-900 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-4 focus:ring-gray-200 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700;
+    @apply border-gray-200 bg-white text-gray-900 not-disabled:hover:bg-gray-100 not-disabled:hover:text-primary-700 focus:z-10 focus:ring-gray-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400 dark:not-disabled:hover:bg-gray-700 dark:not-disabled:hover:text-white dark:focus:ring-gray-700;
+  }
+
+  .distr-btn-sm {
+    @apply px-3 py-2;
   }
 
   .distr-hint-warning {

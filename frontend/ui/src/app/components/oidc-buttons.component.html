@@ -9,20 +9,14 @@
     <p class="text-center text-sm font-light text-gray-500 dark:text-gray-400">{{ label() }}</p>
     <div class="flex w-full flex-row justify-center gap-2">
       @if (loginConfig.oidcGithubEnabled) {
-        <a
-          [href]="getLoginURL('github')"
-          type="button"
-          class="flex w-full items-center justify-center rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-4 focus:ring-gray-200 focus:outline-none md:w-auto dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700">
-          <fa-icon class="me-1 flex h-4 w-4 align-middle" [icon]="faGithub" />
+        <a [href]="getLoginURL('github')" type="button" class="distr-btn-secondary distr-btn-sm flex w-full md:w-auto">
+          <fa-icon [icon]="faGithub" />
           GitHub
         </a>
       }
       @if (loginConfig.oidcGoogleEnabled) {
-        <a
-          [href]="getLoginURL('google')"
-          type="button"
-          class="flex w-full items-center justify-center rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-4 focus:ring-gray-200 focus:outline-none md:w-auto dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700">
-          <fa-icon class="me-1 flex h-4 w-4 align-middle" [icon]="faGoogle" />
+        <a [href]="getLoginURL('google')" type="button" class="distr-btn-secondary distr-btn-sm flex w-full md:w-auto">
+          <fa-icon [icon]="faGoogle" />
           Google
         </a>
       }
@@ -30,26 +24,20 @@
         <a
           [href]="getLoginURL('microsoft')"
           type="button"
-          class="flex w-full items-center justify-center rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-4 focus:ring-gray-200 focus:outline-none md:w-auto dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700">
-          <fa-icon class="me-1 flex h-4 w-4 align-middle" [icon]="faMicrosoft" />
+          class="distr-btn-secondary distr-btn-sm flex w-full md:w-auto">
+          <fa-icon [icon]="faMicrosoft" />
           Microsoft
         </a>
       }
       @if (loginConfig.oidcGenericEnabled) {
-        <a
-          [href]="getLoginURL('generic')"
-          type="button"
-          class="flex w-full items-center justify-center rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-4 focus:ring-gray-200 focus:outline-none md:w-auto dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700">
-          <fa-icon class="me-1 flex h-4 w-4 align-middle" [icon]="faArrowRightToBracket" />
+        <a [href]="getLoginURL('generic')" type="button" class="distr-btn-secondary distr-btn-sm flex w-full md:w-auto">
+          <fa-icon [icon]="faArrowRightToBracket" />
           Generic OIDC Provider
         </a>
       }
       @for (provider of loginConfig.oidcProviders; track provider.loginPath) {
-        <a
-          [href]="provider.loginPath"
-          type="button"
-          class="flex w-full items-center justify-center rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-4 focus:ring-gray-200 focus:outline-none md:w-auto dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700">
-          <fa-icon class="me-1 flex h-4 w-4 align-middle" [icon]="faArrowRightToBracket" />
+        <a [href]="provider.loginPath" type="button" class="distr-btn-secondary distr-btn-sm flex w-full md:w-auto">
+          <fa-icon [icon]="faArrowRightToBracket" />
           {{ provider.name }}
         </a>
       }

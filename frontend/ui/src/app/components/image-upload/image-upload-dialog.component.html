@@ -25,12 +25,9 @@
               <div>
                 <div>
                   @if (imageSrc | async; as image) {
-                    <img class="mb-4 h-48" [src]="image" alt="Image" />
-                    <button
-                      type="button"
-                      (click)="deleteImage()"
-                      class="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-900 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-4 focus:ring-gray-200 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700">
-                      Delete
+                    <img class="mb-2 h-48" [src]="image" alt="Image" />
+                    <button type="button" (click)="deleteImage()" class="distr-btn-secondary distr-btn-xs">
+                      Remove
                     </button>
                   } @else {
                     <label class="distr-label mb-2" for="file_input">Image</label>
@@ -55,18 +52,8 @@
         <!-- Modal footer -->
         <div
           class="flex items-center justify-end gap-2 rounded-b border-t border-gray-200 p-4 md:p-5 dark:border-gray-600">
-          <button
-            (click)="dialogRef.dismiss()"
-            type="button"
-            class="rounded-lg border border-gray-200 bg-white px-5 py-2.5 text-sm font-medium text-gray-900 hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:ring-4 focus:ring-gray-100 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700">
-            Cancel
-          </button>
-          <button
-            type="submit"
-            [disabled]="form.invalid || formLoading()"
-            class="distr-btn-primary text-white disabled:cursor-not-allowed disabled:opacity-60">
-            Upload
-          </button>
+          <button (click)="dialogRef.dismiss()" type="button" class="distr-btn-secondary">Cancel</button>
+          <button type="submit" [disabled]="form.invalid || formLoading()" class="distr-btn-primary">Upload</button>
         </div>
       </form>
     </div>

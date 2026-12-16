@@ -34,16 +34,16 @@
   } @else if (section() === 'deployments') {
     <div class="distr-card items-center gap-3 p-4 text-center">
       <p class="font-medium text-gray-900 dark:text-white">Create your first deployment</p>
-      <button type="button" (click)="openWizard()" class="distr-btn-secondary distr-home-card-action flex items-center">
-        <fa-icon [icon]="faPlus" class="distr-home-icon me-2" />
+      <button type="button" (click)="openWizard()" class="distr-btn-secondary distr-btn-sm distr-home-card-action flex">
+        <fa-icon [icon]="faPlus" class="distr-home-icon" />
         Deployment
       </button>
     </div>
   } @else if (section() === 'artifacts') {
     <div class="distr-card items-center gap-3 p-4 text-center">
       <p class="font-medium text-gray-900 dark:text-white">You have not pulled any artifacts yet.</p>
-      <a routerLink="/artifacts" class="distr-btn-secondary distr-home-card-action flex items-center">
-        <fa-icon [icon]="faDownload" class="distr-home-icon me-2" />
+      <a routerLink="/artifacts" class="distr-btn-secondary distr-btn-sm distr-home-card-action flex">
+        <fa-icon [icon]="faDownload" class="distr-home-icon" />
         Pull your first artifact
       </a>
     </div>

@@ -108,12 +108,8 @@
       </div>
     }
     <div class="ml-auto flex items-center gap-2 self-end">
-      <button
-        type="button"
-        title="Reset"
-        (click)="resetFilters()"
-        class="distr-btn-secondary flex items-center p-2 text-center text-xs leading-none font-medium">
-        <fa-icon [icon]="faFilterCircleXmark" class="distr-text-muted 2xl:mr-2" />
+      <button type="button" title="Reset" (click)="resetFilters()" class="distr-btn-secondary distr-btn-xs flex">
+        <fa-icon [icon]="faFilterCircleXmark" class="distr-text-muted" />
         <span class="hidden 2xl:inline">Reset</span>
       </button>
       <button
@@ -121,8 +117,8 @@
         [title]="isExporting() ? 'Exporting…' : 'Export CSV'"
         (click)="exportCsv()"
         [disabled]="isExporting()"
-        class="distr-btn-secondary flex items-center p-2 text-center text-xs leading-none font-medium disabled:cursor-not-allowed disabled:opacity-50">
-        <fa-icon [icon]="faDownload" class="distr-text-muted 2xl:mr-2" />
+        class="distr-btn-secondary distr-btn-xs flex">
+        <fa-icon [icon]="faDownload" class="distr-text-muted" />
         <span class="hidden 2xl:inline">
           @if (isExporting()) {
             Exporting…
@@ -209,13 +205,9 @@
     </div>
     @if (hasMore()) {
       <div class="flex justify-center px-2 py-4">
-        <button
-          type="button"
-          [disabled]="loading()"
-          class="distr-btn-secondary flex items-center px-3 py-2 text-center text-sm font-medium"
-          (click)="showMore()">
+        <button type="button" [disabled]="loading()" class="distr-btn-secondary distr-btn-sm flex" (click)="showMore()">
           @if (loading()) {
-            <app-spinner class="me-2 size-4" />
+            <app-spinner class="size-4" />
             Loading&hellip;
           } @else {
             Show more

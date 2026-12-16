@@ -23,16 +23,16 @@
               <button
                 (click)="navigateToOverviewPage()"
                 type="button"
-                class="distr-btn-secondary inline-flex w-full flex-1 items-center justify-center px-5 py-2.5 text-sm font-medium sm:w-auto sm:flex-none">
+                class="distr-btn-secondary w-full flex-1 sm:w-auto sm:flex-none">
                 Exit Tutorial
               </button>
               <button
                 (click)="continueFromWelcome()"
                 [disabled]="loading()"
                 type="button"
-                class="distr-btn-primary flex w-full items-center justify-center text-white sm:w-auto">
+                class="distr-btn-primary flex w-full sm:w-auto">
                 Let's Go
-                <fa-icon class="ml-2" [icon]="faArrowRight" />
+                <fa-icon [icon]="faArrowRight" />
               </button>
             </div>
           </div>
@@ -70,15 +70,12 @@
                 <button
                   cdkStepperPrevious
                   type="button"
-                  class="distr-btn-secondary inline-flex w-full flex-1 items-center justify-center px-5 py-2.5 text-sm font-medium sm:w-auto sm:flex-none">
+                  class="distr-btn-secondary w-full flex-1 sm:w-auto sm:flex-none">
                   Back
                 </button>
-                <button
-                  type="submit"
-                  [disabled]="loading()"
-                  class="distr-btn-primary flex w-full items-center justify-center text-white sm:w-auto">
+                <button type="submit" [disabled]="loading()" class="distr-btn-primary flex w-full sm:w-auto">
                   Save and Continue
-                  <fa-icon class="ml-2" [icon]="faArrowRight" />
+                  <fa-icon [icon]="faArrowRight" />
                 </button>
               </div>
             </form>
@@ -126,7 +123,7 @@
                         type="button"
                         [disabled]="loading()"
                         (click)="createCustomerOrganization()"
-                        class="distr-btn-primary ml-4 flex items-center justify-center text-white sm:w-auto">
+                        class="distr-btn-primary ml-4 flex sm:w-auto">
                         Create
                       </button>
                     }
@@ -166,7 +163,7 @@
                         type="button"
                         [disabled]="loading()"
                         (click)="sendInviteMail()"
-                        class="distr-btn-primary ml-4 flex items-center justify-center text-white sm:w-auto">
+                        class="distr-btn-primary ml-4 flex sm:w-auto">
                         Send Invite Mail
                       </button>
                     }
@@ -213,14 +210,11 @@
                 <button
                   cdkStepperPrevious
                   type="button"
-                  class="distr-btn-secondary inline-flex w-full flex-1 items-center justify-center px-5 py-2.5 text-sm font-medium sm:w-auto sm:flex-none">
+                  class="distr-btn-secondary w-full flex-1 sm:w-auto sm:flex-none">
                   Back
                 </button>
-                <button
-                  [disabled]="loading()"
-                  type="submit"
-                  class="distr-btn-primary flex w-full items-center justify-center text-white sm:w-auto">
-                  <fa-icon class="mr-2" [icon]="faCheck" />
+                <button [disabled]="loading()" type="submit" class="distr-btn-primary flex w-full sm:w-auto">
+                  <fa-icon [icon]="faCheck" />
                   @if (progress?.completedAt) {
                     Done
                   } @else {

@@ -29,12 +29,7 @@
           class="distr-input" />
       }
     </div>
-    <button
-      type="submit"
-      [disabled]="formLoading() || form.pristine"
-      class="distr-btn-primary disabled:cursor-not-allowed disabled:opacity-60">
-      Save
-    </button>
+    <button type="submit" [disabled]="formLoading() || form.pristine" class="distr-btn-primary">Save</button>
   </form>
 } @else if (loadFailed()) {
   <app-alert type="error">Settings could not be loaded.</app-alert>
