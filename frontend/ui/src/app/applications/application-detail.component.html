@@ -461,11 +461,9 @@
                       <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
                         Resource {{ $index + 1 }}
                       </span>
-                      <button
-                        type="button"
-                        (click)="removeResource($index)"
-                        class="text-red-600 hover:text-red-800 dark:text-red-500 dark:hover:text-red-400">
+                      <button type="button" (click)="removeResource($index)" class="distr-btn-icon">
                         <fa-icon [icon]="faTrash" />
+                        <span class="sr-only">Remove resource</span>
                       </button>
                     </div>
                     <div>

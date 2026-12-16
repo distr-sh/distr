@@ -48,11 +48,12 @@
             @if (auth.isVendor() && auth.hasAnyRole('read_write', 'admin')) {
               <button
                 type="button"
-                class="self-start px-1 text-gray-500 dark:text-gray-400"
+                class="distr-btn-icon self-start"
                 cdkOverlayOrigin
                 #dropdownTrigger="cdkOverlayOrigin"
                 (click)="showDropdown.set(true)">
                 <fa-icon [icon]="faEllipsisVertical" />
+                <span class="sr-only">More actions</span>
               </button>
 
               <ng-template

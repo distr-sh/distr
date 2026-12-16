@@ -18,11 +18,7 @@
         <code class="rounded-sm bg-gray-100 px-2 py-1.5 font-mono text-sm dark:bg-gray-600 dark:text-white">
           {{ domain.domain }}
         </code>
-        <button
-          type="button"
-          (click)="remove.emit()"
-          [attr.aria-label]="removeAriaLabel()"
-          class="text-red-600 hover:text-red-800 dark:text-red-500 dark:hover:text-red-400">
+        <button type="button" (click)="remove.emit()" [attr.aria-label]="removeAriaLabel()" class="distr-btn-icon">
           <fa-icon [icon]="faTrash" />
         </button>
       </div>
@@ -45,7 +41,7 @@
           title="Check now"
           (click)="recheck.emit()"
           [disabled]="verifying()"
-          class="text-gray-500 hover:text-gray-800 disabled:opacity-60 dark:text-gray-400 dark:hover:text-white">
+          class="distr-btn-icon">
           <fa-icon [icon]="faRotate" [class.animate-spin]="verifying()" />
           <span class="sr-only">Check now</span>
         </button>
