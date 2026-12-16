@@ -6,6 +6,7 @@ import {faCheck, faTriangleExclamation, faXmark} from '@fortawesome/free-solid-s
 import {firstValueFrom} from 'rxjs';
 import {getFormDisplayedError} from '../../util/errors';
 import {AlertComponent} from '../components/alert/alert.component';
+import {ModalComponent} from '../components/modal/modal.component';
 import {AutotrimDirective} from '../directives/autotrim.directive';
 import {AuthService} from '../services/auth.service';
 import {ContextService} from '../services/context.service';
@@ -17,7 +18,7 @@ import {ToastService} from '../services/toast.service';
   selector: 'app-user-security-settings',
   templateUrl: './user-security-settings.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ReactiveFormsModule, FaIconComponent, AutotrimDirective, AlertComponent],
+  imports: [ReactiveFormsModule, FaIconComponent, AutotrimDirective, AlertComponent, ModalComponent],
 })
 export class UserSecuritySettingsComponent {
   protected readonly faCheck = faCheck;

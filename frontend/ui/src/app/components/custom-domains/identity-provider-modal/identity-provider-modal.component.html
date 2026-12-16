@@ -1,24 +1,13 @@
 @if (!isClosing()) {
-  <div
-    class="mt-12 max-h-full w-4xl max-w-full overflow-y-auto rounded-lg bg-white p-4 shadow-sm dark:bg-gray-900"
+  <form
+    [formGroup]="form"
+    (ngSubmit)="save()"
+    class="max-h-full w-4xl max-w-full overflow-y-auto"
     animate.enter="animate-fly-in-top"
     animate.leave="animate-fly-out-top"
     (animationend)="animationComplete()">
-    <div class="flex items-center justify-between rounded-t border-b border-gray-200 p-4 md:p-5 dark:border-gray-600">
-      <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
-        {{ editing ? 'Edit identity provider' : 'Add identity provider' }}
-      </h2>
-      <button
-        type="button"
-        (click)="dialogRef.dismiss()"
-        class="ms-auto inline-flex h-8 w-8 items-center justify-center rounded-lg bg-transparent text-sm text-gray-400 hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-600 dark:hover:text-white">
-        <fa-icon [icon]="faXmark" />
-        <span class="sr-only">Close modal</span>
-      </button>
-    </div>
-
-    <div class="p-4 md:p-5">
-      <form [formGroup]="form" (ngSubmit)="save()" class="flex flex-col space-y-5">
+    <app-modal [heading]="editing ? 'Edit identity provider' : 'Add identity provider'" (closed)="dialogRef.dismiss()">
+      <div class="flex flex-col space-y-5">
         <div class="grid grid-cols-2 gap-4">
           <div class="space-y-2">
             <label for="oidcName" class="distr-label distr-label-required">Display name</label>
@@ -206,11 +195,13 @@
             gets in while the provider is unavailable.
           </p>
         </div>
+      </div>
 
-        <button type="submit" [disabled]="saving() || form.invalid" class="distr-btn-primary self-end">
+      <ng-container modalFooter>
+        <button type="submit" [disabled]="saving() || form.invalid" class="distr-btn-primary">
           {{ editing ? 'Save' : 'Create' }}
         </button>
-      </form>
-    </div>
-  </div>
+      </ng-container>
+    </app-modal>
+  </form>
 }

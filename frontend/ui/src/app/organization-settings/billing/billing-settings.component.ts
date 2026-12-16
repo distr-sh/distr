@@ -2,11 +2,12 @@ import {ChangeDetectionStrategy, Component, computed, inject, signal} from '@ang
 import {toSignal} from '@angular/core/rxjs-interop';
 import {FormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
-import {faCheck, faCircleCheck, faCopy, faXmark} from '@fortawesome/free-solid-svg-icons';
+import {faCheck, faCircleCheck, faCopy} from '@fortawesome/free-solid-svg-icons';
 import {firstValueFrom} from 'rxjs';
 import {getFormDisplayedError} from '../../../util/errors';
 import {ClipDirective} from '../../components/clip.component';
 import {ClosableDialog} from '../../components/confirm-dialog/closable-dialog';
+import {ModalComponent} from '../../components/modal/modal.component';
 import {OrganizationService} from '../../services/organization.service';
 import {OverlayService} from '../../services/overlay.service';
 import {ToastService} from '../../services/toast.service';
@@ -15,7 +16,7 @@ import {ToastService} from '../../services/toast.service';
   selector: 'app-billing-settings',
   templateUrl: './billing-settings.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [FaIconComponent, ReactiveFormsModule, ClipDirective],
+  imports: [FaIconComponent, ReactiveFormsModule, ClipDirective, ModalComponent],
 })
 export class BillingSettingsComponent extends ClosableDialog {
   private readonly organizationService = inject(OrganizationService);
@@ -26,7 +27,6 @@ export class BillingSettingsComponent extends ClosableDialog {
   protected readonly faCheck = faCheck;
   protected readonly faCircleCheck = faCircleCheck;
   protected readonly faCopy = faCopy;
-  protected readonly faXmark = faXmark;
 
   protected readonly organization = toSignal(this.organizationService.get());
   protected readonly webhookSecretLoading = signal(false);

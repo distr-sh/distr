@@ -1,4 +1,4 @@
-import {GlobalPositionStrategy, OverlayModule} from '@angular/cdk/overlay';
+import {OverlayModule} from '@angular/cdk/overlay';
 import {AsyncPipe, NgPlural, NgPluralCase} from '@angular/common';
 import {HttpErrorResponse} from '@angular/common/http';
 import {Component, computed, inject, linkedSignal, resource, signal, TemplateRef} from '@angular/core';
@@ -49,6 +49,7 @@ import {
 import {AlertComponent} from '../../components/alert/alert.component';
 import {BadgeSelectComponent, BadgeSelectOption} from '../../components/badge-select/badge-select.component';
 import {ClipComponent} from '../../components/clip.component';
+import {ModalComponent} from '../../components/modal/modal.component';
 import {PageComponent} from '../../components/page.component';
 import {PaginationComponent} from '../../components/pagination.component';
 import {SearchBarComponent} from '../../components/search-bar.component';
@@ -109,6 +110,7 @@ const listedSkippedTagsCount = 10;
     AlertComponent,
     NgPlural,
     NgPluralCase,
+    ModalComponent,
   ],
   templateUrl: './artifact-versions.component.html',
 })
@@ -330,9 +332,7 @@ export class ArtifactVersionsComponent {
   openUpstreamURLModal(artifact: ArtifactWithTags, templateRef: TemplateRef<unknown>) {
     this.upstreamURLForm.reset({upstreamUrl: artifact.upstreamUrl ?? ''});
     this.upstreamURLModalRef?.close();
-    this.upstreamURLModalRef = this.overlay.showModal(templateRef, {
-      positionStrategy: new GlobalPositionStrategy().centerHorizontally().centerVertically(),
-    });
+    this.upstreamURLModalRef = this.overlay.showModal(templateRef);
   }
 
   async saveUpstreamURL(artifact: ArtifactWithTags) {
@@ -362,9 +362,7 @@ export class ArtifactVersionsComponent {
       upstreamPassword: '',
     });
     this.upstreamAuthModalRef?.close();
-    this.upstreamAuthModalRef = this.overlay.showModal(templateRef, {
-      positionStrategy: new GlobalPositionStrategy().centerHorizontally().centerVertically(),
-    });
+    this.upstreamAuthModalRef = this.overlay.showModal(templateRef);
   }
 
   async saveUpstreamAuth(artifact: ArtifactWithTags) {

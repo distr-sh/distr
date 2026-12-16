@@ -23,7 +23,7 @@ import {
   DeploymentType,
 } from '@distr-sh/distr-sdk';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
-import {faAddressBook, faCircleCheck, faShip, faXmark} from '@fortawesome/free-solid-svg-icons';
+import {faAddressBook, faCircleCheck} from '@fortawesome/free-solid-svg-icons';
 import {combineLatest, distinctUntilChanged, firstValueFrom, map, of, switchMap, take} from 'rxjs';
 import {getFormDisplayedError} from '../../../util/errors';
 import {SecureImagePipe} from '../../../util/secureImage';
@@ -33,9 +33,12 @@ import {
   KUBERNETES_RESOURCE_NAME_REGEX,
   RESOURCE_QUANTITY_REGEX,
 } from '../../../util/validation';
+import {ApplicationLogoComponent} from '../../applications/components';
+import {AvatarComponent} from '../../components/avatar.component';
 import {ClosableDialog} from '../../components/confirm-dialog/closable-dialog';
 import {ConnectInstructionsComponent} from '../../components/connect-instructions/connect-instructions.component';
 import {DeploymentTypeBadgeComponent} from '../../components/deployment-type-badge.component';
+import {ModalComponent} from '../../components/modal/modal.component';
 import {SpinnerComponent} from '../../components/spinner/spinner.component';
 import {AutotrimDirective} from '../../directives/autotrim.directive';
 import {ApplicationEntitlementsService} from '../../services/application-entitlements.service';
@@ -59,6 +62,7 @@ import {DeploymentWizardStepperComponent} from './deployment-wizard-stepper.comp
 @Component({
   selector: 'app-deployment-wizard',
   templateUrl: './deployment-wizard.component.html',
+  styleUrl: './deployment-wizard.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     AsyncPipe,
@@ -74,11 +78,12 @@ import {DeploymentWizardStepperComponent} from './deployment-wizard-stepper.comp
     SpinnerComponent,
     PodSchedulingFieldsComponent,
     DeploymentQuotaComponent,
+    ModalComponent,
+    ApplicationLogoComponent,
+    AvatarComponent,
   ],
 })
 export class DeploymentWizardComponent extends ClosableDialog implements OnInit {
-  protected readonly faXmark = faXmark;
-  protected readonly faShip = faShip;
   protected readonly faAddressBook = faAddressBook;
   protected readonly faCircleCheck = faCircleCheck;
 

@@ -11,3 +11,8 @@
 @import '@fontsource/inter/latin-700.css';
 @import '@fontsource/poppins/latin-600.css';
 @import '@angular/cdk/overlay-prebuilt.css';
+@import '@angular/cdk/a11y-prebuilt.css';
+
+.cdk-overlay-dark-backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}

@@ -4,17 +4,7 @@ import {takeUntilDestroyed, toObservable, toSignal} from '@angular/core/rxjs-int
 import {FormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
 import {UserAccountWithRole, UserRole} from '@distr-sh/distr-sdk';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
-import {
-  faBox,
-  faCheck,
-  faClipboard,
-  faPen,
-  faPlus,
-  faRepeat,
-  faTrash,
-  faUser,
-  faXmark,
-} from '@fortawesome/free-solid-svg-icons';
+import {faBox, faCheck, faClipboard, faPen, faPlus, faRepeat, faTrash, faUser} from '@fortawesome/free-solid-svg-icons';
 import {catchError, filter, firstValueFrom, NEVER, switchMap} from 'rxjs';
 import {getFormDisplayedError} from '../../../util/errors';
 import {filteredByFormControl} from '../../../util/filter';
@@ -33,6 +23,7 @@ import {isInviteMailNotSentError, UsersService} from '../../services/users.servi
 import {AlertComponent} from '../alert/alert.component';
 import {AvatarComponent} from '../avatar.component';
 import {InlineEditComponent} from '../inline-edit.component';
+import {ModalComponent} from '../modal/modal.component';
 import {QuotaLimitComponent} from '../quota-limit.component';
 import {SearchBarComponent} from '../search-bar.component';
 import {SpinnerComponent} from '../spinner/spinner.component';
@@ -54,6 +45,7 @@ import {UserRoleSelectComponent} from '../user-role-select.component';
     SearchBarComponent,
     AlertComponent,
     SpinnerComponent,
+    ModalComponent,
   ],
   templateUrl: './users.component.html',
 })
@@ -80,7 +72,6 @@ export class UsersComponent {
   protected readonly faRepeat = faRepeat;
   protected readonly faTrash = faTrash;
   protected readonly faUser = faUser;
-  protected readonly faXmark = faXmark;
 
   protected readonly inviteHeading = computed(() =>
     this.auth.isVendor() && this.customerOrganizationId() !== undefined

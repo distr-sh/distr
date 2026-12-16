@@ -158,6 +158,11 @@
     @apply p-2 text-xs leading-none;
   }
 
+  // a borderless button showing only an icon, like the close button of a modal
+  .distr-btn-icon {
+    @apply inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-sm text-gray-400 not-disabled:hover:bg-gray-200 not-disabled:hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-60 dark:not-disabled:hover:bg-gray-600 dark:not-disabled:hover:text-white;
+  }
+
   // a one-line caution under a form field, in the colors of a warning `app-alert`
   .distr-hint-warning {
     @apply text-xs font-normal text-yellow-800 dark:text-yellow-300;
@@ -241,6 +246,11 @@
   // a key of a keyboard shortcut, on a `<kbd>`
   .distr-kbd {
     @apply rounded-sm border border-gray-200 bg-gray-100 px-1.5 font-sans text-xs text-gray-500 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400;
+  }
+
+  // a command or token for the user to copy, on a `<pre>`
+  .distr-code-block {
+    @apply rounded-lg border border-gray-300 bg-gray-50 p-4 font-mono text-sm break-all whitespace-pre-wrap text-gray-900 select-all dark:border-gray-600 dark:bg-gray-800 dark:text-white;
   }
 
   // the white surface of a page. `distr-panel` is padded for prose and forms, `distr-table-panel`

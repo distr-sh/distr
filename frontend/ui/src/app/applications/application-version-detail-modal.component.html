@@ -1,128 +1,104 @@
 <div class="z-50 max-h-full w-256 max-w-full overflow-x-hidden overflow-y-auto">
-  <div class="relative max-h-full w-full">
-    <!-- Modal content -->
-    <div class="relative rounded-lg bg-white shadow-sm dark:bg-gray-700">
-      <!-- Modal header -->
-      <div class="flex items-center justify-between rounded-t border-b border-gray-200 p-4 md:p-5 dark:border-gray-600">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
-          <span class="text-gray-500 dark:text-gray-400">{{ versionDetail().application.name }}</span>
-          {{ versionDetail().version.name }}
-        </h3>
-        <button
-          type="button"
-          class="ms-auto inline-flex h-8 w-8 items-center justify-center rounded-lg bg-transparent text-sm text-gray-400 hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-600 dark:hover:text-white"
-          (click)="close()">
-          <svg class="h-3 w-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
-            <path
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" />
-          </svg>
-          <span class="sr-only">Close modal</span>
-        </button>
-      </div>
+  <app-modal (closed)="close()">
+    <ng-container modalHeading>
+      <span class="text-gray-500 dark:text-gray-400">{{ versionDetail().application.name }}</span>
+      {{ versionDetail().version.name }}
+    </ng-container>
+    @if (versionDetail(); as detail) {
+      <div>
+        <app-tab-bar [tabs]="tabs()" [(active)]="activeTab" size="sm" />
 
-      <!-- Modal body -->
-      <div class="space-y-4 p-4 md:p-5">
-        @if (versionDetail(); as detail) {
-          <div>
-            <app-tab-bar [tabs]="tabs()" [(active)]="activeTab" size="sm" />
-
-            <div
-              class="mt-4"
-              role="tabpanel"
-              [id]="'tabpanel-' + activeTab()"
-              [attr.aria-labelledby]="'tab-' + activeTab()">
-              @if (activeTab() === 'link') {
-                @if (detail.application.type === 'kubernetes') {
-                  <div class="mb-4 space-y-2">
-                    <label for="chartUrl" class="distr-label">Chart URL</label>
-                    <input
-                      type="text"
-                      id="chartUrl"
-                      [formControl]="versionDetailsForm.controls.kubernetes.controls.chartUrl"
-                      class="distr-input distr-input-raised" />
-                  </div>
-                  @if (detail.version.chartName) {
-                    <div class="mb-4 space-y-2">
-                      <label for="chartName" class="distr-label">Chart Name</label>
-                      <input
-                        type="text"
-                        id="chartName"
-                        [formControl]="versionDetailsForm.controls.kubernetes.controls.chartName"
-                        class="distr-input distr-input-raised" />
-                    </div>
-                  }
-                  <div class="mb-4 space-y-2">
-                    <label for="chartVersion" class="distr-label">Chart Version</label>
-                    <input
-                      type="text"
-                      id="chartVersion"
-                      [formControl]="versionDetailsForm.controls.kubernetes.controls.chartVersion"
-                      class="distr-input distr-input-raised" />
-                  </div>
-                }
-                <div class="space-y-2">
-                  <label for="linkTemplate" class="distr-label">Version Link Template</label>
+        <div
+          class="mt-4"
+          role="tabpanel"
+          [id]="'tabpanel-' + activeTab()"
+          [attr.aria-labelledby]="'tab-' + activeTab()">
+          @if (activeTab() === 'link') {
+            @if (detail.application.type === 'kubernetes') {
+              <div class="mb-4 space-y-2">
+                <label for="chartUrl" class="distr-label">Chart URL</label>
+                <input
+                  type="text"
+                  id="chartUrl"
+                  [formControl]="versionDetailsForm.controls.kubernetes.controls.chartUrl"
+                  class="distr-input" />
+              </div>
+              @if (detail.version.chartName) {
+                <div class="mb-4 space-y-2">
+                  <label for="chartName" class="distr-label">Chart Name</label>
                   <input
                     type="text"
-                    id="linkTemplate"
-                    [formControl]="versionDetailsForm.controls.linkTemplate"
-                    class="distr-input distr-input-raised" />
-                  <p class="distr-hint">
-                    You can use the Go template language to get a dynamic link based on
-                    @if (detail.application.type === 'docker') {
-                      <span ngNonBindable>environment variables (<code>{{ .Env.HOSTNAME }}</code>).</span>
-                    } @else if (detail.application.type === 'kubernetes') {
-                      <span ngNonBindable>user provided values (<code>{{ .Values.app.ingress.hostname }}</code>).</span>
-                    }
-                  </p>
+                    id="chartName"
+                    [formControl]="versionDetailsForm.controls.kubernetes.controls.chartName"
+                    class="distr-input" />
                 </div>
               }
-
-              @if (detail.application.type === 'docker') {
-                @if (activeTab() === 'compose') {
-                  <app-editor
-                    id="compose-file"
-                    language="yaml"
-                    class="distr-input distr-input-raised"
-                    [formControl]="versionDetailsForm.controls.docker.controls.compose" />
+              <div class="mb-4 space-y-2">
+                <label for="chartVersion" class="distr-label">Chart Version</label>
+                <input
+                  type="text"
+                  id="chartVersion"
+                  [formControl]="versionDetailsForm.controls.kubernetes.controls.chartVersion"
+                  class="distr-input" />
+              </div>
+            }
+            <div class="space-y-2">
+              <label for="linkTemplate" class="distr-label">Version Link Template</label>
+              <input
+                type="text"
+                id="linkTemplate"
+                [formControl]="versionDetailsForm.controls.linkTemplate"
+                class="distr-input" />
+              <p class="distr-hint">
+                You can use the Go template language to get a dynamic link based on
+                @if (detail.application.type === 'docker') {
+                  <span ngNonBindable>environment variables (<code>{{ .Env.HOSTNAME }}</code>).</span>
+                } @else if (detail.application.type === 'kubernetes') {
+                  <span ngNonBindable>user provided values (<code>{{ .Values.app.ingress.hostname }}</code>).</span>
                 }
-                @if (activeTab() === 'environment') {
-                  <app-editor
-                    id="env-file"
-                    class="distr-input distr-input-raised"
-                    [formControl]="versionDetailsForm.controls.docker.controls.template" />
-                }
-              } @else if (detail.application.type === 'kubernetes') {
-                @if (activeTab() === 'basevalues') {
-                  <app-editor
-                    id="basevalues-file"
-                    language="yaml"
-                    class="distr-input distr-input-raised"
-                    [formControl]="versionDetailsForm.controls.kubernetes.controls.baseValues" />
-                }
-                @if (activeTab() === 'customervalues') {
-                  <app-editor
-                    id="customervalues-file"
-                    class="distr-input distr-input-raised"
-                    [formControl]="versionDetailsForm.controls.kubernetes.controls.template" />
-                }
-              }
-
-              @for (resource of detail.resources; track resource.id) {
-                @if (activeTab() === 'resource-' + $index) {
-                  <div
-                    class="markdown markdown-compact rounded-lg border border-gray-200 p-4 text-gray-900 dark:border-gray-500 dark:text-white"
-                    [innerMarkdown]="resource.content"></div>
-                }
-              }
+              </p>
             </div>
-          </div>
-        }
+          }
+
+          @if (detail.application.type === 'docker') {
+            @if (activeTab() === 'compose') {
+              <app-editor
+                id="compose-file"
+                language="yaml"
+                class="distr-input"
+                [formControl]="versionDetailsForm.controls.docker.controls.compose" />
+            }
+            @if (activeTab() === 'environment') {
+              <app-editor
+                id="env-file"
+                class="distr-input"
+                [formControl]="versionDetailsForm.controls.docker.controls.template" />
+            }
+          } @else if (detail.application.type === 'kubernetes') {
+            @if (activeTab() === 'basevalues') {
+              <app-editor
+                id="basevalues-file"
+                language="yaml"
+                class="distr-input"
+                [formControl]="versionDetailsForm.controls.kubernetes.controls.baseValues" />
+            }
+            @if (activeTab() === 'customervalues') {
+              <app-editor
+                id="customervalues-file"
+                class="distr-input"
+                [formControl]="versionDetailsForm.controls.kubernetes.controls.template" />
+            }
+          }
+
+          @for (resource of detail.resources; track resource.id) {
+            @if (activeTab() === 'resource-' + $index) {
+              <div
+                class="markdown markdown-compact rounded-lg border border-gray-200 p-4 text-gray-900 dark:border-gray-500 dark:text-white"
+                [innerMarkdown]="resource.content"></div>
+            }
+          }
+        </div>
       </div>
-    </div>
-  </div>
+    }
+  </app-modal>
 </div>

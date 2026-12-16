@@ -3,10 +3,11 @@ import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
 import {DeploymentType} from '@distr-sh/distr-sdk';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
-import {faPen, faPlus, faTrash, faXmark} from '@fortawesome/free-solid-svg-icons';
+import {faPen, faPlus, faTrash} from '@fortawesome/free-solid-svg-icons';
 import {firstValueFrom} from 'rxjs';
 import {getFormDisplayedError} from '../../../util/errors';
 import {EditorComponent} from '../../components/editor.component';
+import {ModalComponent} from '../../components/modal/modal.component';
 import {AutotrimDirective} from '../../directives/autotrim.directive';
 import {AuthService} from '../../services/auth.service';
 import {DialogRef, OverlayService} from '../../services/overlay.service';
@@ -18,14 +19,13 @@ import {SupportBundleConfigurationScript} from '../../types/support-bundle';
   selector: 'app-support-bundle-scripts',
   templateUrl: './support-bundle-scripts.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ReactiveFormsModule, FaIconComponent, AutotrimDirective, EditorComponent],
+  imports: [ReactiveFormsModule, FaIconComponent, AutotrimDirective, EditorComponent, ModalComponent],
   host: {class: 'block space-y-4'},
 })
 export class SupportBundleScriptsComponent {
   protected readonly faPlus = faPlus;
   protected readonly faTrash = faTrash;
   protected readonly faPen = faPen;
-  protected readonly faXmark = faXmark;
 
   protected readonly auth = inject(AuthService);
   private readonly fb = inject(FormBuilder).nonNullable;

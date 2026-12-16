@@ -13,11 +13,12 @@ import {
 import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {FormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
-import {faPlus, faTrash, faXmark} from '@fortawesome/free-solid-svg-icons';
+import {faPlus, faTrash} from '@fortawesome/free-solid-svg-icons';
 import {firstValueFrom} from 'rxjs';
 import {getFormDisplayedError} from '../../util/errors';
 import {AlertComponent} from '../components/alert/alert.component';
 import {ClipComponent} from '../components/clip.component';
+import {ModalComponent} from '../components/modal/modal.component';
 import {SearchBarComponent} from '../components/search-bar.component';
 import {SpinnerComponent} from '../components/spinner/spinner.component';
 import {AutotrimDirective} from '../directives/autotrim.directive';
@@ -41,6 +42,7 @@ import {Secret} from '../types/secret';
     SearchBarComponent,
     AlertComponent,
     SpinnerComponent,
+    ModalComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './secrets.component.html',
@@ -56,7 +58,6 @@ export class SecretsComponent {
   private readonly toast = inject(ToastService);
   private readonly fb = inject(FormBuilder).nonNullable;
 
-  protected readonly faXmark = faXmark;
   protected readonly faPlus = faPlus;
   protected readonly faTrash = faTrash;
   private readonly createUpdateDialog = viewChild.required<TemplateRef<unknown>>('createUpdateDialog');

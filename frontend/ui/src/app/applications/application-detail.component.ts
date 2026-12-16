@@ -1,4 +1,3 @@
-import {GlobalPositionStrategy} from '@angular/cdk/overlay';
 import {AsyncPipe, DatePipe, NgOptimizedImage} from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -585,9 +584,7 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
         docker: val.docker,
         resources: val.resources ?? [],
       });
-      this.versionDetailsModalRef = this.overlay.showModal(this.versionDetailsModal(), {
-        positionStrategy: new GlobalPositionStrategy().centerHorizontally().centerVertically(),
-      });
+      this.versionDetailsModalRef = this.overlay.showModal(this.versionDetailsModal());
     }
   }
 

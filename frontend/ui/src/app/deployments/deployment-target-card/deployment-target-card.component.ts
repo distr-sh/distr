@@ -1,4 +1,4 @@
-import {GlobalPositionStrategy, OverlayModule} from '@angular/cdk/overlay';
+import {OverlayModule} from '@angular/cdk/overlay';
 import {TextFieldModule} from '@angular/cdk/text-field';
 import {AsyncPipe, DatePipe, NgOptimizedImage} from '@angular/common';
 import {
@@ -59,6 +59,7 @@ import {
 } from '../../../util/versions';
 import {AlertComponent} from '../../components/alert/alert.component';
 import {ConnectInstructionsComponent} from '../../components/connect-instructions/connect-instructions.component';
+import {ModalComponent} from '../../components/modal/modal.component';
 import {SpinnerComponent} from '../../components/spinner/spinner.component';
 import {UuidComponent} from '../../components/uuid';
 import {AutotrimDirective} from '../../directives/autotrim.directive';
@@ -115,6 +116,7 @@ import {DeploymentTargetMetricsComponent} from './deployment-target-metrics.comp
     PodSchedulingFieldsComponent,
     AsyncPipe,
     SecureImagePipe,
+    ModalComponent,
   ],
 })
 export class DeploymentTargetCardComponent {
@@ -536,7 +538,6 @@ export class DeploymentTargetCardComponent {
         )
       ) {
         const modalRef = this.overlay.showModal(this.deleteDeploymentProgressModal(), {
-          positionStrategy: new GlobalPositionStrategy().centerHorizontally().centerVertically(),
           backdropStyleOnly: true,
         });
 
@@ -679,9 +680,7 @@ export class DeploymentTargetCardComponent {
 
   protected showModal(templateRef: TemplateRef<unknown>) {
     this.hideModal();
-    this.modal = this.overlay.showModal(templateRef, {
-      positionStrategy: new GlobalPositionStrategy().centerHorizontally().centerVertically(),
-    });
+    this.modal = this.overlay.showModal(templateRef);
   }
 
   protected hideModal(): void {
@@ -746,9 +745,7 @@ export class DeploymentTargetCardComponent {
   protected openRevisionDetails(revision: DeploymentRevisionResponse) {
     this.revisionDetailsRef?.close();
     this.selectedRevision.set(revision);
-    this.revisionDetailsRef = this.overlay.showModal(this.revisionDetailsModal(), {
-      positionStrategy: new GlobalPositionStrategy().centerHorizontally().centerVertically(),
-    });
+    this.revisionDetailsRef = this.overlay.showModal(this.revisionDetailsModal());
   }
 
   protected hideRevisionDetails() {

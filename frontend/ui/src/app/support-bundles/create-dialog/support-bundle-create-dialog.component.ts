@@ -3,10 +3,11 @@ import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/
 import {Router} from '@angular/router';
 import {DeploymentType} from '@distr-sh/distr-sdk';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
-import {faPlus, faXmark} from '@fortawesome/free-solid-svg-icons';
+import {faPlus} from '@fortawesome/free-solid-svg-icons';
 import {firstValueFrom} from 'rxjs';
 import {getFormDisplayedError} from '../../../util/errors';
 import {ClosableDialog} from '../../components/confirm-dialog/closable-dialog';
+import {ModalComponent} from '../../components/modal/modal.component';
 import {AutotrimDirective} from '../../directives/autotrim.directive';
 import {SupportBundlesService} from '../../services/support-bundles.service';
 import {ToastService} from '../../services/toast.service';
@@ -14,7 +15,7 @@ import {ToastService} from '../../services/toast.service';
 @Component({
   selector: 'app-support-bundle-create-dialog',
   templateUrl: './support-bundle-create-dialog.component.html',
-  imports: [ReactiveFormsModule, FaIconComponent, AutotrimDirective],
+  imports: [ReactiveFormsModule, FaIconComponent, AutotrimDirective, ModalComponent],
 })
 export class SupportBundleCreateDialogComponent extends ClosableDialog {
   private readonly svc = inject(SupportBundlesService);
@@ -24,7 +25,6 @@ export class SupportBundleCreateDialogComponent extends ClosableDialog {
   public readonly closed = output<void>();
 
   protected readonly faPlus = faPlus;
-  protected readonly faXmark = faXmark;
 
   protected readonly form = new FormGroup({
     deploymentType: new FormControl<DeploymentType>('docker', {nonNullable: true}),

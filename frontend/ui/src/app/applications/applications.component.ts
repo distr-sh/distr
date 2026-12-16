@@ -1,16 +1,17 @@
-import {GlobalPositionStrategy, OverlayModule} from '@angular/cdk/overlay';
+import {OverlayModule} from '@angular/cdk/overlay';
 import {AsyncPipe, DatePipe} from '@angular/common';
 import {ChangeDetectionStrategy, Component, inject, input, OnDestroy, TemplateRef} from '@angular/core';
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {Router} from '@angular/router';
 import {Application, DeploymentType} from '@distr-sh/distr-sdk';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
-import {faPlus, faXmark} from '@fortawesome/free-solid-svg-icons';
+import {faPlus} from '@fortawesome/free-solid-svg-icons';
 import {lastValueFrom, Observable, Subject, takeUntil} from 'rxjs';
 import {getFormDisplayedError} from '../../util/errors';
 import {filteredByFormControl} from '../../util/filter';
 import {refreshInBackground} from '../../util/refresh';
 import {SelectableVersioningStrategy} from '../../util/versions';
+import {ModalComponent} from '../components/modal/modal.component';
 import {SearchBarComponent} from '../components/search-bar.component';
 import {AutotrimDirective} from '../directives/autotrim.directive';
 import {ClickableRowDirective} from '../directives/clickable-row.directive';
@@ -34,6 +35,7 @@ import {ApplicationLogoComponent} from './components';
     ClickableRowDirective,
     ApplicationLogoComponent,
     SearchBarComponent,
+    ModalComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './applications.component.html',
@@ -42,7 +44,6 @@ export class ApplicationsComponent implements OnDestroy {
   readonly fullVersion = input<boolean>(false);
   private readonly router = inject(Router);
   protected readonly faPlus = faPlus;
-  protected readonly faXmark = faXmark;
 
   private readonly destroyed$ = new Subject<void>();
   private readonly applications = inject(ApplicationsService);
@@ -78,9 +79,7 @@ export class ApplicationsComponent implements OnDestroy {
 
   openCreateModal(templateRef: TemplateRef<unknown>) {
     this.hideCreateModal();
-    this.applicationCreateModalRef = this.overlay.showModal(templateRef, {
-      positionStrategy: new GlobalPositionStrategy().centerHorizontally().centerVertically(),
-    });
+    this.applicationCreateModalRef = this.overlay.showModal(templateRef);
   }
 
   hideCreateModal() {

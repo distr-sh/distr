@@ -3,9 +3,10 @@ import {ChangeDetectionStrategy, Component, computed, effect, inject, input, out
 import {rxResource} from '@angular/core/rxjs-interop';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
-import {faClipboard, faClipboardCheck, faXmark} from '@fortawesome/free-solid-svg-icons';
+import {faClipboard, faClipboardCheck} from '@fortawesome/free-solid-svg-icons';
 import {ClipComponent} from '../../components/clip.component';
 import {EditorComponent} from '../../components/editor.component';
+import {ModalComponent} from '../../components/modal/modal.component';
 import {TabBarComponent, TabItem} from '../../components/tab-bar.component';
 import {LicenseKeysService} from '../../services/license-keys.service';
 import {ToastService} from '../../services/toast.service';
@@ -17,7 +18,15 @@ type LicenseKeyTab = 'token' | 'payload' | 'decoded' | 'revisions';
   selector: 'app-view-license-key-modal',
   templateUrl: './view-license-key-modal.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [FaIconComponent, ReactiveFormsModule, EditorComponent, DatePipe, ClipComponent, TabBarComponent],
+  imports: [
+    FaIconComponent,
+    ReactiveFormsModule,
+    EditorComponent,
+    DatePipe,
+    ClipComponent,
+    TabBarComponent,
+    ModalComponent,
+  ],
 })
 export class ViewLicenseKeyModalComponent {
   license = input.required<LicenseKey>();
@@ -48,7 +57,6 @@ export class ViewLicenseKeyModalComponent {
     )
   );
 
-  protected readonly faXmark = faXmark;
   protected readonly faClipboard = faClipboard;
   protected readonly faClipboardCheck = faClipboardCheck;
 

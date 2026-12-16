@@ -1,4 +1,4 @@
-import {GlobalPositionStrategy, OverlayModule} from '@angular/cdk/overlay';
+import {OverlayModule} from '@angular/cdk/overlay';
 import {CommonModule} from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -253,7 +253,6 @@ export class SubscriptionComponent implements OnInit {
       this.modal = this.overlay.showModal(this.updateModal(), {
         hasBackdrop: true,
         backdropStyleOnly: true,
-        positionStrategy: new GlobalPositionStrategy().centerHorizontally().centerVertically(),
       });
     }
   }
@@ -349,7 +348,6 @@ export class SubscriptionComponent implements OnInit {
       this.modal = this.overlay.showModal(this.updateModal(), {
         hasBackdrop: true,
         backdropStyleOnly: true,
-        positionStrategy: new GlobalPositionStrategy().centerHorizontally().centerVertically(),
       });
     }
   }

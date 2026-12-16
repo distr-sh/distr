@@ -1,4 +1,3 @@
-import {GlobalPositionStrategy} from '@angular/cdk/overlay';
 import {inject, Injectable} from '@angular/core';
 import {Router} from '@angular/router';
 import {firstValueFrom} from 'rxjs';
@@ -89,7 +88,6 @@ export class SubscriptionQuantityService {
       data: update,
       hasBackdrop: true,
       backdropStyleOnly: true,
-      positionStrategy: new GlobalPositionStrategy().centerHorizontally().centerVertically(),
     });
     const isIncreased = (await firstValueFrom(dialogRef.result())) === true;
     if (isIncreased) {

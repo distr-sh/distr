@@ -1,4 +1,3 @@
-import {GlobalPositionStrategy} from '@angular/cdk/overlay';
 import {Component, inject, input, output, TemplateRef, viewChild} from '@angular/core';
 import {RouterLink} from '@angular/router';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
@@ -51,7 +50,6 @@ export class CustomerHomeDeploymentsComponent {
     this.modal = this.overlay.showModal(this.deploymentWizard(), {
       hasBackdrop: true,
       backdropStyleOnly: true,
-      positionStrategy: new GlobalPositionStrategy().centerHorizontally().centerVertically(),
     });
   }
 

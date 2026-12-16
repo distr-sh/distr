@@ -120,138 +120,113 @@
 </div>
 
 <ng-template #inviteUserDialog>
-  <div
-    class="mt-12 max-h-full w-xl max-w-full rounded-lg bg-white p-4 shadow-sm dark:bg-gray-900"
+  <form
+    [formGroup]="inviteForm"
+    (ngSubmit)="submitInviteForm()"
+    class="max-h-full w-xl max-w-full overflow-y-auto"
     animate.enter="animate-fly-in-top"
     animate.leave="animate-fly-out-top">
-    <!-- Modal header -->
-    <div class="flex items-center justify-between rounded-t border-b border-gray-200 p-4 md:p-5 dark:border-gray-600">
-      <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
-        @if (auth.isVendor() && customerOrganizationId() !== undefined) {
-          Add a user to this customer
-        } @else {
-          Add a user to your organization
-        }
-      </h2>
-      <button
-        type="button"
-        (click)="closeInviteDialog()"
-        class="ms-auto inline-flex h-8 w-8 items-center justify-center rounded-lg bg-transparent text-sm text-gray-400 hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-600 dark:hover:text-white">
-        <fa-icon [icon]="faXmark" />
-        <span class="sr-only">Close modal</span>
-      </button>
-    </div>
+    <app-modal
+      [heading]="
+        auth.isVendor() && customerOrganizationId() !== undefined
+          ? 'Add a user to this customer'
+          : 'Add a user to your organization'
+      "
+      (closed)="closeInviteDialog()">
+      @if (!inviteUrl() && !inviteMailNotSentLabel()) {
+        <div class="space-y-2">
+          <label for="name" class="distr-label"> Full Name <span class="text-gray-500">(optional)</span> </label>
+          <input
+            type="text"
+            id="name"
+            formControlName="name"
+            autotrim
+            autocomplete="off"
+            appPlaceholder="name"
+            class="distr-input" />
+        </div>
 
-    <!-- Modal body -->
-    <div class="space-y-4 p-4 md:p-5">
-      <section class="antialiased">
-        <div class="mx-auto max-w-7xl px-4 2xl:px-0">
-          @if (!inviteUrl() && !inviteMailNotSentLabel()) {
-            <form class="mx-auto" (ngSubmit)="submitInviteForm()" [formGroup]="inviteForm">
-              <div class="flex flex-col space-y-5">
-                <div class="space-y-2">
-                  <label for="name" class="distr-label">
-                    Full Name <span class="text-gray-500">(optional)</span>
-                  </label>
-                  <input
-                    type="text"
-                    id="name"
-                    formControlName="name"
-                    autotrim
-                    autocomplete="off"
-                    appPlaceholder="name"
-                    class="distr-input" />
-                </div>
-
-                <div class="space-y-2">
-                  <label for="email" class="distr-label distr-label-required">E-Mail Address</label>
-                  <input
-                    type="email"
-                    id="email"
-                    formControlName="email"
-                    autotrim
-                    autocomplete="off"
-                    class="distr-input"
-                    appPlaceholder="email"
-                    required />
-                  @if (inviteForm.controls.email.invalid && inviteForm.controls.email.touched) {
-                    <div class="distr-field-error">
-                      @if (inviteForm.controls.email.errors?.['email']) {
-                        Please enter a valid e-mail address
-                      } @else {
-                        E-mail is required
-                      }
-                    </div>
-                  }
-                </div>
-                @if (isUserRolesEnabled()) {
-                  <div class="space-y-2">
-                    <label for="userRole" class="distr-label distr-label-required">User role</label>
-                    <app-user-role-select id="userRole" formControlName="userRole" selectClass="distr-input" />
-
-                    @if (inviteForm.controls.userRole.invalid && inviteForm.controls.userRole.touched) {
-                      <div class="distr-field-error">This field is required</div>
-                    }
-
-                    @switch (inviteForm.controls.userRole.value) {
-                      @case ('read_only') {
-                        <div class="text-sm text-gray-500">
-                          Read-only users can view applications, deployments, artifacts and licenses.
-                        </div>
-                      }
-                      @case ('read_write') {
-                        <div class="text-sm text-gray-500">
-                          Read/Write users can view and modify applications, deployments, artifacts and licenses.
-                        </div>
-                      }
-                      @case ('admin') {
-                        <div class="text-sm text-gray-500">
-                          Administrator users can view, modify, and manage all aspects of the platform, including user
-                          management, organization settings and billing.
-                        </div>
-                      }
-                    }
-                  </div>
-                }
-
-                <button
-                  type="submit"
-                  [disabled]="inviteFormLoading()"
-                  class="distr-btn-primary w-full self-end sm:w-auto">
-                  Submit
-                </button>
-              </div>
-            </form>
-          } @else {
-            <div class="flex flex-col">
-              @if (inviteMailNotSentLabel(); as label) {
-                <app-alert type="warning" heading="The invitation email could not be sent" class="mb-4">
-                  {{ label }} has been added to the organization, but the invitation email could not be delivered.
-                  @if (inviteMailNotSentUser()?.activated) {
-                    They can sign in with their existing account.
-                  } @else {
-                    You can resend the invitation from the user list.
-                  }
-                </app-alert>
+        <div class="space-y-2">
+          <label for="email" class="distr-label distr-label-required">E-Mail Address</label>
+          <input
+            type="email"
+            id="email"
+            formControlName="email"
+            autotrim
+            autocomplete="off"
+            class="distr-input"
+            appPlaceholder="email"
+            required />
+          @if (inviteForm.controls.email.invalid && inviteForm.controls.email.touched) {
+            <div class="distr-field-error">
+              @if (inviteForm.controls.email.errors?.['email']) {
+                Please enter a valid e-mail address
+              } @else {
+                E-mail is required
               }
-              @if (inviteUrl(); as inviteUrl) {
-                <app-alert type="success" [heading]="inviteHeading()" class="mb-4">
-                  They can finalize their account using this link:
-                  <div class="flex">
-                    <pre class="overflow-x-auto text-ellipsis">{{ inviteUrl }}</pre>
-                    <button type="button" class="text-gray-900 dark:text-white" (click)="copyInviteUrl()">
-                      <fa-icon [icon]="faClipboard" />
-                    </button>
-                  </div>
-                </app-alert>
-              }
-              <button type="button" class="distr-btn-primary w-full self-end sm:w-auto" (click)="closeInviteDialog()">
-                Close
-              </button>
             </div>
           }
         </div>
-      </section>
-    </div>
-  </div>
+        @if (isUserRolesEnabled()) {
+          <div class="space-y-2">
+            <label for="userRole" class="distr-label distr-label-required">User role</label>
+            <app-user-role-select id="userRole" formControlName="userRole" selectClass="distr-input" />
+
+            @if (inviteForm.controls.userRole.invalid && inviteForm.controls.userRole.touched) {
+              <div class="distr-field-error">This field is required</div>
+            }
+
+            @switch (inviteForm.controls.userRole.value) {
+              @case ('read_only') {
+                <div class="text-sm text-gray-500">
+                  Read-only users can view applications, deployments, artifacts and licenses.
+                </div>
+              }
+              @case ('read_write') {
+                <div class="text-sm text-gray-500">
+                  Read/Write users can view and modify applications, deployments, artifacts and licenses.
+                </div>
+              }
+              @case ('admin') {
+                <div class="text-sm text-gray-500">
+                  Administrator users can view, modify, and manage all aspects of the platform, including user
+                  management, organization settings and billing.
+                </div>
+              }
+            }
+          </div>
+        }
+      } @else {
+        @if (inviteMailNotSentLabel(); as label) {
+          <app-alert type="warning" heading="The invitation email could not be sent">
+            {{ label }} has been added to the organization, but the invitation email could not be delivered.
+            @if (inviteMailNotSentUser()?.activated) {
+              They can sign in with their existing account.
+            } @else {
+              You can resend the invitation from the user list.
+            }
+          </app-alert>
+        }
+        @if (inviteUrl(); as inviteUrl) {
+          <app-alert type="success" [heading]="inviteHeading()">
+            They can finalize their account using this link:
+            <div class="flex">
+              <pre class="overflow-x-auto text-ellipsis">{{ inviteUrl }}</pre>
+              <button type="button" class="text-gray-900 dark:text-white" (click)="copyInviteUrl()">
+                <fa-icon [icon]="faClipboard" />
+              </button>
+            </div>
+          </app-alert>
+        }
+      }
+
+      <ng-container modalFooter>
+        @if (!inviteUrl() && !inviteMailNotSentLabel()) {
+          <button type="submit" [disabled]="inviteFormLoading()" class="distr-btn-primary">Submit</button>
+        } @else {
+          <button type="button" class="distr-btn-primary" (click)="closeInviteDialog()">Close</button>
+        }
+      </ng-container>
+    </app-modal>
+  </form>
 </ng-template>

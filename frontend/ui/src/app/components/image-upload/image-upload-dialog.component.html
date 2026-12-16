@@ -1,61 +1,43 @@
 @if (!isClosing()) {
   <div
-    class="relative max-h-full w-full max-w-2xl p-4 lg:mt-32"
+    class="relative max-h-full w-full max-w-2xl overflow-y-auto"
     animate.enter="animate-fly-in-top"
     animate.leave="animate-fly-out-top"
     (animationend)="animationComplete()">
-    <!-- Modal content -->
-    <div class="relative rounded-lg bg-white shadow dark:bg-gray-700">
-      <form [formGroup]="form" (ngSubmit)="save()">
-        <!-- Modal header -->
-        <div class="flex items-center justify-between rounded-t border-b p-4 md:p-5 dark:border-gray-600">
-          <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Upload Image</h3>
-          <button
-            type="button"
-            class="ms-auto inline-flex h-8 w-8 items-center justify-center rounded-lg bg-transparent text-sm text-gray-400 hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-600 dark:hover:text-white"
-            (click)="dialogRef.dismiss()">
-            <fa-icon [icon]="faXmark" />
-            <span class="sr-only">Close modal</span>
-          </button>
-        </div>
-        <!-- Modal body -->
-        <div class="space-y-4 p-4 md:p-5">
-          <div class="grid gap-4">
-            <div class="space-y-4">
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <app-modal heading="Upload Image" (closed)="dialogRef.dismiss()">
+        <div class="grid gap-4">
+          <div class="space-y-4">
+            <div>
               <div>
-                <div>
-                  @if (imageSrc | async; as image) {
-                    <img class="mb-2 h-48" [src]="image" alt="Image" />
-                    <button type="button" (click)="deleteImage()" class="distr-btn-secondary distr-btn-xs">
-                      Remove
-                    </button>
-                  } @else {
-                    <label class="distr-label mb-2" for="file_input">Image</label>
-                    <input
-                      [accept]="accept"
-                      (change)="onImageChange($event)"
-                      class="w-full cursor-pointer rounded-lg border border-gray-300 bg-gray-50 text-sm text-gray-900 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400"
-                      aria-describedby="file_input_help"
-                      id="file_input"
-                      type="file" />
-                  }
-                </div>
-
-                <p class="distr-hint mt-1 mb-3" id="file_input_help">
-                  {{ acceptDescription }}
-                </p>
-                <div class="flex items-center space-x-2.5"></div>
+                @if (imageSrc | async; as image) {
+                  <img class="mb-2 h-48" [src]="image" alt="Image" />
+                  <button type="button" (click)="deleteImage()" class="distr-btn-secondary distr-btn-xs">Remove</button>
+                } @else {
+                  <label class="distr-label mb-2" for="file_input">Image</label>
+                  <input
+                    [accept]="accept"
+                    (change)="onImageChange($event)"
+                    class="w-full cursor-pointer rounded-lg border border-gray-300 bg-gray-50 text-sm text-gray-900 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400"
+                    aria-describedby="file_input_help"
+                    id="file_input"
+                    type="file" />
+                }
               </div>
+
+              <p class="distr-hint mt-1 mb-3" id="file_input_help">
+                {{ acceptDescription }}
+              </p>
+              <div class="flex items-center space-x-2.5"></div>
             </div>
           </div>
         </div>
-        <!-- Modal footer -->
-        <div
-          class="flex items-center justify-end gap-2 rounded-b border-t border-gray-200 p-4 md:p-5 dark:border-gray-600">
+
+        <ng-container modalFooter>
           <button (click)="dialogRef.dismiss()" type="button" class="distr-btn-secondary">Cancel</button>
           <button type="submit" [disabled]="form.invalid || formLoading()" class="distr-btn-primary">Upload</button>
-        </div>
-      </form>
-    </div>
+        </ng-container>
+      </app-modal>
+    </form>
   </div>
 }

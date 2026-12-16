@@ -134,101 +134,72 @@
 </div>
 
 <ng-template #disableMfaDialog>
-  <div
-    class="mt-12 max-h-full max-w-lg rounded-lg bg-white p-4 shadow-sm dark:bg-gray-900"
+  <form
+    [formGroup]="disableMfaForm"
+    (ngSubmit)="disableMfaFinish()"
+    class="max-h-full max-w-lg overflow-y-auto"
     animate.enter="animate-fly-in-top"
     animate.leave="animate-fly-out-top">
-    <!-- Modal header -->
-    <div class="flex items-center justify-between rounded-t border-b border-gray-200 p-4 md:p-5 dark:border-gray-600">
-      <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Disable Multi-Factor Authentication</h2>
-      <button
-        type="button"
-        (click)="disableMfaDialogRef?.dismiss()"
-        class="ms-auto inline-flex h-8 w-8 items-center justify-center rounded-lg bg-transparent text-sm text-gray-400 hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-600 dark:hover:text-white">
-        <fa-icon [icon]="faXmark" />
-        <span class="sr-only">Close modal</span>
-      </button>
-    </div>
-    <!-- Modal body -->
-    <div class="space-y-4 p-4 md:p-5">
-      <app-alert type="warning" class="mb-4">
+    <app-modal heading="Disable Multi-Factor Authentication" (closed)="disableMfaDialogRef?.dismiss()">
+      <app-alert type="warning">
         Disabling multi-factor authentication will reduce the security of your account. Are you sure you want to
         proceed?
       </app-alert>
+      <div class="space-y-2">
+        <label for="mfa-disable-password" class="distr-label">Password</label>
+        <input
+          type="password"
+          id="mfa-disable-password"
+          formControlName="password"
+          autocomplete="off"
+          placeholder="Enter your password"
+          class="distr-input" />
+        @if (disableMfaForm.controls.password.touched && disableMfaForm.controls.password.errors) {
+          <div class="distr-field-error">Please enter your password</div>
+        }
+      </div>
 
-      <form (ngSubmit)="disableMfaFinish()" [formGroup]="disableMfaForm">
-        <div class="flex flex-col space-y-5">
-          <div class="space-y-2">
-            <label for="mfa-disable-password" class="distr-label">Password</label>
-            <input
-              type="password"
-              id="mfa-disable-password"
-              formControlName="password"
-              autocomplete="off"
-              placeholder="Enter your password"
-              class="distr-input" />
-            @if (disableMfaForm.controls.password.touched && disableMfaForm.controls.password.errors) {
-              <div class="distr-field-error">Please enter your password</div>
-            }
-          </div>
-
-          <button type="submit" [disabled]="formLoading()" class="distr-btn-danger-solid self-end">
-            Really Disable MFA
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
+      <ng-container modalFooter>
+        <button type="submit" [disabled]="formLoading()" class="distr-btn-danger-solid">Really Disable MFA</button>
+      </ng-container>
+    </app-modal>
+  </form>
 </ng-template>
 
 <ng-template #regenerateRecoveryCodesDialog>
-  <div
-    class="mt-12 max-h-full max-w-lg rounded-lg bg-white p-4 shadow-sm dark:bg-gray-900"
+  <form
+    [formGroup]="regenerateRecoveryCodesForm"
+    (ngSubmit)="regenerateRecoveryCodes()"
+    class="max-h-full max-w-lg overflow-y-auto"
     animate.enter="animate-fly-in-top"
     animate.leave="animate-fly-out-top">
-    <div class="flex items-center justify-between rounded-t border-b border-gray-200 p-4 md:p-5 dark:border-gray-600">
-      <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Regenerate Recovery Codes</h2>
-      <button
-        type="button"
-        (click)="regenerateRecoveryCodesDialogRef?.dismiss()"
-        class="ms-auto inline-flex h-8 w-8 items-center justify-center rounded-lg bg-transparent text-sm text-gray-400 hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-600 dark:hover:text-white">
-        <fa-icon [icon]="faXmark" />
-        <span class="sr-only">Close modal</span>
-      </button>
-    </div>
-
-    <div class="space-y-4 p-4 md:p-5">
-      <app-alert type="warning" class="mb-4">
+    <app-modal heading="Regenerate Recovery Codes" (closed)="regenerateRecoveryCodesDialogRef?.dismiss()">
+      <app-alert type="warning">
         This will invalidate all your existing recovery codes and generate new ones. Make sure to save the new codes.
       </app-alert>
+      <div class="space-y-2">
+        <label for="mfa-regen-password" class="distr-label">Confirm your password</label>
+        <input
+          type="password"
+          formControlName="password"
+          id="mfa-regen-password"
+          autotrim
+          class="distr-input"
+          placeholder="Enter your password"
+          required />
+      </div>
 
-      <form [formGroup]="regenerateRecoveryCodesForm" (ngSubmit)="regenerateRecoveryCodes()">
-        <div class="space-y-4">
-          <div class="space-y-2">
-            <label for="mfa-regen-password" class="distr-label">Confirm your password</label>
-            <input
-              type="password"
-              formControlName="password"
-              id="mfa-regen-password"
-              autotrim
-              class="distr-input"
-              placeholder="Enter your password"
-              required />
-          </div>
-
-          <div class="flex justify-end gap-2">
-            <button type="button" (click)="regenerateRecoveryCodesDialogRef?.dismiss()" class="distr-btn-secondary">
-              Cancel
-            </button>
-            <button
-              type="submit"
-              [disabled]="formLoading() || regenerateRecoveryCodesForm.invalid"
-              class="distr-btn-primary">
-              Regenerate Codes
-            </button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
+      <ng-container modalFooter>
+        <button type="button" (click)="regenerateRecoveryCodesDialogRef?.dismiss()" class="distr-btn-secondary">
+          Cancel
+        </button>
+        <button
+          type="submit"
+          [disabled]="formLoading() || regenerateRecoveryCodesForm.invalid"
+          class="distr-btn-primary">
+          Regenerate Codes
+        </button>
+      </ng-container>
+    </app-modal>
+  </form>
 </ng-template>

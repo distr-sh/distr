@@ -2,9 +2,10 @@ import {CurrencyPipe} from '@angular/common';
 import {ChangeDetectionStrategy, Component, inject, input, output} from '@angular/core';
 import {Router} from '@angular/router';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
-import {faCheck, faXmark} from '@fortawesome/free-solid-svg-icons';
+import {faCheck} from '@fortawesome/free-solid-svg-icons';
 import {WEBSITE_URL} from '../../../constants';
 import {getFormDisplayedError} from '../../../util/errors';
+import {ModalComponent} from '../../components/modal/modal.component';
 import {SubscriptionService} from '../../services/subscription.service';
 import {ToastService} from '../../services/toast.service';
 import {SubscriptionInfo, SubscriptionPeriod, SubscriptionType} from '../../types/subscription';
@@ -23,10 +24,9 @@ export interface PendingSubscriptionUpdate {
   selector: 'app-subscription-update-modal',
   templateUrl: './subscription-update-modal.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [FaIconComponent, CurrencyPipe],
+  imports: [FaIconComponent, CurrencyPipe, ModalComponent],
 })
 export class SubscriptionUpdateModalComponent {
-  protected readonly xmarkIcon = faXmark;
   protected readonly checkIcon = faCheck;
   protected readonly websiteUrl = WEBSITE_URL;
 

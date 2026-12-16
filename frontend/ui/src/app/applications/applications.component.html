@@ -66,132 +66,107 @@
 </div>
 
 <ng-template #newApplicationModal>
-  <div
+  <form
+    [formGroup]="createApplicationForm"
+    (ngSubmit)="createApplication()"
     animate.enter="animate-fly-in-top"
     animate.leave="animate-fly-out-top"
-    class="my-auto max-h-full w-140 overflow-y-auto rounded-lg bg-white p-4 shadow-sm dark:bg-gray-900">
-    <div class="relative max-h-full w-full">
-      <div class="relative rounded-lg">
-        <div
-          class="flex items-center justify-between rounded-t border-b border-gray-200 p-4 md:p-5 dark:border-gray-600">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Create Application</h3>
-          <button
-            type="button"
-            class="ms-auto inline-flex h-8 w-8 items-center justify-center rounded-lg bg-transparent text-sm text-gray-400 hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-600 dark:hover:text-white"
-            (click)="hideCreateModal()">
-            <fa-icon [icon]="faXmark" />
-            <span class="sr-only">Close modal</span>
-          </button>
-        </div>
-
-        <div class="p-4 md:p-5">
-          <form [formGroup]="createApplicationForm" (ngSubmit)="createApplication()">
-            <div>
-              <div class="space-y-4 sm:flex sm:space-y-0 sm:space-x-4">
-                <div class="w-full">
-                  <label for="name" class="distr-label distr-label-required mb-2">Application Name</label>
-                  <input
-                    [formControl]="createApplicationForm.controls.name"
-                    autotrim
-                    autocomplete="off"
-                    type="text"
-                    name="name"
-                    id="name"
-                    class="distr-input" />
-                  @if (createApplicationForm.controls.name.invalid && createApplicationForm.controls.name.touched) {
-                    <p class="distr-field-error mt-1">Field is required.</p>
-                  }
-                </div>
-              </div>
-
-              <div class="mt-4">
-                <label class="distr-label distr-label-required mb-2">Application Type</label>
-                <div class="mb-2 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <label class="distr-radio-card">
-                    <input
-                      [formControl]="createApplicationForm.controls.type"
-                      aria-describedby="app-type-docker-radio-text"
-                      type="radio"
-                      name="appType"
-                      value="docker"
-                      class="distr-radio mt-0.5" />
-                    <div class="text-sm">
-                      <span class="font-bold text-gray-900 dark:text-white">Docker Compose</span>
-                      <p id="app-type-docker-radio-text" class="distr-hint mt-1">I have a docker compose file.</p>
-                    </div>
-                  </label>
-
-                  <label class="distr-radio-card">
-                    <input
-                      [formControl]="createApplicationForm.controls.type"
-                      aria-describedby="app-type-kubernetes-radio-text"
-                      type="radio"
-                      name="appType"
-                      value="kubernetes"
-                      class="distr-radio mt-0.5" />
-                    <div class="text-sm">
-                      <span class="font-bold text-gray-900 dark:text-white">Helm / Kubernetes</span>
-                      <p id="app-type-kubernetes-radio-text" class="distr-hint mt-1">I have a Helm chart.</p>
-                    </div>
-                  </label>
-                </div>
-
-                @if (createApplicationForm.controls.type.invalid && createApplicationForm.controls.type.touched) {
-                  <p class="distr-field-error">Field is required.</p>
-                }
-              </div>
-
-              <div class="mt-4">
-                <label for="versioningStrategy" class="distr-label distr-label-required mb-2"
-                  >Versioning Strategy</label
-                >
-                <select
-                  id="versioningStrategy"
-                  [formControl]="createApplicationForm.controls.versioningStrategy"
-                  class="distr-input">
-                  <option value="semver">Semantic versioning</option>
-                  <option value="chronological">Chronological versioning</option>
-                </select>
-                <p class="distr-hint mt-1">
-                  @if (createApplicationForm.controls.versioningStrategy.value === 'chronological') {
-                    The most recently created version is the latest, whatever it is named.
-                  } @else {
-                    Every version name has to be a valid SemVer version, such as 1.4.0.
-                  }
-                </p>
-              </div>
-
-              @if (isAutoUpdatesEnabled()) {
-                <div class="mt-4 flex items-start">
-                  <div class="flex h-5 items-center">
-                    <input
-                      id="allow-automatic-updates-checkbox"
-                      [formControl]="createApplicationForm.controls.allowAutomaticUpdates"
-                      aria-describedby="allow-automatic-updates-checkbox-text"
-                      type="checkbox"
-                      class="distr-checkbox" />
-                  </div>
-                  <div class="ms-3 text-sm">
-                    <label for="allow-automatic-updates-checkbox" class="distr-label">Allow automatic updates</label>
-                    <p id="allow-automatic-updates-checkbox-text" class="distr-hint mt-1">
-                      Let a deployment of this application be updated to the latest version without anyone deploying it.
-                    </p>
-                  </div>
-                </div>
-              }
-
-              <div class="mt-5 flex justify-stretch space-x-2.5 sm:justify-end">
-                <button
-                  type="submit"
-                  [disabled]="createApplicationFormLoading"
-                  class="distr-btn-primary flex-1 sm:flex-none">
-                  Create Application
-                </button>
-              </div>
-            </div>
-          </form>
-        </div>
+    class="max-h-full w-140 overflow-y-auto">
+    <app-modal heading="Create Application" (closed)="hideCreateModal()">
+      <div>
+        <label for="name" class="distr-label distr-label-required mb-2">Application Name</label>
+        <input
+          [formControl]="createApplicationForm.controls.name"
+          autotrim
+          autocomplete="off"
+          type="text"
+          name="name"
+          id="name"
+          class="distr-input" />
+        @if (createApplicationForm.controls.name.invalid && createApplicationForm.controls.name.touched) {
+          <p class="distr-field-error mt-1">Field is required.</p>
+        }
       </div>
-    </div>
-  </div>
+
+      <div>
+        <label class="distr-label distr-label-required mb-2">Application Type</label>
+        <div class="mb-2 grid grid-cols-2 gap-4">
+          <label class="distr-radio-card">
+            <input
+              [formControl]="createApplicationForm.controls.type"
+              aria-describedby="app-type-docker-radio-text"
+              type="radio"
+              name="appType"
+              value="docker"
+              class="distr-radio mt-0.5" />
+            <div class="text-sm">
+              <span class="font-bold text-gray-900 dark:text-white">Docker Compose</span>
+              <p id="app-type-docker-radio-text" class="distr-hint mt-1">I have a docker compose file.</p>
+            </div>
+          </label>
+
+          <label class="distr-radio-card">
+            <input
+              [formControl]="createApplicationForm.controls.type"
+              aria-describedby="app-type-kubernetes-radio-text"
+              type="radio"
+              name="appType"
+              value="kubernetes"
+              class="distr-radio mt-0.5" />
+            <div class="text-sm">
+              <span class="font-bold text-gray-900 dark:text-white">Helm / Kubernetes</span>
+              <p id="app-type-kubernetes-radio-text" class="distr-hint mt-1">I have a Helm chart.</p>
+            </div>
+          </label>
+        </div>
+
+        @if (createApplicationForm.controls.type.invalid && createApplicationForm.controls.type.touched) {
+          <p class="distr-field-error">Field is required.</p>
+        }
+      </div>
+
+      <div>
+        <label for="versioningStrategy" class="distr-label distr-label-required mb-2">Versioning Strategy</label>
+        <select
+          id="versioningStrategy"
+          [formControl]="createApplicationForm.controls.versioningStrategy"
+          class="distr-input">
+          <option value="semver">Semantic versioning</option>
+          <option value="chronological">Chronological versioning</option>
+        </select>
+        <p class="distr-hint mt-1">
+          @if (createApplicationForm.controls.versioningStrategy.value === 'chronological') {
+            The most recently created version is the latest, whatever it is named.
+          } @else {
+            Every version name has to be a valid SemVer version, such as 1.4.0.
+          }
+        </p>
+      </div>
+
+      @if (isAutoUpdatesEnabled()) {
+        <div class="flex items-start">
+          <div class="flex h-5 items-center">
+            <input
+              id="allow-automatic-updates-checkbox"
+              [formControl]="createApplicationForm.controls.allowAutomaticUpdates"
+              aria-describedby="allow-automatic-updates-checkbox-text"
+              type="checkbox"
+              class="distr-checkbox" />
+          </div>
+          <div class="ms-3 text-sm">
+            <label for="allow-automatic-updates-checkbox" class="distr-label">Allow automatic updates</label>
+            <p id="allow-automatic-updates-checkbox-text" class="distr-hint mt-1">
+              Let a deployment of this application be updated to the latest version without anyone deploying it.
+            </p>
+          </div>
+        </div>
+      }
+
+      <ng-container modalFooter>
+        <button type="submit" [disabled]="createApplicationFormLoading" class="distr-btn-primary">
+          Create Application
+        </button>
+      </ng-container>
+    </app-modal>
+  </form>
 </ng-template>

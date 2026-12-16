@@ -13,9 +13,10 @@ import {
 import {RouterLink} from '@angular/router';
 import {DeploymentType} from '@distr-sh/distr-sdk';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
-import {faArrowLeft, faFileImport, faFloppyDisk, faPlus, faTrash, faXmark} from '@fortawesome/free-solid-svg-icons';
+import {faArrowLeft, faFileImport, faFloppyDisk, faPlus, faTrash} from '@fortawesome/free-solid-svg-icons';
 import {firstValueFrom, forkJoin} from 'rxjs';
 import {getFormDisplayedError} from '../../../util/errors';
+import {ModalComponent} from '../../components/modal/modal.component';
 import {PageComponent} from '../../components/page.component';
 import {TabBarComponent, TabItem} from '../../components/tab-bar.component';
 import {AutotrimDirective} from '../../directives/autotrim.directive';
@@ -63,6 +64,7 @@ function uniqueNamesValidator(): ValidatorFn {
     PageComponent,
     SupportBundleScriptsComponent,
     TabBarComponent,
+    ModalComponent,
   ],
 })
 export class SupportBundleSettingsComponent {
@@ -70,7 +72,6 @@ export class SupportBundleSettingsComponent {
   protected readonly faPlus = faPlus;
   protected readonly faTrash = faTrash;
   protected readonly faFileImport = faFileImport;
-  protected readonly faXmark = faXmark;
   protected readonly faArrowLeft = faArrowLeft;
 
   protected readonly auth = inject(AuthService);

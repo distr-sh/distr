@@ -1,19 +1,10 @@
-<div class="my-auto max-h-full w-full max-w-md overflow-y-auto rounded-lg bg-white p-4 shadow-sm dark:bg-gray-900">
-  <!-- Modal header -->
-  <div class="flex items-center justify-between rounded-t border-b border-gray-200 p-4 md:p-5 dark:border-gray-600">
-    <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Confirm Subscription Update</h2>
-    <button
-      type="button"
-      [disabled]="editFormLoading"
-      (click)="close()"
-      class="ms-auto inline-flex h-8 w-8 items-center justify-center rounded-lg bg-transparent text-sm text-gray-400 hover:bg-gray-200 hover:text-gray-900 disabled:opacity-60 dark:hover:bg-gray-600 dark:hover:text-white">
-      <fa-icon [icon]="xmarkIcon" />
-      <span class="sr-only">Close modal</span>
-    </button>
-  </div>
-  <!-- Modal body -->
+<app-modal
+  heading="Confirm Subscription Update"
+  [closeDisabled]="editFormLoading"
+  (closed)="close()"
+  class="max-h-full w-full max-w-md overflow-y-auto">
   @if (pendingUpdate(); as subscriptionUpdate) {
-    <div class="space-y-4 p-4 md:p-5">
+    <div class="space-y-4">
       <p class="text-base leading-relaxed text-gray-500 dark:text-gray-400">
         @if (subscriptionUpdate.subscriptionType; as subscriptionType) {
           You are about to upgrade your subscription to the
@@ -76,11 +67,10 @@
       </p>
     </div>
   }
-  <!-- Modal footer -->
-  <div class="flex items-center justify-end p-4 md:p-5">
+  <ng-container modalFooter>
     <button type="button" [disabled]="editFormLoading" (click)="confirmUpdate()" class="distr-btn-primary">
       <fa-icon [icon]="checkIcon" />
       Confirm Update
     </button>
-  </div>
-</div>
+  </ng-container>
+</app-modal>

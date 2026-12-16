@@ -332,158 +332,108 @@
     <ng-template #upstreamURLModal>
       @let formGroup = upstreamURLForm;
 
-      <div
+      <form
+        [formGroup]="formGroup"
+        (ngSubmit)="saveUpstreamURL(artifact)"
         animate.enter="animate-fly-in-top"
         animate.leave="animate-fly-out-top"
-        class="my-auto max-h-full w-128 overflow-y-auto rounded-lg bg-white p-4 shadow-sm dark:bg-gray-900">
-        <div class="relative max-h-full w-full">
-          <div class="relative rounded-lg">
-            <div
-              class="flex items-center justify-between rounded-t border-b border-gray-200 p-4 md:p-5 dark:border-gray-600">
-              <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Edit Upstream URL</h3>
-              <button
-                type="button"
-                class="ms-auto inline-flex h-8 w-8 items-center justify-center rounded-lg bg-transparent text-sm text-gray-400 hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-600 dark:hover:text-white"
-                (click)="upstreamURLModalRef?.close()">
-                <fa-icon [icon]="faXmark" />
-                <span class="sr-only">Close modal</span>
-              </button>
-            </div>
-            <div class="p-4 md:p-5">
-              <form [formGroup]="formGroup" (ngSubmit)="saveUpstreamURL(artifact)">
-                <div class="space-y-4">
-                  <div>
-                    <div>
-                      <label for="artifact-upstream-url" class="distr-label distr-label-required mb-2">
-                        Upstream URL
-                      </label>
-                      <input
-                        formControlName="upstreamUrl"
-                        autotrim
-                        autocomplete="off"
-                        type="text"
-                        id="artifact-upstream-url"
-                        placeholder="e.g. registry-1.docker.io/library/nginx"
-                        class="distr-input" />
-                      <p class="distr-hint mt-1">Tags are automatically synced from the upstream OCI repository.</p>
-                      @if (formGroup.controls.upstreamUrl.invalid && formGroup.controls.upstreamUrl.touched) {
-                        <p class="distr-field-error mt-1">Field is required.</p>
-                      }
-                    </div>
-                  </div>
-                  <div class="flex justify-end gap-2">
-                    <button
-                      type="button"
-                      (click)="upstreamURLModalRef?.close()"
-                      class="distr-btn-secondary distr-btn-sm">
-                      Cancel
-                    </button>
-                    <button type="submit" [disabled]="upstreamURLFormLoading()" class="distr-btn-primary distr-btn-sm">
-                      Save
-                    </button>
-                  </div>
-                </div>
-              </form>
-            </div>
+        class="max-h-full w-128 overflow-y-auto">
+        <app-modal heading="Edit Upstream URL" (closed)="upstreamURLModalRef?.close()">
+          <div>
+            <label for="artifact-upstream-url" class="distr-label distr-label-required mb-2">Upstream URL</label>
+            <input
+              formControlName="upstreamUrl"
+              autotrim
+              autocomplete="off"
+              type="text"
+              id="artifact-upstream-url"
+              placeholder="e.g. registry-1.docker.io/library/nginx"
+              class="distr-input" />
+            <p class="distr-hint mt-1">Tags are automatically synced from the upstream OCI repository.</p>
+            @if (formGroup.controls.upstreamUrl.invalid && formGroup.controls.upstreamUrl.touched) {
+              <p class="distr-field-error mt-1">Field is required.</p>
+            }
           </div>
-        </div>
-      </div>
+
+          <ng-container modalFooter>
+            <button type="button" (click)="upstreamURLModalRef?.close()" class="distr-btn-secondary">Cancel</button>
+            <button type="submit" [disabled]="upstreamURLFormLoading()" class="distr-btn-primary">Save</button>
+          </ng-container>
+        </app-modal>
+      </form>
     </ng-template>
 
     <ng-template #upstreamAuthModal>
       @let formGroup = upstreamAuthForm;
 
-      <div
+      <form
+        [formGroup]="formGroup"
+        (ngSubmit)="saveUpstreamAuth(artifact)"
         animate.enter="animate-fly-in-top"
         animate.leave="animate-fly-out-top"
-        class="my-auto max-h-full w-128 overflow-y-auto rounded-lg bg-white p-4 shadow-sm dark:bg-gray-900">
-        <div class="relative max-h-full w-full">
-          <div class="relative rounded-lg">
-            <div
-              class="flex items-center justify-between rounded-t border-b border-gray-200 p-4 md:p-5 dark:border-gray-600">
-              <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Edit Upstream Credentials</h3>
-              <button
-                type="button"
-                class="ms-auto inline-flex h-8 w-8 items-center justify-center rounded-lg bg-transparent text-sm text-gray-400 hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-600 dark:hover:text-white"
-                (click)="upstreamAuthModalRef?.close()">
-                <fa-icon [icon]="faXmark" />
-                <span class="sr-only">Close modal</span>
-              </button>
-            </div>
-            <div class="p-4 md:p-5">
-              <form [formGroup]="formGroup" (ngSubmit)="saveUpstreamAuth(artifact)">
-                <div class="space-y-4">
-                  <div>
-                    <label for="artifact-upstream-auth-type" class="distr-label mb-2">Upstream Authentication</label>
-                    <select formControlName="upstreamAuthType" id="artifact-upstream-auth-type" class="distr-input">
-                      <option value="none">No authentication</option>
-                      <option value="basic">Basic (Username/Password)</option>
-                      <option value="aws_ecr">AWS ECR (IAM Access Key)</option>
-                    </select>
-                  </div>
-
-                  @if (formGroup.controls.upstreamAuthType.value !== 'none') {
-                    <div>
-                      <label for="artifact-upstream-username" class="distr-label distr-label-required mb-2">
-                        @switch (formGroup.controls.upstreamAuthType.value) {
-                          @case ('basic') {
-                            Username
-                          }
-                          @case ('aws_ecr') {
-                            AWS Access Key ID
-                          }
-                        }
-                      </label>
-                      <input
-                        formControlName="upstreamUsername"
-                        autotrim
-                        autocomplete="off"
-                        type="text"
-                        id="artifact-upstream-username"
-                        class="distr-input" />
-                      @if (formGroup.controls.upstreamUsername.invalid && formGroup.controls.upstreamUsername.touched) {
-                        <p class="distr-field-error mt-1">Field is required.</p>
-                      }
-                    </div>
-                    <div>
-                      <label for="artifact-upstream-password" class="distr-label distr-label-required mb-2">
-                        @switch (formGroup.controls.upstreamAuthType.value) {
-                          @case ('basic') {
-                            Password
-                          }
-                          @case ('aws_ecr') {
-                            AWS Secret Access Key
-                          }
-                        }
-                      </label>
-                      <input
-                        formControlName="upstreamPassword"
-                        autocomplete="new-password"
-                        type="password"
-                        id="artifact-upstream-password"
-                        class="distr-input" />
-                      @if (formGroup.controls.upstreamPassword.invalid && formGroup.controls.upstreamPassword.touched) {
-                        <p class="distr-field-error mt-1">Field is required.</p>
-                      }
-                    </div>
-                  }
-                  <div class="flex justify-end gap-2">
-                    <button
-                      type="button"
-                      (click)="upstreamAuthModalRef?.close()"
-                      class="distr-btn-secondary distr-btn-sm">
-                      Cancel
-                    </button>
-                    <button type="submit" [disabled]="upstreamAuthFormLoading()" class="distr-btn-primary distr-btn-sm">
-                      Save
-                    </button>
-                  </div>
-                </div>
-              </form>
-            </div>
+        class="max-h-full w-128 overflow-y-auto">
+        <app-modal heading="Edit Upstream Credentials" (closed)="upstreamAuthModalRef?.close()">
+          <div>
+            <label for="artifact-upstream-auth-type" class="distr-label mb-2">Upstream Authentication</label>
+            <select formControlName="upstreamAuthType" id="artifact-upstream-auth-type" class="distr-input">
+              <option value="none">No authentication</option>
+              <option value="basic">Basic (Username/Password)</option>
+              <option value="aws_ecr">AWS ECR (IAM Access Key)</option>
+            </select>
           </div>
-        </div>
-      </div>
+
+          @if (formGroup.controls.upstreamAuthType.value !== 'none') {
+            <div>
+              <label for="artifact-upstream-username" class="distr-label distr-label-required mb-2">
+                @switch (formGroup.controls.upstreamAuthType.value) {
+                  @case ('basic') {
+                    Username
+                  }
+                  @case ('aws_ecr') {
+                    AWS Access Key ID
+                  }
+                }
+              </label>
+              <input
+                formControlName="upstreamUsername"
+                autotrim
+                autocomplete="off"
+                type="text"
+                id="artifact-upstream-username"
+                class="distr-input" />
+              @if (formGroup.controls.upstreamUsername.invalid && formGroup.controls.upstreamUsername.touched) {
+                <p class="distr-field-error mt-1">Field is required.</p>
+              }
+            </div>
+            <div>
+              <label for="artifact-upstream-password" class="distr-label distr-label-required mb-2">
+                @switch (formGroup.controls.upstreamAuthType.value) {
+                  @case ('basic') {
+                    Password
+                  }
+                  @case ('aws_ecr') {
+                    AWS Secret Access Key
+                  }
+                }
+              </label>
+              <input
+                formControlName="upstreamPassword"
+                autocomplete="new-password"
+                type="password"
+                id="artifact-upstream-password"
+                class="distr-input" />
+              @if (formGroup.controls.upstreamPassword.invalid && formGroup.controls.upstreamPassword.touched) {
+                <p class="distr-field-error mt-1">Field is required.</p>
+              }
+            </div>
+          }
+
+          <ng-container modalFooter>
+            <button type="button" (click)="upstreamAuthModalRef?.close()" class="distr-btn-secondary">Cancel</button>
+            <button type="submit" [disabled]="upstreamAuthFormLoading()" class="distr-btn-primary">Save</button>
+          </ng-container>
+        </app-modal>
+      </form>
     </ng-template>
   } @else {
     <div class="flex items-center justify-center py-8 text-gray-500 dark:text-gray-400">
