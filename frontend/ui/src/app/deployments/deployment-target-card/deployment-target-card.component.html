@@ -474,30 +474,18 @@
 </ng-template>
 
 <ng-template #instructionsModal>
-  <div
+  <app-modal
+    heading="Setup Instructions"
+    (closed)="hideModal()"
     animate.enter="animate-fly-in-top"
     animate.leave="animate-fly-out-top"
-    class="mt-12 max-h-full w-full max-w-4xl rounded-lg bg-white p-4 shadow-sm dark:bg-gray-700">
-    <!-- Modal header -->
-    <div class="flex items-center justify-between rounded-t border-b border-gray-200 p-4 md:p-5 dark:border-gray-600">
-      <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Setup Instructions</h3>
-      <button
-        type="button"
-        (click)="hideModal()"
-        class="ms-auto inline-flex h-8 w-8 items-center justify-center rounded-lg bg-transparent text-sm text-gray-400 hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-600 dark:hover:text-white">
-        <fa-icon [icon]="faXmark" />
-        <span class="sr-only">Close modal</span>
-      </button>
-    </div>
-    <!-- Modal body -->
-    <div class="space-y-4 p-4 md:p-5">
-      <p class="text-base leading-relaxed text-gray-500 dark:text-gray-400">
-        To setup this Deployment, the Distr Controller must be installed on the target server/VM. Simply connect to the
-        target (e.g. via SSH) and execute the following:
-      </p>
-      <app-connect-instructions [deploymentTarget]="deploymentTarget()" />
-    </div>
-  </div>
+    class="mt-12 max-h-full w-full max-w-4xl">
+    <p class="text-base leading-relaxed text-gray-500 dark:text-gray-400">
+      To setup this Deployment, the Distr Controller must be installed on the target server/VM. Simply connect to the
+      target (e.g. via SSH) and execute the following:
+    </p>
+    <app-connect-instructions [deploymentTarget]="deploymentTarget()" />
+  </app-modal>
 </ng-template>
 
 <ng-template #deploymentModal>
@@ -900,51 +888,35 @@
 </ng-template>
 
 <ng-template #revisionDetailsModal>
-  <div
+  <app-modal
+    [padded]="false"
+    (closed)="hideRevisionDetails()"
     animate.enter="animate-fly-in-top"
     animate.leave="animate-fly-out-top"
-    class="max-h-full w-3xl rounded-lg bg-white shadow-sm dark:bg-gray-700">
-    <div class="flex items-center justify-between rounded-t border-b border-gray-200 p-4 md:p-5 dark:border-gray-600">
-      <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
-        {{ deploymentTarget().name }}: {{ selectedDeployment()?.application?.name }} revision details
-      </h3>
-      <button
-        type="button"
-        (click)="hideRevisionDetails()"
-        class="ms-auto inline-flex h-8 w-8 items-center justify-center rounded-lg bg-transparent text-sm text-gray-400 hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-600 dark:hover:text-white">
-        <fa-icon [icon]="faXmark" />
-        <span class="sr-only">Close modal</span>
-      </button>
-    </div>
-    <div class="max-h-[70vh] overflow-y-auto p-4 md:p-5">
+    class="max-h-full w-3xl">
+    <ng-container modalHeading>
+      {{ deploymentTarget().name }}: {{ selectedDeployment()?.application?.name }} revision details
+    </ng-container>
+    <div class="max-h-[70vh] overflow-y-auto p-5">
       @if (selectedRevision(); as revision) {
         <app-deployment-revision-details [revision]="revision" [deploymentTarget]="deploymentTarget()" />
       }
     </div>
-  </div>
+  </app-modal>
 </ng-template>
 
 <ng-template #resourceMetricsModal>
-  <div
+  <app-modal
+    [padded]="false"
+    (closed)="hideModal()"
     animate.enter="animate-fly-in-top"
     animate.leave="animate-fly-out-top"
-    class="max-h-full w-3xl rounded-lg bg-white shadow-sm dark:bg-gray-700">
-    <div class="flex items-center justify-between rounded-t border-b border-gray-200 p-4 md:p-5 dark:border-gray-600">
-      <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
-        {{ selectedDeployment()?.application?.name }} resource metrics
-      </h3>
-      <button
-        type="button"
-        (click)="hideModal()"
-        class="ms-auto inline-flex h-8 w-8 items-center justify-center rounded-lg bg-transparent text-sm text-gray-400 hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-600 dark:hover:text-white">
-        <fa-icon [icon]="faXmark" />
-        <span class="sr-only">Close modal</span>
-      </button>
-    </div>
+    class="max-h-full w-3xl">
+    <ng-container modalHeading>{{ selectedDeployment()?.application?.name }} resource metrics</ng-container>
     <div class="max-h-[70vh] overflow-y-auto">
       @if (selectedDeployment()?.id; as deploymentId) {
         <app-deployment-resource-metrics [deploymentId]="deploymentId" />
       }
     </div>
-  </div>
+  </app-modal>
 </ng-template>

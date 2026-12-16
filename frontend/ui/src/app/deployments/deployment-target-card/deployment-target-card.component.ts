@@ -59,6 +59,7 @@ import {
 } from '../../../util/versions';
 import {AlertComponent} from '../../components/alert/alert.component';
 import {ConnectInstructionsComponent} from '../../components/connect-instructions/connect-instructions.component';
+import {ModalComponent} from '../../components/modal/modal.component';
 import {SpinnerComponent} from '../../components/spinner/spinner.component';
 import {UuidComponent} from '../../components/uuid';
 import {AutotrimDirective} from '../../directives/autotrim.directive';
@@ -115,6 +116,7 @@ import {DeploymentTargetMetricsComponent} from './deployment-target-metrics.comp
     PodSchedulingFieldsComponent,
     AsyncPipe,
     SecureImagePipe,
+    ModalComponent,
   ],
 })
 export class DeploymentTargetCardComponent {

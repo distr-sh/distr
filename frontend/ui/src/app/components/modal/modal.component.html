@@ -1,4 +1,4 @@
-<div class="flex items-center justify-between gap-4 border-b border-gray-200 p-5 dark:border-gray-600">
+<div class="flex items-center justify-between gap-4 border-b border-gray-200 p-5 dark:border-gray-700">
   <h3 [id]="headingId" class="text-lg font-semibold text-gray-900 dark:text-white">
     {{ heading() }}
     <ng-content select="[modalHeading]" />
@@ -8,9 +8,9 @@
     <span class="sr-only">Close modal</span>
   </button>
 </div>
-<div class="space-y-4 p-5">
+<div class="space-y-4" [class.p-5]="padded()">
   <ng-content />
 </div>
-<div class="flex items-center justify-end gap-2 border-t border-gray-200 p-5 empty:hidden dark:border-gray-600">
+<div class="flex items-center justify-end gap-2 border-t border-gray-200 p-5 empty:hidden dark:border-gray-700">
   <ng-content select="[modalFooter]" />
 </div>

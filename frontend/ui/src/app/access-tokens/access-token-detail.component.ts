@@ -4,7 +4,7 @@ import {rxResource, toSignal} from '@angular/core/rxjs-interop';
 import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
 import {ActivatedRoute, Router} from '@angular/router';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
-import {faCircleExclamation, faPlus, faTrash, faTriangleExclamation, faXmark} from '@fortawesome/free-solid-svg-icons';
+import {faCircleExclamation, faPlus, faTrash, faTriangleExclamation} from '@fortawesome/free-solid-svg-icons';
 import dayjs from 'dayjs';
 import {catchError, firstValueFrom, Observable, of, tap} from 'rxjs';
 import {isExpired, RelativeDatePipe} from '../../util/dates';
@@ -17,6 +17,7 @@ import {
   ExpiresAtPickerComponent,
 } from '../components/expires-at-picker/expires-at-picker.component';
 import {InlineEditComponent} from '../components/inline-edit.component';
+import {ModalComponent} from '../components/modal/modal.component';
 import {PageComponent} from '../components/page.component';
 import {AccessTokensService} from '../services/access-tokens.service';
 import {AuthService} from '../services/auth.service';
@@ -51,6 +52,7 @@ interface CredentialRow {
     InlineEditComponent,
     PageComponent,
     AlertComponent,
+    ModalComponent,
   ],
   templateUrl: './access-token-detail.component.html',
 })
@@ -59,7 +61,6 @@ export class AccessTokenDetailComponent {
   protected readonly faTrash = faTrash;
   protected readonly faCircleExclamation = faCircleExclamation;
   protected readonly faTriangleExclamation = faTriangleExclamation;
-  protected readonly faXmark = faXmark;
 
   private readonly accessTokensService = inject(AccessTokensService);
   private readonly auth = inject(AuthService);

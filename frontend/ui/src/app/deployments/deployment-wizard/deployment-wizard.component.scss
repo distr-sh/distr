@@ -1,0 +1,7 @@
+@reference '../../../styles/tailwind.css';
+
+// An outline rather than a ring marks the selection, since `ring` and `shadow` make Tailwind emit a block of fallback
+// variables into this stylesheet that exceeds the component style budget.
+.tile {
+  @apply relative flex flex-col items-center rounded-lg border border-gray-200 bg-white px-2 py-4 transition-colors not-aria-pressed:not-disabled:hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 aria-pressed:border-primary-600 aria-pressed:bg-primary-50 aria-pressed:outline aria-pressed:outline-primary-600 dark:border-gray-700 dark:bg-gray-800 dark:not-aria-pressed:not-disabled:hover:bg-gray-700 dark:aria-pressed:bg-primary-900;
+}

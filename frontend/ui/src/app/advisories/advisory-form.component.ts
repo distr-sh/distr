@@ -18,6 +18,7 @@ import {getFormDisplayedError} from '../../util/errors';
 import {sortApplicationVersions} from '../../util/versions';
 import {ApplicationLogoComponent} from '../applications/components';
 import {ArtifactLogoComponent, ArtifactsHashComponent} from '../artifacts/components';
+import {ModalComponent} from '../components/modal/modal.component';
 import {PillTabBarComponent} from '../components/pill-tab-bar.component';
 import {SpinnerComponent} from '../components/spinner/spinner.component';
 import {TabBarComponent, TabItem} from '../components/tab-bar.component';
@@ -77,6 +78,7 @@ export interface AdvisoryFormDraft {
     TabBarComponent,
     PillTabBarComponent,
     SpinnerComponent,
+    ModalComponent,
   ],
 })
 export class AdvisoryFormComponent {

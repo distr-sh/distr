@@ -4,7 +4,7 @@ import {toSignal} from '@angular/core/rxjs-interop';
 import {FormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
 import {ActivatedRoute, Params, Router, RouterLink} from '@angular/router';
 import {FontAwesomeModule} from '@fortawesome/angular-fontawesome';
-import {faPlus, faXmark} from '@fortawesome/free-solid-svg-icons';
+import {faPlus} from '@fortawesome/free-solid-svg-icons';
 import {combineLatest, firstValueFrom, of, switchMap} from 'rxjs';
 import {arraysEqual} from '../../../util/arrays';
 import {syncSearchWithQueryParam} from '../../../util/filter';
@@ -26,6 +26,7 @@ import {SubscriptionQuantityService} from '../../services/subscription-quantity.
 import {SupportBundlesService} from '../../services/support-bundles.service';
 import {AlertComponent} from '../alert/alert.component';
 import {AvatarComponent} from '../avatar.component';
+import {ModalComponent} from '../modal/modal.component';
 import {MultiSelectComponent} from '../multi-select/multi-select.component';
 import {PageComponent} from '../page.component';
 import {QuotaLimitComponent} from '../quota-limit.component';
@@ -53,11 +54,11 @@ import {CustomerDetailTabId, customerDetailTabs} from './detail/customer-detail-
     MultiSelectComponent,
     AlertComponent,
     CustomerLicenseBadgeComponent,
+    ModalComponent,
   ],
 })
 export class CustomerOrganizationsComponent {
   protected readonly faPlus = faPlus;
-  protected readonly faXmark = faXmark;
   protected readonly columnTabs = {
     customer: 'overview',
     license: 'licenses',

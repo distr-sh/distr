@@ -37,17 +37,6 @@
     @apply flex cursor-pointer items-start gap-3 rounded-lg border border-gray-200 bg-gray-50 p-4 hover:bg-gray-100 has-checked:border-primary-600 has-checked:ring-1 has-checked:ring-primary-600 has-disabled:cursor-not-allowed has-disabled:opacity-60 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700 dark:has-checked:border-primary-500 dark:has-checked:ring-primary-500;
   }
 
-  // a `distr-radio-card` on a surface that is `dark:bg-gray-700` itself. It stays the color of the surface, since
-  // a lighter fill would leave no hover step at which the `distr-hint` in it remains readable. Must stay below
-  // `.distr-radio-card` to override it.
-  .distr-radio-card-raised {
-    @apply dark:border-gray-600 dark:bg-gray-700 dark:hover:bg-gray-600;
-
-    .distr-radio {
-      @apply dark:border-gray-500;
-    }
-  }
-
   .distr-label {
     @apply block text-sm font-medium text-gray-900 dark:text-white;
   }
@@ -257,6 +246,11 @@
   // a key of a keyboard shortcut, on a `<kbd>`
   .distr-kbd {
     @apply rounded-sm border border-gray-200 bg-gray-100 px-1.5 font-sans text-xs text-gray-500 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400;
+  }
+
+  // a command or token for the user to copy, on a `<pre>`
+  .distr-code-block {
+    @apply rounded-lg border border-gray-300 bg-gray-50 p-4 font-mono text-sm break-all whitespace-pre-wrap text-gray-900 select-all dark:border-gray-600 dark:bg-gray-800 dark:text-white;
   }
 
   // the white surface of a page. `distr-panel` is padded for prose and forms, `distr-table-panel`

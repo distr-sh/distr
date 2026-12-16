@@ -8,10 +8,7 @@
 
       <div class="mt-4" role="tabpanel" [id]="'tabpanel-' + activeTab()" [attr.aria-labelledby]="'tab-' + activeTab()">
         @if (activeTab() === 'token') {
-          <pre
-            data-ph-mask-text="true"
-            class="max-h-96 overflow-y-auto rounded-lg border border-gray-300 bg-gray-50 p-4 font-mono text-sm break-all whitespace-pre-wrap text-gray-900 select-all dark:border-gray-600 dark:bg-gray-800 dark:text-white"
-            >{{ token() }}</pre>
+          <pre data-ph-mask-text="true" class="distr-code-block max-h-96 overflow-y-auto">{{ token() }}</pre>
           <button type="button" (click)="copyToken()" class="distr-btn-secondary distr-btn-sm mt-3">
             <fa-icon [icon]="copied ? faClipboardCheck : faClipboard" />
             {{ copied ? 'Copied' : 'Copy to clipboard' }}

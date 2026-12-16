@@ -17,7 +17,7 @@
               formControlName="name"
               autotrim
               placeholder="Acme SSO"
-              class="distr-input distr-input-raised" />
+              class="distr-input" />
             <p class="distr-hint">Shown on the login button.</p>
           </div>
 
@@ -29,7 +29,7 @@
               formControlName="issuer"
               autotrim
               placeholder="https://login.microsoftonline.com/<tenant-id>/v2.0"
-              class="distr-input distr-input-raised" />
+              class="distr-input" />
             <p class="distr-hint">
               The provider has to serve an OpenID configuration here. Distr checks and normalizes it when you save.
             </p>
@@ -50,7 +50,7 @@
                   aria-label="Slug"
                   placeholder="acme-sso"
                   [attr.size]="slugValue().length || 8"
-                  class="distr-input distr-input-raised inline w-auto px-1 py-0 font-mono text-sm" />
+                  class="distr-input inline w-auto px-1 py-0 font-mono text-sm" />
               } @else {
                 <span class="font-semibold">{{ slugValue() || 'acme-sso' }}</span>
               }
@@ -97,7 +97,7 @@
               data-1p-ignore
               data-lpignore="true"
               data-bwignore
-              class="distr-input distr-input-raised" />
+              class="distr-input" />
           </div>
 
           <div class="space-y-2">
@@ -114,7 +114,7 @@
               data-1p-ignore
               data-lpignore="true"
               data-bwignore
-              class="distr-input distr-input-raised" />
+              class="distr-input" />
             @if (editing) {
               <p class="distr-hint">
                 {{ editing.clientSecretSet ? 'A secret is stored. Leave empty to keep it.' : 'No secret stored yet.' }}
@@ -162,7 +162,7 @@
                 formControlName="allowedEmailDomains"
                 autotrim
                 placeholder="your-company.com"
-                class="distr-input distr-input-raised" />
+                class="distr-input" />
               @if (form.hasError('emailDomainsRequired') && form.controls.allowedEmailDomains.touched) {
                 <p class="distr-field-error">Name the domains you own before letting your provider create accounts.</p>
               } @else {
@@ -172,7 +172,7 @@
 
             <div class="space-y-2">
               <label for="oidcDefaultUserRole" class="distr-label">Role for new users</label>
-              <select id="oidcDefaultUserRole" formControlName="defaultUserRole" class="distr-input distr-input-raised">
+              <select id="oidcDefaultUserRole" formControlName="defaultUserRole" class="distr-input">
                 <option value="read_only">Read only</option>
                 <option value="read_write">Read &amp; write</option>
                 <option value="admin">Admin</option>

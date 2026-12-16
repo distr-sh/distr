@@ -49,6 +49,7 @@ import {
 import {AlertComponent} from '../../components/alert/alert.component';
 import {BadgeSelectComponent, BadgeSelectOption} from '../../components/badge-select/badge-select.component';
 import {ClipComponent} from '../../components/clip.component';
+import {ModalComponent} from '../../components/modal/modal.component';
 import {PageComponent} from '../../components/page.component';
 import {PaginationComponent} from '../../components/pagination.component';
 import {SearchBarComponent} from '../../components/search-bar.component';
@@ -109,6 +110,7 @@ const listedSkippedTagsCount = 10;
     AlertComponent,
     NgPlural,
     NgPluralCase,
+    ModalComponent,
   ],
   templateUrl: './artifact-versions.component.html',
 })

@@ -152,35 +152,24 @@
     class="relative max-h-full w-full max-w-2xl p-4 lg:mt-32"
     animate.enter="animate-fly-in-top"
     animate.leave="animate-fly-out-top">
-    <div class="relative rounded-lg bg-white shadow dark:bg-gray-700">
-      <div class="flex items-center justify-between rounded-t border-b border-gray-200 p-4 md:p-5 dark:border-gray-600">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Import Environment Variables</h3>
-        <button
-          type="button"
-          (click)="closeImportModal()"
-          class="ms-auto inline-flex h-8 w-8 items-center justify-center rounded-lg bg-transparent text-sm text-gray-400 hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-600 dark:hover:text-white">
-          <fa-icon [icon]="faXmark" />
-          <span class="sr-only">Close modal</span>
-        </button>
-      </div>
-      <div class="space-y-4 p-4 md:p-5">
-        <p class="text-sm text-gray-500 dark:text-gray-400">
-          Paste environment variables, one per line. Lines from .env files (KEY=value) or config files (KEY: value) are
-          supported — only the variable name will be imported. Lines starting with # are ignored.
-        </p>
-        <textarea
-          [formControl]="importText"
-          rows="10"
-          placeholder="DB_HOST=localhost&#10;DB_PASSWORD=secret&#10;API_KEY: abc123&#10;# This is a comment"
-          class="distr-input font-mono"></textarea>
-      </div>
-      <div class="flex items-center justify-end gap-2 border-t border-gray-200 p-4 md:p-5 dark:border-gray-600">
+    <app-modal heading="Import Environment Variables" (closed)="closeImportModal()">
+      <p class="text-sm text-gray-500 dark:text-gray-400">
+        Paste environment variables, one per line. Lines from .env files (KEY=value) or config files (KEY: value) are
+        supported — only the variable name will be imported. Lines starting with # are ignored.
+      </p>
+      <textarea
+        [formControl]="importText"
+        rows="10"
+        placeholder="DB_HOST=localhost&#10;DB_PASSWORD=secret&#10;API_KEY: abc123&#10;# This is a comment"
+        class="distr-input font-mono"></textarea>
+
+      <ng-container modalFooter>
         <button type="button" (click)="closeImportModal()" class="distr-btn-secondary">Cancel</button>
         <button type="button" (click)="importEnvVars()" class="distr-btn-primary">
           <fa-icon [icon]="faFileImport" />
           Import
         </button>
-      </div>
-    </div>
+      </ng-container>
+    </app-modal>
   </div>
 </ng-template>

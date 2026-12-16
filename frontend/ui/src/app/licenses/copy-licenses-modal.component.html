@@ -18,7 +18,7 @@
           </p>
           <form [formGroup]="form">
             <label for="sourceCustomer" class="distr-label mb-2">Source customer</label>
-            <select formControlName="sourceCustomerOrgId" id="sourceCustomer" class="distr-input distr-input-raised">
+            <select formControlName="sourceCustomerOrgId" id="sourceCustomer" class="distr-input">
               <option [ngValue]="null">Select a customer...</option>
               @for (source of sources(); track source.customerOrganization.id) {
                 <option [value]="source.customerOrganization.id">{{ source.customerOrganization.name }}</option>

@@ -78,72 +78,46 @@
   </table>
 </div>
 <ng-template #createUpdateDialog>
-  <div
-    class="mt-12 max-h-full w-xl max-w-full rounded-lg bg-white p-4 shadow-sm dark:bg-gray-900"
+  <form
+    [formGroup]="createUpdateForm"
+    (ngSubmit)="submitForm()"
+    class="mt-12 max-h-full w-xl max-w-full"
     animate.enter="animate-fly-in-top"
     animate.leave="animate-fly-out-top">
-    <div class="flex items-center justify-between rounded-t border-b border-gray-200 p-4 md:p-5 dark:border-gray-600">
-      <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
-        @if (createUpdateForm.value.id) {
-          Edit Link
-        } @else {
-          Create Link
+    <app-modal [heading]="createUpdateForm.value.id ? 'Edit Link' : 'Create Link'" (closed)="closeDialog()">
+      <div class="space-y-2">
+        <label for="linkName" class="distr-label distr-label-required">Name</label>
+        <input
+          type="text"
+          id="linkName"
+          formControlName="name"
+          autotrim
+          autocomplete="off"
+          placeholder="Documentation"
+          class="distr-input" />
+        @if (createUpdateForm.controls.name.touched && createUpdateForm.controls.name.errors?.['required']) {
+          <span class="distr-field-error">Name is required</span>
         }
-      </h2>
-      <button
-        type="button"
-        (click)="closeDialog()"
-        class="ms-auto inline-flex h-8 w-8 items-center justify-center rounded-lg bg-transparent text-sm text-gray-400 hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-600 dark:hover:text-white">
-        <fa-icon [icon]="faXmark" />
-        <span class="sr-only">Close modal</span>
-      </button>
-    </div>
+      </div>
 
-    <div class="space-y-4 p-4 md:p-5">
-      <section class="antialiased">
-        <div class="mx-auto max-w-7xl px-4 2xl:px-0">
-          <form class="mx-auto" (ngSubmit)="submitForm()" [formGroup]="createUpdateForm">
-            <div class="flex flex-col space-y-5">
-              <div class="space-y-2">
-                <label for="linkName" class="distr-label distr-label-required">Name</label>
-                <input
-                  type="text"
-                  id="linkName"
-                  formControlName="name"
-                  autotrim
-                  autocomplete="off"
-                  placeholder="Documentation"
-                  class="distr-input" />
-                @if (createUpdateForm.controls.name.touched && createUpdateForm.controls.name.errors?.['required']) {
-                  <span class="distr-field-error">Name is required</span>
-                }
-              </div>
+      <div class="space-y-2">
+        <label for="linkUrl" class="distr-label distr-label-required">Link</label>
+        <input
+          type="url"
+          id="linkUrl"
+          formControlName="link"
+          autotrim
+          autocomplete="off"
+          placeholder="https://example.com/docs"
+          class="distr-input" />
+        @if (createUpdateForm.controls.link.touched && createUpdateForm.controls.link.errors?.['required']) {
+          <span class="distr-field-error">Link is required</span>
+        }
+      </div>
 
-              <div class="space-y-2">
-                <label for="linkUrl" class="distr-label distr-label-required">Link</label>
-                <input
-                  type="url"
-                  id="linkUrl"
-                  formControlName="link"
-                  autotrim
-                  autocomplete="off"
-                  placeholder="https://example.com/docs"
-                  class="distr-input" />
-                @if (createUpdateForm.controls.link.touched && createUpdateForm.controls.link.errors?.['required']) {
-                  <span class="distr-field-error">Link is required</span>
-                }
-              </div>
-
-              <button
-                type="submit"
-                [disabled]="!createUpdateForm.valid"
-                class="distr-btn-primary w-full self-end sm:w-auto">
-                Submit
-              </button>
-            </div>
-          </form>
-        </div>
-      </section>
-    </div>
-  </div>
+      <ng-container modalFooter>
+        <button type="submit" [disabled]="!createUpdateForm.valid" class="distr-btn-primary">Submit</button>
+      </ng-container>
+    </app-modal>
+  </form>
 </ng-template>

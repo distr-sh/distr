@@ -63,70 +63,59 @@
 }
 
 <ng-template #scriptModal>
-  <div
+  <form
+    [formGroup]="scriptForm"
+    (ngSubmit)="saveScript()"
     class="relative max-h-full w-3xl max-w-full p-4 lg:mt-16"
     animate.enter="animate-fly-in-top"
     animate.leave="animate-fly-out-top">
-    <div class="relative rounded-lg bg-white p-4 shadow dark:bg-gray-900">
-      <div class="flex items-center justify-between rounded-t border-b border-gray-200 p-4 md:p-5 dark:border-gray-600">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Custom Script</h3>
-        <button
-          type="button"
-          (click)="closeScriptModal()"
-          class="ms-auto inline-flex h-8 w-8 items-center justify-center rounded-lg bg-transparent text-sm text-gray-400 hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-600 dark:hover:text-white">
-          <fa-icon [icon]="faXmark" />
-          <span class="sr-only">Close modal</span>
-        </button>
+    <app-modal heading="Custom Script" (closed)="closeScriptModal()">
+      <div>
+        <label for="scriptName" class="distr-label distr-label-required mb-1">Name</label>
+        <input
+          id="scriptName"
+          type="text"
+          autotrim
+          maxlength="64"
+          formControlName="name"
+          placeholder="database-status"
+          class="distr-input" />
+        <p class="distr-hint mt-1">The collected output is attached to the bundle under this name.</p>
+        @if (scriptForm.controls.name.touched && scriptForm.controls.name.errors) {
+          <p class="distr-field-error mt-1">Please enter a name.</p>
+        }
       </div>
-      <form [formGroup]="scriptForm" (ngSubmit)="saveScript()">
-        <div class="space-y-4 p-4 md:p-5">
-          <div>
-            <label for="scriptName" class="distr-label distr-label-required mb-1">Name</label>
-            <input
-              id="scriptName"
-              type="text"
-              autotrim
-              maxlength="64"
-              formControlName="name"
-              placeholder="database-status"
-              class="distr-input" />
-            <p class="distr-hint mt-1">The collected output is attached to the bundle under this name.</p>
-            @if (scriptForm.controls.name.touched && scriptForm.controls.name.errors) {
-              <p class="distr-field-error mt-1">Please enter a name.</p>
-            }
-          </div>
-          <div>
-            <label for="scriptDescription" class="distr-label mb-1">Description</label>
-            <input
-              id="scriptDescription"
-              type="text"
-              autotrim
-              maxlength="256"
-              formControlName="description"
-              placeholder="Shown to the customer before the script runs"
-              class="distr-input" />
-          </div>
-          <div>
-            <label #scriptContentLabel class="distr-label mb-1">Script</label>
-            <app-editor
-              [label]="scriptContentLabel"
-              language="shell"
-              formControlName="content"
-              class="distr-input block max-h-96 w-full min-w-0 overflow-auto p-0" />
-            <p class="distr-hint mt-1">
-              Runs with the interpreter from its shebang, or with <code>sh</code> when it has none.
-            </p>
-          </div>
-          <label class="inline-flex cursor-pointer items-center">
-            <input type="checkbox" class="peer sr-only" formControlName="enabled" />
-            <div class="distr-toggle"></div>
-            <span class="ms-2 text-sm font-medium text-gray-900 dark:text-gray-300">Enabled</span>
-          </label>
-        </div>
-        <div class="flex items-center justify-end border-t border-gray-200 p-4 md:p-5 dark:border-gray-600">
-          <button type="submit" [disabled]="savingScript()" class="distr-btn-primary">Save</button>
-        </div>
-      </form>
-    </div>
-  </div>
+      <div>
+        <label for="scriptDescription" class="distr-label mb-1">Description</label>
+        <input
+          id="scriptDescription"
+          type="text"
+          autotrim
+          maxlength="256"
+          formControlName="description"
+          placeholder="Shown to the customer before the script runs"
+          class="distr-input" />
+      </div>
+      <div>
+        <label #scriptContentLabel class="distr-label mb-1">Script</label>
+        <app-editor
+          [label]="scriptContentLabel"
+          language="shell"
+          formControlName="content"
+          class="distr-input block max-h-96 w-full min-w-0 overflow-auto p-0" />
+        <p class="distr-hint mt-1">
+          Runs with the interpreter from its shebang, or with <code>sh</code> when it has none.
+        </p>
+      </div>
+      <label class="inline-flex cursor-pointer items-center">
+        <input type="checkbox" class="peer sr-only" formControlName="enabled" />
+        <div class="distr-toggle"></div>
+        <span class="ms-2 text-sm font-medium text-gray-900 dark:text-gray-300">Enabled</span>
+      </label>
+
+      <ng-container modalFooter>
+        <button type="submit" [disabled]="savingScript()" class="distr-btn-primary">Save</button>
+      </ng-container>
+    </app-modal>
+  </form>
 </ng-template>

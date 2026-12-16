@@ -21,7 +21,7 @@
                   type="text"
                   id="chartUrl"
                   [formControl]="versionDetailsForm.controls.kubernetes.controls.chartUrl"
-                  class="distr-input distr-input-raised" />
+                  class="distr-input" />
               </div>
               @if (detail.version.chartName) {
                 <div class="mb-4 space-y-2">
@@ -30,7 +30,7 @@
                     type="text"
                     id="chartName"
                     [formControl]="versionDetailsForm.controls.kubernetes.controls.chartName"
-                    class="distr-input distr-input-raised" />
+                    class="distr-input" />
                 </div>
               }
               <div class="mb-4 space-y-2">
@@ -39,7 +39,7 @@
                   type="text"
                   id="chartVersion"
                   [formControl]="versionDetailsForm.controls.kubernetes.controls.chartVersion"
-                  class="distr-input distr-input-raised" />
+                  class="distr-input" />
               </div>
             }
             <div class="space-y-2">
@@ -48,7 +48,7 @@
                 type="text"
                 id="linkTemplate"
                 [formControl]="versionDetailsForm.controls.linkTemplate"
-                class="distr-input distr-input-raised" />
+                class="distr-input" />
               <p class="distr-hint">
                 You can use the Go template language to get a dynamic link based on
                 @if (detail.application.type === 'docker') {
@@ -65,13 +65,13 @@
               <app-editor
                 id="compose-file"
                 language="yaml"
-                class="distr-input distr-input-raised"
+                class="distr-input"
                 [formControl]="versionDetailsForm.controls.docker.controls.compose" />
             }
             @if (activeTab() === 'environment') {
               <app-editor
                 id="env-file"
-                class="distr-input distr-input-raised"
+                class="distr-input"
                 [formControl]="versionDetailsForm.controls.docker.controls.template" />
             }
           } @else if (detail.application.type === 'kubernetes') {
@@ -79,13 +79,13 @@
               <app-editor
                 id="basevalues-file"
                 language="yaml"
-                class="distr-input distr-input-raised"
+                class="distr-input"
                 [formControl]="versionDetailsForm.controls.kubernetes.controls.baseValues" />
             }
             @if (activeTab() === 'customervalues') {
               <app-editor
                 id="customervalues-file"
-                class="distr-input distr-input-raised"
+                class="distr-input"
                 [formControl]="versionDetailsForm.controls.kubernetes.controls.template" />
             }
           }

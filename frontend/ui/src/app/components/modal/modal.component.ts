@@ -13,7 +13,7 @@ let nextHeadingId = 0;
   templateUrl: './modal.component.html',
   imports: [FaIconComponent],
   host: {
-    class: 'block rounded-lg bg-white shadow-sm dark:bg-gray-700',
+    class: 'block rounded-lg bg-white shadow-sm dark:bg-gray-800',
     role: 'dialog',
     'aria-modal': 'true',
     '[attr.aria-labelledby]': 'headingId',
@@ -22,6 +22,8 @@ let nextHeadingId = 0;
 export class ModalComponent {
   public readonly heading = input<string>();
   public readonly closeDisabled = input(false);
+  /** Set to false for a body that runs edge to edge or scrolls on its own, like a table. */
+  public readonly padded = input(true);
   public readonly closed = output<void>();
 
   protected readonly headingId = `modal-heading-${nextHeadingId++}`;

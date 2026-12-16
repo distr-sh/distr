@@ -4,10 +4,11 @@ import {toObservable, toSignal} from '@angular/core/rxjs-interop';
 import {FormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
 import {SidebarLink} from '@distr-sh/distr-sdk';
 import {FontAwesomeModule} from '@fortawesome/angular-fontawesome';
-import {faPlus, faTrash, faXmark} from '@fortawesome/free-solid-svg-icons';
+import {faPlus, faTrash} from '@fortawesome/free-solid-svg-icons';
 import {combineLatest, firstValueFrom, startWith, Subject, switchMap} from 'rxjs';
 import {getFormDisplayedError} from '../../util/errors';
 import {CardHeadingComponent} from '../components/card-heading.component';
+import {ModalComponent} from '../components/modal/modal.component';
 import {SpinnerComponent} from '../components/spinner/spinner.component';
 import {AutotrimDirective} from '../directives/autotrim.directive';
 import {ClickableRowDirective} from '../directives/clickable-row.directive';
@@ -27,10 +28,10 @@ import {ToastService} from '../services/toast.service';
     CardHeadingComponent,
     ClickableRowDirective,
     SpinnerComponent,
+    ModalComponent,
   ],
 })
 export class SidebarLinksComponent {
-  protected readonly faXmark = faXmark;
   protected readonly faPlus = faPlus;
   protected readonly faTrash = faTrash;
 

@@ -14,6 +14,7 @@ import {ToastService} from '../../services/toast.service';
   templateUrl: './connect-instructions.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [FaIconComponent],
+  host: {class: 'block'},
 })
 export class ConnectInstructionsComponent {
   public readonly deploymentTarget = input.required<DeploymentTarget>();
