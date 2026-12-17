@@ -54,7 +54,7 @@
     "name": "Distroless static",
     "license": "Apache-2.0",
     "source": "https://github.com/GoogleContainerTools/distroless",
-    "images": ["gcr.io/distroless/static-debian12"]
+    "images": ["gcr.io/distroless/static-debian13"]
   },
   {
     "name": "Docker CLI",

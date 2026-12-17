@@ -199,10 +199,22 @@ var regErrTagAlreadyExists = &regError{
 	Message: "this tag already exists and cannot be overwritten",
 }
 
-var regErrConflict = &regError{
-	Status:  http.StatusConflict,
-	Code:    "DENIED",
-	Message: "operation cannot be completed due to a conflict",
+func regErrConflict(err error) *regError {
+	return &regError{
+		Status:  http.StatusConflict,
+		Code:    "DENIED",
+		Message: err.Error(),
+		Error:   err,
+	}
+}
+
+func regErrUnsupportedRequest(err error) *regError {
+	return &regError{
+		Status:  http.StatusBadRequest,
+		Code:    "UNSUPPORTED",
+		Message: err.Error(),
+		Error:   err,
+	}
 }
 
 var regErrBadRequest = &regError{

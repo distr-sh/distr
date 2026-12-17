@@ -8,6 +8,7 @@ import MegaMenu, {
 import MenuBadges from '~/components/navigation/MenuBadges.astro';
 import Search from '~/components/site/Search.astro';
 import ThemeToggle from '~/components/site/ThemeToggle.astro';
+import {demoUrl} from '~/utils/cal';
 import {getOrderedCollection} from '~/utils/collections';
 
 const links = (await getOrderedCollection('navigation')).map(l => l.data);
@@ -92,7 +93,7 @@ const menuItems = (
         <li class="distr-dropdown-divider dark:border-gray-800"></li>
         <li>
           <a
-            href="https://cal.glasskube.eu/team/gk/demo"
+            href={demoUrl}
             target="_blank"
             rel="noopener noreferrer"
             class="distr-dropdown-item no-underline dark:hover:bg-gray-800">
@@ -156,7 +157,7 @@ const menuItems = (
       Login
     </a>
     <a
-      href="https://cal.glasskube.eu/team/gk/demo"
+      href={demoUrl}
       target="_blank"
       rel="noopener noreferrer"
       class="distr-btn-secondary distr-btn-sm whitespace-nowrap no-underline">
