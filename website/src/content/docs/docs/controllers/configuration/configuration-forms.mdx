@@ -59,7 +59,8 @@ hidden group.
 ### Immutable fields
 
 Set `immutable: true` on a field whose answer must not change once the application runs, such as the cloud provider or
-a region. Distr locks the field after the first deployment, and every later revision and version keeps the first answer.
+a region. Distr locks the field after the first deployment, and every later revision keeps the first answer as long as
+the version keeps the field with the same path and type.
 
 ### Validate the form in your editor
 
@@ -100,9 +101,8 @@ resolves at deploy time like a reference you write by hand. With AWS, an externa
 ## Upload the form
 
 In the Distr web interface, paste the form into **Configuration Form** when you create a version, and click **Preview**
-to see it the way your customers will. Through the API,
-upload it as the `formspec` file of the multipart request that creates the version. Distr rejects a form that is invalid
-or that comes without a template.
+to see it the way your customers will. Through the API, upload it as the `formspec` file of the multipart request that
+creates the version. Distr rejects a form that is invalid or that comes without a template that reads `.Form`.
 
 ## Deploy with the form
 
@@ -111,8 +111,9 @@ When a version has a configuration form, the deployment dialog shows the form in
 ### Edit the configuration manually
 
 Switch the deployment to **Manual** to edit its configuration by hand. The editor starts with the configuration the
-answers render, and Distr deploys the configuration as you wrote it. Switching back to the form renders the configuration from the answers again and discards your manual
-changes, which is why Distr asks you to confirm it.
+answers render, and Distr deploys the configuration as you wrote it. Distr keeps your answers, so switching back to the
+form renders the configuration from them again and discards your manual changes, which is why Distr asks you to confirm
+it.
 
 An existing deployment stays in manual mode when you update it to a version with a form, until you switch it to the
 form.
@@ -129,11 +130,12 @@ When you update a deployment, the answers carry over to the new version:
 - A field with the same path and type keeps its answer.
 - A field that is new in this version starts with its default.
 - A field that was removed or whose type changed is dropped.
-- An immutable field keeps its first answer.
+- An immutable field keeps its first answer as long as its path and type stay the same.
 
 Distr renders the new version's template from these answers.
-[Automatic updates](/docs/controllers/deployment/#automatic-updates) do the same, and skip a deployment whose answers the new version
-does not accept, for example because it adds a required field. Open the deployment and complete the form to update it.
+[Automatic updates](/docs/controllers/deployment/#automatic-updates) do the same, and skip a deployment whose answers
+the new version does not accept, for example because it adds a required field. Open the deployment and complete the
+form to update it.
 
 ## Through the API
 

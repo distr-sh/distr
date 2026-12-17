@@ -23,7 +23,9 @@
           }
           @case ('options') {
             <select class="distr-input" [id]="view.id" [formControlName]="field.name">
-              @if (!field.constraints.required) {
+              @if (field.constraints.required) {
+                <option value="" disabled>Select an option</option>
+              } @else {
                 <option value=""></option>
               }
               @for (option of field.options; track option.value) {

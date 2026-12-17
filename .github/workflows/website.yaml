@@ -43,6 +43,7 @@ jobs:
           sparse-checkout: |
             website
             CHANGELOG.md
+            internal/deploymentform/configuration-form.schema.json
           sparse-checkout-cone-mode: false
           # The last updated date of a docs page comes from its git history. At depth 1
           # every docs page is stamped with the deploy commit, which misinforms

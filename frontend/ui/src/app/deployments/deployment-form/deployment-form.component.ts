@@ -112,7 +112,7 @@ export function mapToDeploymentRequest(
 ): DeploymentRequestWithForm {
   return {
     configurationMode: value.configurationMode,
-    formState: value.configurationMode === 'form' ? value.formState : undefined,
+    formState: value.formState,
     deploymentTargetId: deploymentTargetId,
     applicationVersionId: value.applicationVersionId!,
     applicationEntitlementId: value.applicationEntitlementId || undefined,

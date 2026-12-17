@@ -74,19 +74,30 @@ func TestQuotedLicenseKeyReferenceResolvesAtDeploy(t *testing.T) {
 
 	tpl, err := parseTemplateBytes("values", rendered)
 	g.Expect(err).NotTo(HaveOccurred())
-	resolved, err := renderTemplate(tpl, templateData{LicenseKeys: map[string]string{"Distr Enterprise": "TOKEN"}})
+	resolved, err := executeTemplate(tpl, templateData{LicenseKeys: map[string]string{"Distr Enterprise": "TOKEN"}})
 	g.Expect(err).NotTo(HaveOccurred())
 	g.Expect(string(resolved)).To(Equal(`licenseKey: "TOKEN"`))
 }
 
-func TestDeployRenderFailsOnAMissingIndexedReference(t *testing.T) {
+func TestDeployRenderFailsOnAMissingLicenseKeyReference(t *testing.T) {
 	g := NewWithT(t)
-	deployment := renderAndHashAccessor{envFileData: []byte(`LICENSE={{ index .LicenseKeys "production" }}`)}
+	deployment := renderAndHashAccessor{envFileData: []byte("LICENSE=" + LicenseKeyReference("Distr Enterprise"))}
 
 	_, err := EnvFileReplaceSecrets(deployment, nil, []types.LicenseKey{})
 	g.Expect(err).To(MatchError(ErrInvalidTemplate))
+}
 
-	nested := renderAndHashAccessor{valuesYAML: []byte(`{{ if true }}{{ index $.Secrets "TOKEN" }}{{ end }}`)}
-	_, err = RenderAndHash(nested, []types.SecretWithUpdatedBy{testSecret("OTHER", "x")}, nil)
-	g.Expect(err).To(MatchError(ErrInvalidTemplate))
+func TestDeployRenderSkipsAnIndexThatDoesNotRun(t *testing.T) {
+	g := NewWithT(t)
+	deployment := renderAndHashAccessor{valuesYAML: []byte(`{{ with index .Secrets "OPTIONAL" }}token: {{ . }}{{ end }}`)}
+
+	_, err := RenderAndHash(deployment, []types.SecretWithUpdatedBy{testSecret("OTHER", "x")}, nil)
+	g.Expect(err).NotTo(HaveOccurred())
+}
+
+func TestValidateFormTemplateRequiresReadingTheForm(t *testing.T) {
+	g := NewWithT(t)
+	g.Expect(ValidateFormTemplate([]byte(discussionValuesTemplate))).To(Succeed())
+	g.Expect(ValidateFormTemplate([]byte(`{{ define "x" }}{{ $.Form.a }}{{ end }}{{ template "x" . }}`))).To(Succeed())
+	g.Expect(ValidateFormTemplate([]byte(`replicaCount: 2`))).NotTo(Succeed())
 }

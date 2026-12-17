@@ -9,9 +9,7 @@
     [secretKeys]="[]"
     [licenseKeyNames]="[]" />
 } @else if (current?.kind === 'error') {
-  @if (current.error) {
-    <app-alert type="error">{{ current.error }}</app-alert>
-  }
+  <app-alert type="error">{{ current.error }}</app-alert>
 } @else if (current?.kind === 'empty') {
   <p class="distr-hint">Nothing to preview.</p>
 }

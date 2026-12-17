@@ -143,44 +143,50 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
 
   protected selectedVersionIds = signal(new Set<string>());
 
-  newVersionForm = new FormGroup({
-    versionName: new FormControl('', Validators.required),
-    linkTemplate: new FormControl(''),
-    kubernetes: new FormGroup(
-      {
-        chartType: new FormControl<HelmChartType>('repository', {
-          nonNullable: true,
-          validators: Validators.required,
-        }),
-        chartName: new FormControl('', Validators.required),
-        chartUrl: new FormControl('', Validators.required),
-        chartVersion: new FormControl('', Validators.required),
-        baseValues: new FormControl(''),
+  newVersionForm = new FormGroup(
+    {
+      versionName: new FormControl('', Validators.required),
+      linkTemplate: new FormControl(''),
+      kubernetes: new FormGroup(
+        {
+          chartType: new FormControl<HelmChartType>('repository', {
+            nonNullable: true,
+            validators: Validators.required,
+          }),
+          chartName: new FormControl('', Validators.required),
+          chartUrl: new FormControl('', Validators.required),
+          chartVersion: new FormControl('', Validators.required),
+          baseValues: new FormControl(''),
+          template: new FormControl(''),
+        },
+        (v) => {
+          if (v.value.chartType === 'oci' && v.value.chartUrl && !/^oci:\/\/.+/.test(v.value.chartUrl)) {
+            return {chartUrlOci: true};
+          }
+          if (v.value.chartType === 'repository' && v.value.chartUrl && !/^https:\/\/.+/.test(v.value.chartUrl)) {
+            return {chartUrlHttps: true};
+          }
+          return null;
+        }
+      ),
+      docker: new FormGroup({
+        compose: new FormControl(''),
         template: new FormControl(''),
-      },
-      (v) => {
-        if (v.value.chartType === 'oci' && v.value.chartUrl && !/^oci:\/\/.+/.test(v.value.chartUrl)) {
-          return {chartUrlOci: true};
-        }
-        if (v.value.chartType === 'repository' && v.value.chartUrl && !/^https:\/\/.+/.test(v.value.chartUrl)) {
-          return {chartUrlHttps: true};
-        }
-        return null;
-      }
-    ),
-    docker: new FormGroup({
-      compose: new FormControl(''),
-      template: new FormControl(''),
-    }),
-    formSpec: new FormControl(''),
-    resources: new FormArray<
-      FormGroup<{
-        name: FormControl<string>;
-        content: FormControl<string>;
-        visibleToCustomers: FormControl<boolean>;
-      }>
-    >([]),
-  });
+      }),
+      formSpec: new FormControl(''),
+      resources: new FormArray<
+        FormGroup<{
+          name: FormControl<string>;
+          content: FormControl<string>;
+          visibleToCustomers: FormControl<boolean>;
+        }>
+      >([]),
+    },
+    (v) => {
+      const template = v.value.docker?.template ?? v.value.kubernetes?.template;
+      return v.value.formSpec?.trim() && !template?.trim() ? {formSpecWithoutTemplate: true} : null;
+    }
+  );
   newVersionFormLoading = signal(false);
 
   protected readonly versionDetail = signal<ApplicationVersionDetail | undefined>(undefined);

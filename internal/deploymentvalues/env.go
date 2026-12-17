@@ -22,7 +22,7 @@ func EnvFileReplaceSecrets(
 		return nil, fmt.Errorf("%w: deployment env file template parsing error: %w", ErrInvalidTemplate, err)
 	} else if td, err := getTemplateData(secrets, licenseKeys, withValueInterceptor(EscapeNewlines)); err != nil {
 		return nil, fmt.Errorf("deployment env file template data error: %w", err)
-	} else if data, err := renderTemplate(tpl, td); err != nil {
+	} else if data, err := executeTemplate(tpl, td); err != nil {
 		return nil, fmt.Errorf("%w: deployment env file template execution error: %w", ErrInvalidTemplate, err)
 	} else {
 		return data, nil

@@ -76,7 +76,7 @@
             "properties": {
               "defaultValue": {
                 "type": ["string", "null"],
-                "not": {"type": "string", "pattern": "\\{\\{"}
+                "not": {"type": "string", "pattern": "\\{\\{|\\}\\}"}
               },
               "constraints": {"properties": {"min": false, "max": false}}
             }

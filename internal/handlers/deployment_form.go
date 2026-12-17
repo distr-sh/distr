@@ -23,6 +23,11 @@ import (
 
 var applicationVersionDoesNotExist = respond.BadRequest("application version does not exist")
 
+// deploymentFormInputError is what only a user can resolve, so that automatic updates wait for it.
+type deploymentFormInputError struct{ message string }
+
+func (e deploymentFormInputError) Error() string { return e.message }
+
 func previewDeploymentForm(r *http.Request) (respond.Responder, error) {
 	ctx := r.Context()
 	authInfo := auth.Authentication.Require(ctx)
@@ -69,6 +74,8 @@ func previewDeploymentForm(r *http.Request) (respond.Responder, error) {
 		return applicationVersionDoesNotExist, nil
 	} else if err != nil {
 		return nil, fmt.Errorf("failed to get application: %w", err)
+	} else if existing != nil && existing.Application.ID != app.ID {
+		return respond.BadRequest("can not change application of existing deployment"), nil
 	}
 	version, err := accessibleApplicationVersion(ctx, app.ID, request.ApplicationVersionID)
 	if errors.Is(err, distrerr.ErrNotFound) {
@@ -238,12 +245,14 @@ func applyDeploymentForm(
 	switch mode {
 	case types.DeploymentConfigurationModeForm:
 		if spec == nil {
-			return errors.New("this version has no configuration form, " +
-				"so the deployment can only be updated to it with a manually edited configuration")
+			return deploymentFormInputError{"this version has no configuration form, " +
+				"so the deployment can only be updated to it with a manually edited configuration"}
 		}
 		result := deploymentform.Prepare(spec, answers, previous, choices)
 		if !result.Valid() {
-			return fmt.Errorf("the configuration form needs to be completed: %s", formErrorsMessage(result.Errors))
+			return deploymentFormInputError{
+				"the configuration form needs to be completed: " + formErrorsMessage(result.Errors),
+			}
 		}
 		valuesYaml, envFileData, err := renderDeploymentForm(deploymentType, version, spec, result.State, choices)
 		if err != nil {

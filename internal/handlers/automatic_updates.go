@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"context"
+	"errors"
 	"slices"
 
 	"github.com/distr-sh/distr/api"
@@ -176,8 +177,14 @@ func updateDeploymentToLatestVersion(
 	} else if err := applyDeploymentForm(
 		&request, application.Type, latestWithFiles, &deployment, previous, choicesOf(secrets, licenseKeys),
 	); err != nil {
-		log.Info("skipping automatic update because the configuration form of the new version needs input",
-			zap.String("applicationVersionId", latest.ID.String()), zap.Error(err))
+		if _, ok := errors.AsType[deploymentFormInputError](err); ok {
+			log.Info("skipping automatic update because the configuration form of the new version needs input",
+				zap.String("applicationVersionId", latest.ID.String()), zap.Error(err))
+		} else {
+			log.Warn("skipping automatic update because the configuration form of the new version failed",
+				zap.String("applicationVersionId", latest.ID.String()), zap.Error(err))
+			sentry.GetHubFromContext(ctx).CaptureException(err)
+		}
 		return nil
 	}
 

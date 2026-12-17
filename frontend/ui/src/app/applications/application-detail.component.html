@@ -492,6 +492,9 @@
                     class="distr-input"
                     [formControl]="newVersionForm.controls.formSpec" />
                 }
+                @if (newVersionForm.errors?.['formSpecWithoutTemplate'] && newVersionForm.controls.formSpec.touched) {
+                  <p class="distr-field-error mt-1">Add a template that reads the answers of the form.</p>
+                }
               </div>
               <div class="mt-4 space-y-4">
                 <label class="distr-label">Additional Resources</label>

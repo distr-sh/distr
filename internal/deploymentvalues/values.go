@@ -22,7 +22,7 @@ func ParsedValuesFileReplaceSecrets(
 		return nil, fmt.Errorf("%w: deployment values file template parsing error: %w", ErrInvalidTemplate, err)
 	} else if td, err := getTemplateData(secrets, licenseKeys); err != nil {
 		return nil, fmt.Errorf("deployment values file template data error: %w", err)
-	} else if data, err := renderTemplate(tpl, td); err != nil {
+	} else if data, err := executeTemplate(tpl, td); err != nil {
 		return nil, fmt.Errorf("%w: deployment values file template execution error: %w", ErrInvalidTemplate, err)
 	} else if result, err := parseDeploymentValuesYAML(data); err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrInvalidTemplate, err)

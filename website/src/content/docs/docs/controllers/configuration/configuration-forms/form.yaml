@@ -16,7 +16,7 @@ fields:
     type: number
     label: Replicas
     defaultValue: 2
-    constraints: {min: 1, max: 10}
+    constraints: {required: true, min: 1, max: 10}
 
 groups:
   - id: aws

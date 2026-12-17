@@ -14,7 +14,7 @@ import {ConfigurationFormFieldsComponent} from './configuration-form-fields.comp
 
 type FormSpecPreview =
   | {kind: 'empty'}
-  | {kind: 'error'; error: string | undefined}
+  | {kind: 'error'; error: string}
   | {kind: 'form'; form: DeploymentForm; group: ConfigurationFormGroup};
 
 const noLockedFields: ReadonlySet<string> = new Set();
@@ -49,7 +49,12 @@ export class ConfigurationFormPreviewComponent {
               startWith<FormSpecPreview>({kind: 'form', form, group})
             );
           }),
-          catchError((e) => of<FormSpecPreview>({kind: 'error', error: getFormDisplayedError(e)}))
+          catchError((e) =>
+            of<FormSpecPreview>({
+              kind: 'error',
+              error: getFormDisplayedError(e) ?? 'The configuration form could not be previewed.',
+            })
+          )
         );
       })
     )

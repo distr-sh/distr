@@ -133,6 +133,9 @@ groups: [{ id: x, fields: { y: { type: text } } }]`, false},
 	"template syntax in a text default": {
 		`fields: { a: { type: text, defaultValue: "{{ .Secrets.X }}" } }`, true,
 	},
+	"closing template delimiters in a text default": {`fields: { a: { type: text, defaultValue: "a }}" } }`, true},
+	"infinite max": {`fields: { a: { type: number, constraints: { max: .inf } } }`, false},
+	"NaN min":      {`fields: { a: { type: number, constraints: { min: .nan } } }`, false},
 }
 
 func TestParseRejectsInvalidSpecs(t *testing.T) {

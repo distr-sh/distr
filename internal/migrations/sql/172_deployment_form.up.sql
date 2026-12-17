@@ -16,6 +16,9 @@ ALTER TABLE DeploymentRevision
   ADD CONSTRAINT DeploymentRevision_form_mode_state
     CHECK (configuration_mode = 'manual' OR form_application_version_id IS NOT NULL);
 
+CREATE INDEX fk_DeploymentRevision_form_application_version_id ON DeploymentRevision (form_application_version_id)
+  WHERE form_application_version_id IS NOT NULL;
+
 CREATE INDEX DeploymentRevision_form_state_unencrypted ON DeploymentRevision (id)
   WHERE form_state IS NOT NULL;
 

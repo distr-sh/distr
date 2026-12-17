@@ -353,6 +353,9 @@ func validateConstraints(fieldType FieldType, c Constraints) error {
 	if (c.Min != nil || c.Max != nil) && fieldType != FieldTypeNumber {
 		return errors.New("min and max only apply to number fields")
 	}
+	if !isFinite(c.Min) || !isFinite(c.Max) {
+		return errors.New("min and max must be finite numbers")
+	}
 	if c.Min != nil && c.Max != nil && *c.Min > *c.Max {
 		return errors.New("min is greater than max")
 	}
@@ -438,6 +441,10 @@ func scalarValue(node *yaml.Node) (any, error) {
 	default:
 		return nil, errors.New("must be a string, a number or a boolean")
 	}
+}
+
+func isFinite(number *float64) bool {
+	return number == nil || !math.IsNaN(*number) && !math.IsInf(*number, 0)
 }
 
 // mappingPairs yields the keys and values of a mapping node in document order.

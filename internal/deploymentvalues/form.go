@@ -1,11 +1,13 @@
 package deploymentvalues
 
 import (
+	"errors"
 	"fmt"
 	"regexp"
 	"strconv"
 	"strings"
 	"text/template"
+	"text/template/parse"
 )
 
 var identifierPattern = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
@@ -23,9 +25,9 @@ func LicenseKeyReference(name string) string {
 	if identifierPattern.MatchString(name) {
 		return "{{ .LicenseKeys." + name + " }}"
 	} else if !strings.Contains(name, "`") {
-		return "{{ index .LicenseKeys `" + name + "` }}"
+		return "{{ mustIndex .LicenseKeys `" + name + "` }}"
 	} else {
-		return "{{ index .LicenseKeys " + strconv.Quote(name) + " }}"
+		return "{{ mustIndex .LicenseKeys " + strconv.Quote(name) + " }}"
 	}
 }
 
@@ -46,10 +48,7 @@ func RenderForm(
 	secretKeys []string,
 	licenseKeyNames []string,
 ) ([]byte, error) {
-	tpl, err := template.New(name).
-		Option("missingkey=error").
-		Funcs(template.FuncMap{"quote": strconv.Quote}).
-		Parse(string(templateData))
+	tpl, err := parseFormTemplate(name, templateData)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrInvalidTemplate, err)
 	}
@@ -64,9 +63,6 @@ func RenderForm(
 	for _, name := range licenseKeyNames {
 		data.LicenseKeys[name] = LicenseKeyReference(name)
 	}
-	if err := checkIndexedReferences(tpl, data.Secrets, data.LicenseKeys); err != nil {
-		return nil, fmt.Errorf("%w: %w", ErrInvalidTemplate, err)
-	}
 	result, err := executeTemplate(tpl, data)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrInvalidTemplate, err)
@@ -75,10 +71,72 @@ func RenderForm(
 }
 
 // ValidateFormTemplate checks that the template of a version with a form spec parses as the form
-// render parses it.
+// render parses it and reads the answers.
 func ValidateFormTemplate(templateData []byte) error {
-	_, err := template.New("template").
+	tpl, err := parseFormTemplate("template", templateData)
+	if err != nil {
+		return err
+	}
+	for _, t := range tpl.Templates() {
+		if t.Tree != nil && readsForm(t.Root) {
+			return nil
+		}
+	}
+	return errors.New("it never reads .Form, which holds the answers of the configuration form")
+}
+
+func parseFormTemplate(name string, templateData []byte) (*template.Template, error) {
+	return template.New(name).
+		Option("missingkey=error").
+		Funcs(templateFuncs).
 		Funcs(template.FuncMap{"quote": strconv.Quote}).
 		Parse(string(templateData))
-	return err
+}
+
+func readsForm(node parse.Node) bool {
+	switch n := node.(type) {
+	case *parse.FieldNode:
+		return n.Ident[0] == "Form"
+	case *parse.VariableNode:
+		return len(n.Ident) > 1 && n.Ident[0] == "$" && n.Ident[1] == "Form"
+	case *parse.ChainNode:
+		return readsForm(n.Node)
+	case *parse.ListNode:
+		if n != nil {
+			for _, child := range n.Nodes {
+				if readsForm(child) {
+					return true
+				}
+			}
+		}
+	case *parse.ActionNode:
+		return readsForm(n.Pipe)
+	case *parse.IfNode:
+		return readsFormInBranch(&n.BranchNode)
+	case *parse.RangeNode:
+		return readsFormInBranch(&n.BranchNode)
+	case *parse.WithNode:
+		return readsFormInBranch(&n.BranchNode)
+	case *parse.TemplateNode:
+		return readsForm(n.Pipe)
+	case *parse.PipeNode:
+		if n != nil {
+			for _, cmd := range n.Cmds {
+				if readsForm(cmd) {
+					return true
+				}
+			}
+		}
+	case *parse.CommandNode:
+		for _, arg := range n.Args {
+			if readsForm(arg) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func readsFormInBranch(n *parse.BranchNode) bool {
+	return readsForm(n.Pipe) || readsForm(n.List) || readsForm(n.ElseList)
 }
