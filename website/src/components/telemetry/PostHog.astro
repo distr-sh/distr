@@ -1,12 +1,15 @@
 ---
 import {BOOKING_FLOW_STORAGE_KEY} from '~/utils/analytics';
+import {demoUrl} from '~/utils/cal';
 
 // Paths where session replay is useful. Recording blog and docs reading is high
 // volume and low signal, so replay starts only on conversion flows.
 const REPLAY_PATHS = ['/onboarding', '/contact', '/pricing'];
 ---
 
-<script is:inline define:vars={{REPLAY_PATHS, BOOKING_FLOW_STORAGE_KEY}}>
+<script
+  is:inline
+  define:vars={{REPLAY_PATHS, BOOKING_FLOW_STORAGE_KEY, demoUrl}}>
   const isReplayPage = REPLAY_PATHS.some(path =>
     window.location.pathname.startsWith(path),
   );
@@ -95,8 +98,6 @@ const REPLAY_PATHS = ['/onboarding', '/contact', '/pricing'];
 
   // Demo entry points live in components, blog markdown and the mobile menu's
   // <select>, so document-level listeners cover all of them.
-  const DEMO_URL = 'cal.glasskube.eu/team/gk/demo';
-
   function trackDemoIntent(placement, linkText) {
     try {
       localStorage.setItem(BOOKING_FLOW_STORAGE_KEY, 'demo');
@@ -109,7 +110,7 @@ const REPLAY_PATHS = ['/onboarding', '/contact', '/pricing'];
   document.addEventListener('click', event => {
     const link =
       event.target instanceof Element &&
-      event.target.closest(`a[href*="${DEMO_URL}"]`);
+      event.target.closest(`a[href*="${demoUrl}"]`);
     if (link) {
       trackDemoIntent(
         link.closest('header') ? 'header' : 'page',
@@ -120,10 +121,7 @@ const REPLAY_PATHS = ['/onboarding', '/contact', '/pricing'];
 
   document.addEventListener('change', event => {
     const select = event.target;
-    if (
-      select instanceof HTMLSelectElement &&
-      select.value.includes(DEMO_URL)
-    ) {
+    if (select instanceof HTMLSelectElement && select.value.includes(demoUrl)) {
       trackDemoIntent(
         'mobile_menu',
         select.selectedOptions[0]?.textContent.trim() ?? '',
