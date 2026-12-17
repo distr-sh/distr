@@ -46,6 +46,14 @@ install -d -m 700 "$(dirname "$env_file")"
 
 Never write to an environment file that already exists, since it holds the user's token.
 
+The file is loaded as a shell script, so a user who prefers not to keep the token in plain text can have the `DISTR_API_TOKEN=` line read it from a secret store instead, such as the macOS keychain:
+
+```shell
+DISTR_API_TOKEN=$(security find-generic-password -s distr-cloud -a "$USER" -w)
+```
+
+The user stores the token once with `security add-generic-password -s distr-cloud -a "$USER" -w`, which prompts for it, with one service name per environment, such as `distr-staging` for `staging.env`. On Linux, `secret-tool store --label='Distr cloud' service distr-cloud account "$USER"` stores it and `secret-tool lookup service distr-cloud account "$USER"` reads it. 1Password reads it with `op read` and the item's secret reference. Leave the switch to the user, since it means editing a file that holds their token.
+
 ## Keeping the token out of commands and output
 
 - Load the file in a subshell with `.` and refer to the token only as `$DISTR_API_TOKEN`, so its value appears neither in the command you run nor in its output.

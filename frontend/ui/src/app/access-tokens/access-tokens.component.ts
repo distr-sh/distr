@@ -12,13 +12,13 @@ import {
   faPlus,
   faTrash,
   faTriangleExclamation,
-  faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import dayjs from 'dayjs';
 import {firstValueFrom} from 'rxjs';
 import {isExpired, RelativeDatePipe} from '../../util/dates';
 import {getFormDisplayedError} from '../../util/errors';
 import {USER_ROLE_LABELS, UserRoleLabelPipe} from '../../util/user-role';
+import {DrawerComponent} from '../components/drawer/drawer.component';
 import {ExpiresAtPickerComponent} from '../components/expires-at-picker/expires-at-picker.component';
 import {PageComponent} from '../components/page.component';
 import {SearchBarComponent} from '../components/search-bar.component';
@@ -61,13 +61,13 @@ interface AccessTokenRow {
     UserRoleSelectComponent,
     UserRoleLabelPipe,
     PageComponent,
+    DrawerComponent,
   ],
   templateUrl: './access-tokens.component.html',
 })
 export class AccessTokensComponent {
   protected readonly faTrash = faTrash;
   protected readonly faPlus = faPlus;
-  protected readonly faXmark = faXmark;
   protected readonly faClipboard = faClipboard;
   protected readonly faTriangleExclamation = faTriangleExclamation;
   protected readonly faCircleExclamation = faCircleExclamation;

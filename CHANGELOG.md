@@ -1,5 +1,35 @@
 # Changelog
 
+## [4.13.3](https://github.com/distr-sh/distr/compare/4.13.2...4.13.3) (2026-12-16)
+
+
+### Bug Fixes
+
+* **kubernetes-controller:** raise default limits to 1Gi memory and 1 CPU ([#4247](https://github.com/distr-sh/distr/issues/4247)) ([d5cb25d](https://github.com/distr-sh/distr/commit/d5cb25dcdb85ce358c67c6088ce4897e91bea7d3))
+* **kubernetes-controller:** reset RestMapper on unkown kind ([#4246](https://github.com/distr-sh/distr/issues/4246)) ([296a320](https://github.com/distr-sh/distr/commit/296a3207b30b5def3cf4a20c8cd8dfa877a62306))
+* **mail:** use outline style for mail template buttons ([#4244](https://github.com/distr-sh/distr/issues/4244)) ([a4ad8a8](https://github.com/distr-sh/distr/commit/a4ad8a88f243fcea03c635c601bdfe98eab94cf6))
+
+
+### Other
+
+* **deps:** ignore not applicable vulnerabilities ([#4220](https://github.com/distr-sh/distr/issues/4220)) ([893389f](https://github.com/distr-sh/distr/commit/893389f145c31a4852f3ca01068f41450787a270))
+* **deps:** update dependency rimraf to v6.1.5 ([#4238](https://github.com/distr-sh/distr/issues/4238)) ([55a5569](https://github.com/distr-sh/distr/commit/55a556954f4f8efdf997457af248cfae839649ce))
+
+
+### Docs
+
+* **website:** render marketing pages without Starlight ([#4231](https://github.com/distr-sh/distr/issues/4231)) ([6f8b457](https://github.com/distr-sh/distr/commit/6f8b4576b69176b632a1cd8dbc82d6f39741723c))
+* **website:** render the docs without Starlight ([#4232](https://github.com/distr-sh/distr/issues/4232)) ([6f6d401](https://github.com/distr-sh/distr/commit/6f6d4012087b92de4a791bb3c55645aa49f5802f))
+
+
+### Refactoring
+
+* **frontend:** add app-modal and migrate existing modals ([#4245](https://github.com/distr-sh/distr/issues/4245)) ([ddf4f4b](https://github.com/distr-sh/distr/commit/ddf4f4b9fc6240331b50d85bc0808297fca94794))
+* **frontend:** introduce distr-label-required and distr-field-error ([#4237](https://github.com/distr-sh/distr/issues/4237)) ([c677d30](https://github.com/distr-sh/distr/commit/c677d301cd082550bdc6efafc141afb89503326f))
+* **frontend:** refactor hand-written tabs to app-tab-bar ([#4235](https://github.com/distr-sh/distr/issues/4235)) ([a809fe7](https://github.com/distr-sh/distr/commit/a809fe7bf26990aac2d8cfdf96ab0ca71a163234))
+* **frontend:** unify buttons on the shared button classes ([#4240](https://github.com/distr-sh/distr/issues/4240)) ([e26ff6d](https://github.com/distr-sh/distr/commit/e26ff6df0c302e38f545c7e8c9dd176cedc94168))
+* **frontend:** use distr-hint for hand-written form hints ([#4236](https://github.com/distr-sh/distr/issues/4236)) ([b18ec5c](https://github.com/distr-sh/distr/commit/b18ec5c1b74fcbbe22165d6be286092d54004c03))
+
 ## [4.13.2](https://github.com/distr-sh/distr/compare/4.13.1...4.13.2) (2026-12-14)
 
 

@@ -2,15 +2,15 @@ import {ChangeDetectionStrategy, Component, inject, signal} from '@angular/core'
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {firstValueFrom} from 'rxjs';
 import {getFormDisplayedError} from '../../util/errors';
+import {AuthPageComponent} from '../components/auth-page/auth-page.component';
 import {MfaCodeInputComponent, newMfaCodeControl} from '../components/mfa-code-input.component';
-import {PortalLogoComponent} from '../components/portal-logo/portal-logo.component';
 import {AutotrimDirective} from '../directives/autotrim.directive';
 import {PlaceholderDirective} from '../directives/placeholder.directive';
 import {AuthService} from '../services/auth.service';
 
 @Component({
   selector: 'app-invite',
-  imports: [ReactiveFormsModule, AutotrimDirective, PlaceholderDirective, PortalLogoComponent, MfaCodeInputComponent],
+  imports: [ReactiveFormsModule, AutotrimDirective, PlaceholderDirective, AuthPageComponent, MfaCodeInputComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './invite.component.html',
 })

@@ -106,25 +106,25 @@
         </table>
       </div>
     } @else if (hasBundles()) {
-      <div class="p-8 text-center text-gray-500 dark:text-gray-400">
+      <div class="distr-empty-state">
         <p>No matching support requests.</p>
       </div>
     } @else if (customerOrganizationId()) {
-      <div class="p-8 text-center text-gray-500 dark:text-gray-400">
+      <div class="distr-empty-state">
         <p>This customer has not created any support requests yet.</p>
       </div>
     } @else if (auth.isVendor()) {
-      <div class="p-8 text-center text-gray-500 dark:text-gray-400">
+      <div class="distr-empty-state">
         <p>No support requests have been created yet.</p>
         <p class="mt-1 text-sm">Customers with the support feature enabled can create support requests.</p>
       </div>
     } @else if (auth.isPartner()) {
-      <div class="p-8 text-center text-gray-500 dark:text-gray-400">
+      <div class="distr-empty-state">
         <p>No support requests yet.</p>
         <p class="mt-1 text-sm">Support requests created by your assigned customers will appear here.</p>
       </div>
     } @else if (auth.isCustomer()) {
-      <div class="p-8 text-center text-gray-500 dark:text-gray-400">
+      <div class="distr-empty-state">
         <p>No support requests yet.</p>
       </div>
     }

@@ -163,12 +163,8 @@
           </tr>
         } @empty {
           @if (loaded()) {
-            <tr class="border-t border-gray-200 dark:border-gray-600">
-              <td
-                [attr.colspan]="showCustomerColumn() ? 7 : 6"
-                class="px-4 py-3 text-center font-medium whitespace-nowrap text-gray-600 dark:text-gray-400">
-                No license keys found
-              </td>
+            <tr class="distr-table-empty">
+              <td [attr.colspan]="showCustomerColumn() ? 7 : 6">No license keys found</td>
             </tr>
           } @else {
             <tr class="border-t border-gray-200 dark:border-gray-600">
@@ -186,53 +182,39 @@
 </div>
 
 <ng-template #manageLicenseDrawer>
-  <div
-    id="manage-license-key-drawer"
-    class="h-screen w-160 overflow-y-auto bg-white p-4 dark:bg-gray-800"
+  <form
+    [formGroup]="editForm"
+    (ngSubmit)="saveLicense()"
     animate.enter="animate-fly-in-right"
     animate.leave="animate-fly-out-right"
-    tabindex="-1"
-    aria-labelledby="license-key-drawer-label">
-    <h5
-      id="license-key-drawer-label"
-      class="mb-6 inline-flex items-center text-sm font-semibold text-gray-500 uppercase dark:text-gray-400">
-      Manage License Key
-    </h5>
-    <button
-      type="button"
-      (click)="hideDrawer()"
-      class="absolute top-2.5 right-2.5 inline-flex items-center rounded-lg bg-transparent p-1.5 text-sm text-gray-400 hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-600 dark:hover:text-white">
-      <fa-icon [icon]="faXmark" class="h-5 w-5" />
-      <span class="sr-only">Close menu</span>
-    </button>
-
-    @if (drawerLoading()) {
-      <div class="flex items-center justify-center py-12">
-        <app-spinner class="size-8" />
-      </div>
-    } @else {
-      <form [formGroup]="editForm" (ngSubmit)="saveLicense()">
-        <div class="flex flex-col gap-4">
-          <app-edit-license-key formControlName="license" />
-          @if (affectedDeployments().length > 0) {
-            <app-alert type="warning" heading="Saving will trigger a redeployment on the following deployment targets:">
-              <ul class="mt-2 list-inside list-disc space-y-1">
-                @for (d of affectedDeployments(); track d.deploymentId) {
-                  <li>{{ d.deploymentTargetName }} ({{ d.applicationName }})</li>
-                }
-              </ul>
-            </app-alert>
-          }
-          <div class="flex w-full justify-center space-x-4 pb-4 sm:mt-0">
-            <button type="submit" [disabled]="editFormLoading" class="distr-btn-primary w-full">
-              <fa-icon [icon]="faPen" />
-              {{ affectedDeployments().length > 0 ? 'Save and redeploy' : 'Save' }}
-            </button>
-          </div>
+    class="w-160">
+    <app-drawer heading="Manage License Key" (closed)="hideDrawer()">
+      @if (drawerLoading()) {
+        <div class="flex items-center justify-center py-12">
+          <app-spinner class="size-8" />
         </div>
-      </form>
-    }
-  </div>
+      } @else {
+        <app-edit-license-key formControlName="license" />
+        @if (affectedDeployments().length > 0) {
+          <app-alert type="warning" heading="Saving will trigger a redeployment on the following deployment targets:">
+            <ul class="mt-2 list-inside list-disc space-y-1">
+              @for (d of affectedDeployments(); track d.deploymentId) {
+                <li>{{ d.deploymentTargetName }} ({{ d.applicationName }})</li>
+              }
+            </ul>
+          </app-alert>
+        }
+      }
+      <ng-container drawerFooter>
+        @if (!drawerLoading()) {
+          <button type="submit" [disabled]="editFormLoading" class="distr-btn-primary w-full">
+            <fa-icon [icon]="faPen" />
+            {{ affectedDeployments().length > 0 ? 'Save and redeploy' : 'Save' }}
+          </button>
+        }
+      </ng-container>
+    </app-drawer>
+  </form>
 </ng-template>
 
 <ng-template #viewLicenseModal>

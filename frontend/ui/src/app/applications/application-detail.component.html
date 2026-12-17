@@ -91,10 +91,9 @@
             </div>
           </form>
 
-          <div class="relative mb-5 overflow-x-auto sm:rounded-lg">
-            <table class="w-full text-left text-sm text-gray-500 rtl:text-right dark:text-gray-400">
-              <thead
-                class="border-t border-gray-200 bg-gray-50 text-xs text-gray-700 uppercase dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400">
+          <div class="relative mb-5 overflow-x-auto">
+            <table class="distr-table">
+              <thead class="distr-table-head">
                 <tr>
                   @if (auth.hasAnyRole('read_write', 'admin')) {
                     <td class="px-1 py-3">
@@ -461,11 +460,9 @@
                       <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
                         Resource {{ $index + 1 }}
                       </span>
-                      <button
-                        type="button"
-                        (click)="removeResource($index)"
-                        class="text-red-600 hover:text-red-800 dark:text-red-500 dark:hover:text-red-400">
+                      <button type="button" (click)="removeResource($index)" class="distr-btn-icon">
                         <fa-icon [icon]="faTrash" />
+                        <span class="sr-only">Remove resource</span>
                       </button>
                     </div>
                     <div>

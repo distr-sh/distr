@@ -26,7 +26,6 @@ import {
   faPen,
   faPlus,
   faTrash,
-  faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import {catchError, EMPTY, filter, firstValueFrom, map, Observable, switchMap} from 'rxjs';
 import {isExpired} from '../../../util/dates';
@@ -35,6 +34,7 @@ import {syncSearchWithQueryParam} from '../../../util/filter';
 import {loadWhileOpen, refreshInBackground} from '../../../util/refresh';
 import {AlertComponent} from '../../components/alert/alert.component';
 import {ClipComponent, ClipDirective} from '../../components/clip.component';
+import {DrawerComponent} from '../../components/drawer/drawer.component';
 import {SearchBarComponent} from '../../components/search-bar.component';
 import {SpinnerComponent} from '../../components/spinner/spinner.component';
 import {ClickableRowDirective} from '../../directives/clickable-row.directive';
@@ -66,6 +66,7 @@ import {ViewLicenseKeyModalComponent} from './view-license-key-modal.component';
     SearchBarComponent,
     AlertComponent,
     SpinnerComponent,
+    DrawerComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './license-keys.component.html',
@@ -87,7 +88,6 @@ export class LicenseKeysComponent implements OnInit {
   protected readonly faPen = faPen;
   protected readonly faPlus = faPlus;
   protected readonly faTrash = faTrash;
-  protected readonly faXmark = faXmark;
   protected readonly faCopy = faCopy;
   protected readonly faEye = faEye;
   protected readonly faEllipsisVertical = faEllipsisVertical;
