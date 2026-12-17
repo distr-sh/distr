@@ -65,8 +65,9 @@
                       <span class="ms-2 text-sm font-medium text-gray-900 dark:text-gray-300">Redacted</span>
                     </label>
                     @if (auth.hasAnyRole('read_write', 'admin')) {
-                      <button type="button" (click)="removeEnvVar($index)" class="distr-btn-danger distr-btn-sm">
+                      <button type="button" (click)="removeEnvVar($index)" class="distr-btn-icon size-10.5">
                         <fa-icon [icon]="faTrash" />
+                        <span class="sr-only">Remove variable</span>
                       </button>
                     }
                   </div>
