@@ -125,9 +125,13 @@ export class LoginComponent implements OnInit {
         );
         break;
     }
+    if (reason?.startsWith('oidc-')) {
+      this.lastLoginMethod.fail();
+    }
 
     const jwt = this.route.snapshot.queryParamMap.get('jwt');
     if (jwt) {
+      this.lastLoginMethod.succeed();
       this.isJWTLogin.set(true);
       this.auth.loginWithToken(jwt);
       window.location.href = '/';
@@ -144,6 +148,7 @@ export class LoginComponent implements OnInit {
     }
     const spInitiated = loginConfig.oidcProviders.filter((provider) => provider.spInitiated);
     if (spInitiated.length === 1) {
+      this.lastLoginMethod.start(spInitiated[0].loginPath);
       window.location.href = spInitiated[0].loginPath;
     }
   }
@@ -174,7 +179,7 @@ export class LoginComponent implements OnInit {
         this.mfaRequired.set(true);
         return;
       }
-      this.lastLoginMethod.set('password');
+      this.lastLoginMethod.succeed('password');
       if (response.redirectUrl && !this.route.snapshot.queryParamMap.has('stay')) {
         window.location.href = response.redirectUrl;
       } else {
