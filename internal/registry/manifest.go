@@ -500,10 +500,10 @@ func (handler *manifests) handleDelete(resp http.ResponseWriter, req *http.Reque
 			return regErrManifestUnknown
 		}
 		if errors.Is(err, distrerr.ErrConflict) {
-			return regErrConflict
+			return regErrConflict(err)
 		}
 		if errors.Is(err, distrerr.ErrBadRequest) {
-			return regErrBadRequest
+			return regErrUnsupportedRequest(err)
 		}
 		return regErrInternal(err)
 	}
