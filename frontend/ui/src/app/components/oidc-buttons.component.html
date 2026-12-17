@@ -2,21 +2,19 @@
   <p class="text-center text-sm font-light text-gray-500 dark:text-gray-400">{{ label() }}</p>
   <div
     #container
-    class="group flex justify-center gap-2"
-    [class.flex-col]="stacked()"
+    class="group flex justify-center gap-2 data-stacked:mx-auto data-stacked:grid data-stacked:w-fit data-stacked:grid-cols-[1fr_auto_1fr]"
     [attr.data-stacked]="stacked() || null">
     @for (button of buttons(); track button.method) {
       <a
         [href]="button.href"
         (click)="lastLoginMethod.start(button.method)"
-        class="distr-btn-secondary distr-btn-sm relative shrink-0 whitespace-nowrap">
-        <fa-icon [icon]="button.icon" />
-        {{ button.label }}
+        class="distr-btn-secondary distr-btn-sm shrink-0 whitespace-nowrap group-data-stacked:col-span-3 group-data-stacked:grid group-data-stacked:grid-cols-subgrid">
+        <span class="col-start-2 inline-flex items-center gap-2 justify-self-center">
+          <fa-icon [icon]="button.icon" />
+          {{ button.label }}
+        </span>
         @if (lastUsed() === button.method) {
-          <span
-            class="distr-badge group-data-stacked:absolute group-data-stacked:top-1/2 group-data-stacked:right-3 group-data-stacked:-translate-y-1/2">
-            Last used
-          </span>
+          <span class="distr-badge col-start-3 justify-self-end">Last used</span>
         }
       </a>
     }
