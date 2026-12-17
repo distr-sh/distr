@@ -3,12 +3,13 @@ import {ChangeDetectionStrategy, Component, computed, inject, input, signal, Tem
 import {toSignal} from '@angular/core/rxjs-interop';
 import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
-import {faCircleExclamation, faPen, faPlus, faTrash, faXmark} from '@fortawesome/free-solid-svg-icons';
+import {faCircleExclamation, faPen, faPlus, faTrash} from '@fortawesome/free-solid-svg-icons';
 import {catchError, EMPTY, filter, firstValueFrom, map, Observable, switchMap} from 'rxjs';
 import {isExpired} from '../../../util/dates';
 import {getFormDisplayedError} from '../../../util/errors';
 import {loadWhileOpen, refreshInBackground} from '../../../util/refresh';
 import {AlertComponent} from '../../components/alert/alert.component';
+import {DrawerComponent} from '../../components/drawer/drawer.component';
 import {SpinnerComponent} from '../../components/spinner/spinner.component';
 import {ClickableRowDirective} from '../../directives/clickable-row.directive';
 import {ArtifactEntitlementsService} from '../../services/artifact-entitlements.service';
@@ -35,6 +36,7 @@ type EntitlementForm = 'standard' | 'legacy';
     AlertComponent,
     ClickableRowDirective,
     SpinnerComponent,
+    DrawerComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './artifact-entitlements.component.html',
@@ -56,7 +58,6 @@ export class ArtifactEntitlementsComponent {
   protected readonly faPen = faPen;
   protected readonly faPlus = faPlus;
   protected readonly faTrash = faTrash;
-  protected readonly faXmark = faXmark;
   protected readonly isExpired = isExpired;
 
   protected readonly entitlements = toSignal(this.artifactEntitlementsService.list());

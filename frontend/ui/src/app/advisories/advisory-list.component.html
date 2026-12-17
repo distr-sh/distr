@@ -112,15 +112,15 @@
           </table>
         </div>
       } @else if (advisories().length > 0 || filtersActive()) {
-        <div class="p-8 text-center text-gray-500 dark:text-gray-400">
+        <div class="distr-empty-state">
           <p>No matching advisories.</p>
         </div>
       } @else if (auth.isCustomer()) {
-        <div class="p-8 text-center text-gray-500 dark:text-gray-400">
+        <div class="distr-empty-state">
           <p>No advisories have been published for your products.</p>
         </div>
       } @else {
-        <div class="p-8 text-center text-gray-500 dark:text-gray-400">
+        <div class="distr-empty-state">
           <p>No advisories yet.</p>
           <p class="mt-1 text-sm">
             Track a security issue from triage through disclosure and see which customers are affected.

@@ -1,0 +1,13 @@
+<div class="mx-auto flex flex-col items-center justify-center px-6 py-8 md:h-screen lg:py-0">
+  <app-portal-logo [linkToWebsite]="linkToWebsite()" />
+  <div
+    class="w-full space-y-4 rounded-lg bg-white p-6 shadow-sm sm:max-w-md sm:p-8 md:space-y-6 dark:border dark:border-gray-700 dark:bg-gray-800">
+    <ng-content select="[authPageIcon]" />
+    @if (heading(); as heading) {
+      <h1 class="text-xl leading-tight font-bold tracking-tight text-gray-900 md:text-2xl dark:text-white">
+        {{ heading }}
+      </h1>
+    }
+    <ng-content />
+  </div>
+</div>

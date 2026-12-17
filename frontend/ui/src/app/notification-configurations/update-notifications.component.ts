@@ -10,7 +10,7 @@ import {
   ValidationErrors,
 } from '@angular/forms';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
-import {faPen, faPlus, faTrash, faXmark} from '@fortawesome/free-solid-svg-icons';
+import {faPen, faPlus, faTrash} from '@fortawesome/free-solid-svg-icons';
 import {combineLatest, firstValueFrom, map, of, shareReplay, startWith, Subject, switchMap} from 'rxjs';
 import {compareBy} from '../../util/arrays';
 import {isExpired} from '../../util/dates';
@@ -20,6 +20,7 @@ import {loadWhileOpen, refreshInBackground} from '../../util/refresh';
 import {validateRecordAtLeast} from '../../util/validation';
 import {ApplicationLogoComponent} from '../applications/components';
 import {ArtifactLogoComponent} from '../artifacts/components';
+import {DrawerComponent} from '../components/drawer/drawer.component';
 import {SearchBarComponent} from '../components/search-bar.component';
 import {SpinnerComponent} from '../components/spinner/spinner.component';
 import {AutotrimDirective} from '../directives/autotrim.directive';
@@ -56,6 +57,7 @@ type NotificationKind = 'application' | 'artifact';
     ArtifactLogoComponent,
     NotificationRecipientsComponent,
     SpinnerComponent,
+    DrawerComponent,
   ],
   host: {'[hidden]': 'isHidden()'},
 })
@@ -84,8 +86,6 @@ export class UpdateNotificationsComponent {
   protected readonly faPlus = faPlus;
   protected readonly faPen = faPen;
   protected readonly faTrash = faTrash;
-  protected readonly faXmark = faXmark;
-
   private readonly customerOrganizationId$ = toObservable(this.customerOrganizationId);
 
   /** The customer a configuration of this page notifies, which is the caller on a customer's own page. */

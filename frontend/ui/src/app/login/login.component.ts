@@ -4,9 +4,9 @@ import {FormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {distinctUntilChanged, filter, lastValueFrom, map, take} from 'rxjs';
 import {getFormDisplayedError} from '../../util/errors';
+import {AuthPageComponent} from '../components/auth-page/auth-page.component';
 import {MfaCodeInputComponent, newMfaCodeControl} from '../components/mfa-code-input.component';
 import {OidcButtonsComponent} from '../components/oidc-buttons.component';
-import {PortalLogoComponent} from '../components/portal-logo/portal-logo.component';
 import {AutotrimDirective} from '../directives/autotrim.directive';
 import {PlaceholderDirective} from '../directives/placeholder.directive';
 import {AuthService} from '../services/auth.service';
@@ -24,7 +24,7 @@ import {PortalLoginConfig} from '../types/portal';
     AutotrimDirective,
     PlaceholderDirective,
     OidcButtonsComponent,
-    PortalLogoComponent,
+    AuthPageComponent,
     MfaCodeInputComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,

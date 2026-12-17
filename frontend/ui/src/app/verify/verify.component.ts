@@ -1,6 +1,6 @@
 import {ChangeDetectionStrategy, Component, inject} from '@angular/core';
 import {firstValueFrom} from 'rxjs';
-import {PortalLogoComponent} from '../components/portal-logo/portal-logo.component';
+import {AuthPageComponent} from '../components/auth-page/auth-page.component';
 import {AuthService} from '../services/auth.service';
 import {ToastService} from '../services/toast.service';
 
@@ -8,7 +8,7 @@ import {ToastService} from '../services/toast.service';
   selector: 'app-verify',
   templateUrl: './verify.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [PortalLogoComponent],
+  imports: [AuthPageComponent],
 })
 export class VerifyComponent {
   private readonly toast = inject(ToastService);

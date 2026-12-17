@@ -102,7 +102,6 @@
                 <button
                   type="button"
                   (click)="showDeploymentTargetDropdown.set(false); openEditDrawer()"
-                  aria-controls="manage-deployment-target-drawer"
                   class="distr-dropdown-item">
                   <fa-icon [icon]="faGear" class="w-4 text-gray-500 dark:text-gray-400" />
                   Settings
@@ -133,7 +132,6 @@
               <button
                 type="button"
                 (click)="showDeploymentTargetDropdown.set(false); openNotesDrawer()"
-                aria-controls="manage-deployment-target-drawer"
                 class="distr-dropdown-item">
                 <fa-icon [icon]="faComment" class="w-4 text-gray-500 dark:text-gray-400" />
                 Notes
@@ -518,30 +516,16 @@
 </ng-template>
 
 <ng-template #manageDeploymentTargetDrawer>
-  <div
+  <form
+    [formGroup]="editForm"
+    (ngSubmit)="saveDeploymentTarget()"
     animate.enter="animate-fly-in-right"
     animate.leave="animate-fly-out-right"
-    id="manage-deployment-target-drawer"
-    class="h-screen w-160 overflow-y-auto bg-white p-4 dark:bg-gray-800"
-    tabindex="-1"
-    aria-labelledby="drawer-right-label">
-    <h5
-      id="drawer-label"
-      class="mb-6 inline-flex items-center text-sm font-semibold text-gray-500 uppercase dark:text-gray-400">
-      Modify {{ deploymentTarget().name }}
-    </h5>
-    <button
-      type="button"
-      (click)="hideDrawer()"
-      aria-controls="manage-deployment-target-drawer"
-      class="absolute top-2.5 right-2.5 inline-flex items-center rounded-lg bg-transparent p-1.5 text-sm text-gray-400 hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-600 dark:hover:text-white">
-      <fa-icon [icon]="faXmark" class="h-5 w-5" />
-      <span class="sr-only">Close menu</span>
-    </button>
-    <form [formGroup]="editForm" (ngSubmit)="saveDeploymentTarget()">
-      <div class="mb-4 space-y-4">
+    class="w-160">
+    <app-drawer [heading]="'Modify ' + deploymentTarget().name" (closed)="hideDrawer()">
+      <div class="space-y-4">
         @if (deploymentTarget().customerOrganization !== undefined && auth.isVendor()) {
-          <app-alert type="info" class="mb-4">{{ customerManagedNotice }}</app-alert>
+          <app-alert type="info">{{ customerManagedNotice }}</app-alert>
         }
         <div>
           <label for="name" class="distr-label distr-label-required mb-2">Name</label>
@@ -801,81 +785,49 @@
           <app-alert type="info">Some of your changes are only applied after the controller reconnects.</app-alert>
         }
       </div>
-      <div class="mt-8 flex w-full justify-center space-x-4 pb-4 sm:mt-0">
+      <ng-container drawerFooter>
         <button type="submit" [disabled]="editFormLoading" class="distr-btn-primary w-full">
           <fa-icon [icon]="faPen" />
           Update
         </button>
-      </div>
-    </form>
-  </div>
+      </ng-container>
+    </app-drawer>
+  </form>
 </ng-template>
 
 <ng-template #deploymentTargetNotesDrawer>
-  <div
+  <form
+    [formGroup]="notesForm"
+    (ngSubmit)="saveDeploymentTargetNotes()"
     animate.enter="animate-fly-in-right"
     animate.leave="animate-fly-out-right"
-    id="manage-deployment-target-drawer"
-    class="h-screen w-120 overflow-y-auto bg-white p-4 dark:bg-gray-800"
-    tabindex="-1"
-    aria-labelledby="drawer-right-label">
-    <h5
-      id="notes-label"
-      class="mb-6 inline-flex items-center text-sm font-semibold text-gray-500 uppercase dark:text-gray-400">
-      Notes for {{ deploymentTarget().name }}
-    </h5>
-    <button
-      type="button"
-      (click)="hideDrawer()"
-      aria-controls="manage-deployment-target-drawer"
-      class="absolute top-2.5 right-2.5 inline-flex items-center rounded-lg bg-transparent p-1.5 text-sm text-gray-400 hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-600 dark:hover:text-white">
-      <fa-icon [icon]="faXmark" class="size-5" />
-      <span class="sr-only">Close menu</span>
-    </button>
-    <form [formGroup]="notesForm" (ngSubmit)="saveDeploymentTargetNotes()">
-      <div class="mb-4 space-y-4">
-        <div>
-          <textarea
-            aria-labelledby="notes-label"
-            placeholder="Enter notes"
-            formControlName="notes"
-            rows="15"
-            class="distr-input"></textarea>
-        </div>
-      </div>
-      @if (auth.hasAnyRole('read_write', 'admin')) {
-        <div class="mt-8 flex w-full justify-center space-x-4 pb-4 sm:mt-0">
+    class="w-120">
+    <app-drawer [heading]="'Notes for ' + deploymentTarget().name" (closed)="hideDrawer()">
+      <textarea
+        aria-label="Notes"
+        placeholder="Enter notes"
+        formControlName="notes"
+        rows="15"
+        class="distr-input"></textarea>
+      <ng-container drawerFooter>
+        @if (auth.hasAnyRole('read_write', 'admin')) {
           <button type="submit" [disabled]="editFormLoading" class="distr-btn-primary w-full">
             <fa-icon [icon]="faPen" />
             Save
           </button>
-        </div>
-      }
-    </form>
-  </div>
+        }
+      </ng-container>
+    </app-drawer>
+  </form>
 </ng-template>
 
 <ng-template #revisionsDrawer>
-  <div
+  <app-drawer
+    [heading]="deploymentTarget().name + ': ' + (selectedDeployment()?.application?.name ?? '') + ' deployment history'"
+    (closed)="hideDrawer()"
     animate.enter="animate-fly-in-right"
     animate.leave="animate-fly-out-right"
-    id="revisions-drawer"
-    class="h-screen w-120 overflow-y-auto bg-white p-4 dark:bg-gray-800"
-    tabindex="-1"
-    aria-labelledby="revisions-label">
-    <h5
-      id="revisions-label"
-      class="mb-6 inline-flex items-center text-sm font-semibold text-gray-500 uppercase dark:text-gray-400">
-      {{ deploymentTarget().name }}: {{ selectedDeployment()?.application?.name }} deployment history
-    </h5>
-    <button
-      type="button"
-      (click)="hideDrawer()"
-      aria-controls="revisions-drawer"
-      class="absolute top-2.5 right-2.5 inline-flex items-center rounded-lg bg-transparent p-1.5 text-sm text-gray-400 hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-600 dark:hover:text-white">
-      <fa-icon [icon]="faXmark" class="size-5" />
-      <span class="sr-only">Close menu</span>
-    </button>
+    class="w-120">
     @if (selectedDeployment(); as deployment) {
       <app-deployment-revisions-timeline
         [deploymentTarget]="deploymentTarget()"
@@ -884,7 +836,7 @@
         [latestRevisionId]="deployment.deploymentRevisionId"
         (revisionSelected)="openRevisionDetails($event)" />
     }
-  </div>
+  </app-drawer>
 </ng-template>
 
 <ng-template #revisionDetailsModal>

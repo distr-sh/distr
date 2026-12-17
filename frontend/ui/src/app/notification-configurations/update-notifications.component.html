@@ -79,12 +79,8 @@
         </tr>
       } @empty {
         @if (loaded()) {
-          <tr class="border-t border-gray-200 dark:border-gray-600">
-            <td
-              colspan="6"
-              class="px-4 py-3 text-center font-medium whitespace-nowrap text-gray-600 dark:text-gray-400">
-              No configurations found
-            </td>
+          <tr class="distr-table-empty">
+            <td colspan="6">No configurations found</td>
           </tr>
         } @else {
           <tr class="border-t border-gray-200 dark:border-gray-600">
@@ -101,33 +97,23 @@
 </div>
 
 <ng-template #editConfigDrawer>
-  <div
-    class="h-screen w-lg overflow-y-auto bg-white p-4 dark:bg-gray-800"
-    tabindex="-1"
+  <form
+    [formGroup]="editConfigForm"
+    (ngSubmit)="saveConfig()"
     animate.enter="animate-fly-in-right"
-    animate.leave="animate-fly-out-right">
-    <h2 class="mb-2 inline-flex items-center text-sm font-semibold text-gray-500 uppercase dark:text-gray-400">
-      Update Notification
-    </h2>
-    <p class="mb-6 text-sm text-gray-600 dark:text-gray-400">
-      Notify users when a new version of an application becomes available for their deployments or when a new version of
-      an artifact is pushed to the registry.
-    </p>
-    <button
-      type="button"
-      (click)="hideDrawer()"
-      class="absolute top-2.5 right-2.5 inline-flex items-center rounded-lg bg-transparent p-1.5 text-sm text-gray-400 hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-600 dark:hover:text-white">
-      <fa-icon [icon]="faXmark" class="h-5 w-5" />
-      <span class="sr-only">Close menu</span>
-    </button>
-
-    @if (drawerLoading()) {
-      <div class="flex items-center justify-center py-12">
-        <app-spinner class="size-8" />
-      </div>
-    } @else {
-      <form [formGroup]="editConfigForm" (ngSubmit)="saveConfig()">
-        <div class="mb-4 space-y-4">
+    animate.leave="animate-fly-out-right"
+    class="w-lg">
+    <app-drawer heading="Update Notification" (closed)="hideDrawer()">
+      <p drawerDescription class="text-sm text-gray-600 dark:text-gray-400">
+        Notify users when a new version of an application becomes available for their deployments or when a new version
+        of an artifact is pushed to the registry.
+      </p>
+      @if (drawerLoading()) {
+        <div class="flex items-center justify-center py-12">
+          <app-spinner class="size-8" />
+        </div>
+      } @else {
+        <div class="space-y-4">
           <div>
             <label for="name" class="distr-label mb-2">Name</label>
             <input formControlName="name" autotrim type="text" id="name" class="distr-input" placeholder="Name" />
@@ -209,7 +195,9 @@
             }
           </div>
         </div>
-        <div class="mt-8 flex w-full justify-center space-x-4 pb-4 sm:mt-0">
+      }
+      <ng-container drawerFooter>
+        @if (!drawerLoading()) {
           <button
             type="submit"
             [disabled]="editFormLoading() || editConfigForm.invalid"
@@ -217,8 +205,8 @@
             <fa-icon [icon]="faPen" />
             Save
           </button>
-        </div>
-      </form>
-    }
-  </div>
+        }
+      </ng-container>
+    </app-drawer>
+  </form>
 </ng-template>

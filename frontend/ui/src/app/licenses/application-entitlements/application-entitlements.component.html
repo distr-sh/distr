@@ -97,12 +97,8 @@
           </tr>
         } @empty {
           @if (loaded()) {
-            <tr class="border-t border-gray-200 dark:border-gray-600">
-              <td
-                [attr.colspan]="customerOrganizationId() ? 5 : 6"
-                class="px-4 py-3 text-center font-medium whitespace-nowrap text-gray-600 dark:text-gray-400">
-                No application entitlements found
-              </td>
+            <tr class="distr-table-empty">
+              <td [attr.colspan]="customerOrganizationId() ? 5 : 6">No application entitlements found</td>
             </tr>
           } @else {
             <tr class="border-t border-gray-200 dark:border-gray-600">
@@ -120,60 +116,41 @@
 </div>
 
 <ng-template #manageEntitlementDrawer>
-  <div
-    id="manage-application-entitlement-drawer"
-    class="h-screen w-160 overflow-y-auto bg-white p-4 dark:bg-gray-800"
+  <form
+    [formGroup]="editForm"
+    (ngSubmit)="saveEntitlement()"
     animate.enter="animate-fly-in-right"
     animate.leave="animate-fly-out-right"
-    tabindex="-1"
-    aria-labelledby="application-entitlement-drawer-label">
-    <div class="mb-6">
-      <h5
-        id="application-entitlement-drawer-label"
-        class="inline-flex items-center text-sm font-semibold text-gray-500 uppercase dark:text-gray-400">
-        Manage Application Entitlement
-      </h5>
+    class="w-160">
+    <app-drawer heading="Manage Application Entitlement" (closed)="hideDrawer()">
       @if (customerName(); as customerName) {
-        <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+        <p drawerDescription class="text-sm text-gray-600 dark:text-gray-400">
           Customer: <span class="font-medium text-gray-900 dark:text-white">{{ customerName }}</span>
         </p>
       }
-    </div>
-    <button
-      type="button"
-      (click)="hideDrawer()"
-      class="absolute top-2.5 right-2.5 inline-flex items-center rounded-lg bg-transparent p-1.5 text-sm text-gray-400 hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-600 dark:hover:text-white">
-      <fa-icon [icon]="faXmark" class="h-5 w-5" />
-      <span class="sr-only">Close menu</span>
-    </button>
-
-    @if (drawerLoading()) {
-      <div class="flex items-center justify-center py-12">
-        <app-spinner class="size-8" />
-      </div>
-    } @else {
-      @if (entitlements()?.length === 0) {
-        <app-alert
-          type="warning"
-          heading="Creating your first entitlement will restrict what all your customers see."
-          class="mb-4">
-          After you created your first entitlement your customers will only see applications which they have a valid
-          entitlement for. Without any entitlement your customers will see all applications and versions.
-        </app-alert>
-      }
-      <form [formGroup]="editForm" (ngSubmit)="saveEntitlement()">
-        <div class="flex flex-col gap-4">
-          <app-edit-application-entitlement formControlName="entitlement" />
-          @if (auth.hasAnyRole('admin', 'read_write')) {
-            <div class="flex w-full justify-center space-x-4 pb-4 sm:mt-0">
-              <button type="submit" [disabled]="editFormLoading" class="distr-btn-primary w-full">
-                <fa-icon [icon]="faPen" />
-                Save
-              </button>
-            </div>
-          }
+      @if (drawerLoading()) {
+        <div class="flex items-center justify-center py-12">
+          <app-spinner class="size-8" />
         </div>
-      </form>
-    }
-  </div>
+      } @else {
+        @if (entitlements()?.length === 0) {
+          <app-alert
+            type="warning"
+            heading="Creating your first entitlement will restrict what all your customers see.">
+            After you created your first entitlement your customers will only see applications which they have a valid
+            entitlement for. Without any entitlement your customers will see all applications and versions.
+          </app-alert>
+        }
+        <app-edit-application-entitlement formControlName="entitlement" />
+      }
+      <ng-container drawerFooter>
+        @if (!drawerLoading() && auth.hasAnyRole('admin', 'read_write')) {
+          <button type="submit" [disabled]="editFormLoading" class="distr-btn-primary w-full">
+            <fa-icon [icon]="faPen" />
+            Save
+          </button>
+        }
+      </ng-container>
+    </app-drawer>
+  </form>
 </ng-template>

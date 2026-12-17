@@ -30,7 +30,7 @@ import {
   Validators,
 } from '@angular/forms';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
-import {faChevronDown, faPen, faPlus, faXmark} from '@fortawesome/free-solid-svg-icons';
+import {faChevronDown, faPen, faPlus, faTrash, faXmark} from '@fortawesome/free-solid-svg-icons';
 import dayjs from 'dayjs';
 import {catchError, distinctUntilChanged, firstValueFrom, of, Subject, switchMap, takeUntil} from 'rxjs';
 import {RelativeDatePipe} from '../../../util/dates';
@@ -101,6 +101,7 @@ export class EditArtifactEntitlementComponent
 
   protected readonly faChevronDown = faChevronDown;
   protected readonly faPlus = faPlus;
+  protected readonly faTrash = faTrash;
   protected readonly faXmark = faXmark;
   protected readonly faPen = faPen;
 
