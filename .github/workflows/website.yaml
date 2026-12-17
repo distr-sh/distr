@@ -9,6 +9,7 @@ on:
     paths:
       - 'website/**'
       - 'CHANGELOG.md'
+      - 'internal/deploymentform/configuration-form.schema.json'
       - '.github/workflows/website.yaml'
   pull_request:
     branches:
@@ -16,6 +17,7 @@ on:
     paths:
       - 'website/**'
       - 'CHANGELOG.md'
+      - 'internal/deploymentform/configuration-form.schema.json'
       - '.github/workflows/website.yaml'
 
 permissions:

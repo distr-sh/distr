@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://distr.sh/schemas/configuration-form.json",
+  "title": "Distr configuration form",
+  "description": "The configuration form of a Distr application version. Its answers are available to the version's template as .Form. See https://distr.sh/docs/controllers/configuration-forms/",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "fields": {"$ref": "#/$defs/fields"},
+    "groups": {"$ref": "#/$defs/groups"}
+  },
+  "anyOf": [
+    {"required": ["fields"], "properties": {"fields": {"minProperties": 1}}},
+    {"required": ["groups"], "properties": {"groups": {"minItems": 1}}}
+  ],
+  "$defs": {
+    "name": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+    },
+    "fields": {
+      "description": "The fields in the order the form shows them, keyed by the name the template reads them by.",
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/name"},
+      "additionalProperties": {"$ref": "#/$defs/field"}
+    },
+    "groups": {
+      "description": "The groups in the order the form shows them, after the fields.",
+      "type": "array",
+      "items": {"$ref": "#/$defs/group"}
+    },
+    "value": {
+      "type": ["string", "number", "boolean"]
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "enum": [
+            "text",
+            "number",
+            "boolean",
+            "options",
+            "secret",
+            "licenseKey"
+          ]
+        },
+        "label": {"type": "string"},
+        "description": {"type": "string"},
+        "defaultValue": {
+          "description": "The answer of a new deployment, matching the type of the field.",
+          "type": ["string", "number", "boolean", "null"]
+        },
+        "immutable": {
+          "description": "Locks the answer after the first deployment.",
+          "type": "boolean"
+        },
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/option"}
+        },
+        "constraints": {"$ref": "#/$defs/constraints"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"type": {"const": "options"}}},
+          "then": {"required": ["options"]},
+          "else": {"not": {"required": ["options"]}}
+        },
+        {
+          "if": {"properties": {"type": {"const": "text"}}},
+          "then": {
+            "properties": {
+              "defaultValue": {
+                "type": ["string", "null"],
+                "not": {"type": "string", "pattern": "\\{\\{"}
+              },
+              "constraints": {"properties": {"min": false, "max": false}}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"type": {"const": "number"}}},
+          "then": {
+            "properties": {
+              "defaultValue": {"type": ["number", "null"]},
+              "constraints": {
+                "properties": {
+                  "minLength": false,
+                  "maxLength": false,
+                  "pattern": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {"properties": {"type": {"const": "boolean"}}},
+          "then": {
+            "properties": {
+              "defaultValue": {"type": ["boolean", "null"]},
+              "constraints": {
+                "properties": {
+                  "required": {"const": false},
+                  "min": false,
+                  "max": false,
+                  "minLength": false,
+                  "maxLength": false,
+                  "pattern": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {"properties": {"type": {"const": "options"}}},
+          "then": {
+            "properties": {
+              "defaultValue": {"type": ["string", "null"]},
+              "constraints": {
+                "properties": {
+                  "min": false,
+                  "max": false,
+                  "minLength": false,
+                  "maxLength": false,
+                  "pattern": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {"properties": {"type": {"enum": ["secret", "licenseKey"]}}},
+          "then": {
+            "properties": {
+              "defaultValue": {"type": "null"},
+              "constraints": {
+                "properties": {
+                  "min": false,
+                  "max": false,
+                  "minLength": false,
+                  "maxLength": false,
+                  "pattern": false
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "option": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value"],
+      "properties": {
+        "value": {"type": "string", "minLength": 1},
+        "label": {"type": "string"}
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "required": {"type": "boolean"},
+        "min": {"type": "number"},
+        "max": {"type": "number"},
+        "minLength": {"type": "integer", "minimum": 0},
+        "maxLength": {"type": "integer", "minimum": 0},
+        "pattern": {"type": "string", "format": "regex"}
+      }
+    },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id"],
+      "properties": {
+        "id": {
+          "description": "The name the template reads the group's answers by, e.g. .Form.aws.region for the field region of the group aws.",
+          "$ref": "#/$defs/name"
+        },
+        "label": {"type": "string"},
+        "description": {"type": "string"},
+        "showIf": {"$ref": "#/$defs/condition"},
+        "fields": {"$ref": "#/$defs/fields"},
+        "groups": {"$ref": "#/$defs/groups"}
+      }
+    },
+    "condition": {
+      "description": "Shows the group only while the field has one of the values. The field has to be declared before the group.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "in"],
+      "properties": {
+        "field": {
+          "description": "The dotted path of the field from the root of the form, e.g. aws.externalDatabase.",
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$"
+        },
+        "in": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/value"}
+        }
+      }
+    }
+  }
+}

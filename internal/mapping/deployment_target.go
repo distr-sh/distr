@@ -2,6 +2,7 @@ package mapping
 
 import (
 	"github.com/distr-sh/distr/api"
+	"github.com/distr-sh/distr/internal/deploymentform"
 	"github.com/distr-sh/distr/internal/types"
 	"github.com/google/uuid"
 )
@@ -128,7 +129,19 @@ func DeploymentToAPI(
 			CurrentStatus:                      PtrOrNil(d.CurrentStatus, DeploymentRevisionStatusToAPI),
 			CurrentApplicationVersionID:        d.CurrentApplicationVersionID,
 			CurrentApplicationVersionName:      d.CurrentApplicationVersionName,
+			ConfigurationMode:                  d.ConfigurationMode,
+			FormState:                          formStateToAPI(d.FormState),
 		}
+	}
+}
+
+// formStateToAPI shows a form state that does not decode, which only a corrupted row can hold, as
+// none rather than failing the whole response.
+func formStateToAPI(data []byte) map[string]any {
+	if state, err := deploymentform.UnmarshalState(data); err != nil {
+		return nil
+	} else {
+		return state
 	}
 }
 

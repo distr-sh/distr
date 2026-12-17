@@ -1,17 +1,20 @@
-import {ChangeDetectionStrategy, Component, computed, effect, input, linkedSignal, output} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, effect, input, linkedSignal, output, signal} from '@angular/core';
 import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
 import {Application, ApplicationVersion, ApplicationVersionResource} from '@distr-sh/distr-sdk';
 import {EditorComponent} from '../components/editor.component';
 import {ModalComponent} from '../components/modal/modal.component';
 import {TabBarComponent, TabItem} from '../components/tab-bar.component';
+import {ConfigurationFormPreviewComponent} from '../deployments/deployment-form/configuration-form-preview.component';
 import {InnerMarkdownDirective} from '../directives/inner-markdown.directive';
 
-type VersionDetailTab = 'link' | 'compose' | 'environment' | 'basevalues' | 'customervalues' | `resource-${number}`;
+type VersionDetailTab =
+  'link' | 'compose' | 'environment' | 'basevalues' | 'customervalues' | 'form' | `resource-${number}`;
 
 export interface ApplicationVersionDetail {
   application: Application;
   version: ApplicationVersion;
   linkTemplate: string;
+  formSpec: string | null;
   kubernetes?: {
     baseValues: string | null;
     template: string | null;
@@ -27,7 +30,14 @@ export interface ApplicationVersionDetail {
   selector: 'app-application-version-detail-modal',
   templateUrl: './application-version-detail-modal.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ReactiveFormsModule, EditorComponent, InnerMarkdownDirective, TabBarComponent, ModalComponent],
+  imports: [
+    ReactiveFormsModule,
+    EditorComponent,
+    InnerMarkdownDirective,
+    TabBarComponent,
+    ModalComponent,
+    ConfigurationFormPreviewComponent,
+  ],
 })
 export class ApplicationVersionDetailModalComponent {
   versionDetail = input.required<ApplicationVersionDetail>();
@@ -35,8 +45,9 @@ export class ApplicationVersionDetailModalComponent {
   activeTab = linkedSignal<VersionDetailTab>(() =>
     this.versionDetail().application.type === 'docker' ? 'compose' : 'link'
   );
+  protected readonly formSpecPreview = signal(true);
   protected readonly tabs = computed<TabItem<VersionDetailTab>[]>(() => {
-    const {application, resources} = this.versionDetail();
+    const {application, resources, formSpec} = this.versionDetail();
     return [
       {id: 'link', label: 'General'},
       ...(application.type === 'docker'
@@ -50,6 +61,7 @@ export class ApplicationVersionDetailModalComponent {
               {id: 'customervalues' as const, label: 'Template for Customer Values'},
             ]
           : []),
+      ...(formSpec ? [{id: 'form' as const, label: 'Configuration Form'}] : []),
       ...resources.map((resource, index) => ({id: `resource-${index}` as const, label: resource.name})),
     ];
   });
@@ -57,6 +69,7 @@ export class ApplicationVersionDetailModalComponent {
   versionDetailsForm = new FormGroup({
     name: new FormControl(''),
     linkTemplate: new FormControl(''),
+    formSpec: new FormControl(''),
     kubernetes: new FormGroup({
       chartUrl: new FormControl(''),
       chartName: new FormControl(''),
@@ -77,6 +90,7 @@ export class ApplicationVersionDetailModalComponent {
       const detail = this.versionDetail();
       this.versionDetailsForm.patchValue({
         linkTemplate: detail.linkTemplate,
+        formSpec: detail.formSpec,
         kubernetes: {
           ...detail.kubernetes,
           chartUrl: detail.version.chartUrl,

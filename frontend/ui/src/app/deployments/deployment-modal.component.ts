@@ -1,6 +1,6 @@
 import {ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal} from '@angular/core';
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
-import {DeploymentTarget, DeploymentWithLatestRevision} from '@distr-sh/distr-sdk';
+import {DeploymentTarget} from '@distr-sh/distr-sdk';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
 import {faShip} from '@fortawesome/free-solid-svg-icons';
 import {firstValueFrom} from 'rxjs';
@@ -17,6 +17,7 @@ import {AuthService} from '../services/auth.service';
 import {DeploymentTargetsService} from '../services/deployment-targets.service';
 import {FeatureFlagService} from '../services/feature-flag.service';
 import {ToastService} from '../services/toast.service';
+import {DeploymentWithForm} from '../types/deployment-form';
 import {
   DeploymentFormComponent,
   DeploymentFormValue,
@@ -38,7 +39,7 @@ import {
 })
 export class DeploymentModalComponent {
   public readonly deploymentTarget = input.required<DeploymentTarget>();
-  public readonly deployment = input<DeploymentWithLatestRevision>();
+  public readonly deployment = input<DeploymentWithForm>();
   public readonly versionId = input<string>();
   public readonly closed = output();
 
@@ -81,6 +82,7 @@ export class DeploymentModalComponent {
         envFileData: deployment?.envFileData ? fromBase64(deployment.envFileData) : undefined,
         automaticApplicationUpdatesEnabled: deployment?.automaticApplicationUpdatesEnabled ?? false,
         helmOptions: deployment?.helmOptions,
+        configurationMode: deployment?.configurationMode,
       });
     });
   }

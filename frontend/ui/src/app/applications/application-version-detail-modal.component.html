@@ -89,6 +89,31 @@
                 [formControl]="versionDetailsForm.controls.kubernetes.controls.template" />
             }
           }
+          @if (activeTab() === 'form' && detail.formSpec; as formSpec) {
+            <div class="mb-2 flex justify-end">
+              <button
+                type="button"
+                class="distr-btn-secondary distr-btn-xs"
+                (click)="formSpecPreview.set(!formSpecPreview())">
+                @if (formSpecPreview()) {
+                  YAML
+                } @else {
+                  Preview
+                }
+              </button>
+            </div>
+            @if (formSpecPreview()) {
+              <app-configuration-form-preview
+                class="rounded-lg border border-gray-200 p-4 dark:border-gray-600"
+                [formSpec]="formSpec" />
+            } @else {
+              <app-editor
+                id="form-spec-file"
+                language="yaml"
+                class="distr-input"
+                [formControl]="versionDetailsForm.controls.formSpec" />
+            }
+          }
 
           @for (resource of detail.resources; track resource.id) {
             @if (activeTab() === 'resource-' + $index) {

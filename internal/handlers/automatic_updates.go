@@ -161,10 +161,25 @@ func updateDeploymentToLatestVersion(
 		return err
 	}
 
-	request := deploymentRequestFromLatestRevision(deployment)
+	request, err := deploymentRequestFromLatestRevision(deployment)
+	if err != nil {
+		return err
+	}
 	request.ApplicationVersionID = latest.ID
 	request.CreatedByUserAccountID = createdByUserID
 	request.Trigger = types.DeploymentRevisionTriggerAutomaticUpdate
+
+	// Waiting for answers to the new version's form is no error.
+	request.FormState = nil
+	if previous, err := deploymentFormPrevious(ctx, &deployment); err != nil {
+		return err
+	} else if err := applyDeploymentForm(
+		&request, application.Type, latestWithFiles, &deployment, previous, choicesOf(secrets, licenseKeys),
+	); err != nil {
+		log.Info("skipping automatic update because the configuration form of the new version needs input",
+			zap.String("applicationVersionId", latest.ID.String()), zap.Error(err))
+		return nil
+	}
 
 	if err := validateAutomaticUpdateValues(&request, latestWithFiles, secrets, licenseKeys); err != nil {
 		log.Warn("skipping automatic update because the deployment values do not apply to the new version",

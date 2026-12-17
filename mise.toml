@@ -79,6 +79,7 @@ sources = [
   "{{config_root}}/website/astro.config.mjs",
   "{{config_root}}/website/package.json",
   "{{config_root}}/CHANGELOG.md",
+  "{{config_root}}/internal/deploymentform/configuration-form.schema.json",
 ]
 
 [tasks."build:skill"]

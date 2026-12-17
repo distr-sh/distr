@@ -73,7 +73,7 @@ func writeRenderedTemplateHashPart(
 	if err != nil {
 		return fmt.Errorf("%s template data error: %w", name, err)
 	}
-	rendered, err := executeTemplate(tpl, td)
+	rendered, err := renderTemplate(tpl, td)
 	if err != nil {
 		return fmt.Errorf("%w: %s template execution error: %w", ErrInvalidTemplate, name, err)
 	}

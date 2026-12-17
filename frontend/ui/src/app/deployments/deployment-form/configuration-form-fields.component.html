@@ -1,0 +1,116 @@
+<div class="space-y-4" [formGroup]="group()">
+  @for (view of fieldViews(); track view.field.name) {
+    @let field = view.field;
+    <div>
+      @if (field.type === 'boolean') {
+        <label class="inline-flex items-center not-has-disabled:cursor-pointer has-disabled:opacity-60">
+          <input type="checkbox" class="distr-checkbox" [id]="view.id" [formControlName]="field.name" />
+          <span class="ms-3 text-sm font-medium text-gray-900 dark:text-gray-300">{{ field.label || field.name }}</span>
+        </label>
+      } @else {
+        <label class="distr-label mb-2" [class.distr-label-required]="field.constraints.required" [for]="view.id">{{
+          field.label || field.name
+        }}</label>
+        @switch (field.type) {
+          @case ('number') {
+            <input
+              type="number"
+              class="distr-input"
+              [id]="view.id"
+              [formControlName]="field.name"
+              [attr.min]="field.constraints.min"
+              [attr.max]="field.constraints.max" />
+          }
+          @case ('options') {
+            <select class="distr-input" [id]="view.id" [formControlName]="field.name">
+              @if (!field.constraints.required) {
+                <option value=""></option>
+              }
+              @for (option of field.options; track option.value) {
+                <option [value]="option.value">{{ option.label || option.value }}</option>
+              }
+            </select>
+          }
+          @case ('secret') {
+            <div class="flex items-center gap-2">
+              <select class="distr-input" [id]="view.id" [formControlName]="field.name">
+                <option value="">Select a secret</option>
+                @for (key of secretKeys(); track key) {
+                  <option [value]="key">{{ key }}</option>
+                }
+              </select>
+              @if (canRefreshChoices() && !view.isLocked) {
+                <button
+                  type="button"
+                  title="Refresh secrets"
+                  class="distr-btn-icon"
+                  [disabled]="isRefreshingChoices()"
+                  (click)="refreshChoices.emit()">
+                  <fa-icon [icon]="faRotate" [class.animate-spin]="isRefreshingChoices()" />
+                  <span class="sr-only">Refresh secrets</span>
+                </button>
+              }
+            </div>
+          }
+          @case ('licenseKey') {
+            <div class="flex items-center gap-2">
+              <select class="distr-input" [id]="view.id" [formControlName]="field.name">
+                <option value="">Select a license key</option>
+                @for (name of licenseKeyNames(); track name) {
+                  <option [value]="name">{{ name }}</option>
+                }
+              </select>
+              @if (canRefreshChoices() && !view.isLocked) {
+                <button
+                  type="button"
+                  title="Refresh license keys"
+                  class="distr-btn-icon"
+                  [disabled]="isRefreshingChoices()"
+                  (click)="refreshChoices.emit()">
+                  <fa-icon [icon]="faRotate" [class.animate-spin]="isRefreshingChoices()" />
+                  <span class="sr-only">Refresh license keys</span>
+                </button>
+              }
+            </div>
+          }
+          @default {
+            <input type="text" class="distr-input" autotrim [id]="view.id" [formControlName]="field.name" />
+          }
+        }
+      }
+      @if (field.description) {
+        <p class="distr-hint mt-1">{{ field.description }}</p>
+      }
+      @if (view.isLocked) {
+        <p class="distr-hint mt-1">This setting cannot be changed after the first deployment.</p>
+      }
+      @if (view.error) {
+        <p class="distr-field-error mt-1">{{ view.error }}</p>
+      }
+    </div>
+  }
+  @for (view of groupViews(); track view.group.id) {
+    @if (view.control.enabled) {
+      <fieldset class="rounded-lg border border-gray-300 px-4 py-3 dark:border-gray-500">
+        <legend class="px-1 text-sm font-medium text-gray-900 dark:text-white">
+          {{ view.group.label || view.group.id }}
+        </legend>
+        @if (view.group.description) {
+          <p class="distr-hint mb-3">{{ view.group.description }}</p>
+        }
+        <app-configuration-form-fields
+          [fields]="view.group.fields"
+          [groups]="view.group.groups"
+          [group]="view.control"
+          [prefix]="view.prefix"
+          [errors]="errors()"
+          [lockedFields]="lockedFields()"
+          [secretKeys]="secretKeys()"
+          [licenseKeyNames]="licenseKeyNames()"
+          [canRefreshChoices]="canRefreshChoices()"
+          [isRefreshingChoices]="isRefreshingChoices()"
+          (refreshChoices)="refreshChoices.emit()" />
+      </fieldset>
+    }
+  }
+</div>

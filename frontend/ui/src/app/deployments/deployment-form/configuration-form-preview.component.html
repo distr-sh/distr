@@ -1,0 +1,17 @@
+@let current = preview();
+@if (current?.kind === 'form') {
+  <app-configuration-form-fields
+    [fields]="current.form.fields"
+    [groups]="current.form.groups"
+    [group]="current.group"
+    [errors]="noErrors"
+    [lockedFields]="noLockedFields"
+    [secretKeys]="[]"
+    [licenseKeyNames]="[]" />
+} @else if (current?.kind === 'error') {
+  @if (current.error) {
+    <app-alert type="error">{{ current.error }}</app-alert>
+  }
+} @else if (current?.kind === 'empty') {
+  <p class="distr-hint">Nothing to preview.</p>
+}

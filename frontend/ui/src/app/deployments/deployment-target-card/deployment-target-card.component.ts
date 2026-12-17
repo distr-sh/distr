@@ -17,7 +17,6 @@ import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {Router, RouterLink} from '@angular/router';
 import {
-  DeploymentRevisionResponse,
   DeploymentTarget,
   DeploymentTargetScope,
   DeploymentType,
@@ -73,6 +72,7 @@ import {FeatureFlagService} from '../../services/feature-flag.service';
 import {OrganizationService} from '../../services/organization.service';
 import {DialogRef, OverlayService} from '../../services/overlay.service';
 import {ToastService} from '../../services/toast.service';
+import {DeploymentRevisionWithForm} from '../../types/deployment-form';
 import {DeploymentTargetLatestMetrics} from '../../types/deployment-target-metrics';
 import {DeploymentModalComponent} from '../deployment-modal.component';
 import {DeploymentRevisionDetailsComponent} from '../deployment-revisions/deployment-revision-details.component';
@@ -182,7 +182,7 @@ export class DeploymentTargetCardComponent {
 
   protected readonly selectedDeploymentTarget = signal<DeploymentTarget | undefined>(undefined);
   protected readonly selectedDeployment = signal<DeploymentWithLatestRevision | undefined>(undefined);
-  protected readonly selectedRevision = signal<DeploymentRevisionResponse | undefined>(undefined);
+  protected readonly selectedRevision = signal<DeploymentRevisionWithForm | undefined>(undefined);
 
   protected readonly showDeploymentTargetDropdown = signal(false);
   protected readonly showDeploymentDropdownForId = signal<string | undefined>(undefined);
@@ -741,7 +741,7 @@ export class DeploymentTargetCardComponent {
     this.drawerRef = this.overlay.showDrawer(this.revisionsDrawer());
   }
 
-  protected openRevisionDetails(revision: DeploymentRevisionResponse) {
+  protected openRevisionDetails(revision: DeploymentRevisionWithForm) {
     this.revisionDetailsRef?.close();
     this.selectedRevision.set(revision);
     this.revisionDetailsRef = this.overlay.showModal(this.revisionDetailsModal());
