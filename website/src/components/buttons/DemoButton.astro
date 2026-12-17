@@ -1,4 +1,6 @@
 ---
+import {demoUrl} from '~/utils/cal';
+
 interface Props {
   class?: string;
 }
@@ -7,7 +9,7 @@ const {class: className = ''} = Astro.props;
 ---
 
 <a
-  href="https://cal.glasskube.eu/team/gk/demo"
+  href={demoUrl}
   class:list={['distr-btn-secondary no-underline', className]}
   target="_blank"
   rel="noopener noreferrer">

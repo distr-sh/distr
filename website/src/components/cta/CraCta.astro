@@ -1,4 +1,6 @@
 ---
+import {demoUrl} from '~/utils/cal';
+
 interface Props {
   title: string;
   body: string;
@@ -17,7 +19,7 @@ const {title, body} = Astro.props;
     </p>
     <div class="flex justify-center">
       <a
-        href="https://cal.glasskube.eu/team/gk/demo"
+        href={demoUrl}
         class="distr-btn-primary w-full sm:w-auto no-underline"
         target="_blank"
         rel="noopener noreferrer">
