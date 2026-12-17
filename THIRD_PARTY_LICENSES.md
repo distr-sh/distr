@@ -377,7 +377,7 @@ published by their authors and verified against the checksums in [`go.sum`](go.s
 | gopkg.in/yaml.v3 | v3.0.1 | [MIT](https://pkg.go.dev/gopkg.in/yaml.v3@v3.0.1?tab=licenses) |
 | gotest.tools/v3 | v3.5.2 | [Apache-2.0](https://github.com/gotestyourself/gotest.tools/blob/main/LICENSE) |
 | gotest.tools/v3/internal/difflib | v3.5.2 | [BSD-3-Clause](https://pkg.go.dev/gotest.tools/v3/internal/difflib@v3.5.2?tab=licenses) |
-| helm.sh/helm/v4 | v4.3.2 | [Apache-2.0](https://pkg.go.dev/helm.sh/helm/v4@v4.3.2?tab=licenses) |
+| helm.sh/helm/v4 | v4.3.3 | [Apache-2.0](https://pkg.go.dev/helm.sh/helm/v4@v4.3.3?tab=licenses) |
 | k8s.io/api | v0.37.4 | [Apache-2.0](https://pkg.go.dev/k8s.io/api@v0.37.4?tab=licenses) |
 | k8s.io/apiextensions-apiserver/pkg/apis/apiextensions | v0.37.2 | [Apache-2.0](https://pkg.go.dev/k8s.io/apiextensions-apiserver/pkg/apis/apiextensions@v0.37.2?tab=licenses) |
 | k8s.io/apimachinery/pkg | v0.37.4 | [Apache-2.0](https://pkg.go.dev/k8s.io/apimachinery/pkg@v0.37.4?tab=licenses) |
