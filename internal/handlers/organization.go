@@ -43,13 +43,15 @@ func OrganizationRouter(r chiopenapi.Router) {
 		With(option.Response(http.StatusOK, api.OrganizationResponse{}))
 
 	r.With(
+		middleware.RequireNonAccessToken,
 		middleware.RequireVendor,
 		middleware.RequireAdmin,
 		middleware.BlockCrossOrganizationAction,
 		middleware.BlockSuperAdminUnlessOrganizationExpired,
 	).
 		Delete("/", respond.Handler(deleteOrganizationHandler)).
-		With(option.Description("Delete current organization"))
+		With(option.Description("Delete current organization")).
+		With(option.Hidden(true))
 
 	r.Route("/branding", OrganizationBrandingRouter)
 
