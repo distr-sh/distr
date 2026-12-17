@@ -341,12 +341,45 @@ var RequireNonOidcToken = guard(func(r *http.Request) (respond.Responder, error)
 	return nil, nil
 })
 
-var RequireNonAccessToken = guard(func(r *http.Request) (respond.Responder, error) {
-	if auth.Authentication.Require(r.Context()).IsAccessToken() {
-		return respond.Forbidden(AccessTokenBlockedMessage), nil
-	}
-	return nil, nil
+var RequireNonAccessToken = accessTokenGuard(func(*http.Request, types.AccessTokenScopes) respond.Responder {
+	return respond.Forbidden(AccessTokenBlockedMessage)
 })
+
+// RequireAccessTokenScope holds an access token to the scopes it has for the resource. GET and HEAD need the read
+// permission and every other method the write permission, which declareAccessTokenScopesPerMethod in
+// internal/routing has to declare the same way in the OpenAPI spec.
+func RequireAccessTokenScope(resource types.AccessTokenResource) func(http.Handler) http.Handler {
+	return accessTokenGuard(func(r *http.Request, scopes types.AccessTokenScopes) respond.Responder {
+		if permission := accessTokenPermissionForMethod(r.Method); !scopes.Allows(resource, permission) {
+			return respond.Forbidden(
+				fmt.Sprintf("this access token does not have the scope %s", types.NewAccessTokenScope(resource, permission)),
+			)
+		}
+		return nil
+	})
+}
+
+func accessTokenPermissionForMethod(method string) types.AccessTokenPermission {
+	if method == http.MethodGet || method == http.MethodHead {
+		return types.AccessTokenPermissionRead
+	}
+	return types.AccessTokenPermissionWrite
+}
+
+// accessTokenGuard runs check for requests authenticated with an access token only. Every middleware it returns
+// shares the code pointer of the closure below, which the route coverage test in internal/routing relies on to find
+// the routes that decide what an access token may do.
+func accessTokenGuard(
+	check func(*http.Request, types.AccessTokenScopes) respond.Responder,
+) func(http.Handler) http.Handler {
+	mw := guard(func(r *http.Request) (respond.Responder, error) {
+		if authInfo := auth.Authentication.Require(r.Context()); authInfo.IsAccessToken() {
+			return check(r, authInfo.AccessTokenScopes()), nil
+		}
+		return nil, nil
+	})
+	return func(next http.Handler) http.Handler { return mw(next) }
+}
 
 // RequireNonLensContext rejects a request in a lens for what belongs to the user's membership rather than to the
 // organization the lens shows, such as personal access tokens.

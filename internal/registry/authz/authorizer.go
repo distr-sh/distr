@@ -3,6 +3,7 @@ package authz
 import (
 	"context"
 	"errors"
+	"fmt"
 
 	"github.com/distr-sh/distr/internal/auth"
 	"github.com/distr-sh/distr/internal/authn/authinfo"
@@ -30,12 +31,41 @@ type Authorizer interface {
 	Authorize(ctx context.Context, name string, action Action) error
 	AuthorizeReference(ctx context.Context, name string, reference string, action Action) error
 	AuthorizeBlob(ctx context.Context, name string, digest digest.Digest, action Action) error
+	AuthorizeCatalog(ctx context.Context) error
 }
 
 type authorizer struct{}
 
 func NewAuthorizer() Authorizer {
 	return &authorizer{}
+}
+
+// requireScope returns the error for an access token without the registry scope the action needs, and nil for every
+// other principal.
+func requireScope(principal authinfo.AuthInfoWithOrganization, action Action) error {
+	if !principal.IsAccessToken() {
+		return nil
+	}
+	permission := types.AccessTokenPermissionWrite
+	if action == ActionRead || action == ActionStat || action == ActionDiscover {
+		permission = types.AccessTokenPermissionRead
+	}
+	if !principal.AccessTokenScopes().Allows(types.AccessTokenResourceRegistry, permission) {
+		return NewErrAccessDenied(fmt.Sprintf(
+			"access token does not have the scope %s",
+			types.NewAccessTokenScope(types.AccessTokenResourceRegistry, permission),
+		))
+	}
+	return nil
+}
+
+// orPublic answers a request whose access token lacks the scope as a request without credentials, since a host logged
+// in to a registry domain sends its credentials for every repository on it. Only a refusal names the missing scope.
+func orPublic(scopeErr, publicErr error) error {
+	if errors.Is(publicErr, ErrAuthenticationRequired) {
+		return scopeErr
+	}
+	return publicErr
 }
 
 // authorizeWrite verifies that the authenticated principal is allowed to perform write actions.
@@ -163,6 +193,10 @@ func (a *authorizer) Authorize(ctx context.Context, nameStr string, action Actio
 		return authorizeAnonymous(ctx, n, action)
 	}
 
+	if err := requireScope(principal, action); err != nil {
+		return orPublic(err, authorizeAnonymous(ctx, n, action))
+	}
+
 	if action == ActionWrite || action == ActionDelete {
 		if err := authorizeWrite(principal); err != nil {
 			return err
@@ -193,6 +227,10 @@ func (a *authorizer) AuthorizeReference(ctx context.Context, nameStr string, ref
 	principal, ok := auth.ArtifactsPrincipal(ctx)
 	if !ok {
 		return authorizeAnonymous(ctx, n, action)
+	}
+
+	if err := requireScope(principal, action); err != nil {
+		return orPublic(err, authorizeAnonymous(ctx, n, action))
 	}
 
 	if action == ActionWrite || action == ActionDelete {
@@ -230,6 +268,14 @@ func (a *authorizer) AuthorizeReference(ctx context.Context, nameStr string, ref
 	return nil
 }
 
+// AuthorizeCatalog implements ArtifactsAuthorizer.
+func (a *authorizer) AuthorizeCatalog(ctx context.Context) error {
+	if principal, ok := auth.ArtifactsPrincipal(ctx); ok {
+		return requireScope(principal, ActionDiscover)
+	}
+	return ErrAuthenticationRequired
+}
+
 // AuthorizeBlob implements ArtifactsAuthorizer.
 func (a *authorizer) AuthorizeBlob(
 	ctx context.Context,
@@ -245,6 +291,10 @@ func (a *authorizer) AuthorizeBlob(
 	principal, ok := auth.ArtifactsPrincipal(ctx)
 	if !ok {
 		return authorizeAnonymousBlob(ctx, n, digest, action)
+	}
+
+	if err := requireScope(principal, action); err != nil {
+		return orPublic(err, authorizeAnonymousBlob(ctx, n, digest, action))
 	}
 
 	// For writes we skip ownership checks: the push may (re)associate this digest with the org, even if it already exists.
