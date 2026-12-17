@@ -58,6 +58,8 @@ func createAccessTokenHandler(r *http.Request) (respond.Responder, error) {
 			},
 			OrganizationID: *auth.CurrentOrgID(),
 			UserRole:       request.UserRole,
+			// TODO: take the scopes from the request once the token form lets the user choose them (DEV-1210).
+			Scopes: types.FullAccessTokenScopes(),
 		}
 		if err := db.CreateAccessToken(ctx, &token); err != nil {
 			return nil, fmt.Errorf("error creating token: %w", err)

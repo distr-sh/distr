@@ -81,6 +81,7 @@ func DbAuthenticator() authn.Authenticator[AuthInfo, AuthInfoWithUserAndOrganiza
 						emailVerified:          a.CurrentUserEmailVerified(),
 						tokenScope:             a.TokenScope(),
 						isAccessToken:          a.IsAccessToken(),
+						accessTokenScopes:      a.AccessTokenScopes(),
 						isCustomOIDCSession:    a.IsCustomOIDCSession(),
 						userRole:               nil, // Super admins don't have a role
 						isSuperAdmin:           true,
@@ -136,6 +137,7 @@ func DbAuthenticator() authn.Authenticator[AuthInfo, AuthInfoWithUserAndOrganiza
 							emailVerified:          a.CurrentUserEmailVerified(),
 							tokenScope:             a.TokenScope(),
 							isAccessToken:          a.IsAccessToken(),
+							accessTokenScopes:      a.AccessTokenScopes(),
 							isCustomOIDCSession:    a.IsCustomOIDCSession(),
 							userRole:               a.CurrentUserRole(),
 							isSuperAdmin:           false,

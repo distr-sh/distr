@@ -20,6 +20,7 @@ const accessTokenOutputExpr = `
 	tok.id, tok.created_at, tok.expires_at, tok.key_is_credential, tok.key_last_used_at,
 	tok.last_used_at, tok.label, tok.key,
 	tok.user_account_id, tok.organization_id, tok.user_role AS token_user_role,
+	tok.scopes,
 	CASE WHEN tok.secret_1_hash IS NOT NULL THEN
 		(tok.secret_1_hash, tok.secret_1_created_at, tok.secret_1_expires_at, tok.secret_1_last_used_at)
 	END AS secret_1,
@@ -50,9 +51,9 @@ func CreateAccessToken(ctx context.Context, token *types.AccessToken) error {
 		ctx,
 		fmt.Sprintf(
 			`INSERT INTO AccessToken AS tok (label, key, user_account_id, organization_id, user_role,
-				secret_1_hash, secret_1_created_at, secret_1_expires_at)
+				scopes, secret_1_hash, secret_1_created_at, secret_1_expires_at)
 			VALUES (@label, @key, @userAccountId, @orgId, @userRole,
-				@secretHash, now(), @secretExpiresAt)
+				coalesce(@scopes::ACCESS_TOKEN_SCOPE[], '{}'), @secretHash, now(), @secretExpiresAt)
 			RETURNING %v`,
 			accessTokenOutputExpr),
 		pgx.NamedArgs{
@@ -61,6 +62,7 @@ func CreateAccessToken(ctx context.Context, token *types.AccessToken) error {
 			"userAccountId":   token.UserAccountID,
 			"orgId":           token.OrganizationID,
 			"userRole":        token.UserRole,
+			"scopes":          token.Scopes,
 			"secretHash":      token.Secret1.Hash,
 			"secretExpiresAt": token.Secret1.ExpiresAt,
 		},
