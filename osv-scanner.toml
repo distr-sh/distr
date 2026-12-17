@@ -6,3 +6,7 @@ reason = "The advisory covers the unmaintained golang.org/x/crypto/openpgp packa
 id = "CVE-2026-112366"
 ignoreUntil = 2027-05-18
 reason = "ReDoS in picomatch through crafted extglob patterns, with no patched release. picomatch comes in only through @angular/build, @angular/cli, vite and vitest, which match glob patterns from our own angular.json and test configuration at build time, and the frontend bundle contains none of its code."
+[[IgnoredVulns]]
+id = "CVE-2026-137201"
+ignoreUntil = 2027-06-17
+reason = "ReDoS in the semver range parsers such as new Range() and satisfies(). semver 7.7.1 is pinned by @tailwindcss/language-service 0.14.29 (still pinned in 0.16.0) through @laststance/tailwindcss-canonical-classes-core 0.1.0 and the dev dependency prettier-plugin-tailwindcss-canonical-classes 0.1.6, which runs only when Prettier formats our sources and calls only gte() and lte() to compare Tailwind versions, never a range parser."
