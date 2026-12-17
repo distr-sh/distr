@@ -397,7 +397,7 @@ published by their authors and verified against the checksums in [`go.sum`](go.s
 | k8s.io/metrics/pkg | v0.37.4 | [Apache-2.0](https://pkg.go.dev/k8s.io/metrics/pkg@v0.37.4?tab=licenses) |
 | k8s.io/utils | v0.0.0-20260626114624-be93311217bd | [Apache-2.0](https://pkg.go.dev/k8s.io/utils@v0.0.0-20260626114624-be93311217bd?tab=licenses) |
 | k8s.io/utils/internal/third_party/forked/golang/net | v0.0.0-20260626114624-be93311217bd | [BSD-3-Clause](https://pkg.go.dev/k8s.io/utils/internal/third_party/forked/golang/net@v0.0.0-20260626114624-be93311217bd?tab=licenses) |
-| oras.land/oras-go/v2 | v2.7.0 | [Apache-2.0](https://pkg.go.dev/oras.land/oras-go/v2@v2.7.0?tab=licenses) |
+| oras.land/oras-go/v2 | v2.7.1 | [Apache-2.0](https://pkg.go.dev/oras.land/oras-go/v2@v2.7.1?tab=licenses) |
 | sigs.k8s.io/controller-runtime/pkg | v0.25.2 | [Apache-2.0](https://pkg.go.dev/sigs.k8s.io/controller-runtime/pkg@v0.25.2?tab=licenses) |
 | sigs.k8s.io/json | v0.0.0-20250730193827-2d320260d730 | [Apache-2.0 AND BSD-3-Clause](https://pkg.go.dev/sigs.k8s.io/json@v0.0.0-20250730193827-2d320260d730?tab=licenses) |
 | sigs.k8s.io/kustomize/api | v0.21.1 | [Apache-2.0](https://pkg.go.dev/sigs.k8s.io/kustomize/api@v0.21.1?tab=licenses) |
