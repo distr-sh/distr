@@ -51,11 +51,11 @@ published by their authors and verified against the checksums in [`go.sum`](go.s
 | Module | Version | License |
 | --- | --- | --- |
 | Go standard library | 1.27.5 | [BSD-3-Clause](https://go.dev/LICENSE) |
-| cloud.google.com/go/auth | v0.24.1-0.20261001053825-dbc26066f70a | [Apache-2.0](https://pkg.go.dev/cloud.google.com/go/auth@v0.24.1-0.20261001053825-dbc26066f70a?tab=licenses) |
-| cloud.google.com/go/auth/oauth2adapt | v0.3.0 | [Apache-2.0](https://pkg.go.dev/cloud.google.com/go/auth/oauth2adapt@v0.3.0?tab=licenses) |
+| cloud.google.com/go/auth | v0.24.7 | [Apache-2.0](https://pkg.go.dev/cloud.google.com/go/auth@v0.24.7?tab=licenses) |
+| cloud.google.com/go/auth/oauth2adapt | v0.3.1 | [Apache-2.0](https://pkg.go.dev/cloud.google.com/go/auth/oauth2adapt@v0.3.1?tab=licenses) |
 | cloud.google.com/go/compute/metadata | v0.10.0 | [Apache-2.0](https://pkg.go.dev/cloud.google.com/go/compute/metadata@v0.10.0?tab=licenses) |
-| cloud.google.com/go/iam | v1.14.0 | [Apache-2.0](https://pkg.go.dev/cloud.google.com/go/iam@v1.14.0?tab=licenses) |
-| cloud.google.com/go/kms | v1.37.0 | [Apache-2.0](https://pkg.go.dev/cloud.google.com/go/kms@v1.37.0?tab=licenses) |
+| cloud.google.com/go/iam | v1.15.1 | [Apache-2.0](https://pkg.go.dev/cloud.google.com/go/iam@v1.15.1?tab=licenses) |
+| cloud.google.com/go/kms | v1.38.0 | [Apache-2.0](https://pkg.go.dev/cloud.google.com/go/kms@v1.38.0?tab=licenses) |
 | cloud.google.com/go/longrunning | v1.5.0 | [Apache-2.0](https://pkg.go.dev/cloud.google.com/go/longrunning@v1.5.0?tab=licenses) |
 | dario.cat/mergo | v1.0.2 | [BSD-3-Clause](https://pkg.go.dev/dario.cat/mergo@v1.0.2?tab=licenses) |
 | github.com/acarl005/stripansi | v0.0.0-20180116102854-5a71ef0e047d | [MIT](https://pkg.go.dev/github.com/acarl005/stripansi@v0.0.0-20180116102854-5a71ef0e047d?tab=licenses) |
@@ -187,8 +187,8 @@ published by their authors and verified against the checksums in [`go.sum`](go.s
 | github.com/google/s2a-go | v0.1.11 | [Apache-2.0](https://pkg.go.dev/github.com/google/s2a-go@v0.1.11?tab=licenses) |
 | github.com/google/shlex | v0.0.0-20191202100458-e7afc7fbc510 | [Apache-2.0](https://pkg.go.dev/github.com/google/shlex@v0.0.0-20191202100458-e7afc7fbc510?tab=licenses) |
 | github.com/google/uuid | v1.6.0 | [BSD-3-Clause](https://pkg.go.dev/github.com/google/uuid@v1.6.0?tab=licenses) |
-| github.com/googleapis/enterprise-certificate-proxy/client | v0.3.23 | [Apache-2.0](https://pkg.go.dev/github.com/googleapis/enterprise-certificate-proxy/client@v0.3.23?tab=licenses) |
-| github.com/googleapis/gax-go/v2 | v2.27.0 | [BSD-3-Clause](https://pkg.go.dev/github.com/googleapis/gax-go/v2@v2.27.0?tab=licenses) |
+| github.com/googleapis/enterprise-certificate-proxy/client | v0.3.26 | [Apache-2.0](https://pkg.go.dev/github.com/googleapis/enterprise-certificate-proxy/client@v0.3.26?tab=licenses) |
+| github.com/googleapis/gax-go/v2 | v2.27.1 | [BSD-3-Clause](https://pkg.go.dev/github.com/googleapis/gax-go/v2@v2.27.1?tab=licenses) |
 | github.com/gosuri/uitable | v0.0.4 | [MIT](https://pkg.go.dev/github.com/gosuri/uitable@v0.0.4?tab=licenses) |
 | github.com/gosuri/uitable/util/wordwrap | v0.0.4 | [MIT](https://pkg.go.dev/github.com/gosuri/uitable/util/wordwrap@v0.0.4?tab=licenses) |
 | github.com/grpc-ecosystem/grpc-gateway/v2 | v2.34.0 | [BSD-3-Clause](https://pkg.go.dev/github.com/grpc-ecosystem/grpc-gateway/v2@v2.34.0?tab=licenses) |
@@ -333,7 +333,7 @@ published by their authors and verified against the checksums in [`go.sum`](go.s
 | go.opentelemetry.io/collector/scraper/scraperhelper | v0.167.0 | [Apache-2.0](https://pkg.go.dev/go.opentelemetry.io/collector/scraper/scraperhelper@v0.167.0?tab=licenses) |
 | go.opentelemetry.io/collector/strmatch | v0.167.0 | [Apache-2.0](https://pkg.go.dev/go.opentelemetry.io/collector/strmatch@v0.167.0?tab=licenses) |
 | go.opentelemetry.io/contrib/instrumentation/github.com/aws/aws-sdk-go-v2/otelaws | v0.73.0 | [Apache-2.0 AND BSD-3-Clause](https://pkg.go.dev/go.opentelemetry.io/contrib/instrumentation/github.com/aws/aws-sdk-go-v2/otelaws@v0.73.0?tab=licenses) |
-| go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc | v0.71.0 | [Apache-2.0 AND BSD-3-Clause](https://pkg.go.dev/go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc@v0.71.0?tab=licenses) |
+| go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc | v0.72.0 | [Apache-2.0 AND BSD-3-Clause](https://pkg.go.dev/go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc@v0.72.0?tab=licenses) |
 | go.opentelemetry.io/contrib/instrumentation/net/http/httptrace/otelhttptrace | v0.71.0 | [Apache-2.0 AND BSD-3-Clause](https://pkg.go.dev/go.opentelemetry.io/contrib/instrumentation/net/http/httptrace/otelhttptrace@v0.71.0?tab=licenses) |
 | go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp | v0.73.0 | [Apache-2.0 AND BSD-3-Clause](https://pkg.go.dev/go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp@v0.73.0?tab=licenses) |
 | go.opentelemetry.io/otel | v1.48.0 | [Apache-2.0 AND BSD-3-Clause](https://pkg.go.dev/go.opentelemetry.io/otel@v1.48.0?tab=licenses) |
@@ -363,12 +363,12 @@ published by their authors and verified against the checksums in [`go.sum`](go.s
 | golang.org/x/term | v0.49.0 | [BSD-3-Clause](https://pkg.go.dev/golang.org/x/term@v0.49.0?tab=licenses) |
 | golang.org/x/text | v0.45.0 | [BSD-3-Clause](https://pkg.go.dev/golang.org/x/text@v0.45.0?tab=licenses) |
 | golang.org/x/time/rate | v0.16.0 | [BSD-3-Clause](https://pkg.go.dev/golang.org/x/time/rate@v0.16.0?tab=licenses) |
-| google.golang.org/api | v0.304.0 | [BSD-3-Clause](https://pkg.go.dev/google.golang.org/api@v0.304.0?tab=licenses) |
-| google.golang.org/api/internal/third_party/uritemplates | v0.304.0 | [BSD-3-Clause](https://pkg.go.dev/google.golang.org/api/internal/third_party/uritemplates@v0.304.0?tab=licenses) |
-| google.golang.org/genproto/googleapis | v0.0.0-20261012220534-4341edf3f941 | [Apache-2.0](https://pkg.go.dev/google.golang.org/genproto/googleapis@v0.0.0-20261012220534-4341edf3f941?tab=licenses) |
-| google.golang.org/genproto/googleapis/api | v0.0.0-20261202194610-22e8acf14972 | [Apache-2.0](https://pkg.go.dev/google.golang.org/genproto/googleapis/api@v0.0.0-20261202194610-22e8acf14972?tab=licenses) |
-| google.golang.org/genproto/googleapis/rpc | v0.0.0-20261202194610-22e8acf14972 | [Apache-2.0](https://pkg.go.dev/google.golang.org/genproto/googleapis/rpc@v0.0.0-20261202194610-22e8acf14972?tab=licenses) |
-| google.golang.org/grpc | v1.85.0 | [Apache-2.0](https://pkg.go.dev/google.golang.org/grpc@v1.85.0?tab=licenses) |
+| google.golang.org/api | v0.319.0 | [BSD-3-Clause](https://pkg.go.dev/google.golang.org/api@v0.319.0?tab=licenses) |
+| google.golang.org/api/internal/third_party/uritemplates | v0.319.0 | [BSD-3-Clause](https://pkg.go.dev/google.golang.org/api/internal/third_party/uritemplates@v0.319.0?tab=licenses) |
+| google.golang.org/genproto/googleapis | v0.0.0-20261123191846-1e707ab9fbc2 | [Apache-2.0](https://pkg.go.dev/google.golang.org/genproto/googleapis@v0.0.0-20261123191846-1e707ab9fbc2?tab=licenses) |
+| google.golang.org/genproto/googleapis/api | v0.0.0-20261208174415-ec42e8b014cb | [Apache-2.0](https://pkg.go.dev/google.golang.org/genproto/googleapis/api@v0.0.0-20261208174415-ec42e8b014cb?tab=licenses) |
+| google.golang.org/genproto/googleapis/rpc | v0.0.0-20261208174415-ec42e8b014cb | [Apache-2.0](https://pkg.go.dev/google.golang.org/genproto/googleapis/rpc@v0.0.0-20261208174415-ec42e8b014cb?tab=licenses) |
+| google.golang.org/grpc | v1.86.0 | [Apache-2.0](https://pkg.go.dev/google.golang.org/grpc@v1.86.0?tab=licenses) |
 | google.golang.org/protobuf | v1.36.12 | [BSD-3-Clause](https://pkg.go.dev/google.golang.org/protobuf@v1.36.12?tab=licenses) |
 | gopkg.in/evanphx/json-patch.v4 | v4.13.0 | [BSD-3-Clause](https://pkg.go.dev/gopkg.in/evanphx/json-patch.v4@v4.13.0?tab=licenses) |
 | gopkg.in/inf.v0 | v0.9.1 | [BSD-3-Clause](https://pkg.go.dev/gopkg.in/inf.v0@v0.9.1?tab=licenses) |
