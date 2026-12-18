@@ -38,7 +38,7 @@ Set it in **Settings** under **General**.
 
 ## 2. Authenticate with a Personal Access Token
 
-Generate a [Personal Access Token (PAT)](/docs/integrations/personal-access-token/) in your Distr account. Use this token to log in to the registry:
+Generate a [Personal Access Token (PAT)](/docs/integrations/personal-access-token/) in your Distr account with the scope `registry:write`, or `registry:read` if you only pull. Use this token to log in to the registry:
 
 ```shell
 echo "YOUR-ACCESS-TOKEN" | docker login registry.distr.sh:8585 --password-stdin -u -
