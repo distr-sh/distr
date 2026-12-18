@@ -20,7 +20,7 @@ func CreateOrganizationArtifactBlob(ctx context.Context, orgSlug, blobDigest str
 		SELECT o.id, @blobDigest
 		FROM Organization o
 		WHERE o.slug = @orgSlug
-		ON CONFLICT (organization_id, artifact_blob_digest) DO NOTHING`,
+		ON CONFLICT (organization_id, artifact_blob_digest) DO UPDATE SET created_at = now()`,
 		pgx.NamedArgs{"orgSlug": orgSlug, "blobDigest": blobDigest},
 	); err != nil {
 		return fmt.Errorf("could not insert OrganizationArtifactBlob: %w", err)
