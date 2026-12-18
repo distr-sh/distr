@@ -1,5 +1,10 @@
 import {AccessTokenScope} from '../types/access-token';
-import {accessTokenRole, accessTokenScopeOptions, hasFullAccess} from './access-token-scopes';
+import {
+  accessTokenRole,
+  accessTokenScopeOptions,
+  effectiveAccessTokenScopes,
+  hasFullAccess,
+} from './access-token-scopes';
 
 function writable(...args: Parameters<typeof accessTokenScopeOptions>) {
   return accessTokenScopeOptions(...args)
@@ -63,5 +68,19 @@ describe('hasFullAccess', () => {
     const scopes = allWrite.map((scope) => (scope === 'settings:write' ? 'settings:read' : scope));
     expect(hasFullAccess(accessTokenScopeOptions('vendor', 'read_write'), scopes)).toBe(true);
     expect(hasFullAccess(accessTokenScopeOptions('vendor', 'admin'), scopes)).toBe(false);
+  });
+});
+
+describe('effectiveAccessTokenScopes', () => {
+  const allWrite: AccessTokenScope[] = accessTokenScopeOptions('vendor', 'admin').map(
+    ({resource}) => `${resource}:write` as const
+  );
+
+  it('turns a write the role cannot use into read and drops resources the form does not show', () => {
+    const scopes = effectiveAccessTokenScopes(accessTokenScopeOptions('customer', 'read_write'), allWrite);
+    expect(scopes).toContain('deployments:write');
+    expect(scopes).toContain('applications:read');
+    expect(scopes).not.toContain('applications:write');
+    expect(scopes.some((scope) => scope.startsWith('partners:'))).toBe(false);
   });
 });

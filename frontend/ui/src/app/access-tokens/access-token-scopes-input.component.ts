@@ -3,7 +3,7 @@ import {ControlValueAccessor, NG_VALUE_ACCESSOR} from '@angular/forms';
 import {UserRole} from '@distr-sh/distr-sdk';
 import {AuthService} from '../services/auth.service';
 import {AccessTokenPermission, AccessTokenResource, AccessTokenScope} from '../types/access-token';
-import {accessTokenPermission, accessTokenScopeOptions} from './access-token-scopes';
+import {accessTokenPermission, accessTokenScopeOptions, effectiveAccessTokenScopes} from './access-token-scopes';
 
 interface ScopeRow {
   resource: AccessTokenResource;
@@ -26,13 +26,15 @@ export class AccessTokenScopesInputComponent implements ControlValueAccessor {
   protected readonly scopes = signal<AccessTokenScope[]>([]);
   protected readonly disabled = signal(false);
 
-  protected readonly rows = computed(() =>
-    accessTokenScopeOptions(this.organizationKind, this.role()).map(({resource, writable}): ScopeRow => {
-      const permission = accessTokenPermission(this.scopes(), resource);
-      // A write scope the role cannot use is shown as the read it amounts to.
-      return {resource, writable, permission: permission === 'write' && !writable ? 'read' : permission};
-    })
-  );
+  protected readonly rows = computed(() => {
+    const options = accessTokenScopeOptions(this.organizationKind, this.role());
+    const scopes = effectiveAccessTokenScopes(options, this.scopes());
+    return options.map(({resource, writable}): ScopeRow => ({
+      resource,
+      writable,
+      permission: accessTokenPermission(scopes, resource),
+    }));
+  });
   private readonly writableRows = computed(() => this.rows().filter((row) => row.writable));
   protected readonly hasWritable = computed(() => this.writableRows().length > 0);
   protected readonly allRead = computed(() => this.rows().every((row) => row.permission));
