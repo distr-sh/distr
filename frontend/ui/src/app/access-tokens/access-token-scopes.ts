@@ -95,6 +95,21 @@ export function accessTokenPermission(
 }
 
 /**
+ * The scopes of a token on the resources the form shows, with a write its role cannot use turned into
+ * the read it amounts to. A token that was given every scope when scopes were introduced holds more
+ * than its role can use.
+ */
+export function effectiveAccessTokenScopes(
+  options: AccessTokenScopeOption[],
+  scopes: AccessTokenScope[]
+): AccessTokenScope[] {
+  return options.flatMap(({resource, writable}) => {
+    const permission = accessTokenPermission(scopes, resource);
+    return permission ? [`${resource}:${permission === 'write' && !writable ? 'read' : permission}` as const] : [];
+  });
+}
+
+/**
  * Whether the token may do everything its role allows on the resources the form shows. Looking only
  * at those makes a token of a customer that was given every scope when scopes were introduced,
  * partners included, count as full access.

@@ -72,7 +72,7 @@ Some things cannot be done with a token at all, whatever its scopes: managing ac
 
 ## A token's role
 
-A Personal Access Token acts under the role you have in the organization, which Distr reads on every request. If you are promoted or demoted, your tokens follow on their next request, so you do not need to revoke and reissue tokens after a role change. Tokens created while Distr still let you pick a role for them are the exception: they keep that role, capped at your own, so they follow a demotion but not a promotion. Their page shows the role, and a new token follows yours.
+A Personal Access Token acts under the role you have in the organization, which Distr reads on every request. If you are promoted or demoted, your tokens follow on their next request, so you do not need to revoke and reissue tokens after a role change. Tokens created while Distr still let you pick a role for them are the exception: they keep that role, capped at your own, so they follow a demotion but not a promotion. The token list shows their role, and a new token follows yours.
 
 The role and the scopes limit a token independently, so a request only succeeds if both allow it. A **Viewer** cannot push with any token, and an **Administrator** token with only `registry:read` cannot change anything. Use the scopes to give a token less than your role allows.
 
@@ -80,7 +80,7 @@ We recommend giving every automation a dedicated token with only the scopes it n
 
 ## A token's page
 
-Click a token in the list to open its page. It shows when the access token was created, the role it acts under and its scopes, and below that the tokens issued for it, each with its own prefix and the time it was created, expires and was last used. The prefix lets you tell which of your tokens a client is configured with, and only the beginning of it is shown, because a legacy token is nothing but its prefix.
+Click a token in the list to open its page. It shows when the access token was created and what its scopes let it do under its role, and below that the tokens issued for it, each with its own prefix and the time it was created, expires and was last used. The prefix lets you tell which of your tokens a client is configured with, and only the beginning of it is shown, because a legacy token is nothing but its prefix.
 
 An access token can have at most two tokens at a time. That second slot exists so that you can rotate without downtime, and **Add token** is unavailable while both are in use. An access token expires when the last token issued for it does, because every token that is still valid authenticates it.
 

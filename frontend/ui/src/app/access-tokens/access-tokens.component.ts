@@ -1,5 +1,5 @@
 import {OverlayModule} from '@angular/cdk/overlay';
-import {DatePipe, NgPlural, NgPluralCase} from '@angular/common';
+import {DatePipe} from '@angular/common';
 import {Component, computed, inject, signal, TemplateRef} from '@angular/core';
 import {rxResource, toSignal} from '@angular/core/rxjs-interop';
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
@@ -35,6 +35,7 @@ import {
   ACCESS_TOKEN_SCOPES_DOCS_URL,
   accessTokenRole,
   accessTokenScopeOptions,
+  effectiveAccessTokenScopes,
   hasFullAccess,
 } from './access-token-scopes';
 import {AccessTokenScopesInputComponent} from './access-token-scopes-input.component';
@@ -50,6 +51,9 @@ interface AccessTokenRow {
   // Whether the key still authenticates on its own, which is the format that predates secrets.
   legacy: boolean;
   credentials: {expiresAt?: string; expired: boolean}[];
+  scopes: AccessTokenScope[];
+  // The role of a token created while a role could still be picked for it, capped at its owner's.
+  fixedRole: UserRole | undefined;
   fullAccess: boolean;
   scopesTitle: string;
 }
@@ -70,8 +74,6 @@ interface AccessTokenRow {
     PageComponent,
     DrawerComponent,
     AccessTokenScopesInputComponent,
-    NgPlural,
-    NgPluralCase,
   ],
   templateUrl: './access-tokens.component.html',
 })
@@ -102,6 +104,8 @@ export class AccessTokensComponent {
         expired: isExpired(credential),
       }));
       const role = accessTokenRole(token.userRole, this.currentUserRole());
+      const options = accessTokenScopeOptions(this.organizationKind, role);
+      const scopes = effectiveAccessTokenScopes(options, token.scopes);
       return {
         token,
         name: accessTokenName(token),
@@ -109,8 +113,10 @@ export class AccessTokensComponent {
         expired: credentials.every((credential) => credential.expired),
         legacy: token.legacyKey !== undefined,
         credentials,
-        fullAccess: hasFullAccess(accessTokenScopeOptions(this.organizationKind, role), token.scopes),
-        scopesTitle: token.scopes.join(', '),
+        scopes,
+        fixedRole: token.userRole ? role : undefined,
+        fullAccess: hasFullAccess(options, scopes),
+        scopesTitle: scopes.join(', '),
       };
     })
   );

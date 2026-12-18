@@ -39,10 +39,6 @@
               {{ token.createdAt | date: 'shortDate' }}
             </dd>
           </div>
-          <div>
-            <dt class="distr-label mb-2">Role</dt>
-            <dd class="text-gray-900 dark:text-white">{{ roleLabel() }}</dd>
-          </div>
         </dl>
       </div>
     } @else if (!loading()) {
