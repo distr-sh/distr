@@ -126,7 +126,7 @@ Before you start, make sure that:
 ### 1. Create a Personal Access Token for the registry
 
 In the Customer Portal, click your user icon in the top right corner and select **Personal Access Tokens**.
-[Create a token](/docs/integrations/personal-access-token/) with the role `read_only`, a label such as `ecs-production` and an expiry date, and copy it.
+[Create a token](/docs/integrations/personal-access-token/) with only **Read** checked for **Registry**, which grants the scope `registry:read`, a label such as `ecs-production` and an expiry date, and copy it.
 
 The token acts on behalf of the user who created it, so consider creating it with a dedicated user of your organization: the cluster then keeps pulling when a team member leaves.
 
