@@ -29,7 +29,8 @@ func (slot AccessTokenSecretSlot) Other() AccessTokenSecretSlot {
 	return AccessTokenSecretSlot1
 }
 
-// AccessTokenResource is the part of Distr an access token scope covers.
+// AccessTokenResource is the part of Distr an access token scope covers. It is mirrored by the
+// AccessTokenResource type in frontend/ui/src/app/types/access-token.ts. Change both together.
 type AccessTokenResource string
 
 const (
