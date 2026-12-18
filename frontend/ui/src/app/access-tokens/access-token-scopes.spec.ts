@@ -32,9 +32,16 @@ describe('accessTokenScopeOptions', () => {
     expect(writable('customer', 'admin')).not.toContain('licensing');
   });
 
-  it('hides partners outside a vendor', () => {
-    const resources = accessTokenScopeOptions('partner', 'admin').map((option) => option.resource);
-    expect(resources).not.toContain('partners');
+  it('hides what the role cannot use outside a vendor', () => {
+    const resources = (...args: Parameters<typeof accessTokenScopeOptions>) =>
+      accessTokenScopeOptions(...args).map((option) => option.resource);
+    expect(resources('vendor', 'read_only')).toEqual(expect.arrayContaining(['partners', 'branding', 'settings']));
+    expect(resources('partner', 'admin')).not.toContain('partners');
+    expect(resources('partner', 'admin')).not.toContain('branding');
+    expect(resources('partner', 'admin')).toContain('settings');
+    expect(resources('customer', 'read_write')).not.toContain('settings');
+    expect(resources('customer', 'read_write')).not.toContain('customers');
+    expect(resources('customer', 'admin')).toContain('customers');
     expect(writable('partner', 'admin')).toContain('licensing');
     expect(writable('partner', 'admin')).not.toContain('applications');
   });

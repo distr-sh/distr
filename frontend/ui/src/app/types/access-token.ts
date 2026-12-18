@@ -4,7 +4,8 @@ export type AccessTokenSecretSlot = 1 | 2;
 
 /**
  * Mirrors the AccessTokenResource constants in internal/types/access_token.go. A new resource also belongs in
- * ACCESS_TOKEN_RESOURCES and WRITABLE_RESOURCES in app/access-tokens/access-token-scopes.ts.
+ * ACCESS_TOKEN_RESOURCES and WRITABLE_RESOURCES in app/access-tokens/access-token-scopes.ts, and in
+ * HIDDEN_RESOURCES there for every role and organization kind it is of no use to.
  */
 export type AccessTokenResource =
   | 'applications'

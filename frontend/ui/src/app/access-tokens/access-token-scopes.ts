@@ -65,6 +65,24 @@ const WRITABLE_RESOURCES: Record<UserRole, Record<OrganizationKind, AccessTokenR
   },
 };
 
+const VENDOR_ONLY_RESOURCES: AccessTokenResource[] = ['partners', 'branding'];
+
+// The resources the form leaves out because the role has no route there that is of use on its own,
+// like reading the vendor's branding, which the Customer Portal shows anyway.
+const HIDDEN_RESOURCES: Record<UserRole, Record<OrganizationKind, AccessTokenResource[]>> = {
+  read_only: {
+    vendor: [],
+    partner: [...VENDOR_ONLY_RESOURCES, 'settings'],
+    customer: [...VENDOR_ONLY_RESOURCES, 'customers', 'settings'],
+  },
+  read_write: {
+    vendor: [],
+    partner: [...VENDOR_ONLY_RESOURCES, 'settings'],
+    customer: [...VENDOR_ONLY_RESOURCES, 'customers', 'settings'],
+  },
+  admin: {vendor: [], partner: VENDOR_ONLY_RESOURCES, customer: VENDOR_ONLY_RESOURCES},
+};
+
 /** The role a token acts under: the one it was created with, if any, capped at its owner's role. */
 export function accessTokenRole(tokenRole: UserRole | undefined, ownRole: UserRole | undefined): UserRole | undefined {
   return tokenRole && ownRole && ALL_USER_ROLES.indexOf(tokenRole) < ALL_USER_ROLES.indexOf(ownRole)
@@ -77,9 +95,11 @@ export function accessTokenScopeOptions(
   role: UserRole | undefined
 ): AccessTokenScopeOption[] {
   const writable = role ? WRITABLE_RESOURCES[role][organizationKind] : [];
-  return ACCESS_TOKEN_RESOURCES.filter((resource) => organizationKind === 'vendor' || resource !== 'partners').map(
-    (resource) => ({resource, writable: writable.includes(resource)})
-  );
+  const hidden = HIDDEN_RESOURCES[role ?? 'read_only'][organizationKind];
+  return ACCESS_TOKEN_RESOURCES.filter((resource) => !hidden.includes(resource)).map((resource) => ({
+    resource,
+    writable: writable.includes(resource),
+  }));
 }
 
 function accessTokenScopeResource(scope: AccessTokenScope): AccessTokenResource {
