@@ -1,7 +1,7 @@
 CREATE TABLE OrganizationArtifactBlob (
   organization_id UUID NOT NULL REFERENCES Organization (id) ON DELETE CASCADE,
   artifact_blob_digest TEXT NOT NULL,
-  created_at TIMESTAMP NOT NULL DEFAULT now(),
+  claimed_at TIMESTAMP NOT NULL DEFAULT now(),
   PRIMARY KEY (organization_id, artifact_blob_digest)
 );
 

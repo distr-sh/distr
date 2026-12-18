@@ -301,7 +301,7 @@ func verifyReferences(
 	if imagemanifest.MIMETypeIsMultiImage(contentType) {
 		missing, err = db.GetMissingArtifactVersionDigests(ctx, artifactID, digests)
 	} else {
-		missing, err = db.GetMissingOrganizationArtifactBlobs(ctx, orgID, digests)
+		missing, err = db.ClaimOrganizationArtifactBlobs(ctx, orgID, digests)
 	}
 	if err != nil {
 		return err

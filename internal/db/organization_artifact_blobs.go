@@ -20,7 +20,7 @@ func CreateOrganizationArtifactBlob(ctx context.Context, orgSlug, blobDigest str
 		SELECT o.id, @blobDigest
 		FROM Organization o
 		WHERE o.slug = @orgSlug
-		ON CONFLICT (organization_id, artifact_blob_digest) DO UPDATE SET created_at = now()`,
+		ON CONFLICT (organization_id, artifact_blob_digest) DO UPDATE SET claimed_at = now()`,
 		pgx.NamedArgs{"orgSlug": orgSlug, "blobDigest": blobDigest},
 	); err != nil {
 		return fmt.Errorf("could not insert OrganizationArtifactBlob: %w", err)
@@ -54,37 +54,42 @@ func IsUnfetchedPullThroughBlob(ctx context.Context, orgSlug, artifactName, blob
 	return unfetched, nil
 }
 
-// GetMissingOrganizationArtifactBlobs returns those of the given digests that the organization has not stored.
-func GetMissingOrganizationArtifactBlobs(ctx context.Context, orgID uuid.UUID, blobDigests []string) ([]string, error) {
+// ClaimOrganizationArtifactBlobs renews the claim of the organization on the given blobs and returns those it has
+// not stored. Renewing rather than reading the claims makes DeleteUnreferencedOrganizationArtifactBlobs skip them
+// when it runs concurrently, which would otherwise release a claim the caller is about to reference.
+func ClaimOrganizationArtifactBlobs(ctx context.Context, orgID uuid.UUID, blobDigests []string) ([]string, error) {
 	db := internalctx.GetDb(ctx)
 	rows, err := db.Query(ctx, `
+		WITH claimed AS (
+			UPDATE OrganizationArtifactBlob oab
+			SET claimed_at = now()
+			WHERE oab.organization_id = @orgId AND oab.artifact_blob_digest = any(@blobDigests::TEXT[])
+			RETURNING oab.artifact_blob_digest
+		)
 		SELECT DISTINCT d.digest
 		FROM unnest(@blobDigests::TEXT[]) AS d(digest)
-		WHERE NOT EXISTS (
-			SELECT 1
-			FROM OrganizationArtifactBlob oab
-			WHERE oab.organization_id = @orgId AND oab.artifact_blob_digest = d.digest
-		)
+		WHERE NOT EXISTS (SELECT 1 FROM claimed c WHERE c.artifact_blob_digest = d.digest)
 		ORDER BY d.digest`,
 		pgx.NamedArgs{"orgId": orgID, "blobDigests": blobDigests},
 	)
 	if err != nil {
-		return nil, fmt.Errorf("could not query missing OrganizationArtifactBlobs: %w", err)
+		return nil, fmt.Errorf("could not claim OrganizationArtifactBlobs: %w", err)
 	}
 	result, err := pgx.CollectRows(rows, pgx.RowTo[string])
 	if err != nil {
-		return nil, fmt.Errorf("could not collect missing OrganizationArtifactBlobs: %w", err)
+		return nil, fmt.Errorf("could not collect unclaimed OrganizationArtifactBlobs: %w", err)
 	}
 	return result, nil
 }
 
-// DeleteUnreferencedOrganizationArtifactBlobs deletes the records created before the cutoff whose blob no version
+// DeleteUnreferencedOrganizationArtifactBlobs deletes the claims renewed before the cutoff whose blob no version
 // of the organization has as a part, so that the blob cleanup can remove the blob once no organization keeps it.
+// A claim renewed by a concurrent transaction is rechecked against the cutoff once that transaction commits.
 func DeleteUnreferencedOrganizationArtifactBlobs(ctx context.Context, cutoff time.Time) (int64, error) {
 	db := internalctx.GetDb(ctx)
 	cmd, err := db.Exec(ctx, `
 		DELETE FROM OrganizationArtifactBlob oab
-		WHERE oab.created_at < @cutoff
+		WHERE oab.claimed_at < @cutoff
 			AND NOT EXISTS (
 				SELECT 1
 				FROM ArtifactVersionPart avp
