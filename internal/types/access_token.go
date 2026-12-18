@@ -2,6 +2,7 @@ package types
 
 import (
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/distr-sh/distr/internal/authkey"
@@ -81,6 +82,19 @@ func NewAccessTokenScope(resource AccessTokenResource, permission AccessTokenPer
 	return AccessTokenScope(string(resource) + ":" + string(permission))
 }
 
+func (scope AccessTokenScope) Resource() AccessTokenResource {
+	resource, _, _ := strings.Cut(string(scope), ":")
+	return AccessTokenResource(resource)
+}
+
+// Valid reports whether the scope is a value of the ACCESS_TOKEN_SCOPE enum.
+func (scope AccessTokenScope) Valid() bool {
+	return slices.ContainsFunc(AllAccessTokenResources, func(resource AccessTokenResource) bool {
+		return scope == NewAccessTokenScope(resource, AccessTokenPermissionRead) ||
+			scope == NewAccessTokenScope(resource, AccessTokenPermissionWrite)
+	})
+}
+
 type AccessTokenScopes []AccessTokenScope
 
 // Allows reports whether the scopes grant the permission on the resource. A resource the scopes do
@@ -95,14 +109,6 @@ func (scopes AccessTokenScopes) Allows(resource AccessTokenResource, permission 
 	default:
 		return false
 	}
-}
-
-func FullAccessTokenScopes() AccessTokenScopes {
-	scopes := make(AccessTokenScopes, len(AllAccessTokenResources))
-	for i, resource := range AllAccessTokenResources {
-		scopes[i] = NewAccessTokenScope(resource, AccessTokenPermissionWrite)
-	}
-	return scopes
 }
 
 type AccessTokenSecret struct {
@@ -167,21 +173,6 @@ func (tok AccessToken) FreeSecretSlot() *AccessTokenSecretSlot {
 		}
 	}
 	return nil
-}
-
-// AccessTokenRoleAllowed compares the role a token would act under, which for a token without an
-// explicit role is the role its owner has in the organization, against the role of the caller
-// creating or changing it, so that a credential restricted below its owner cannot hand out more
-// than it has.
-func AccessTokenRoleAllowed(tokenRole, callerRole *UserRole, membershipRole UserRole) bool {
-	if callerRole == nil {
-		return false
-	}
-	effective := membershipRole
-	if tokenRole != nil {
-		effective = *tokenRole
-	}
-	return !effective.GreaterThan(*callerRole)
 }
 
 type AccessTokenWithUserAccount struct {
