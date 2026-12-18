@@ -58,7 +58,7 @@ A token has at most one scope per resource and no access at all to a resource it
 | `secrets`       | Secrets                                                                               |
 | `files`         | Uploaded files such as images                                                         |
 
-The form shows a **Read** and a **Write** checkbox for every resource. Checking **Write** checks **Read** as well, and the checkboxes in the **All resources** row set a permission for every resource at once. **Write** is only offered where your [role](#a-tokens-role) can change something: a **Viewer** gets no **Write** column at all, only an **Administrator** can give a token `write` on `settings`, and a customer or partner organization cannot change what only the vendor manages, such as applications. Common combinations are:
+The form shows a **Read** and a **Write** checkbox for every resource. Checking **Write** checks **Read** as well, and the checkboxes in the **All resources** row set a permission for every resource at once. **Write** is only offered where your [role](#a-tokens-role) can change something: a **Viewer** gets no **Write** column at all, only an **Administrator** can give a token `write` on `settings`, and a customer or partner organization cannot change what only the vendor manages, such as applications. Resources your role has no use for are left out, such as `branding` outside the vendor or `settings` for anyone but an **Administrator** of a customer or partner organization. Common combinations are:
 
 - `registry:read` for a client that only pulls artifacts.
 - `registry:write` and `applications:write` for a CI pipeline that pushes images and creates application versions.
