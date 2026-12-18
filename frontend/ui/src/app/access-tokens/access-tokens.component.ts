@@ -170,6 +170,11 @@ export class AccessTokensComponent {
       // The new token is handed over out of band because the server never returns it again.
       this.createdTokens.put(created);
       await this.router.navigate(['/', 'settings', 'access-tokens', created.id]);
+    } catch (e) {
+      const message = getFormDisplayedError(e);
+      if (message) {
+        this.toast.error(message);
+      }
     } finally {
       this.editFormLoading.set(false);
     }
