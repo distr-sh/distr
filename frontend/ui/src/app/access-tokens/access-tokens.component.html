@@ -19,7 +19,6 @@
         <thead class="distr-table-head">
           <tr>
             <th scope="col" class="p-4">Label</th>
-            <th scope="col" class="p-4">Role</th>
             <th scope="col" class="p-4">Scopes</th>
             <th scope="col" class="p-4">Creation Date</th>
             <th scope="col" class="p-4">Expires</th>
@@ -33,13 +32,6 @@
             <tr [appClickableRow]="['/', 'settings', 'access-tokens', row.token.id]" class="distr-table-row">
               <td class="distr-table-cell max-w-48 truncate xl:max-w-64 2xl:max-w-96" [title]="row.token.label">
                 {{ row.token.label }}
-              </td>
-              <td class="truncate px-4 py-3">
-                @if (row.token.userRole; as r) {
-                  {{ r | userRoleLabel }}
-                } @else {
-                  <span class="text-gray-400 italic">{{ currentUserRole() | userRoleLabel }}</span>
-                }
               </td>
               <td class="truncate px-4 py-3" [title]="row.scopesTitle">
                 @if (row.fullAccess) {

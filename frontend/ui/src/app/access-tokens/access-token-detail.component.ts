@@ -127,15 +127,14 @@ export class AccessTokenDetailComponent {
 
   // A token that was created without a role of its own acts under the role its owner has, which
   // is re-read on every request, so it follows them when they are promoted or demoted.
-  protected readonly roleLabel = computed(() => {
-    const tokenRole = this.token()?.userRole;
-    if (tokenRole) {
-      return USER_ROLE_LABELS[tokenRole];
-    }
-    const ownRole = this.auth.getClaims()?.role;
-    return ownRole ? `Inherited (${USER_ROLE_LABELS[ownRole]})` : 'Inherited';
-  });
   protected readonly role = computed(() => accessTokenRole(this.token()?.userRole, this.auth.getClaims()?.role));
+  protected readonly roleLabel = computed(() => {
+    const role = this.role();
+    if (!role) {
+      return 'Inherited';
+    }
+    return this.token()?.userRole ? USER_ROLE_LABELS[role] : `Inherited (${USER_ROLE_LABELS[role]})`;
+  });
   protected readonly createdToken = signal<AccessTokenWithKey | null>(null);
   protected readonly savingLabel = signal(false);
 

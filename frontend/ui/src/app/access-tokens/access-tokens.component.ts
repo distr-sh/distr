@@ -101,6 +101,7 @@ export class AccessTokensComponent {
         expiresAt: credential.expiresAt,
         expired: isExpired(credential),
       }));
+      const role = accessTokenRole(token.userRole, this.currentUserRole());
       return {
         token,
         name: accessTokenName(token),
@@ -108,10 +109,7 @@ export class AccessTokensComponent {
         expired: credentials.every((credential) => credential.expired),
         legacy: token.legacyKey !== undefined,
         credentials,
-        fullAccess: hasFullAccess(
-          accessTokenScopeOptions(this.organizationKind, accessTokenRole(token.userRole, this.currentUserRole())),
-          token.scopes
-        ),
+        fullAccess: hasFullAccess(accessTokenScopeOptions(this.organizationKind, role), token.scopes),
         scopesTitle: token.scopes.join(', '),
       };
     })
