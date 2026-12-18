@@ -39,7 +39,6 @@ import (
 	"github.com/opencontainers/image-spec/specs-go"
 	imgspecv1 "github.com/opencontainers/image-spec/specs-go/v1"
 	"go.podman.io/image/v5/manifest"
-	"go.uber.org/multierr"
 	"go.uber.org/zap"
 )
 
@@ -466,10 +465,10 @@ func (handler *manifests) handlePut(resp http.ResponseWriter, req *http.Request,
 	// Allow future references by target (tag) and immutable digest.
 	// See https://docs.docker.com/engine/reference/commandline/pull/#pull-an-image-by-digest-immutable-identifier.
 	err := db.RunTx(req.Context(), func(ctx context.Context) error {
-		return multierr.Combine(
-			handler.manifestHandler.Put(ctx, repo, mf.Digest.String(), mf, blobs),
-			handler.manifestHandler.Put(ctx, repo, target, mf, blobs),
-		)
+		if err := handler.manifestHandler.Put(ctx, repo, mf.Digest.String(), mf, blobs); err != nil {
+			return err
+		}
+		return handler.manifestHandler.Put(ctx, repo, target, mf, blobs)
 	})
 	if errors.Is(err, distrerr.ErrQuotaExceeded) {
 		return regErrDeniedQuotaExceeded
@@ -477,6 +476,8 @@ func (handler *manifests) handlePut(resp http.ResponseWriter, req *http.Request,
 		return regErrTagAlreadyExists
 	} else if errors.Is(err, imanifest.ErrTagInvalid) {
 		return regErrDenied(err.Error())
+	} else if errors.Is(err, imanifest.ErrBlobUnknown) {
+		return regErrManifestBlobUnknown(err)
 	} else if err != nil {
 		return regErrInternal(err)
 	}

@@ -25,6 +25,11 @@ func RunArtifactBlobCleanup(ctx context.Context) error {
 	cutoff := time.Now().Add(-env.CleanupArtifactBlobMinAge())
 
 	var referencedDigests map[string]struct{}
+	if released, err := db.DeleteUnreferencedOrganizationArtifactBlobs(ctx, cutoff); err != nil {
+		return err
+	} else if released > 0 {
+		log.Info("released unreferenced organization blobs", zap.Int64("count", released))
+	}
 	if digests, err := db.GetAllReferencedBlobDigests(ctx); err != nil {
 		return err
 	} else {
