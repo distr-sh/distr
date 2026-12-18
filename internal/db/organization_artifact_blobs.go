@@ -98,7 +98,7 @@ func DeleteUnreferencedOrganizationArtifactBlobs(ctx context.Context, cutoff tim
 				JOIN Artifact a ON a.id = av.artifact_id
 				WHERE a.organization_id = oab.organization_id AND av.manifest_blob_digest = oab.artifact_blob_digest
 			)`,
-		pgx.NamedArgs{"cutoff": cutoff},
+		pgx.NamedArgs{"cutoff": cutoff.UTC()},
 	)
 	if err != nil {
 		return 0, fmt.Errorf("could not delete unreferenced OrganizationArtifactBlobs: %w", err)
