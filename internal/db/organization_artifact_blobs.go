@@ -79,7 +79,7 @@ func GetMissingOrganizationArtifactBlobs(ctx context.Context, orgID uuid.UUID, b
 }
 
 // DeleteUnreferencedOrganizationArtifactBlobs deletes the records created before the cutoff whose blob no version
-// of the organization references, so that the blob cleanup can remove the blob once no organization keeps it.
+// of the organization has as a part, so that the blob cleanup can remove the blob once no organization keeps it.
 func DeleteUnreferencedOrganizationArtifactBlobs(ctx context.Context, cutoff time.Time) (int64, error) {
 	db := internalctx.GetDb(ctx)
 	cmd, err := db.Exec(ctx, `
@@ -91,12 +91,6 @@ func DeleteUnreferencedOrganizationArtifactBlobs(ctx context.Context, cutoff tim
 				JOIN ArtifactVersion av ON av.id = avp.artifact_version_id
 				JOIN Artifact a ON a.id = av.artifact_id
 				WHERE a.organization_id = oab.organization_id AND avp.artifact_blob_digest = oab.artifact_blob_digest
-			)
-			AND NOT EXISTS (
-				SELECT 1
-				FROM ArtifactVersion av
-				JOIN Artifact a ON a.id = av.artifact_id
-				WHERE a.organization_id = oab.organization_id AND av.manifest_blob_digest = oab.artifact_blob_digest
 			)`,
 		pgx.NamedArgs{"cutoff": cutoff.UTC()},
 	)
