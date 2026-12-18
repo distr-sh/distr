@@ -43,7 +43,7 @@ func createAccessTokenHandler(r *http.Request) (respond.Responder, error) {
 		return resp, nil
 	} else if err := request.Validate(); err != nil {
 		return respond.BadRequest(err.Error()), nil
-	} else if resp, err := checkAccessTokenRole(ctx, request.UserRole); resp != nil || err != nil {
+	} else if resp, err := checkAccessTokenRole(ctx); resp != nil || err != nil {
 		return resp, err
 	} else if newToken, err := authkey.NewToken(); err != nil {
 		return nil, fmt.Errorf("error creating token: %w", err)
@@ -57,9 +57,7 @@ func createAccessTokenHandler(r *http.Request) (respond.Responder, error) {
 				ExpiresAt: request.ExpiresAt,
 			},
 			OrganizationID: *auth.CurrentOrgID(),
-			UserRole:       request.UserRole,
-			// TODO: take the scopes from the request once the token form lets the user choose them (DEV-1210).
-			Scopes: types.FullAccessTokenScopes(),
+			Scopes:         request.Scopes,
 		}
 		if err := db.CreateAccessToken(ctx, &token); err != nil {
 			return nil, fmt.Errorf("error creating token: %w", err)
@@ -191,13 +189,15 @@ func deleteAccessTokenKeyHandler(r *http.Request) (respond.Responder, error) {
 	}
 }
 
-func checkAccessTokenRole(ctx context.Context, requested *types.UserRole) (respond.Responder, error) {
+// A token acts under the role its owner has in the organization, which a caller authenticated with
+// a lower role must not be able to hand out.
+func checkAccessTokenRole(ctx context.Context) (respond.Responder, error) {
 	auth := auth.Authentication.Require(ctx)
 	if membershipRole, err := db.GetUserRoleInOrganization(
 		ctx, auth.CurrentUserID(), *auth.CurrentOrgID(),
 	); err != nil {
 		return nil, fmt.Errorf("error getting user role: %w", err)
-	} else if !types.AccessTokenRoleAllowed(requested, auth.CurrentUserRole(), membershipRole) {
+	} else if callerRole := auth.CurrentUserRole(); callerRole == nil || membershipRole.GreaterThan(*callerRole) {
 		return respond.BadRequest(accessTokenRoleExceedsCallerMessage), nil
 	} else {
 		return nil, nil
