@@ -1,8 +1,8 @@
 import {OverlayModule} from '@angular/cdk/overlay';
-import {DatePipe} from '@angular/common';
+import {DatePipe, NgPlural, NgPluralCase} from '@angular/common';
 import {Component, computed, inject, signal, TemplateRef} from '@angular/core';
 import {rxResource, toSignal} from '@angular/core/rxjs-interop';
-import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
+import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {Router} from '@angular/router';
 import {UserRole} from '@distr-sh/distr-sdk';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
@@ -17,12 +17,11 @@ import dayjs from 'dayjs';
 import {firstValueFrom} from 'rxjs';
 import {isExpired, RelativeDatePipe} from '../../util/dates';
 import {getFormDisplayedError} from '../../util/errors';
-import {USER_ROLE_LABELS, UserRoleLabelPipe} from '../../util/user-role';
+import {UserRoleLabelPipe} from '../../util/user-role';
 import {DrawerComponent} from '../components/drawer/drawer.component';
 import {ExpiresAtPickerComponent} from '../components/expires-at-picker/expires-at-picker.component';
 import {PageComponent} from '../components/page.component';
 import {SearchBarComponent} from '../components/search-bar.component';
-import {UserRoleSelectComponent} from '../components/user-role-select.component';
 import {AutotrimDirective} from '../directives/autotrim.directive';
 import {ClickableRowDirective} from '../directives/clickable-row.directive';
 import {AccessTokensService} from '../services/access-tokens.service';
@@ -30,8 +29,15 @@ import {AuthService} from '../services/auth.service';
 import {CreatedAccessTokenStore} from '../services/created-access-token.service';
 import {DialogRef, OverlayService} from '../services/overlay.service';
 import {ToastService} from '../services/toast.service';
-import {AccessToken, CreateAccessTokenRequest} from '../types/access-token';
+import {AccessToken, AccessTokenScope, CreateAccessTokenRequest} from '../types/access-token';
 import {accessTokenName} from './access-token-name';
+import {
+  ACCESS_TOKEN_SCOPES_DOCS_URL,
+  accessTokenRole,
+  accessTokenScopeOptions,
+  hasFullAccess,
+} from './access-token-scopes';
+import {AccessTokenScopesInputComponent} from './access-token-scopes-input.component';
 
 interface AccessTokenRow {
   token: AccessToken;
@@ -44,6 +50,8 @@ interface AccessTokenRow {
   // Whether the key still authenticates on its own, which is the format that predates secrets.
   legacy: boolean;
   credentials: {expiresAt?: string; expired: boolean}[];
+  fullAccess: boolean;
+  scopesTitle: string;
 }
 
 @Component({
@@ -58,10 +66,12 @@ interface AccessTokenRow {
     RelativeDatePipe,
     ExpiresAtPickerComponent,
     SearchBarComponent,
-    UserRoleSelectComponent,
     UserRoleLabelPipe,
     PageComponent,
     DrawerComponent,
+    AccessTokenScopesInputComponent,
+    NgPlural,
+    NgPluralCase,
   ],
   templateUrl: './access-tokens.component.html',
 })
@@ -71,6 +81,7 @@ export class AccessTokensComponent {
   protected readonly faClipboard = faClipboard;
   protected readonly faTriangleExclamation = faTriangleExclamation;
   protected readonly faCircleExclamation = faCircleExclamation;
+  protected readonly scopesDocsUrl = ACCESS_TOKEN_SCOPES_DOCS_URL;
 
   private readonly accessTokensService = inject(AccessTokensService);
   private readonly auth = inject(AuthService);
@@ -80,6 +91,9 @@ export class AccessTokensComponent {
   private readonly createdTokens = inject(CreatedAccessTokenStore);
 
   private readonly accessTokens = rxResource({stream: () => this.accessTokensService.list()});
+
+  private readonly organizationKind = this.auth.getOrganizationKind();
+  protected readonly currentUserRole = computed<UserRole | undefined>(() => this.auth.getClaims()?.role);
 
   private readonly rows = computed<AccessTokenRow[]>(() =>
     (this.accessTokens.value() ?? []).map((token) => {
@@ -94,6 +108,11 @@ export class AccessTokensComponent {
         expired: credentials.every((credential) => credential.expired),
         legacy: token.legacyKey !== undefined,
         credentials,
+        fullAccess: hasFullAccess(
+          accessTokenScopeOptions(this.organizationKind, accessTokenRole(token.userRole, this.currentUserRole())),
+          token.scopes
+        ),
+        scopesTitle: token.scopes.join(', '),
       };
     })
   );
@@ -109,16 +128,10 @@ export class AccessTokensComponent {
 
   protected drawer: DialogRef<void> | null = null;
 
-  protected readonly currentUserRole = computed<UserRole | undefined>(() => this.auth.getClaims()?.role);
-  protected readonly inheritOptionLabel = computed(() => {
-    const role = this.currentUserRole();
-    return role ? `Inherit (${USER_ROLE_LABELS[role]})` : 'Inherit from my role';
-  });
-
   protected readonly editForm = new FormGroup({
     label: new FormControl('', {nonNullable: true}),
     expiresAt: new FormControl('', {nonNullable: true}),
-    userRole: new FormControl<UserRole | undefined>(undefined),
+    scopes: new FormControl<AccessTokenScope[]>([], {nonNullable: true, validators: Validators.required}),
   });
 
   protected readonly editFormLoading = signal(false);
@@ -130,7 +143,7 @@ export class AccessTokensComponent {
       expiresAt: dayjs()
         .add(dayjs.duration({days: 30}))
         .format('YYYY-MM-DD'),
-      userRole: undefined,
+      scopes: [],
     });
     this.drawer = this.overlay.showDrawer(template);
   }
@@ -141,7 +154,7 @@ export class AccessTokensComponent {
 
   public async createAccessToken() {
     this.editFormLoading.set(true);
-    const request: CreateAccessTokenRequest = {};
+    const request: CreateAccessTokenRequest = {scopes: this.editForm.getRawValue().scopes};
     if (this.editForm.value.label) {
       request.label = this.editForm.value.label;
     }
@@ -149,9 +162,6 @@ export class AccessTokensComponent {
       // The picker works in local dates, and new Date() would read one as UTC midnight, which
       // moves the day for everyone west of it.
       request.expiresAt = dayjs(this.editForm.value.expiresAt).toDate();
-    }
-    if (this.editForm.value.userRole) {
-      request.userRole = this.editForm.value.userRole;
     }
     try {
       const created = await firstValueFrom(this.accessTokensService.create(request));

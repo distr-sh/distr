@@ -1,0 +1,67 @@
+<div class="overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700">
+  <table class="distr-table">
+    <thead class="distr-table-head border-t-0">
+      <tr>
+        <th scope="col" class="py-3 pr-4 pl-6">Resource</th>
+        <th scope="col" class="w-16 px-2 py-3 text-center">Read</th>
+        <th scope="col" class="px-2 py-3 text-center" [class.w-16]="hasWritable()" [class.w-8]="!hasWritable()">
+          @if (hasWritable()) {
+            Write
+          }
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="distr-table-row">
+        <td class="distr-text-muted py-2 pr-4 pl-6 font-medium">All resources</td>
+        <td class="px-2 py-2 text-center">
+          <input
+            type="checkbox"
+            class="distr-checkbox"
+            aria-label="Read all resources"
+            [checked]="allRead()"
+            [indeterminate]="someRead()"
+            [disabled]="disabled()"
+            (change)="toggleAllRead()" />
+        </td>
+        <td class="px-2 py-2 text-center">
+          @if (hasWritable()) {
+            <input
+              type="checkbox"
+              class="distr-checkbox"
+              aria-label="Write all resources"
+              [checked]="allWrite()"
+              [indeterminate]="someWrite()"
+              [disabled]="disabled()"
+              (change)="toggleAllWrite()" />
+          }
+        </td>
+      </tr>
+      @for (row of rows(); track row.resource) {
+        <tr class="distr-table-row">
+          <td class="py-2 pr-4 pl-6 font-medium text-gray-900 capitalize dark:text-white">{{ row.resource }}</td>
+          <td class="px-2 py-2 text-center">
+            <input
+              type="checkbox"
+              class="distr-checkbox"
+              [attr.aria-label]="'Read ' + row.resource"
+              [checked]="!!row.permission"
+              [disabled]="disabled()"
+              (change)="toggleRead(row)" />
+          </td>
+          <td class="px-2 py-2 text-center">
+            @if (row.writable) {
+              <input
+                type="checkbox"
+                class="distr-checkbox"
+                [attr.aria-label]="'Write ' + row.resource"
+                [checked]="row.permission === 'write'"
+                [disabled]="disabled()"
+                (change)="toggleWrite(row)" />
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

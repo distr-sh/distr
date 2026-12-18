@@ -24,8 +24,16 @@ import {AuthService} from '../services/auth.service';
 import {CreatedAccessTokenStore} from '../services/created-access-token.service';
 import {DialogRef, OverlayService} from '../services/overlay.service';
 import {ToastService} from '../services/toast.service';
-import {AccessToken, AccessTokenSecretSlot, AccessTokenWithKey, PatchAccessTokenRequest} from '../types/access-token';
+import {
+  AccessToken,
+  AccessTokenScope,
+  AccessTokenSecretSlot,
+  AccessTokenWithKey,
+  PatchAccessTokenRequest,
+} from '../types/access-token';
 import {accessTokenName} from './access-token-name';
+import {ACCESS_TOKEN_SCOPES_DOCS_URL, accessTokenRole} from './access-token-scopes';
+import {AccessTokenScopesInputComponent} from './access-token-scopes-input.component';
 
 // One credential of an access token: a secret in one of the two slots, or the key itself while it
 // still authenticates on its own. The prefix is per credential, since a legacy key is shown in the
@@ -53,6 +61,7 @@ interface CredentialRow {
     PageComponent,
     AlertComponent,
     ModalComponent,
+    AccessTokenScopesInputComponent,
   ],
   templateUrl: './access-token-detail.component.html',
 })
@@ -61,6 +70,7 @@ export class AccessTokenDetailComponent {
   protected readonly faTrash = faTrash;
   protected readonly faCircleExclamation = faCircleExclamation;
   protected readonly faTriangleExclamation = faTriangleExclamation;
+  protected readonly scopesDocsUrl = ACCESS_TOKEN_SCOPES_DOCS_URL;
 
   private readonly accessTokensService = inject(AccessTokensService);
   private readonly auth = inject(AuthService);
@@ -125,12 +135,18 @@ export class AccessTokenDetailComponent {
     const ownRole = this.auth.getClaims()?.role;
     return ownRole ? `Inherited (${USER_ROLE_LABELS[ownRole]})` : 'Inherited';
   });
+  protected readonly role = computed(() => accessTokenRole(this.token()?.userRole, this.auth.getClaims()?.role));
   protected readonly createdToken = signal<AccessTokenWithKey | null>(null);
   protected readonly savingLabel = signal(false);
 
   protected readonly secretForm = new FormGroup({expiresAt: new FormControl('', {nonNullable: true})});
   protected readonly secretFormLoading = signal(false);
   private secretModal: DialogRef<void> | null = null;
+
+  protected readonly scopesControl = new FormControl<AccessTokenScope[]>(
+    {value: [], disabled: true},
+    {nonNullable: true}
+  );
 
   constructor() {
     // The router reuses this component for a sibling token, so the token a create handed over
@@ -139,6 +155,7 @@ export class AccessTokenDetailComponent {
       const id = this.tokenId();
       this.createdToken.set(id ? this.createdTokens.take(id) : null);
     });
+    effect(() => this.scopesControl.setValue(this.token()?.scopes ?? []));
   }
 
   public async saveLabel(label: string) {

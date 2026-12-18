@@ -15,6 +15,7 @@ const legacyToken: AccessToken = {
   keyId: 'distr-2LTMfjV5xU8',
   createdAt: '2026-01-01T00:00:00Z',
   label: 'legacy',
+  scopes: ['registry:read'],
   legacyKey: {keyId: 'distr-4f3ab1c2d3e4f506', createdAt: '2026-01-01T00:00:00Z'},
   secrets: [],
 };
@@ -30,6 +31,7 @@ const rotatingToken: AccessToken = {
   keyId: 'distr-2LTMfjV5xU8',
   createdAt: '2026-01-01T00:00:00Z',
   label: 'rotating',
+  scopes: ['registry:read'],
   secrets: [
     {slot: 1, createdAt: '2026-01-01T00:00:00Z', expiresAt: '2026-02-01T00:00:00Z'},
     {slot: 2, createdAt: '2026-01-01T00:00:00Z'},
@@ -48,7 +50,10 @@ describe('AccessTokenDetailComponent', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([{path: 'settings/access-tokens/:accessTokenId', component: AccessTokenDetailComponent}]),
-        {provide: AuthService, useValue: {getClaims: () => ({role: 'admin'})}},
+        {
+          provide: AuthService,
+          useValue: {getClaims: () => ({role: 'admin'}), getOrganizationKind: () => 'vendor'},
+        },
         {provide: OverlayService, useValue: {confirm: () => of(false)}},
       ],
     });
