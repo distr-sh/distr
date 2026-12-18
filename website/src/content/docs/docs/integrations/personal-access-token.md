@@ -72,11 +72,9 @@ Some things cannot be done with a token at all, whatever its scopes: managing ac
 
 ## A token's role
 
-A Personal Access Token acts under the role you have in the organization, which Distr reads on every request. If you are promoted or demoted, every token you issued follows on its next request, so you do not need to revoke and reissue tokens after a role change.
+A Personal Access Token acts under the role you have in the organization, which Distr reads on every request. If you are promoted or demoted, your tokens follow on their next request, so you do not need to revoke and reissue tokens after a role change. Tokens created while Distr still let you pick a role for them are the exception: they keep that role, capped at your own, so they follow a demotion but not a promotion. Their page shows the role, and a new token follows yours.
 
 The role and the scopes limit a token independently, so a request only succeeds if both allow it. A **Viewer** cannot push with any token, and an **Administrator** token with only `registry:read` cannot change anything. Use the scopes to give a token less than your role allows.
-
-Tokens created while Distr still let you pick a role for them keep that role, capped at your own, and their page shows it. Create a new token to have one that follows your role.
 
 We recommend giving every automation a dedicated token with only the scopes it needs, for example a token with only `registry:read` for a CI job that only pulls artifacts from the registry.
 
