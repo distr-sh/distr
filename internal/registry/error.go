@@ -76,6 +76,15 @@ func regErrManifestInvalid(err error) *regError {
 	}
 }
 
+func regErrManifestBlobUnknown(err error) *regError {
+	return &regError{
+		Status:  http.StatusBadRequest,
+		Code:    "MANIFEST_BLOB_UNKNOWN",
+		Message: err.Error(),
+		Error:   err,
+	}
+}
+
 var regErrBlobUnknown = &regError{
 	Status:  http.StatusNotFound,
 	Code:    "BLOB_UNKNOWN",
