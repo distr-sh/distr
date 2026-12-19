@@ -9,14 +9,15 @@ import (
 )
 
 type AccessToken struct {
-	ID         uuid.UUID             `json:"id"`
-	KeyID      string                `json:"keyId"`
-	CreatedAt  time.Time             `json:"createdAt"`
-	LastUsedAt *time.Time            `json:"lastUsedAt,omitempty"`
-	Label      *string               `json:"label,omitempty"`
-	UserRole   *types.UserRole       `json:"userRole,omitempty"`
-	LegacyKey  *AccessTokenLegacyKey `json:"legacyKey,omitempty"`
-	Secrets    []AccessTokenSecret   `json:"secrets"`
+	ID         uuid.UUID               `json:"id"`
+	KeyID      string                  `json:"keyId"`
+	CreatedAt  time.Time               `json:"createdAt"`
+	LastUsedAt *time.Time              `json:"lastUsedAt,omitempty"`
+	Label      *string                 `json:"label,omitempty"`
+	UserRole   *types.UserRole         `json:"userRole,omitempty"`
+	Scopes     types.AccessTokenScopes `json:"scopes"`
+	LegacyKey  *AccessTokenLegacyKey   `json:"legacyKey,omitempty"`
+	Secrets    []AccessTokenSecret     `json:"secrets"`
 }
 
 type AccessTokenSecret struct {

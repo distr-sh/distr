@@ -65,7 +65,7 @@ func AuthRouter(r chiopenapi.Router) {
 		r.Post("/enter-lens", respond.Handler(authEnterLensHandler))
 	})
 	r.Group(func(r chiopenapi.Router) {
-		r.Use(auth.Authentication.Middleware, middleware.SetSentryUserFromUserAuth)
+		r.Use(auth.Authentication.Middleware, middleware.SetSentryUserFromUserAuth, middleware.RequireNonAccessToken)
 
 		// Accepting an invitation and confirming a password reset must not be behind RequireEmailVerified:
 		// the user's DB record may not be verified yet at this point. Both handlers set the password, verify

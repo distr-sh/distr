@@ -1,6 +1,7 @@
 package types
 
 import (
+	"slices"
 	"time"
 
 	"github.com/distr-sh/distr/internal/authkey"
@@ -25,6 +26,83 @@ func (slot AccessTokenSecretSlot) Other() AccessTokenSecretSlot {
 		return AccessTokenSecretSlot2
 	}
 	return AccessTokenSecretSlot1
+}
+
+// AccessTokenResource is the part of Distr an access token scope covers.
+type AccessTokenResource string
+
+const (
+	AccessTokenResourceApplications  AccessTokenResource = "applications"
+	AccessTokenResourceDeployments   AccessTokenResource = "deployments"
+	AccessTokenResourceRegistry      AccessTokenResource = "registry"
+	AccessTokenResourceCustomers     AccessTokenResource = "customers"
+	AccessTokenResourcePartners      AccessTokenResource = "partners"
+	AccessTokenResourceLicensing     AccessTokenResource = "licensing"
+	AccessTokenResourceUsers         AccessTokenResource = "users"
+	AccessTokenResourceNotifications AccessTokenResource = "notifications"
+	AccessTokenResourceSupport       AccessTokenResource = "support"
+	AccessTokenResourceSecurity      AccessTokenResource = "security"
+	AccessTokenResourceSecrets       AccessTokenResource = "secrets"
+	AccessTokenResourceSettings      AccessTokenResource = "settings"
+	AccessTokenResourceBranding      AccessTokenResource = "branding"
+	AccessTokenResourceFiles         AccessTokenResource = "files"
+)
+
+// AllAccessTokenResources has to list exactly the resources of the ACCESS_TOKEN_SCOPE enum.
+var AllAccessTokenResources = []AccessTokenResource{
+	AccessTokenResourceApplications,
+	AccessTokenResourceDeployments,
+	AccessTokenResourceRegistry,
+	AccessTokenResourceCustomers,
+	AccessTokenResourcePartners,
+	AccessTokenResourceLicensing,
+	AccessTokenResourceUsers,
+	AccessTokenResourceNotifications,
+	AccessTokenResourceSupport,
+	AccessTokenResourceSecurity,
+	AccessTokenResourceSecrets,
+	AccessTokenResourceSettings,
+	AccessTokenResourceBranding,
+	AccessTokenResourceFiles,
+}
+
+type AccessTokenPermission string
+
+const (
+	AccessTokenPermissionRead AccessTokenPermission = "read"
+	// AccessTokenPermissionWrite includes AccessTokenPermissionRead.
+	AccessTokenPermissionWrite AccessTokenPermission = "write"
+)
+
+// AccessTokenScope is a value of the ACCESS_TOKEN_SCOPE enum such as "applications:read".
+type AccessTokenScope string
+
+func NewAccessTokenScope(resource AccessTokenResource, permission AccessTokenPermission) AccessTokenScope {
+	return AccessTokenScope(string(resource) + ":" + string(permission))
+}
+
+type AccessTokenScopes []AccessTokenScope
+
+// Allows reports whether the scopes grant the permission on the resource. A resource the scopes do
+// not name grants nothing, so a token is never allowed more than it was given explicitly.
+func (scopes AccessTokenScopes) Allows(resource AccessTokenResource, permission AccessTokenPermission) bool {
+	switch permission {
+	case AccessTokenPermissionRead:
+		return slices.Contains(scopes, NewAccessTokenScope(resource, AccessTokenPermissionRead)) ||
+			slices.Contains(scopes, NewAccessTokenScope(resource, AccessTokenPermissionWrite))
+	case AccessTokenPermissionWrite:
+		return slices.Contains(scopes, NewAccessTokenScope(resource, AccessTokenPermissionWrite))
+	default:
+		return false
+	}
+}
+
+func FullAccessTokenScopes() AccessTokenScopes {
+	scopes := make(AccessTokenScopes, len(AllAccessTokenResources))
+	for i, resource := range AllAccessTokenResources {
+		scopes[i] = NewAccessTokenScope(resource, AccessTokenPermissionWrite)
+	}
+	return scopes
 }
 
 type AccessTokenSecret struct {
@@ -52,6 +130,7 @@ type AccessToken struct {
 	UserAccountID   uuid.UUID          `db:"user_account_id"`
 	OrganizationID  uuid.UUID          `db:"organization_id"`
 	UserRole        *UserRole          `db:"token_user_role"`
+	Scopes          AccessTokenScopes  `db:"scopes"`
 }
 
 func (tok AccessToken) Secret(slot AccessTokenSecretSlot) *AccessTokenSecret {

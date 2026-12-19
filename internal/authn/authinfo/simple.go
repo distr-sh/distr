@@ -16,6 +16,7 @@ type SimpleAuthInfo struct {
 	emailVerified          bool
 	tokenScope             authjwt.TokenScope
 	isAccessToken          bool
+	accessTokenScopes      types.AccessTokenScopes
 	isCustomOIDCSession    bool
 	userRole               *types.UserRole
 	isSuperAdmin           bool
@@ -43,6 +44,9 @@ func (i *SimpleAuthInfo) TokenScope() authjwt.TokenScope { return i.tokenScope }
 
 // IsAccessToken implements AuthInfo.
 func (i *SimpleAuthInfo) IsAccessToken() bool { return i.isAccessToken }
+
+// AccessTokenScopes implements AuthInfo.
+func (i *SimpleAuthInfo) AccessTokenScopes() types.AccessTokenScopes { return i.accessTokenScopes }
 
 // IsCustomOIDCSession implements AuthInfo.
 func (i *SimpleAuthInfo) IsCustomOIDCSession() bool { return i.isCustomOIDCSession }

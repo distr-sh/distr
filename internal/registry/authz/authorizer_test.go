@@ -1,6 +1,7 @@
 package authz
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/distr-sh/distr/internal/authn/authinfo"
@@ -15,11 +16,36 @@ type testPrincipal struct {
 	org                *types.Organization
 	customerOrgID      *uuid.UUID
 	deploymentTargetID *uuid.UUID
+	isAccessToken      bool
+	accessTokenScopes  types.AccessTokenScopes
 }
 
-func (p testPrincipal) CurrentOrg() *types.Organization       { return p.org }
-func (p testPrincipal) CurrentCustomerOrgID() *uuid.UUID      { return p.customerOrgID }
-func (p testPrincipal) CurrentDeploymentTargetID() *uuid.UUID { return p.deploymentTargetID }
+func (p testPrincipal) CurrentOrg() *types.Organization            { return p.org }
+func (p testPrincipal) CurrentCustomerOrgID() *uuid.UUID           { return p.customerOrgID }
+func (p testPrincipal) CurrentDeploymentTargetID() *uuid.UUID      { return p.deploymentTargetID }
+func (p testPrincipal) IsAccessToken() bool                        { return p.isAccessToken }
+func (p testPrincipal) AccessTokenScopes() types.AccessTokenScopes { return p.accessTokenScopes }
+
+func TestAuthorizeScopeHoldsAccessTokensToTheRegistryScope(t *testing.T) {
+	g := NewWithT(t)
+	readActions := []Action{ActionRead, ActionStat, ActionDiscover}
+	writeActions := []Action{ActionWrite, ActionDelete}
+	unrelated := testPrincipal{isAccessToken: true, accessTokenScopes: types.AccessTokenScopes{"applications:write"}}
+	reader := testPrincipal{isAccessToken: true, accessTokenScopes: types.AccessTokenScopes{"registry:read"}}
+	writer := testPrincipal{isAccessToken: true, accessTokenScopes: types.AccessTokenScopes{"registry:write"}}
+
+	for _, action := range slices.Concat(readActions, writeActions) {
+		g.Expect(requireScope(testPrincipal{}, action)).To(Succeed(), "a session is not held to scopes")
+		g.Expect(requireScope(unrelated, action)).To(MatchError(ErrAccessDenied))
+		g.Expect(requireScope(writer, action)).To(Succeed())
+	}
+	for _, action := range readActions {
+		g.Expect(requireScope(reader, action)).To(Succeed())
+	}
+	for _, action := range writeActions {
+		g.Expect(requireScope(reader, action)).To(MatchError(ErrAccessDenied))
+	}
+}
 
 func TestRequiresEntitlementExemptsOnlyControllerPulls(t *testing.T) {
 	g := NewWithT(t)

@@ -206,6 +206,10 @@ func (m *manifests) handleCatalog(resp http.ResponseWriter, req *http.Request) *
 	}
 
 	if req.Method == http.MethodGet {
+		if err := m.authz.AuthorizeCatalog(req.Context()); err != nil {
+			return regErrAuthz(err)
+		}
+
 		repos, err := m.manifestHandler.List(req.Context(), n)
 		if err != nil {
 			return regErrInternal(err)
