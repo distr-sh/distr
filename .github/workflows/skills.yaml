@@ -68,7 +68,7 @@ jobs:
         run: gh release upload --clobber "$GITHUB_REF_NAME" dist/skill/assets/*
         env:
           GH_TOKEN: ${{ github.token }}
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           aws-region: eu-central-1
           role-to-assume: arn:aws:iam::639130800065:role/github-actions-distr.sh
