@@ -29,6 +29,20 @@ func (DeploymentRevisionTrigger) OpenAPISchema() *openapi.Schema {
 	)
 }
 
+// DeploymentConfigurationMode says where the configuration of a revision comes from. In form mode,
+// it is the form render of the version's template with the revision's form state; in manual mode,
+// the raw configuration a user wrote is authoritative and the form state is only kept to switch back.
+type DeploymentConfigurationMode string
+
+const (
+	DeploymentConfigurationModeManual DeploymentConfigurationMode = "manual"
+	DeploymentConfigurationModeForm   DeploymentConfigurationMode = "form"
+)
+
+func (DeploymentConfigurationMode) OpenAPISchema() *openapi.Schema {
+	return openapischema.StringEnum(DeploymentConfigurationModeManual, DeploymentConfigurationModeForm)
+}
+
 type DeploymentRevision struct {
 	Base
 	DeploymentID           uuid.UUID                 `db:"deployment_id" json:"deploymentId"`
@@ -43,7 +57,12 @@ type DeploymentRevision struct {
 	Trigger                DeploymentRevisionTrigger `db:"trigger"`
 	// ChartDigest pins the Helm chart of the revision to the manifest digest its tag pointed to when the revision
 	// was created. It is only known for OCI charts in the organization's own Distr registry.
-	ChartDigest *Digest `db:"chart_digest"`
+	ChartDigest       *Digest                     `db:"chart_digest"`
+	ConfigurationMode DeploymentConfigurationMode `db:"configuration_mode"`
+	// FormState is the JSON of the latest form state of the deployment, which a revision in manual mode
+	// carries along unchanged. FormApplicationVersionID is the version whose form spec it was saved with.
+	FormState                dbcrypto.Bytes `db:"-"`
+	FormApplicationVersionID *uuid.UUID     `db:"form_application_version_id"`
 }
 
 type HelmOptions struct {
@@ -86,18 +105,20 @@ type DeploymentRevisionCreator struct {
 // configuration needed to display it (application version, release name, docker
 // type, values) and information about the user who created it.
 type DeploymentRevisionWithCreator struct {
-	ID                     uuid.UUID                  `db:"id"`
-	CreatedAt              time.Time                  `db:"created_at"`
-	ApplicationVersionID   uuid.UUID                  `db:"application_version_id"`
-	ApplicationVersionName string                     `db:"application_version_name"`
-	ReleaseName            *string                    `db:"release_name"`
-	DockerType             *DockerType                `db:"docker_type"`
-	ValuesYaml             dbcrypto.Bytes             `db:"values_yaml"`
-	EnvFileData            dbcrypto.Bytes             `db:"env_file_data"`
-	ForceRestart           bool                       `db:"force_restart"`
-	IgnoreRevisionSkew     bool                       `db:"ignore_revision_skew"`
-	HelmOptions            *HelmOptions               `db:"helm_options"`
-	Trigger                DeploymentRevisionTrigger  `db:"trigger"`
-	CreatedBy              *DeploymentRevisionCreator `db:"created_by"`
-	LatestStatus           *DeploymentRevisionStatus  `db:"latest_status"`
+	ID                     uuid.UUID                   `db:"id"`
+	CreatedAt              time.Time                   `db:"created_at"`
+	ApplicationVersionID   uuid.UUID                   `db:"application_version_id"`
+	ApplicationVersionName string                      `db:"application_version_name"`
+	ReleaseName            *string                     `db:"release_name"`
+	DockerType             *DockerType                 `db:"docker_type"`
+	ValuesYaml             dbcrypto.Bytes              `db:"values_yaml"`
+	EnvFileData            dbcrypto.Bytes              `db:"env_file_data"`
+	ForceRestart           bool                        `db:"force_restart"`
+	IgnoreRevisionSkew     bool                        `db:"ignore_revision_skew"`
+	HelmOptions            *HelmOptions                `db:"helm_options"`
+	Trigger                DeploymentRevisionTrigger   `db:"trigger"`
+	CreatedBy              *DeploymentRevisionCreator  `db:"created_by"`
+	LatestStatus           *DeploymentRevisionStatus   `db:"latest_status"`
+	ConfigurationMode      DeploymentConfigurationMode `db:"configuration_mode"`
+	FormState              dbcrypto.Bytes              `db:"form_state"`
 }

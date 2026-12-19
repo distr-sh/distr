@@ -451,6 +451,51 @@
                   <div class="w-full"></div>
                 </div>
               }
+              <div class="mt-4 w-full">
+                <div class="mb-2">
+                  <div class="flex items-end justify-between">
+                    <label #formSpecLabel class="distr-label" aria-describedby="form-spec-description"
+                      >Configuration Form</label
+                    >
+                    <button
+                      type="button"
+                      class="distr-btn-secondary distr-btn-xs"
+                      (click)="formSpecPreview.set(!formSpecPreview())">
+                      @if (formSpecPreview()) {
+                        Write
+                      } @else {
+                        Preview
+                      }
+                    </button>
+                  </div>
+                  <div id="form-spec-description" class="text-xs text-gray-400 xl:max-w-1/2 dark:text-gray-500">
+                    Optional. Defines the fields of a form that replaces the template when somebody deploys this
+                    version. The template reads the answers as <code>.Form</code>, e.g.
+                    <code>{{ '{{ .Form.replicas }}' }}</code>.
+                    <a
+                      class="distr-link"
+                      href="https://distr.sh/docs/controllers/configuration-forms/"
+                      target="_blank"
+                      rel="noopener"
+                      >Learn more</a
+                    >
+                  </div>
+                </div>
+                @if (formSpecPreview()) {
+                  <app-configuration-form-preview
+                    class="min-h-38 rounded-lg border border-gray-200 p-4 dark:border-gray-600"
+                    [formSpec]="newVersionForm.controls.formSpec.value ?? ''" />
+                } @else {
+                  <app-editor
+                    [label]="formSpecLabel"
+                    language="yaml"
+                    class="distr-input"
+                    [formControl]="newVersionForm.controls.formSpec" />
+                }
+                @if (newVersionForm.errors?.['formSpecWithoutTemplate'] && newVersionForm.controls.formSpec.touched) {
+                  <p class="distr-field-error mt-1">Add a template that reads the answers of the form.</p>
+                }
+              </div>
               <div class="mt-4 space-y-4">
                 <label class="distr-label">Additional Resources</label>
                 @for (resource of newVersionForm.controls.resources.controls; track $index) {

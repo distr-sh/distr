@@ -7,8 +7,10 @@ import {
   PatchApplicationRequest,
 } from '@distr-sh/distr-sdk';
 import {catchError, firstValueFrom, map, Observable, of, switchMap, tap, throwError} from 'rxjs';
+import {DeploymentForm} from '../types/deployment-form';
 import {DefaultReactiveList} from './cache';
 import {CrudService} from './interfaces';
+import {skipTrim} from './trim.interceptor';
 
 @Injectable({
   providedIn: 'root',
@@ -65,6 +67,18 @@ export class ApplicationsService implements CrudService<Application> {
     return this.getFile(applicationId, versionId, 'template-file');
   }
 
+  getFormSpec(applicationId: string, versionId: string): Observable<string | null> {
+    return this.getFile(applicationId, versionId, 'form-spec').pipe(map((spec) => spec || null));
+  }
+
+  previewFormSpec(formSpec: string): Observable<DeploymentForm> {
+    return this.httpClient.post<DeploymentForm>(
+      `${this.applicationsUrl}/form-spec-preview`,
+      {formSpec},
+      {context: skipTrim('formSpec')}
+    );
+  }
+
   getValuesFile(applicationId: string, versionId: string): Observable<string | null> {
     return this.getFile(applicationId, versionId, 'values-file');
   }
@@ -97,34 +111,41 @@ export class ApplicationsService implements CrudService<Application> {
     application: Application,
     applicationVersion: ApplicationVersion,
     compose: string,
-    template?: string | null
+    template?: string | null,
+    formSpec?: string | null
   ): Observable<ApplicationVersion> {
     const formData = new FormData();
     formData.append('composefile', new Blob([compose], {type: 'application/yaml'}));
-    if (template) {
-      formData.append('templatefile', new Blob([template], {type: 'application/yaml'}));
-    }
-
-    return this.doCreateVersion(application, applicationVersion, formData);
+    return this.doCreateVersion(application, applicationVersion, formData, template, formSpec);
   }
 
   createApplicationVersionForKubernetes(
     application: Application,
     applicationVersion: ApplicationVersion,
     baseValues?: string | null,
-    template?: string | null
+    template?: string | null,
+    formSpec?: string | null
   ): Observable<ApplicationVersion> {
     const formData = new FormData();
     if (baseValues) {
       formData.append('valuesfile', new Blob([baseValues], {type: 'application/yaml'}));
     }
+    return this.doCreateVersion(application, applicationVersion, formData, template, formSpec);
+  }
+
+  private doCreateVersion(
+    application: Application,
+    applicationVersion: ApplicationVersion,
+    formData: FormData,
+    template?: string | null,
+    formSpec?: string | null
+  ) {
     if (template) {
       formData.append('templatefile', new Blob([template], {type: 'application/yaml'}));
     }
-    return this.doCreateVersion(application, applicationVersion, formData);
-  }
-
-  private doCreateVersion(application: Application, applicationVersion: ApplicationVersion, formData: FormData) {
+    if (formSpec) {
+      formData.append('formspec', new Blob([formSpec], {type: 'application/yaml'}));
+    }
     formData.append('applicationversion', JSON.stringify(applicationVersion));
     return this.httpClient
       .post<ApplicationVersion>(`${this.applicationsUrl}/${application.id}/versions`, formData)

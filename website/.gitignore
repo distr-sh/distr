@@ -21,3 +21,5 @@ pnpm-debug.log*
 
 # copied changelog (from root CHANGELOG.md)
 src/content/docs/changelog.md
+# copied JSON schemas (from internal/)
+public/schemas/

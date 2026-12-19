@@ -11,6 +11,7 @@ import (
 	"github.com/distr-sh/distr/api"
 	"github.com/distr-sh/distr/internal/db"
 	"github.com/distr-sh/distr/internal/dbcrypto"
+	"github.com/distr-sh/distr/internal/deploymentform"
 	"github.com/distr-sh/distr/internal/deploymentvalues"
 	"github.com/distr-sh/distr/internal/mapping"
 	"github.com/distr-sh/distr/internal/types"
@@ -233,7 +234,10 @@ func triggerAffectedDeployments(
 				return fmt.Errorf("deployment %s not found for deployment target %s",
 					affectedDeployment.DeploymentID, affectedDeployment.DeploymentTargetID)
 			}
-			request := deploymentRequestFromLatestRevision(target.Deployments[index])
+			request, err := deploymentRequestFromLatestRevision(target.Deployments[index])
+			if err != nil {
+				return err
+			}
 			request.CreatedByUserAccountID = createdByUserID
 			request.Trigger = trigger
 			if err := setDeploymentRequestValuesHash(&request, secrets, licenseKeys); err != nil {
@@ -247,7 +251,12 @@ func triggerAffectedDeployments(
 	return nil
 }
 
-func deploymentRequestFromLatestRevision(deployment types.DeploymentWithLatestRevision) api.DeploymentRequest {
+func deploymentRequestFromLatestRevision(deployment types.DeploymentWithLatestRevision) (api.DeploymentRequest, error) {
+	formState, err := deploymentform.UnmarshalState(deployment.FormState)
+	if err != nil {
+		return api.DeploymentRequest{}, fmt.Errorf("failed to read the form state of deployment %v: %w",
+			deployment.ID, err)
+	}
 	return api.DeploymentRequest{
 		DeploymentID:             &deployment.ID,
 		DeploymentTargetID:       deployment.DeploymentTargetID,
@@ -258,5 +267,8 @@ func deploymentRequestFromLatestRevision(deployment types.DeploymentWithLatestRe
 		DockerType:               deployment.DockerType,
 		EnvFileData:              deployment.EnvFileData,
 		HelmOptions:              mapping.PtrOrNil(deployment.HelmOptions, mapping.HelmOptionsToAPI),
-	}
+		ConfigurationMode:        new(deployment.ConfigurationMode),
+		FormState:                formState,
+		FormApplicationVersionID: deployment.FormApplicationVersionID,
+	}, nil
 }

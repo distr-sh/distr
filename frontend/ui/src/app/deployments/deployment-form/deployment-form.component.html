@@ -57,11 +57,50 @@
       }
     </div>
   }
+  @if (formPreviewError(); as formPreviewError) {
+    <app-alert type="error" class="col-span-2">{{ formPreviewError }}</app-alert>
+  }
+  @if (isFormMissing()) {
+    <app-alert type="warning" class="col-span-2" heading="This version has no configuration form">
+      This deployment is configured with a form, but the selected version does not provide one. Edit the configuration
+      manually to deploy this version.
+      <button type="button" alertActions class="distr-btn-secondary" (click)="selectConfigurationMode('manual')">
+        Edit manually
+      </button>
+    </app-alert>
+  }
+  @if (configurationForm(); as configurationForm) {
+    @let preview = formPreview();
+    <div class="col-span-2">
+      <app-pill-tab-bar
+        class="mb-4"
+        [tabs]="configurationModeTabs"
+        [(active)]="configurationModeTab"
+        (activeChange)="selectConfigurationMode($event)" />
+      @if (configurationMode() === 'form' && preview?.form; as form) {
+        <app-configuration-form-fields
+          [fields]="form.fields"
+          [groups]="form.groups"
+          [group]="configurationForm"
+          [errors]="configurationErrors()"
+          [lockedFields]="lockedFields()"
+          [secretKeys]="preview?.secretKeys ?? []"
+          [licenseKeyNames]="preview?.licenseKeyNames ?? []"
+          [canRefreshChoices]="true"
+          [isRefreshingChoices]="isRefreshingChoices()"
+          (refreshChoices)="refreshChoices()" />
+        @if (preview?.renderError; as renderError) {
+          <app-alert type="error" class="mt-4">{{ renderError }}</app-alert>
+        }
+      } @else {
+        <p class="distr-hint">
+          The configuration below is edited by hand. Switching back to the form renders it from the form again.
+        </p>
+      }
+    </div>
+  }
   <!-- Automatic updates disable the version control, so its value decides here and not its validity. -->
-  @if (
-    deployForm.controls.applicationVersionId.value &&
-    (deployForm.controls.envFileData.enabled || deployForm.controls.valuesYaml.enabled || resources().length > 0)
-  ) {
+  @if (deployForm.controls.applicationVersionId.value && tabs().length > 0) {
     <div class="col-span-2">
       <app-tab-bar [tabs]="tabs()" [(active)]="activeTab" size="sm" />
 

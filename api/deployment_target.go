@@ -256,21 +256,23 @@ type DeploymentResponse struct {
 	// Deprecated: Use [DeploymentResponse.Application] instead
 	ApplicationID uuid.UUID `json:"applicationId" deprecated:"true"`
 	// Deprecated: Use [DeploymentResponse.Application] instead
-	ApplicationName               string                    `json:"applicationName" deprecated:"true"`
-	Application                   ApplicationResponse       `json:"application"`
-	ApplicationVersionID          uuid.UUID                 `json:"applicationVersionId"`
-	ApplicationVersionName        string                    `json:"applicationVersionName"`
-	ApplicationLink               string                    `json:"applicationLink"`
-	ValuesYaml                    []byte                    `json:"valuesYaml,omitempty"`
-	EnvFileData                   []byte                    `json:"envFileData,omitempty"`
-	LatestStatus                  *DeploymentRevisionStatus `json:"latestStatus,omitempty"`
-	ForceRestart                  bool                      `json:"forceRestart"`
-	IgnoreRevisionSkew            bool                      `json:"ignoreRevisionSkew"`
-	HelmOptions                   *HelmOptions              `json:"helmOptions,omitempty"`
-	CurrentDeploymentRevisionID   *uuid.UUID                `json:"currentDeploymentRevisionId,omitempty"`
-	CurrentStatus                 *DeploymentRevisionStatus `json:"currentStatus,omitempty"`
-	CurrentApplicationVersionID   *uuid.UUID                `json:"currentApplicationVersionId,omitempty"`
-	CurrentApplicationVersionName *string                   `json:"currentApplicationVersionName,omitempty"`
+	ApplicationName               string                            `json:"applicationName" deprecated:"true"`
+	Application                   ApplicationResponse               `json:"application"`
+	ApplicationVersionID          uuid.UUID                         `json:"applicationVersionId"`
+	ApplicationVersionName        string                            `json:"applicationVersionName"`
+	ApplicationLink               string                            `json:"applicationLink"`
+	ValuesYaml                    []byte                            `json:"valuesYaml,omitempty"`
+	EnvFileData                   []byte                            `json:"envFileData,omitempty"`
+	LatestStatus                  *DeploymentRevisionStatus         `json:"latestStatus,omitempty"`
+	ForceRestart                  bool                              `json:"forceRestart"`
+	IgnoreRevisionSkew            bool                              `json:"ignoreRevisionSkew"`
+	HelmOptions                   *HelmOptions                      `json:"helmOptions,omitempty"`
+	CurrentDeploymentRevisionID   *uuid.UUID                        `json:"currentDeploymentRevisionId,omitempty"`
+	CurrentStatus                 *DeploymentRevisionStatus         `json:"currentStatus,omitempty"`
+	CurrentApplicationVersionID   *uuid.UUID                        `json:"currentApplicationVersionId,omitempty"`
+	CurrentApplicationVersionName *string                           `json:"currentApplicationVersionName,omitempty"`
+	ConfigurationMode             types.DeploymentConfigurationMode `json:"configurationMode"`
+	FormState                     map[string]any                    `json:"formState,omitempty"`
 }
 
 type DeploymentTargetAccessTokenResponse struct {
@@ -299,6 +301,14 @@ type DeploymentRequest struct {
 	// AutomaticApplicationUpdatesEnabled leaves an existing deployment's setting alone when it is
 	// absent, so that a client written before the field existed cannot turn automatic updates off.
 	AutomaticApplicationUpdatesEnabled *bool `json:"automaticApplicationUpdatesEnabled,omitempty"`
+
+	// ConfigurationMode is resolved from the latest revision when it is absent, so that a client written
+	// before the field existed keeps a deployment in form mode as long as it sends the configuration
+	// unchanged.
+	ConfigurationMode *types.DeploymentConfigurationMode `json:"configurationMode,omitempty" description:"form renders valuesYaml or envFileData from the version's template and formState, manual takes them as sent"`               //nolint:lll
+	FormState         map[string]any                     `json:"formState,omitempty" description:"The answers to the version's configuration form. Without them, a deployment in form mode keeps the answers of its latest revision"` //nolint:lll
+	// FormApplicationVersionID is the version whose form spec FormState was saved with.
+	FormApplicationVersionID *uuid.UUID `json:"-"`
 }
 
 type PatchDeploymentRequest struct {

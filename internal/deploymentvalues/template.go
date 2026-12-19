@@ -68,8 +68,18 @@ func getTemplateData(
 	return data, nil
 }
 
+var templateFuncs = template.FuncMap{"mustIndex": mustIndex}
+
+// mustIndex fails for a missing key, unlike the builtin index, which returns the zero value.
+func mustIndex(values map[string]string, key string) (string, error) {
+	if value, exists := values[key]; exists {
+		return value, nil
+	}
+	return "", fmt.Errorf("%q does not exist", key)
+}
+
 func parseTemplateBytes(name string, data []byte) (*template.Template, error) {
-	return template.New(name).Option("missingkey=error").Parse(string(data))
+	return template.New(name).Option("missingkey=error").Funcs(templateFuncs).Parse(string(data))
 }
 
 func executeTemplate(tpl *template.Template, data any) ([]byte, error) {
