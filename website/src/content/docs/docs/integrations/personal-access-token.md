@@ -23,29 +23,64 @@ You can also directly access this page by navigating to [https://app.distr.sh/se
 
 The page lists the tokens that already exist for your user account, with a filter box above the list to find one by its label.
 
-To create a token, click **Create token** in the top right corner. You will be prompted to enter a label, an expiry date and a role. You can leave the label and the expiry empty, but we recommend setting a descriptive label and an expiry date to keep your tokens organized and secure.
+To create a token, click **Create token** in the top right corner. You will be prompted to enter a label, an expiry date and the [scopes](#scopes). You can leave the label and the expiry empty, but we recommend setting a descriptive label and an expiry date to keep your tokens organized and secure. At least one scope is required.
 
-Only the label can be changed later. The role cannot, so that a token cannot gain access it was not created with, and neither can the expiry date: moving it would change a deadline that whatever holds the token already relies on. To keep an access token alive past that date, add a second token that expires later, as described under [rotating a token](#rotating-a-token).
+Only the label can be changed later. The scopes cannot, so that what a token may do is settled when it is handed out; create a new token for different scopes. Neither can the expiry date: moving it would change a deadline that whatever holds the token already relies on. To keep an access token alive past that date, add a second token that expires later, as described under [rotating a token](#rotating-a-token).
 
 After you have entered the details, click **Create**. Distr generates the token and opens its page, where the token is displayed.
 
 This is the only time the token will be shown to you. Make sure to copy it and store it in a secure place. Reloading the page or navigating away removes it from the screen for good.
 Remember, anybody that has access to this token can authenticate with the Distr API on your behalf. Treat it like your password.
 
-## Scoping a token's permissions
+## Scopes
 
-By default, **Role** is set to **Inherit** and a Personal Access Token operates with the same role you have in the organization. You can lower this when creating the token: the dropdown only lets you pick a role equal to or below your own (**Administrator**, **User**, **Viewer**).
+The scopes of a token decide which parts of Distr it may access. A scope names a resource and a permission, written as `<resource>:<permission>`, for example `registry:read`:
 
-The effective role on each request is the lower of the PAT's role and your current role in the organization. That means:
+- `read` allows reading, which in the API means `GET` requests. In the registry it allows pulling.
+- `write` allows reading and changing, which in the API means every request. In the registry it allows pushing and deleting as well.
 
-- A **Viewer** token issued by an **Administrator** can only read. It cannot push artifacts to the registry or change deployments, even though the user could.
-- If your own role is later downgraded (for example from **Administrator** to **User**), every token you issued is automatically capped at the new lower role on the next request. You do not need to revoke and reissue tokens after a demotion.
+A token has at most one scope per resource and no access at all to a resource it has no scope for. The [API reference](/docs/integrations/api/#api-reference) lists the scope every endpoint needs under **Roles**.
 
-We recommend creating dedicated lower-privilege tokens for automation that does not need write access, for example a **Viewer** token for a CI job that only pulls artifacts from the registry.
+| Resource        | What it covers                                                                        |
+| --------------- | ------------------------------------------------------------------------------------- |
+| `applications`  | Applications and their versions                                                       |
+| `partners`      | Partners                                                                              |
+| `customers`     | Customers and their settings                                                          |
+| `licensing`     | Entitlements, license keys and license templates                                      |
+| `deployments`   | Deployments, their status, logs and metrics, and the available controller versions    |
+| `registry`      | The registry with its artifacts and their pulls                                       |
+| `notifications` | Alerts, update notifications and the notification history                             |
+| `support`       | Support bundles                                                                       |
+| `security`      | Security advisories                                                                   |
+| `branding`      | The branding of the Customer Portal                                                   |
+| `settings`      | The organization's settings and webhook, custom domains, custom email and custom OIDC |
+| `users`         | Users and their roles                                                                 |
+| `secrets`       | Secrets                                                                               |
+| `files`         | Uploaded files such as images                                                         |
+
+The form lists the resources your [role](#a-tokens-role) can use, such as `branding` only in the vendor and `settings` in a customer or partner organization only for an **Administrator**. Every resource has a **Read** checkbox, and a **Write** checkbox where your role can change something: a **Viewer** gets no **Write** column at all, only an **Administrator** can give a token `write` on `settings`, and a customer or partner organization cannot change what only the vendor manages, such as applications. Checking **Write** checks **Read** as well, and the checkboxes in the **All resources** row set a permission for every listed resource at once. Common combinations are:
+
+- `registry:read` for a client that only pulls artifacts.
+- `registry:write` and `applications:write` for a CI pipeline that pushes images and creates application versions.
+- `deployments:write` and `applications:read` for automation that updates deployments. Add `secrets:read` if it needs secrets.
+
+A token without the `registry` scope can still pull public artifacts, like a client that is not logged in at all.
+
+Tokens created before Distr introduced scopes were given `write` on every resource, so they keep working as before. To narrow one down, create a new token with only the scopes it needs, roll it out and delete the old one.
+
+Some things cannot be done with a token at all, whatever its scopes: managing access tokens, changing your own user settings and multi-factor authentication, listing and switching organizations, deleting the organization and managing the subscription. Sign in to the web interface for those.
+
+## A token's role
+
+A Personal Access Token acts under the role you have in the organization, which Distr reads on every request. If you are promoted or demoted, your tokens follow on their next request, so you do not need to revoke and reissue tokens after a role change. Tokens created while Distr still let you pick a role for them are the exception: they keep that role, capped at your own, so they follow a demotion but not a promotion. The token list shows their role, and a new token follows yours.
+
+The role and the scopes limit a token independently, so a request only succeeds if both allow it. A **Viewer** cannot push with any token, and an **Administrator** token with only `registry:read` cannot change anything. Use the scopes to give a token less than your role allows.
+
+We recommend giving every automation a dedicated token with only the scopes it needs, for example a token with only `registry:read` for a CI job that only pulls artifacts from the registry.
 
 ## A token's page
 
-Click a token in the list to open its page. It shows when the access token was created and the role it acts under, and below that the tokens issued for it, each with its own prefix and the time it was created, expires and was last used. The prefix lets you tell which of your tokens a client is configured with, and only the beginning of it is shown, because a legacy token is nothing but its prefix.
+Click a token in the list to open its page. It shows when the access token was created and what its scopes let it do under its role, and below that the tokens issued for it, each with its own prefix and the time it was created, expires and was last used. The prefix lets you tell which of your tokens a client is configured with, and only the beginning of it is shown, because a legacy token is nothing but its prefix.
 
 An access token can have at most two tokens at a time. That second slot exists so that you can rotate without downtime, and **Add token** is unavailable while both are in use. An access token expires when the last token issued for it does, because every token that is still valid authenticates it.
 

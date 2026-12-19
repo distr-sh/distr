@@ -64,8 +64,9 @@ The GitHub Action needs to authenticate with Distr to create new versions and up
 3. Click **Create token** in the top right corner
 4. Enter a descriptive **Label** (e.g., "GitHub Actions - My App")
 5. Set an expiry date (recommended: 1 year from now)
-6. Click **Create**
-7. **Copy the token immediately.** This is the only time you'll see it.
+6. Under **Scopes**, check **Write** for **Applications**, and for **Deployments** as well if the action should update deployments
+7. Click **Create**
+8. **Copy the token immediately.** This is the only time you'll see it.
 
 For detailed instructions with screenshots, see the [Creating a Personal Access Token](/docs/integrations/personal-access-token/) guide.
 

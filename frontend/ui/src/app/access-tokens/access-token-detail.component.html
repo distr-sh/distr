@@ -39,10 +39,6 @@
               {{ token.createdAt | date: 'shortDate' }}
             </dd>
           </div>
-          <div>
-            <dt class="distr-label mb-2">Role</dt>
-            <dd class="text-gray-900 dark:text-white">{{ roleLabel() }}</dd>
-          </div>
         </dl>
       </div>
     } @else if (!loading()) {
@@ -160,6 +156,16 @@
             </tbody>
           </table>
         </div>
+      </div>
+
+      <div class="distr-panel">
+        <h2 class="mb-1 text-lg font-semibold text-gray-900 dark:text-white">Scopes</h2>
+        <p class="distr-hint mb-4">
+          What this token can access. It never does more than its role allows, whatever its scopes say. Scopes cannot be
+          changed, so create a new token if you need different ones.
+          <a [href]="scopesDocsUrl" class="distr-link" target="_blank">What each scope covers</a>
+        </p>
+        <app-access-token-scopes-input [formControl]="scopesControl" [role]="role()" />
       </div>
     }
   </div>

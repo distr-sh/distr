@@ -12,6 +12,7 @@ describe('nextAccessTokenExpiry', () => {
   const later = now.add(2, 'day').toISOString();
   const token = (...expirations: (string | undefined)[]): AccessToken => ({
     keyId: 'key',
+    scopes: ['registry:read'],
     secrets: expirations.map((expiresAt, i): AccessTokenSecret => ({
       slot: (i + 1) as AccessTokenSecret['slot'],
       createdAt: past,
