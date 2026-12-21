@@ -4,7 +4,7 @@
   "version": "0.0.1",
   "scripts": {
     "copy-changelog": "cat src/content/docs/_changelog-header.md > src/content/docs/changelog.md && tail -n +2 ../CHANGELOG.md >> src/content/docs/changelog.md",
-    "copy-schemas": "mkdir -p public/schemas && cp ../internal/deploymentform/configuration-form.schema.json public/schemas/configuration-form.json",
+    "copy-schemas": "mkdir -p public/schemas && cp ../internal/deploymentform/form-configuration.schema.json public/schemas/form-configuration.json",
     "predev": "pnpm copy-changelog && pnpm copy-schemas",
     "prestart": "pnpm copy-changelog && pnpm copy-schemas",
     "prebuild": "pnpm copy-changelog && pnpm copy-schemas",

@@ -35,12 +35,12 @@ func DeploymentsRouter(r chiopenapi.Router) {
 		With(option.Request(api.DeploymentRequest{})).
 		With(option.Response(http.StatusNoContent, nil))
 	r.With(middleware.RequireReadWriteOrAdmin, middleware.BlockSuperAdmin).
-		Post("/form-preview", respond.Handler(previewDeploymentForm)).
-		With(option.Description("Resolve the answers to the configuration form of an application version " +
+		Post("/form-render", respond.Handler(renderDeploymentForm)).
+		With(option.Description("Fill in the form configuration of an application version with the answers " +
 			"and render the configuration they produce, without saving anything. " +
 			"The answers are carried over from deploymentId when formState is absent.")).
-		With(option.Request(api.DeploymentFormPreviewRequest{})).
-		With(option.Response(http.StatusOK, api.DeploymentFormPreviewResponse{}))
+		With(option.Request(api.DeploymentFormRenderRequest{})).
+		With(option.Response(http.StatusOK, api.DeploymentForm{}))
 	r.With(respond.Middleware(deploymentMiddleware)).Route("/{deploymentId}", func(r chiopenapi.Router) {
 		type DeploymentIDRequest struct {
 			DeploymentID uuid.UUID `path:"deploymentId"`

@@ -5,10 +5,10 @@ import (
 	"github.com/distr-sh/distr/internal/deploymentform"
 )
 
-func DeploymentFormToAPI(spec deploymentform.Spec) api.DeploymentForm {
-	return api.DeploymentForm{
-		Fields: List(spec.Fields, deploymentFormFieldToAPI),
-		Groups: List(spec.Groups, deploymentFormGroupToAPI),
+func DeploymentFormConfigurationToAPI(configuration deploymentform.Configuration) api.DeploymentFormConfiguration {
+	return api.DeploymentFormConfiguration{
+		Fields: List(configuration.Fields, deploymentFormFieldToAPI),
+		Groups: List(configuration.Groups, deploymentFormGroupToAPI),
 	}
 }
 
@@ -44,6 +44,29 @@ func deploymentFormConditionToAPI(condition deploymentform.Condition) api.Deploy
 	return api.DeploymentFormCondition(condition)
 }
 
-func DeploymentFormFieldErrorToAPI(fieldError deploymentform.FieldError) api.DeploymentFormFieldError {
+// DeploymentFormToAPI combines the resolved form state with the configuration it renders, which is
+// nil while the state has errors.
+func DeploymentFormToAPI(
+	result deploymentform.Result,
+	choices deploymentform.Choices,
+	valuesYaml, envFileData []byte,
+	renderErr error,
+) api.DeploymentForm {
+	form := api.DeploymentForm{
+		FormState:       result.State,
+		LockedFields:    append([]string{}, result.Locked...),
+		Errors:          List(result.Errors, deploymentFormFieldErrorToAPI),
+		ValuesYaml:      valuesYaml,
+		EnvFileData:     envFileData,
+		SecretKeys:      choices.SecretKeys,
+		LicenseKeyNames: choices.LicenseKeyNames,
+	}
+	if renderErr != nil {
+		form.RenderError = renderErr.Error()
+	}
+	return form
+}
+
+func deploymentFormFieldErrorToAPI(fieldError deploymentform.FieldError) api.DeploymentFormFieldError {
 	return api.DeploymentFormFieldError(fieldError)
 }

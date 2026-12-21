@@ -1,57 +1,57 @@
 import {FormControl, FormGroup} from '@angular/forms';
 import {
-  DeploymentForm,
   DeploymentFormAnswer,
+  DeploymentFormConfiguration,
   DeploymentFormField,
   DeploymentFormGroup,
   DeploymentFormState,
 } from '../../types/deployment-form';
 
-export type ConfigurationFormControl = FormControl<DeploymentFormAnswer>;
+export type DeploymentFormControl = FormControl<DeploymentFormAnswer>;
 
-export type ConfigurationFormGroup = FormGroup<{[name: string]: ConfigurationFormControl | ConfigurationFormGroup}>;
+export type DeploymentFormControls = FormGroup<{[name: string]: DeploymentFormControl | DeploymentFormControls}>;
 
-export function buildConfigurationFormGroup(
+export function buildDeploymentFormControls(
   fields: DeploymentFormField[],
   groups: DeploymentFormGroup[],
   state: DeploymentFormState | undefined
-): ConfigurationFormGroup {
-  const group: ConfigurationFormGroup = new FormGroup({});
+): DeploymentFormControls {
+  const controls: DeploymentFormControls = new FormGroup({});
   for (const field of fields) {
     const value = state?.[field.name];
-    group.addControl(
+    controls.addControl(
       field.name,
       new FormControl<DeploymentFormAnswer>(isAnswer(value) ? value : initialAnswer(field), {nonNullable: true})
     );
   }
   for (const child of groups) {
     const value = state?.[child.id];
-    group.addControl(
+    controls.addControl(
       child.id,
-      buildConfigurationFormGroup(
+      buildDeploymentFormControls(
         child.fields,
         child.groups,
         value !== undefined && !isAnswer(value) ? value : undefined
       )
     );
   }
-  return group;
+  return controls;
 }
 
-export function applyConfigurationFormVisibility(
-  form: DeploymentForm,
-  root: ConfigurationFormGroup,
+export function applyDeploymentFormVisibility(
+  configuration: DeploymentFormConfiguration,
+  root: DeploymentFormControls,
   lockedFields: ReadonlySet<string>
 ): boolean {
   let hasChanged = false;
   const visit = (
     fields: DeploymentFormField[],
     groups: DeploymentFormGroup[],
-    group: ConfigurationFormGroup,
+    controls: DeploymentFormControls,
     prefix: string
   ) => {
     for (const field of fields) {
-      const control = group.controls[field.name];
+      const control = controls.controls[field.name];
       const shouldEnable = !lockedFields.has(prefix + field.name);
       if (control && control.enabled !== shouldEnable) {
         hasChanged = true;
@@ -63,7 +63,7 @@ export function applyConfigurationFormVisibility(
       }
     }
     for (const child of groups) {
-      const control = group.controls[child.id];
+      const control = controls.controls[child.id];
       if (!(control instanceof FormGroup)) {
         continue;
       }
@@ -82,32 +82,32 @@ export function applyConfigurationFormVisibility(
       visit(child.fields, child.groups, control, `${prefix}${child.id}.`);
     }
   };
-  visit(form.fields, form.groups, root, '');
+  visit(configuration.fields, configuration.groups, root, '');
   return hasChanged;
 }
 
-export function configurationFormAnswers(group: ConfigurationFormGroup): DeploymentFormState {
+export function deploymentFormAnswers(controls: DeploymentFormControls): DeploymentFormState {
   const state: DeploymentFormState = {};
-  for (const [name, control] of Object.entries(group.controls)) {
+  for (const [name, control] of Object.entries(controls.controls)) {
     if (control.enabled) {
-      state[name] = control instanceof FormGroup ? configurationFormAnswers(control) : control.value;
+      state[name] = control instanceof FormGroup ? deploymentFormAnswers(control) : control.value;
     }
   }
   return state;
 }
 
 /** Locked fields are disabled but still visible, so only a disabled group hides the answer at the path. */
-function visibleAnswer(root: ConfigurationFormGroup, path: string): DeploymentFormAnswer | undefined {
+function visibleAnswer(root: DeploymentFormControls, path: string): DeploymentFormAnswer | undefined {
   const segments = path.split('.');
-  let group = root;
+  let controls = root;
   for (const segment of segments.slice(0, -1)) {
-    const control = group.controls[segment];
+    const control = controls.controls[segment];
     if (!(control instanceof FormGroup) || control.disabled) {
       return undefined;
     }
-    group = control;
+    controls = control;
   }
-  const control = group.controls[segments[segments.length - 1]];
+  const control = controls.controls[segments[segments.length - 1]];
   return control instanceof FormControl ? control.value : undefined;
 }
 

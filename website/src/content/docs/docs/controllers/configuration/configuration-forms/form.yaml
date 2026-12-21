@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://distr.sh/schemas/configuration-form.json
+# yaml-language-server: $schema=https://distr.sh/schemas/form-configuration.json
 fields:
   cloudProvider:
     type: options

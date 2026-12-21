@@ -4,7 +4,7 @@ import {Application, ApplicationVersion, ApplicationVersionResource} from '@dist
 import {EditorComponent} from '../components/editor.component';
 import {ModalComponent} from '../components/modal/modal.component';
 import {TabBarComponent, TabItem} from '../components/tab-bar.component';
-import {ConfigurationFormPreviewComponent} from '../deployments/deployment-form/configuration-form-preview.component';
+import {FormConfigurationPreviewComponent} from '../deployments/deployment-form/form-configuration-preview.component';
 import {InnerMarkdownDirective} from '../directives/inner-markdown.directive';
 
 type VersionDetailTab =
@@ -14,7 +14,7 @@ export interface ApplicationVersionDetail {
   application: Application;
   version: ApplicationVersion;
   linkTemplate: string;
-  formSpec: string | null;
+  formConfiguration: string | null;
   kubernetes?: {
     baseValues: string | null;
     template: string | null;
@@ -36,7 +36,7 @@ export interface ApplicationVersionDetail {
     InnerMarkdownDirective,
     TabBarComponent,
     ModalComponent,
-    ConfigurationFormPreviewComponent,
+    FormConfigurationPreviewComponent,
   ],
 })
 export class ApplicationVersionDetailModalComponent {
@@ -45,9 +45,9 @@ export class ApplicationVersionDetailModalComponent {
   activeTab = linkedSignal<VersionDetailTab>(() =>
     this.versionDetail().application.type === 'docker' ? 'compose' : 'link'
   );
-  protected readonly formSpecPreview = signal(true);
+  protected readonly formConfigurationPreview = signal(true);
   protected readonly tabs = computed<TabItem<VersionDetailTab>[]>(() => {
-    const {application, resources, formSpec} = this.versionDetail();
+    const {application, resources, formConfiguration} = this.versionDetail();
     return [
       {id: 'link', label: 'General'},
       ...(application.type === 'docker'
@@ -61,7 +61,7 @@ export class ApplicationVersionDetailModalComponent {
               {id: 'customervalues' as const, label: 'Template for Customer Values'},
             ]
           : []),
-      ...(formSpec ? [{id: 'form' as const, label: 'Configuration Form'}] : []),
+      ...(formConfiguration ? [{id: 'form' as const, label: 'Configuration Form'}] : []),
       ...resources.map((resource, index) => ({id: `resource-${index}` as const, label: resource.name})),
     ];
   });
@@ -69,7 +69,7 @@ export class ApplicationVersionDetailModalComponent {
   versionDetailsForm = new FormGroup({
     name: new FormControl(''),
     linkTemplate: new FormControl(''),
-    formSpec: new FormControl(''),
+    formConfiguration: new FormControl(''),
     kubernetes: new FormGroup({
       chartUrl: new FormControl(''),
       chartName: new FormControl(''),
@@ -90,7 +90,7 @@ export class ApplicationVersionDetailModalComponent {
       const detail = this.versionDetail();
       this.versionDetailsForm.patchValue({
         linkTemplate: detail.linkTemplate,
-        formSpec: detail.formSpec,
+        formConfiguration: detail.formConfiguration,
         kubernetes: {
           ...detail.kubernetes,
           chartUrl: detail.version.chartUrl,

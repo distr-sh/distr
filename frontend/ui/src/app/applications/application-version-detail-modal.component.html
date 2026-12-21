@@ -89,29 +89,30 @@
                 [formControl]="versionDetailsForm.controls.kubernetes.controls.template" />
             }
           }
-          @if (activeTab() === 'form' && detail.formSpec; as formSpec) {
+          @if (activeTab() === 'form' && detail.formConfiguration) {
             <div class="mb-2 flex justify-end">
               <button
                 type="button"
                 class="distr-btn-secondary distr-btn-xs"
-                (click)="formSpecPreview.set(!formSpecPreview())">
-                @if (formSpecPreview()) {
+                (click)="formConfigurationPreview.set(!formConfigurationPreview())">
+                @if (formConfigurationPreview()) {
                   YAML
                 } @else {
                   Preview
                 }
               </button>
             </div>
-            @if (formSpecPreview()) {
-              <app-configuration-form-preview
+            @if (formConfigurationPreview()) {
+              <app-form-configuration-preview
                 class="rounded-lg border border-gray-200 p-4 dark:border-gray-600"
-                [formSpec]="formSpec" />
+                [applicationId]="detail.application.id!"
+                [applicationVersionId]="detail.version.id!" />
             } @else {
               <app-editor
-                id="form-spec-file"
+                id="form-configuration-file"
                 language="yaml"
                 class="distr-input"
-                [formControl]="versionDetailsForm.controls.formSpec" />
+                [formControl]="versionDetailsForm.controls.formConfiguration" />
             }
           }
 

@@ -11,7 +11,7 @@ export interface DeploymentFormState {
   [name: string]: DeploymentFormAnswer | DeploymentFormState;
 }
 
-export interface DeploymentForm {
+export interface DeploymentFormConfiguration {
   fields: DeploymentFormField[];
   groups: DeploymentFormGroup[];
 }
@@ -55,7 +55,7 @@ export interface DeploymentFormCondition {
   in: DeploymentFormAnswer[];
 }
 
-export interface DeploymentFormPreviewRequest {
+export interface DeploymentFormRenderRequest {
   applicationVersionId: string;
   deploymentTargetId?: string;
   customerOrganizationId?: string;
@@ -63,9 +63,8 @@ export interface DeploymentFormPreviewRequest {
   formState?: DeploymentFormState;
 }
 
-export interface DeploymentFormPreviewResponse {
-  form?: DeploymentForm;
-  formState?: DeploymentFormState;
+export interface DeploymentForm {
+  formState: DeploymentFormState;
   lockedFields: string[];
   errors: DeploymentFormFieldError[];
   renderError?: string;
@@ -80,14 +79,14 @@ export interface DeploymentFormFieldError {
   message: string;
 }
 
-interface DeploymentFormConfiguration {
+interface WithDeploymentForm {
   configurationMode?: DeploymentConfigurationMode;
   formState?: DeploymentFormState;
 }
 
-export type DeploymentRequestWithForm = DeploymentRequest & DeploymentFormConfiguration;
+export type DeploymentRequestWithForm = DeploymentRequest & WithDeploymentForm;
 
-export type DeploymentWithForm = DeploymentWithLatestRevision & DeploymentFormConfiguration;
+export type DeploymentWithForm = DeploymentWithLatestRevision & WithDeploymentForm;
 
 export type DeploymentRevisionWithForm = DeploymentRevisionResponse & {
   configurationMode: DeploymentConfigurationMode;

@@ -6,4 +6,4 @@ ALTER TABLE DeploymentRevision
 
 DROP TYPE DEPLOYMENT_CONFIGURATION_MODE;
 
-ALTER TABLE ApplicationVersion DROP COLUMN form_spec_data;
+ALTER TABLE ApplicationVersion DROP COLUMN form_configuration_data;

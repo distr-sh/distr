@@ -1,4 +1,4 @@
-ALTER TABLE ApplicationVersion ADD COLUMN form_spec_data BYTEA;
+ALTER TABLE ApplicationVersion ADD COLUMN form_configuration_data BYTEA;
 
 CREATE TYPE DEPLOYMENT_CONFIGURATION_MODE AS ENUM ('manual', 'form');
 

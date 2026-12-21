@@ -15,7 +15,6 @@ import (
 	internalctx "github.com/distr-sh/distr/internal/context"
 	"github.com/distr-sh/distr/internal/db"
 	"github.com/distr-sh/distr/internal/deploymentform"
-	"github.com/distr-sh/distr/internal/deploymentvalues"
 	"github.com/distr-sh/distr/internal/distrerr"
 	"github.com/distr-sh/distr/internal/mapping"
 	"github.com/distr-sh/distr/internal/middleware"
@@ -41,12 +40,6 @@ func ApplicationsRouter(r chiopenapi.Router) {
 		With(option.Description("Create a new application")).
 		With(option.Request(api.CreateApplicationRequest{})).
 		With(option.Response(http.StatusOK, api.ApplicationResponse{}))
-
-	r.With(middleware.RequireVendor).
-		Post("/form-spec-preview", respond.Handler(previewFormSpec)).
-		With(option.Description("Parse a configuration form to preview it before creating a version with it")).
-		With(option.Request(api.FormSpecPreviewRequest{})).
-		With(option.Response(http.StatusOK, api.DeploymentForm{}))
 
 	r.Route("/{applicationId}", func(r chiopenapi.Router) {
 		type ApplicationRequest struct {
@@ -152,8 +145,13 @@ func ApplicationsRouter(r chiopenapi.Router) {
 					With(option.Description("Get application version template file")).
 					With(option.Request(ApplicationVersionRequest{})).
 					With(option.Response(http.StatusOK, nil, option.ContentType("text/plain")))
-				r.Get("/form-spec", respond.Handler(getApplicationVersionFormSpec)).
-					With(option.Description("Get the configuration form of an application version, empty for none")).
+				r.Get("/form-configuration", respond.Handler(getApplicationVersionFormConfiguration)).
+					With(option.Description("Get the form configuration of an application version, which describes " +
+						"the form a deployment fills in")).
+					With(option.Request(ApplicationVersionRequest{})).
+					With(option.Response(http.StatusOK, api.DeploymentFormConfiguration{}))
+				r.Get("/form-configuration-file", respond.Handler(getApplicationVersionFormConfigurationFile)).
+					With(option.Description("Get the form configuration file of an application version, empty for none")).
 					With(option.Request(ApplicationVersionRequest{})).
 					With(option.Response(http.StatusOK, map[string]any{}, option.ContentType("application/yaml")))
 				r.Get("/values-file", respond.Handler(getApplicationVersionValuesFile)).
@@ -481,7 +479,7 @@ func createApplicationVersion(r *http.Request) (respond.Responder, error) {
 
 	if resp, err := readTemplateFile(r, &applicationVersion); resp != nil || err != nil {
 		return resp, err
-	} else if resp, err := readFormSpec(r, &applicationVersion); resp != nil || err != nil {
+	} else if resp, err := readFormConfiguration(r, &applicationVersion); resp != nil || err != nil {
 		return resp, err
 	} else if resp, err := readDeploymentFile(r, application.Type, &applicationVersion); resp != nil || err != nil {
 		return resp, err
@@ -531,31 +529,18 @@ func readTemplateFile(r *http.Request, version *types.ApplicationVersion) (respo
 	return resp, err
 }
 
-// readFormSpec has to run after readTemplateFile, since a form is only answered for the template to read.
-func readFormSpec(r *http.Request, version *types.ApplicationVersion) (respond.Responder, error) {
-	if data, resp, err := readMultipartFile(r, "formspec"); resp != nil || err != nil {
+// readFormConfiguration has to run after readTemplateFile, since a form is only answered for the
+// template to read.
+func readFormConfiguration(r *http.Request, version *types.ApplicationVersion) (respond.Responder, error) {
+	if data, resp, err := readMultipartFile(r, "formconfigurationfile"); resp != nil || err != nil {
 		return resp, err
 	} else if data == nil {
 		return nil, nil
-	} else if len(version.TemplateFileData) == 0 {
-		return respond.BadRequest("a configuration form needs a template file that reads its answers"), nil
-	} else if _, err := deploymentform.Parse(data); err != nil {
-		return respond.BadRequest(fmt.Sprintf("invalid configuration form: %v", err)), nil
-	} else if err := deploymentvalues.ValidateFormTemplate(version.TemplateFileData); err != nil {
-		return respond.BadRequest(fmt.Sprintf("invalid template file: %v", err)), nil
+	} else if err := deploymentform.ValidateConfiguration(data, version.TemplateFileData); err != nil {
+		return respond.BadRequest(err.Error()), nil
 	} else {
-		version.FormSpecData = data
+		version.FormConfigurationData = data
 		return nil, nil
-	}
-}
-
-func previewFormSpec(r *http.Request) (respond.Responder, error) {
-	if request, resp := decodeJSON[api.FormSpecPreviewRequest](r); resp != nil {
-		return resp, nil
-	} else if spec, err := deploymentform.Parse([]byte(request.FormSpec)); err != nil {
-		return respond.BadRequest(fmt.Sprintf("invalid configuration form: %v", err)), nil
-	} else {
-		return respond.JSON(mapping.DeploymentFormToAPI(*spec)), nil
 	}
 }
 
@@ -704,8 +689,20 @@ func getApplicationVersionTemplateFile(r *http.Request) (respond.Responder, erro
 	return applicationVersionFile(r, func(av types.ApplicationVersion) []byte { return av.TemplateFileData })
 }
 
-func getApplicationVersionFormSpec(r *http.Request) (respond.Responder, error) {
-	return applicationVersionFile(r, func(av types.ApplicationVersion) []byte { return av.FormSpecData })
+func getApplicationVersionFormConfigurationFile(r *http.Request) (respond.Responder, error) {
+	return applicationVersionFile(r, func(av types.ApplicationVersion) []byte { return av.FormConfigurationData })
+}
+
+func getApplicationVersionFormConfiguration(r *http.Request) (respond.Responder, error) {
+	if version, resp, err := getAccessibleApplicationVersion(r); resp != nil || err != nil {
+		return resp, err
+	} else if version.FormConfigurationData == nil {
+		return formConfigurationNotFound, nil
+	} else if configuration, err := deploymentform.ParseConfiguration(version.FormConfigurationData); err != nil {
+		return nil, fmt.Errorf("failed to parse the form configuration of application version %v: %w", version.ID, err)
+	} else {
+		return respond.JSON(mapping.DeploymentFormConfigurationToAPI(*configuration)), nil
+	}
 }
 
 func applicationVersionFile(r *http.Request, file func(types.ApplicationVersion) []byte) (respond.Responder, error) {

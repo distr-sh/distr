@@ -10,7 +10,7 @@ import (
 	. "github.com/onsi/gomega"
 )
 
-const testFormSpec = `
+const testFormConfiguration = `
 fields:
   region: { type: text, immutable: true, constraints: { required: true } }
   replicas: { type: number, defaultValue: 1 }
@@ -20,18 +20,21 @@ func formDeploymentFixture(g Gomega) (
 	*types.ApplicationVersion, *types.DeploymentWithLatestRevision, *deploymentform.Previous,
 ) {
 	version := &types.ApplicationVersion{
-		ID:               uuid.New(),
-		TemplateFileData: []byte("region: {{ .Form.region }}\nreplicas: {{ .Form.replicas }}\n"),
-		FormSpecData:     []byte(testFormSpec),
+		ID:                    uuid.New(),
+		TemplateFileData:      []byte("region: {{ .Form.region }}\nreplicas: {{ .Form.replicas }}\n"),
+		FormConfigurationData: []byte(testFormConfiguration),
 	}
-	spec, err := deploymentform.Parse(version.FormSpecData)
+	configuration, err := deploymentform.ParseConfiguration(version.FormConfigurationData)
 	g.Expect(err).NotTo(HaveOccurred())
 	existing := &types.DeploymentWithLatestRevision{
 		ConfigurationMode:        types.DeploymentConfigurationModeForm,
 		ValuesYaml:               []byte("region: eu\nreplicas: 1\n"),
 		FormApplicationVersionID: &version.ID,
 	}
-	previous := &deploymentform.Previous{Spec: spec, State: deploymentform.State{"region": "eu", "replicas": 1.0}}
+	previous := &deploymentform.Previous{
+		Configuration: configuration,
+		State:         deploymentform.State{"region": "eu", "replicas": 1.0},
+	}
 	return version, existing, previous
 }
 
@@ -83,7 +86,7 @@ func TestApplyDeploymentFormRejectsFormModeWithoutForm(t *testing.T) {
 	g := NewWithT(t)
 	version, existing, previous := formDeploymentFixture(g)
 	next := *version
-	next.FormSpecData = nil
+	next.FormConfigurationData = nil
 
 	request := api.DeploymentRequest{}
 	err := applyDeploymentForm(&request, types.DeploymentTypeKubernetes, &next, existing, previous,

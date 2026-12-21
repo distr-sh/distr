@@ -9,8 +9,8 @@ import {
 } from '@distr-sh/distr-sdk';
 import {merge, Observable, shareReplay, Subject, switchMap, tap, timer} from 'rxjs';
 import {
-  DeploymentFormPreviewRequest,
-  DeploymentFormPreviewResponse,
+  DeploymentForm,
+  DeploymentFormRenderRequest,
   DeploymentRequestWithForm,
   DeploymentRevisionWithForm,
 } from '../types/deployment-form';
@@ -126,8 +126,8 @@ export class DeploymentTargetsService {
     return this.httpClient.put<void>(this.deploymentsBaseUrl, request).pipe(tap(() => this.pollRefresh$.next()));
   }
 
-  previewDeploymentForm(request: DeploymentFormPreviewRequest): Observable<DeploymentFormPreviewResponse> {
-    return this.httpClient.post<DeploymentFormPreviewResponse>(`${this.deploymentsBaseUrl}/form-preview`, request);
+  renderDeploymentForm(request: DeploymentFormRenderRequest): Observable<DeploymentForm> {
+    return this.httpClient.post<DeploymentForm>(`${this.deploymentsBaseUrl}/form-render`, request);
   }
 
   undeploy(id: string): Observable<void> {

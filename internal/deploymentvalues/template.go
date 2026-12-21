@@ -68,7 +68,9 @@ func getTemplateData(
 	return data, nil
 }
 
-var templateFuncs = template.FuncMap{"mustIndex": mustIndex}
+// TemplateFuncs are the functions of the deploy render, which a template rendered before it has to
+// know as well, since it contains the references the deploy render resolves.
+var TemplateFuncs = template.FuncMap{"mustIndex": mustIndex}
 
 // mustIndex fails for a missing key, unlike the builtin index, which returns the zero value.
 func mustIndex(values map[string]string, key string) (string, error) {
@@ -79,7 +81,7 @@ func mustIndex(values map[string]string, key string) (string, error) {
 }
 
 func parseTemplateBytes(name string, data []byte) (*template.Template, error) {
-	return template.New(name).Option("missingkey=error").Funcs(templateFuncs).Parse(string(data))
+	return template.New(name).Option("missingkey=error").Funcs(TemplateFuncs).Parse(string(data))
 }
 
 func executeTemplate(tpl *template.Template, data any) ([]byte, error) {

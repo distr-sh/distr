@@ -4,20 +4,20 @@ import {FaIconComponent} from '@fortawesome/angular-fontawesome';
 import {faRotate} from '@fortawesome/free-solid-svg-icons';
 import {AutotrimDirective} from '../../directives/autotrim.directive';
 import {DeploymentFormField, DeploymentFormGroup} from '../../types/deployment-form';
-import {ConfigurationFormGroup} from './configuration-form';
+import {DeploymentFormControls} from './deployment-form-controls';
 
 @Component({
-  selector: 'app-configuration-form-fields',
-  imports: [ReactiveFormsModule, AutotrimDirective, FaIconComponent, ConfigurationFormFieldsComponent],
+  selector: 'app-deployment-form-fields',
+  imports: [ReactiveFormsModule, AutotrimDirective, FaIconComponent, DeploymentFormFieldsComponent],
   // The groups show and hide by the enabled state of their controls, which no signal tracks.
   changeDetection: ChangeDetectionStrategy.Eager,
-  templateUrl: './configuration-form-fields.component.html',
+  templateUrl: './deployment-form-fields.component.html',
   host: {class: 'block'},
 })
-export class ConfigurationFormFieldsComponent {
+export class DeploymentFormFieldsComponent {
   public readonly fields = input.required<DeploymentFormField[]>();
   public readonly groups = input.required<DeploymentFormGroup[]>();
-  public readonly group = input.required<ConfigurationFormGroup>();
+  public readonly group = input.required<DeploymentFormControls>();
   public readonly prefix = input('');
   public readonly errors = input.required<ReadonlyMap<string, string>>();
   public readonly lockedFields = input.required<ReadonlySet<string>>();

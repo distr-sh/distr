@@ -6,7 +6,7 @@ import (
 	. "github.com/onsi/gomega"
 )
 
-const discussionSpec = `
+const discussionConfiguration = `
 fields:
   cloudProvider:
     type: options
@@ -71,26 +71,28 @@ groups:
 
 var discussionChoices = Choices{SecretKeys: []string{"POSTGRES_URL"}, LicenseKeyNames: []string{"production"}}
 
-func mustParse(g Gomega, spec string) *Spec {
-	parsed, err := Parse([]byte(spec))
+func mustParseConfiguration(g Gomega, data string) *Configuration {
+	parsed, err := ParseConfiguration([]byte(data))
 	g.Expect(err).NotTo(HaveOccurred())
 	return parsed
 }
 
-func TestParseKeepsDeclarationOrder(t *testing.T) {
+func TestParseConfigurationKeepsDeclarationOrder(t *testing.T) {
 	g := NewWithT(t)
-	spec := mustParse(g, discussionSpec)
-	g.Expect(spec.Fields).To(HaveLen(2))
-	g.Expect(spec.Fields[0].Name).To(Equal("cloudProvider"))
-	g.Expect(spec.Fields[1].Name).To(Equal("licenseKey"))
-	g.Expect(spec.Groups).To(HaveLen(3))
-	g.Expect(spec.Groups[0].Groups[0].ShowIf).To(Equal(&Condition{Field: "aws.externalDatabase", In: []any{true}}))
-	g.Expect(spec.Groups[0].Fields[0].DefaultValue).To(Equal("eu-central-1"))
+	configuration := mustParseConfiguration(g, discussionConfiguration)
+	g.Expect(configuration.Fields).To(HaveLen(2))
+	g.Expect(configuration.Fields[0].Name).To(Equal("cloudProvider"))
+	g.Expect(configuration.Fields[1].Name).To(Equal("licenseKey"))
+	g.Expect(configuration.Groups).To(HaveLen(3))
+	g.Expect(configuration.Groups[0].Groups[0].ShowIf).
+		To(Equal(&Condition{Field: "aws.externalDatabase", In: []any{true}}))
+	g.Expect(configuration.Groups[0].Fields[0].DefaultValue).To(Equal("eu-central-1"))
 }
 
-// invalidSpecs maps every invalid spec to whether the JSON schema of the website rejects it too.
-var invalidSpecs = map[string]struct {
-	spec             string
+// invalidConfigurations maps every invalid form configuration to whether the JSON schema rejects it
+// too.
+var invalidConfigurations = map[string]struct {
+	configuration    string
 	isSchemaRejected bool
 }{
 	"unknown key": {`fields: { a: { type: text, showif: x } }`, true},
@@ -123,7 +125,7 @@ groups: [{ id: x, fields: { y: { type: text } } }]`, false},
 	"default for a secret":           {`fields: { a: { type: secret, defaultValue: KEY } }`, true},
 	"options without options type":   {`fields: { a: { type: text, options: [{ value: b }] } }`, true},
 	"options type without options":   {`fields: { a: { type: options } }`, true},
-	"empty spec":                     {`fields: {}`, true},
+	"empty configuration":            {`fields: {}`, true},
 	"unknown type":                   {`fields: { a: { type: list } }`, true},
 	"group without id":               {`groups: [{ fields: { a: { type: text } } }]`, true},
 	"invalid pattern":                {`fields: { a: { type: text, constraints: { pattern: "(" } } }`, false},
@@ -138,10 +140,10 @@ groups: [{ id: x, fields: { y: { type: text } } }]`, false},
 	"NaN min":      {`fields: { a: { type: number, constraints: { min: .nan } } }`, false},
 }
 
-func TestParseRejectsInvalidSpecs(t *testing.T) {
-	for name, invalid := range invalidSpecs {
+func TestParseConfigurationRejectsInvalidConfigurations(t *testing.T) {
+	for name, invalid := range invalidConfigurations {
 		t.Run(name, func(t *testing.T) {
-			_, err := Parse([]byte(invalid.spec))
+			_, err := ParseConfiguration([]byte(invalid.configuration))
 			NewWithT(t).Expect(err).To(HaveOccurred())
 		})
 	}
@@ -149,16 +151,16 @@ func TestParseRejectsInvalidSpecs(t *testing.T) {
 
 func TestPrepareNewDeployment(t *testing.T) {
 	g := NewWithT(t)
-	spec := mustParse(g, discussionSpec)
+	configuration := mustParseConfiguration(g, discussionConfiguration)
 
-	initial := Prepare(spec, nil, nil, discussionChoices)
+	initial := Prepare(configuration, nil, nil, discussionChoices)
 	g.Expect(initial.State).To(Equal(State{"cloudProvider": "", "licenseKey": ""}))
 	g.Expect(initial.Errors).To(Equal([]FieldError{
 		{Path: "cloudProvider", Message: "This field is required"},
 		{Path: "licenseKey", Message: "This field is required"},
 	}))
 
-	answered := Prepare(spec, State{
+	answered := Prepare(configuration, State{
 		"cloudProvider": "aws",
 		"licenseKey":    "production",
 		"aws":           map[string]any{"externalDatabase": true, "database": map[string]any{"url": "POSTGRES_URL"}},
@@ -178,9 +180,9 @@ func TestPrepareNewDeployment(t *testing.T) {
 
 func TestPrepareValidatesVisibleFieldsOnly(t *testing.T) {
 	g := NewWithT(t)
-	spec := mustParse(g, discussionSpec)
+	configuration := mustParseConfiguration(g, discussionConfiguration)
 
-	result := Prepare(spec, State{
+	result := Prepare(configuration, State{
 		"cloudProvider": "gcp",
 		"licenseKey":    "staging",
 		"gcp":           map[string]any{"projectId": "Invalid Project"},
@@ -194,13 +196,13 @@ func TestPrepareValidatesVisibleFieldsOnly(t *testing.T) {
 
 func TestPrepareCarriesStateToTheNextVersion(t *testing.T) {
 	g := NewWithT(t)
-	previousSpec := mustParse(g, discussionSpec)
-	previous := &Previous{Spec: previousSpec, State: State{
+	previousConfiguration := mustParseConfiguration(g, discussionConfiguration)
+	previous := &Previous{Configuration: previousConfiguration, State: State{
 		"cloudProvider": "aws",
 		"licenseKey":    "production",
 		"aws":           map[string]any{"region": "us-east-1", "externalDatabase": false},
 	}}
-	nextSpec := mustParse(g, `
+	nextConfiguration := mustParseConfiguration(g, `
 fields:
   cloudProvider:
     type: options
@@ -217,7 +219,7 @@ groups:
       bucket: { type: text, constraints: { required: true } }
 `)
 
-	carried := Prepare(nextSpec, nil, previous, discussionChoices)
+	carried := Prepare(nextConfiguration, nil, previous, discussionChoices)
 	g.Expect(carried.State).To(Equal(State{
 		"cloudProvider": "aws",
 		"licenseKey":    "",
@@ -226,7 +228,7 @@ groups:
 	g.Expect(carried.Locked).To(Equal([]string{"cloudProvider", "aws.region"}))
 	g.Expect(carried.Errors).To(Equal([]FieldError{{Path: "aws.bucket", Message: "This field is required"}}))
 
-	tampered := Prepare(nextSpec, State{
+	tampered := Prepare(nextConfiguration, State{
 		"cloudProvider": "gcp",
 		"aws":           map[string]any{"region": "eu-west-1", "replicas": 3, "bucket": "backups"},
 	}, previous, discussionChoices)
@@ -240,14 +242,14 @@ groups:
 
 func TestPrepareKeepsAHiddenImmutableGroupHidden(t *testing.T) {
 	g := NewWithT(t)
-	spec := mustParse(g, discussionSpec)
-	previous := &Previous{Spec: spec, State: State{
+	configuration := mustParseConfiguration(g, discussionConfiguration)
+	previous := &Previous{Configuration: configuration, State: State{
 		"cloudProvider": "aws",
 		"licenseKey":    "production",
 		"aws":           map[string]any{"region": "eu-central-1", "externalDatabase": false},
 	}}
 
-	result := Prepare(spec, State{
+	result := Prepare(configuration, State{
 		"cloudProvider": "aws",
 		"licenseKey":    "production",
 		"aws":           map[string]any{"region": "eu-central-1", "externalDatabase": true},
@@ -258,19 +260,19 @@ func TestPrepareKeepsAHiddenImmutableGroupHidden(t *testing.T) {
 
 func TestTemplateDataReplacesReferences(t *testing.T) {
 	g := NewWithT(t)
-	spec := mustParse(g, discussionSpec)
-	data := TemplateData(spec, State{
+	configuration := mustParseConfiguration(g, discussionConfiguration)
+	data := templateData(configuration, State{
 		"cloudProvider": "aws",
 		"licenseKey":    "production",
 		"aws":           State{"region": "eu-central-1", "externalDatabase": true, "database": State{"url": "POSTGRES_URL"}},
-	}, func(key string) string { return "secret:" + key }, func(name string) string { return "license:" + name })
+	})
 	g.Expect(data).To(Equal(map[string]any{
 		"cloudProvider": "aws",
-		"licenseKey":    "license:production",
+		"licenseKey":    "{{ .LicenseKeys.production }}",
 		"aws": map[string]any{
 			"region":           "eu-central-1",
 			"externalDatabase": true,
-			"database":         map[string]any{"url": "secret:POSTGRES_URL"},
+			"database":         map[string]any{"url": "{{ .Secrets.POSTGRES_URL }}"},
 		},
 	}))
 }

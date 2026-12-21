@@ -5,7 +5,7 @@ import (
 	"github.com/google/uuid"
 )
 
-type DeploymentFormPreviewRequest struct {
+type DeploymentFormRenderRequest struct {
 	DeploymentTargetID     *uuid.UUID     `json:"deploymentTargetId,omitempty"`
 	CustomerOrganizationID *uuid.UUID     `json:"customerOrganizationId,omitempty" description:"Scopes the secrets and license keys while the deployment target does not exist yet"` //nolint:lll
 	DeploymentID           *uuid.UUID     `json:"deploymentId,omitempty" description:"The deployment whose latest revision the answers are carried over from"`                       //nolint:lll
@@ -13,9 +13,10 @@ type DeploymentFormPreviewRequest struct {
 	FormState              map[string]any `json:"formState,omitempty" description:"The answers so far. Without them, the answers are carried over from the deployment, or start with the defaults for a new one"` //nolint:lll
 }
 
-type DeploymentFormPreviewResponse struct {
-	Form            *DeploymentForm            `json:"form,omitempty" description:"Absent for a version without a configuration form"` //nolint:lll
-	FormState       map[string]any             `json:"formState,omitempty"`
+// DeploymentForm is the form configuration of a version filled in for a deployment. The form
+// configuration itself comes from the form-configuration endpoint of the application version.
+type DeploymentForm struct {
+	FormState       map[string]any             `json:"formState"`
 	LockedFields    []string                   `json:"lockedFields"`
 	Errors          []DeploymentFormFieldError `json:"errors"`
 	RenderError     string                     `json:"renderError,omitempty"`
@@ -25,11 +26,7 @@ type DeploymentFormPreviewResponse struct {
 	LicenseKeyNames []string                   `json:"licenseKeyNames"`
 }
 
-type FormSpecPreviewRequest struct {
-	FormSpec string `json:"formSpec" trim:"-"`
-}
-
-type DeploymentForm struct {
+type DeploymentFormConfiguration struct {
 	Fields []DeploymentFormField `json:"fields"`
 	Groups []DeploymentFormGroup `json:"groups"`
 }

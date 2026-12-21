@@ -1,7 +1,7 @@
-// Package deploymentform implements the configuration forms of application versions: the form spec
-// a vendor publishes with a version and the form state a deployment revision stores as the answers
-// of the customer. The spec only describes the form; where an answer ends up is decided by the
-// version's template, which reads the state as .Form.
+// Package deploymentform implements the deployment forms of application versions: the form
+// configuration a vendor publishes with a version and the form state a deployment revision stores as
+// the answers of the customer. The form configuration only describes the form; where an answer ends
+// up is decided by the version's template, which reads the state as .Form.
 package deploymentform
 
 import (
@@ -36,9 +36,9 @@ func (FieldType) OpenAPISchema() *openapi.Schema {
 	return openapischema.StringEnum(fieldTypes...)
 }
 
-// Spec keeps the fields and groups in the order the vendor declared them, which is the order the
-// form shows them in.
-type Spec struct {
+// Configuration keeps the fields and groups in the order the vendor declared them, which is the
+// order the form shows them in.
+type Configuration struct {
 	Fields []Field
 	Groups []Group
 }
@@ -88,31 +88,45 @@ type Condition struct {
 // with the dot syntax.
 var namePattern = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 
-// Parse reads and validates a form spec. Its errors are meant for the vendor who wrote the spec.
-func Parse(data []byte) (*Spec, error) {
+// ParseConfiguration reads and validates a form configuration. Its errors are meant for the vendor who
+// wrote it.
+func ParseConfiguration(data []byte) (*Configuration, error) {
 	var doc yaml.Node
 	if err := yaml.Unmarshal(data, &doc); err != nil {
-		return nil, fmt.Errorf("form spec is not valid YAML: %w", err)
+		return nil, fmt.Errorf("form configuration is not valid YAML: %w", err)
 	}
 	if len(doc.Content) == 0 {
-		return nil, errors.New("form spec is empty")
+		return nil, errors.New("form configuration is empty")
 	}
 	root := doc.Content[0]
-	if err := checkKeys(root, "form spec", "fields", "groups"); err != nil {
+	if err := checkKeys(root, "form configuration", "fields", "groups"); err != nil {
 		return nil, err
 	}
-	spec := &Spec{}
+	configuration := &Configuration{}
 	var err error
-	if spec.Fields, spec.Groups, err = parseContainer(root, ""); err != nil {
+	if configuration.Fields, configuration.Groups, err = parseContainer(root, ""); err != nil {
 		return nil, err
 	}
-	if len(spec.Fields) == 0 && len(spec.Groups) == 0 {
-		return nil, errors.New("form spec has no fields")
+	if len(configuration.Fields) == 0 && len(configuration.Groups) == 0 {
+		return nil, errors.New("form configuration has no fields")
 	}
-	if err := spec.validate(); err != nil {
+	if err := configuration.validate(); err != nil {
 		return nil, err
 	}
-	return spec, nil
+	return configuration, nil
+}
+
+// ValidateConfiguration checks the form configuration of a version together with the template that
+// reads its answers. Its errors are meant for the vendor who uploads them.
+func ValidateConfiguration(configurationData, templateData []byte) error {
+	if len(templateData) == 0 {
+		return errors.New("a form configuration needs a template file that reads its answers")
+	} else if _, err := ParseConfiguration(configurationData); err != nil {
+		return fmt.Errorf("invalid form configuration: %w", err)
+	} else if err := validateTemplate(templateData); err != nil {
+		return fmt.Errorf("invalid template file: %w", err)
+	}
+	return nil
 }
 
 func parseContainer(node *yaml.Node, prefix string) ([]Field, []Group, error) {
@@ -265,7 +279,7 @@ func parseGroup(node *yaml.Node, prefix string) (Group, error) {
 }
 
 // validate checks what parsing cannot see on its own, most of all the references between fields.
-func (s *Spec) validate() error {
+func (c *Configuration) validate() error {
 	declared := map[string]Field{}
 	var validateContainer func(prefix string, fields []Field, groups []Group) error
 	validateContainer = func(prefix string, fields []Field, groups []Group) error {
@@ -296,7 +310,7 @@ func (s *Spec) validate() error {
 		}
 		return nil
 	}
-	return validateContainer("", s.Fields, s.Groups)
+	return validateContainer("", c.Fields, c.Groups)
 }
 
 func checkName(names map[string]bool, name, where string) error {
@@ -482,7 +496,7 @@ func decodeWithout(node *yaml.Node, out any, nested ...string) error {
 	return scalars.Decode(out)
 }
 
-// checkKeys rejects keys a spec does not know, which would otherwise be ignored silently, so that a
+// checkKeys rejects keys a form configuration does not know, which would otherwise be ignored silently, so that a
 // misspelled showIf or constraint does not go unnoticed.
 func checkKeys(node *yaml.Node, where string, allowed ...string) error {
 	if node.Kind != yaml.MappingNode {

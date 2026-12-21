@@ -8,7 +8,7 @@ sidebar:
 ---
 
 import {Aside, Code, TabItem, Tabs} from '~/components/docs';
-import formSpec from './configuration-forms/form.yaml?raw';
+import formConfiguration from './configuration-forms/form.yaml?raw';
 import valuesTemplate from './configuration-forms/values.yaml.tpl?raw';
 import renderedValues from './configuration-forms/rendered-values.yaml.tpl?raw';
 import envTemplate from './configuration-forms/.env?raw';
@@ -25,7 +25,7 @@ A configuration form consists of two files of an application version:
 
 ## Define the form
 
-<Code code={formSpec} lang="yaml" title="form.yaml" />
+<Code code={formConfiguration} lang="yaml" title="form.yaml" />
 
 ### Fields
 
@@ -64,12 +64,12 @@ the version keeps the field with the same path and type.
 
 ### Validate the form in your editor
 
-The [JSON schema of the form](https://distr.sh/schemas/configuration-form.json) lets editors with YAML language support,
+The [JSON schema of the form](https://distr.sh/schemas/form-configuration.json) lets editors with YAML language support,
 such as VS Code with the YAML extension or JetBrains IDEs, validate and complete the form while you write it. Reference
 it in the first line of the form, as in the example above:
 
 ```yaml
-# yaml-language-server: $schema=https://distr.sh/schemas/configuration-form.json
+# yaml-language-server: $schema=https://distr.sh/schemas/form-configuration.json
 ```
 
 The schema checks the structure, the types and the constraints of every field. Distr checks the rest when you upload
@@ -100,9 +100,10 @@ resolves at deploy time like a reference you write by hand. With AWS, an externa
 
 ## Upload the form
 
-In the Distr web interface, paste the form into **Configuration Form** when you create a version, and click **Preview**
-to see it the way your customers will. Through the API, upload it as the `formspec` file of the multipart request that
-creates the version. Distr rejects a form that is invalid or that comes without a template that reads `.Form`.
+In the Distr web interface, paste the form into **Configuration Form** when you create a version. Open the version's
+details and click **Preview** on the **Configuration Form** tab to see it the way your customers will. Through the API,
+upload it as the `formconfigurationfile` file of the multipart request that creates the version. Distr rejects a form
+that is invalid or that comes without a template that reads `.Form`.
 
 ## Deploy with the form
 
@@ -139,7 +140,8 @@ form to update it.
 
 ## Through the API
 
-`POST /api/v1/deployments/form-preview` validates answers and returns the configuration they render without deploying
-anything. To deploy with the form, send `configurationMode: form` and the answers as `formState` to
+`GET /api/v1/applications/{applicationId}/versions/{applicationVersionId}/form-configuration` returns the fields and
+groups of a version's form. `POST /api/v1/deployments/form-render` validates answers and returns the configuration they
+render without deploying anything. To deploy with the form, send `configurationMode: form` and the answers as `formState` to
 `PUT /api/v1/deployments`. Distr then ignores `valuesYaml` and `envFileData` and renders the configuration itself. A
 request without `configurationMode` keeps a deployment in form mode as long as it does not change the configuration.

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://distr.sh/schemas/configuration-form.json",
-  "title": "Distr configuration form",
-  "description": "The configuration form of a Distr application version. Its answers are available to the version's template as .Form. See https://distr.sh/docs/controllers/configuration-forms/",
+  "$id": "https://distr.sh/schemas/form-configuration.json",
+  "title": "Distr form configuration",
+  "description": "The form configuration of a Distr application version, which describes the form a deployment fills in. Its answers are available to the version's template as .Form. See https://distr.sh/docs/controllers/configuration-forms/",
   "type": "object",
   "additionalProperties": false,
   "properties": {

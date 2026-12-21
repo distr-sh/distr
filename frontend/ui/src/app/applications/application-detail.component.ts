@@ -55,7 +55,6 @@ import {PageComponent} from '../components/page.component';
 import {PlanFeatureHintComponent} from '../components/plan-feature-hint.component';
 import {TitleImagePickerComponent} from '../components/title-image-picker/title-image-picker.component';
 import {UuidComponent} from '../components/uuid';
-import {ConfigurationFormPreviewComponent} from '../deployments/deployment-form/configuration-form-preview.component';
 import {AutotrimDirective} from '../directives/autotrim.directive';
 import {ClickableRowDirective} from '../directives/clickable-row.directive';
 import {InnerMarkdownDirective} from '../directives/inner-markdown.directive';
@@ -98,7 +97,6 @@ import {
     AvatarComponent,
     TitleImagePickerComponent,
     AlertComponent,
-    ConfigurationFormPreviewComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './application-detail.component.html',
@@ -173,7 +171,7 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
         compose: new FormControl(''),
         template: new FormControl(''),
       }),
-      formSpec: new FormControl(''),
+      formConfiguration: new FormControl(''),
       resources: new FormArray<
         FormGroup<{
           name: FormControl<string>;
@@ -184,7 +182,7 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
     },
     (v) => {
       const template = v.value.docker?.template ?? v.value.kubernetes?.template;
-      return v.value.formSpec?.trim() && !template?.trim() ? {formSpecWithoutTemplate: true} : null;
+      return v.value.formConfiguration?.trim() && !template?.trim() ? {formConfigurationWithoutTemplate: true} : null;
     }
   );
   newVersionFormLoading = signal(false);
@@ -199,8 +197,6 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
   protected readonly faBox = faBox;
   protected readonly faPlus = faPlus;
   protected readonly resourcePreviewIndices = signal(new Set<number>());
-  protected readonly formSpecPreview = signal(false);
-
   protected readonly isArchived = isArchived;
   readonly isVersionFormExpanded = signal(false);
 
@@ -345,7 +341,7 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
           },
           this.newVersionForm.controls.docker.controls.compose.value!,
           this.newVersionForm.controls.docker.controls.template.value,
-          this.newVersionForm.controls.formSpec.value
+          this.newVersionForm.controls.formConfiguration.value
         );
       } else {
         const versionFormVal = this.newVersionForm.controls.kubernetes.value;
@@ -362,7 +358,7 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
           },
           versionFormVal.baseValues,
           versionFormVal.template,
-          this.newVersionForm.controls.formSpec.value
+          this.newVersionForm.controls.formConfiguration.value
         );
       }
 
@@ -397,13 +393,15 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
   async loadVersionDetails(application: Application, version: ApplicationVersion) {
     try {
       const resources = await firstValueFrom(this.applicationService.getResources(application.id!, version.id!));
-      const formSpec = await firstValueFrom(this.applicationService.getFormSpec(application.id!, version.id!));
+      const formConfiguration = await firstValueFrom(
+        this.applicationService.getFormConfigurationFile(application.id!, version.id!)
+      );
       if (application.type === 'kubernetes') {
         const template = await firstValueFrom(this.applicationService.getTemplateFile(application.id!, version.id!));
         const baseValues = await firstValueFrom(this.applicationService.getValuesFile(application.id!, version.id!));
         return {
           linkTemplate: version.linkTemplate,
-          formSpec,
+          formConfiguration,
           kubernetes: {
             chartType: version.chartType,
             chartName: version.chartName,
@@ -419,7 +417,7 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
         const compose = await firstValueFrom(this.applicationService.getComposeFile(application.id!, version.id!));
         return {
           linkTemplate: version.linkTemplate,
-          formSpec,
+          formConfiguration,
           docker: {
             compose,
             template,
@@ -595,7 +593,7 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
         application,
         version,
         linkTemplate: val.linkTemplate ?? '',
-        formSpec: val.formSpec,
+        formConfiguration: val.formConfiguration,
         kubernetes: val.kubernetes,
         docker: val.docker,
         resources: val.resources ?? [],

@@ -1,15 +1,15 @@
-import {DeploymentForm, DeploymentFormField} from '../../types/deployment-form';
+import {DeploymentFormConfiguration, DeploymentFormField} from '../../types/deployment-form';
 import {
-  applyConfigurationFormVisibility,
-  buildConfigurationFormGroup,
-  configurationFormAnswers,
-} from './configuration-form';
+  applyDeploymentFormVisibility,
+  buildDeploymentFormControls,
+  deploymentFormAnswers,
+} from './deployment-form-controls';
 
 function field(name: string, type: DeploymentFormField['type'], defaultValue?: string | boolean): DeploymentFormField {
   return {name, type, defaultValue, immutable: false, constraints: {required: false}};
 }
 
-const form: DeploymentForm = {
+const configuration: DeploymentFormConfiguration = {
   fields: [field('cloudProvider', 'options', 'aws')],
   groups: [
     {
@@ -40,15 +40,15 @@ const form: DeploymentForm = {
   ],
 };
 
-describe('configuration form', () => {
+describe('deployment form controls', () => {
   it('answers only the visible groups and leaves locked fields to the server', () => {
-    const group = buildConfigurationFormGroup(form.fields, form.groups, {
+    const controls = buildDeploymentFormControls(configuration.fields, configuration.groups, {
       cloudProvider: 'aws',
       aws: {region: 'us-east-1', privateLink: true, endpoint: {serviceName: 'svc'}},
     });
-    applyConfigurationFormVisibility(form, group, new Set(['aws.region']));
+    applyDeploymentFormVisibility(configuration, controls, new Set(['aws.region']));
 
-    expect(configurationFormAnswers(group)).toEqual({
+    expect(deploymentFormAnswers(controls)).toEqual({
       cloudProvider: 'aws',
       aws: {privateLink: true, endpoint: {serviceName: 'svc'}},
       privateLinkHint: {note: ''},
@@ -56,14 +56,14 @@ describe('configuration form', () => {
   });
 
   it('hides a group whose condition reads a field of a hidden group', () => {
-    const group = buildConfigurationFormGroup(form.fields, form.groups, {
+    const controls = buildDeploymentFormControls(configuration.fields, configuration.groups, {
       cloudProvider: 'aws',
       aws: {privateLink: true},
     });
-    applyConfigurationFormVisibility(form, group, new Set());
-    group.get('cloudProvider')?.setValue('gcp');
+    applyDeploymentFormVisibility(configuration, controls, new Set());
+    controls.get('cloudProvider')?.setValue('gcp');
 
-    expect(applyConfigurationFormVisibility(form, group, new Set())).toBe(true);
-    expect(configurationFormAnswers(group)).toEqual({cloudProvider: 'gcp', gcp: {project: ''}});
+    expect(applyDeploymentFormVisibility(configuration, controls, new Set())).toBe(true);
+    expect(deploymentFormAnswers(controls)).toEqual({cloudProvider: 'gcp', gcp: {project: ''}});
   });
 });

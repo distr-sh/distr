@@ -45,8 +45,8 @@ type DeploymentWithLatestRevision struct {
 	CurrentApplicationVersionName *string                     `db:"current_application_version_name"`
 	DeploymentRevisionCreatedBy   *DeploymentRevisionCreator  `db:"deployment_revision_created_by"`
 	ConfigurationMode             DeploymentConfigurationMode `db:"configuration_mode"`
-	// FormState is the JSON of the form state of the latest revision, saved with the form spec of
-	// FormApplicationVersionID. See [DeploymentRevision.FormState].
+	// FormState is the JSON of the form state of the latest revision, saved with the form configuration
+	// of FormApplicationVersionID. See [DeploymentRevision.FormState].
 	FormState                dbcrypto.Bytes `db:"form_state"`
 	FormApplicationVersionID *uuid.UUID     `db:"form_application_version_id"`
 }

@@ -57,8 +57,8 @@
       }
     </div>
   }
-  @if (formPreviewError(); as formPreviewError) {
-    <app-alert type="error" class="col-span-2">{{ formPreviewError }}</app-alert>
+  @if (deploymentFormError(); as deploymentFormError) {
+    <app-alert type="error" class="col-span-2">{{ deploymentFormError }}</app-alert>
   }
   @if (isFormMissing()) {
     <app-alert type="warning" class="col-span-2" heading="This version has no configuration form">
@@ -69,27 +69,27 @@
       </button>
     </app-alert>
   }
-  @if (configurationForm(); as configurationForm) {
-    @let preview = formPreview();
+  @if (deploymentFormControls(); as deploymentFormControls) {
+    @let form = deploymentForm();
     <div class="col-span-2">
       <app-pill-tab-bar
         class="mb-4"
         [tabs]="configurationModeTabs"
         [(active)]="configurationModeTab"
         (activeChange)="selectConfigurationMode($event)" />
-      @if (configurationMode() === 'form' && preview?.form; as form) {
-        <app-configuration-form-fields
-          [fields]="form.fields"
-          [groups]="form.groups"
-          [group]="configurationForm"
+      @if (configurationMode() === 'form' && formConfiguration(); as configuration) {
+        <app-deployment-form-fields
+          [fields]="configuration.fields"
+          [groups]="configuration.groups"
+          [group]="deploymentFormControls"
           [errors]="configurationErrors()"
           [lockedFields]="lockedFields()"
-          [secretKeys]="preview?.secretKeys ?? []"
-          [licenseKeyNames]="preview?.licenseKeyNames ?? []"
+          [secretKeys]="form?.secretKeys ?? []"
+          [licenseKeyNames]="form?.licenseKeyNames ?? []"
           [canRefreshChoices]="true"
           [isRefreshingChoices]="isRefreshingChoices()"
           (refreshChoices)="refreshChoices()" />
-        @if (preview?.renderError; as renderError) {
+        @if (form?.renderError; as renderError) {
           <app-alert type="error" class="mt-4">{{ renderError }}</app-alert>
         }
       } @else {

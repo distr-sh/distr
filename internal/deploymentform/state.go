@@ -7,6 +7,8 @@ import (
 	"slices"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/distr-sh/distr/internal/deploymentvalues"
 )
 
 // State is the form state of a deployment revision: the answers nested by group id, holding a
@@ -26,10 +28,11 @@ func UnmarshalState(data []byte) (State, error) {
 	return state, nil
 }
 
-// Previous is the form state of the latest revision together with the spec it was saved with.
+// Previous is the form state of the latest revision together with the form configuration it was saved
+// with.
 type Previous struct {
-	Spec  *Spec
-	State State
+	Configuration *Configuration
+	State         State
 }
 
 // Choices are the secrets and license keys a deployment can reference.
@@ -55,16 +58,16 @@ func (r Result) Valid() bool {
 	return len(r.Errors) == 0
 }
 
-// Prepare resolves the form state a revision of the spec gets.
+// Prepare resolves the form state a revision with the form configuration gets.
 //
 // Without answers, the state is carried over from previous: fields with the same path and the same
 // type keep their value, and all others start with their default. With answers, they replace the
 // carried values, except for the immutable fields previous already answered, which keep their value.
 // Either way, only visible fields end up in the state, and each of them is validated.
-func Prepare(spec *Spec, answers State, previous *Previous, choices Choices) Result {
+func Prepare(configuration *Configuration, answers State, previous *Previous, choices Choices) Result {
 	var previousFields map[string]Field
-	if previous != nil && previous.Spec != nil {
-		previousFields = previous.Spec.fieldsByPath()
+	if previous != nil && previous.Configuration != nil {
+		previousFields = previous.Configuration.fieldsByPath()
 	}
 	carried := func(path string, field Field) (any, bool) {
 		if previousField, ok := previousFields[path]; !ok || previousField.Type != field.Type {
@@ -108,18 +111,13 @@ func Prepare(spec *Spec, answers State, previous *Previous, choices Choices) Res
 			walk(joinPath(prefix, group.ID), group.Fields, group.Groups, nested)
 		}
 	}
-	walk("", spec.Fields, spec.Groups, result.State)
+	walk("", configuration.Fields, configuration.Groups, result.State)
 	return result
 }
 
-// TemplateData is the state as a template reads it in .Form: a secret or license key field holds the
+// templateData is the state as a template reads it in .Form: a secret or license key field holds the
 // reference that the deploy render resolves, rather than the key or name.
-func TemplateData(
-	spec *Spec,
-	state State,
-	secretReference func(string) string,
-	licenseKeyReference func(string) string,
-) map[string]any {
+func templateData(configuration *Configuration, state State) map[string]any {
 	var copyContainer func(fields []Field, groups []Group, source State) map[string]any
 	copyContainer = func(fields []Field, groups []Group, source State) map[string]any {
 		data := map[string]any{}
@@ -131,9 +129,9 @@ func TemplateData(
 			if name, isString := value.(string); isString && name != "" {
 				switch field.Type {
 				case FieldTypeSecret:
-					value = secretReference(name)
+					value = deploymentvalues.SecretReference(name)
 				case FieldTypeLicenseKey:
-					value = licenseKeyReference(name)
+					value = deploymentvalues.LicenseKeyReference(name)
 				}
 			}
 			data[field.Name] = value
@@ -145,10 +143,10 @@ func TemplateData(
 		}
 		return data
 	}
-	return copyContainer(spec.Fields, spec.Groups, state)
+	return copyContainer(configuration.Fields, configuration.Groups, state)
 }
 
-func (s *Spec) fieldsByPath() map[string]Field {
+func (c *Configuration) fieldsByPath() map[string]Field {
 	result := map[string]Field{}
 	var walk func(prefix string, fields []Field, groups []Group)
 	walk = func(prefix string, fields []Field, groups []Group) {
@@ -159,7 +157,7 @@ func (s *Spec) fieldsByPath() map[string]Field {
 			walk(joinPath(prefix, group.ID), group.Fields, group.Groups)
 		}
 	}
-	walk("", s.Fields, s.Groups)
+	walk("", c.Fields, c.Groups)
 	return result
 }
 

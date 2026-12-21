@@ -60,7 +60,8 @@ type DeploymentRevision struct {
 	ChartDigest       *Digest                     `db:"chart_digest"`
 	ConfigurationMode DeploymentConfigurationMode `db:"configuration_mode"`
 	// FormState is the JSON of the latest form state of the deployment, which a revision in manual mode
-	// carries along unchanged. FormApplicationVersionID is the version whose form spec it was saved with.
+	// carries along unchanged. FormApplicationVersionID is the version whose form configuration it was
+	// saved with.
 	FormState                dbcrypto.Bytes `db:"-"`
 	FormApplicationVersionID *uuid.UUID     `db:"form_application_version_id"`
 }

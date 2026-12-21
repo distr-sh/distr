@@ -12,7 +12,7 @@ import (
 )
 
 const (
-	schemaPath      = "configuration-form.schema.json"
+	schemaPath      = "form-configuration.schema.json"
 	docsExamplePath = "../../website/src/content/docs/docs/controllers/configuration/configuration-forms/form.yaml"
 )
 
@@ -29,9 +29,9 @@ func compileSchema(g Gomega) *jsonschema.Schema {
 	return schema
 }
 
-func validateAgainstSchema(g Gomega, schema *jsonschema.Schema, spec []byte) error {
+func validateAgainstSchema(g Gomega, schema *jsonschema.Schema, configuration []byte) error {
 	var value any
-	g.Expect(yaml.Unmarshal(spec, &value)).To(Succeed())
+	g.Expect(yaml.Unmarshal(configuration, &value)).To(Succeed())
 	data, err := json.Marshal(value)
 	g.Expect(err).NotTo(HaveOccurred())
 	instance, err := jsonschema.UnmarshalJSON(bytes.NewReader(data))
@@ -39,26 +39,26 @@ func validateAgainstSchema(g Gomega, schema *jsonschema.Schema, spec []byte) err
 	return schema.Validate(instance)
 }
 
-func TestSchemaAcceptsValidSpecs(t *testing.T) {
+func TestSchemaAcceptsValidConfigurations(t *testing.T) {
 	g := NewWithT(t)
 	schema := compileSchema(g)
 	docsExample, err := os.ReadFile(docsExamplePath)
 	g.Expect(err).NotTo(HaveOccurred())
-	for _, spec := range [][]byte{[]byte(discussionSpec), docsExample} {
-		mustParse(g, string(spec))
-		g.Expect(validateAgainstSchema(g, schema, spec)).To(Succeed())
+	for _, configuration := range [][]byte{[]byte(discussionConfiguration), docsExample} {
+		mustParseConfiguration(g, string(configuration))
+		g.Expect(validateAgainstSchema(g, schema, configuration)).To(Succeed())
 	}
 }
 
-func TestSchemaRejectsInvalidSpecs(t *testing.T) {
+func TestSchemaRejectsInvalidConfigurations(t *testing.T) {
 	schema := compileSchema(NewWithT(t))
-	for name, invalid := range invalidSpecs {
+	for name, invalid := range invalidConfigurations {
 		if !invalid.isSchemaRejected {
 			continue
 		}
 		t.Run(name, func(t *testing.T) {
 			g := NewWithT(t)
-			g.Expect(validateAgainstSchema(g, schema, []byte(invalid.spec))).NotTo(Succeed())
+			g.Expect(validateAgainstSchema(g, schema, []byte(invalid.configuration))).NotTo(Succeed())
 		})
 	}
 }
