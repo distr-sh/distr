@@ -86,6 +86,34 @@ export function applyDeploymentFormVisibility(
   return hasChanged;
 }
 
+export function resetDeploymentFormControls(
+  configuration: DeploymentFormConfiguration,
+  root: DeploymentFormControls,
+  lockedFields: ReadonlySet<string>
+) {
+  const visit = (
+    fields: DeploymentFormField[],
+    groups: DeploymentFormGroup[],
+    controls: DeploymentFormControls,
+    prefix: string
+  ) => {
+    for (const field of fields) {
+      const control = controls.controls[field.name];
+      if (control instanceof FormControl && !lockedFields.has(prefix + field.name)) {
+        control.setValue(initialAnswer(field), {emitEvent: false});
+      }
+    }
+    for (const child of groups) {
+      const control = controls.controls[child.id];
+      if (control instanceof FormGroup) {
+        visit(child.fields, child.groups, control, `${prefix}${child.id}.`);
+      }
+    }
+  };
+  visit(configuration.fields, configuration.groups, root, '');
+  applyDeploymentFormVisibility(configuration, root, lockedFields);
+}
+
 export function deploymentFormAnswers(controls: DeploymentFormControls): DeploymentFormState {
   const state: DeploymentFormState = {};
   for (const [name, control] of Object.entries(controls.controls)) {

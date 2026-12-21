@@ -61,7 +61,7 @@ export class ApplicationVersionDetailModalComponent {
               {id: 'customervalues' as const, label: 'Template for Customer Values'},
             ]
           : []),
-      ...(formConfiguration ? [{id: 'form' as const, label: 'Configuration Form'}] : []),
+      ...(formConfiguration ? [{id: 'form' as const, label: 'Form Configuration'}] : []),
       ...resources.map((resource, index) => ({id: `resource-${index}` as const, label: resource.name})),
     ];
   });

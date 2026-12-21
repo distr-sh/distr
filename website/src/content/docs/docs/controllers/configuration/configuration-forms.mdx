@@ -100,8 +100,8 @@ resolves at deploy time like a reference you write by hand. With AWS, an externa
 
 ## Upload the form
 
-In the Distr web interface, paste the form into **Configuration Form** when you create a version. Open the version's
-details and click **Preview** on the **Configuration Form** tab to see it the way your customers will. Through the API,
+In the Distr web interface, paste the form into **Form Configuration** when you create a version. Open the version's
+details and click **Preview** on the **Form Configuration** tab to see it the way your customers will. Through the API,
 upload it as the `formconfigurationfile` file of the multipart request that creates the version. Distr rejects a form
 that is invalid or that comes without a template that reads `.Form`.
 
@@ -112,9 +112,9 @@ When a version has a configuration form, the deployment dialog shows the form in
 ### Edit the configuration manually
 
 Switch the deployment to **Manual** to edit its configuration by hand. The editor starts with the configuration the
-answers render, and Distr deploys the configuration as you wrote it. Distr keeps your answers, so switching back to the
-form renders the configuration from them again and discards your manual changes, which is why Distr asks you to confirm
-it.
+answers render, and Distr deploys the configuration as you wrote it. The form starts over with its defaults, except for
+the immutable fields the deployment has already answered. Switching back to the form discards your manual changes, so
+Distr asks you to confirm it unless the configuration is empty.
 
 An existing deployment stays in manual mode when you update it to a version with a form, until you switch it to the
 form.

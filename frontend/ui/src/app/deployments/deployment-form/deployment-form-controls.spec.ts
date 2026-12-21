@@ -3,6 +3,7 @@ import {
   applyDeploymentFormVisibility,
   buildDeploymentFormControls,
   deploymentFormAnswers,
+  resetDeploymentFormControls,
 } from './deployment-form-controls';
 
 function field(name: string, type: DeploymentFormField['type'], defaultValue?: string | boolean): DeploymentFormField {
@@ -65,5 +66,20 @@ describe('deployment form controls', () => {
 
     expect(applyDeploymentFormVisibility(configuration, controls, new Set())).toBe(true);
     expect(deploymentFormAnswers(controls)).toEqual({cloudProvider: 'gcp', gcp: {project: ''}});
+  });
+
+  it('resets the answers to their defaults but keeps the locked fields', () => {
+    const lockedFields = new Set(['aws.region']);
+    const controls = buildDeploymentFormControls(configuration.fields, configuration.groups, {
+      cloudProvider: 'gcp',
+      aws: {region: 'us-east-1', privateLink: true},
+      gcp: {project: 'my-project'},
+    });
+    applyDeploymentFormVisibility(configuration, controls, lockedFields);
+
+    resetDeploymentFormControls(configuration, controls, lockedFields);
+
+    expect(deploymentFormAnswers(controls)).toEqual({cloudProvider: 'aws', aws: {privateLink: false}});
+    expect(controls.get('aws.region')?.value).toBe('us-east-1');
   });
 });

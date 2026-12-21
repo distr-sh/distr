@@ -87,6 +87,7 @@ import {
   buildDeploymentFormControls,
   deploymentFormAnswers,
   DeploymentFormControls,
+  resetDeploymentFormControls,
 } from './deployment-form-controls';
 import {DeploymentFormFieldsComponent} from './deployment-form-fields.component';
 
@@ -792,23 +793,37 @@ export class DeploymentFormComponent implements OnInit, AfterViewInit, OnDestroy
     if (mode === this.deployForm.controls.configurationMode.value) {
       return;
     }
+    const manualConfiguration =
+      this.deploymentType() === 'kubernetes'
+        ? this.deployForm.controls.valuesYaml.value
+        : this.deployForm.controls.envFileData.value;
     if (
       mode === 'form' &&
-      !(await firstValueFrom(
-        this.overlay.confirm(
-          'Switch back to the form? The configuration is then rendered from the form again, which discards your manual changes.'
-        )
-      ))
+      manualConfiguration?.trim() &&
+      !(await firstValueFrom(this.overlay.confirm('Switch back to the form? Your changes will be lost.')))
     ) {
       this.configurationModeTab.set(this.deployForm.controls.configurationMode.value);
       return;
     }
-    if (mode === 'manual' && !(await this.renderLatestAnswers())) {
-      this.configurationModeTab.set(this.deployForm.controls.configurationMode.value);
-      return;
+    if (mode === 'manual') {
+      if (!(await this.renderLatestAnswers())) {
+        this.configurationModeTab.set(this.deployForm.controls.configurationMode.value);
+        return;
+      }
+      this.resetDeploymentForm();
     }
     this.isConfigurationModeChosen = true;
     this.deployForm.controls.configurationMode.setValue(mode);
+  }
+
+  private resetDeploymentForm() {
+    const configuration = this.formConfiguration();
+    const controls = this.deploymentFormControls();
+    if (configuration && controls) {
+      resetDeploymentFormControls(configuration, controls, this.lockedFields());
+      this.answersJson.set(JSON.stringify(deploymentFormAnswers(controls)));
+      this.configurationErrorsVisible.set(false);
+    }
   }
 
   /** Renders the answers whose debounced render is still pending, so that the manual editor starts from them. */
