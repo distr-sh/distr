@@ -366,9 +366,11 @@ func accessTokenPermissionForMethod(method string) types.AccessTokenPermission {
 	return types.AccessTokenPermissionWrite
 }
 
-// accessTokenGuard runs check for requests authenticated with an access token only. Every middleware it returns
-// shares the code pointer of the closure below, which the route coverage test in internal/routing relies on to find
-// the routes that decide what an access token may do.
+// accessTokenGuardHandler is how IsAccessTokenGuard recognizes the handlers of accessTokenGuard, so they must not be
+// returned unwrapped.
+type accessTokenGuardHandler struct{ http.Handler }
+
+// accessTokenGuard runs check for requests authenticated with an access token only.
 func accessTokenGuard(
 	check func(*http.Request, types.AccessTokenScopes) respond.Responder,
 ) func(http.Handler) http.Handler {
@@ -378,7 +380,14 @@ func accessTokenGuard(
 		}
 		return nil, nil
 	})
-	return func(next http.Handler) http.Handler { return mw(next) }
+	return func(next http.Handler) http.Handler { return accessTokenGuardHandler{mw(next)} }
+}
+
+// IsAccessTokenGuard reports whether mw decides what an access token may do, as RequireAccessTokenScope and
+// RequireNonAccessToken do.
+func IsAccessTokenGuard(mw func(http.Handler) http.Handler) bool {
+	_, ok := mw(http.NotFoundHandler()).(accessTokenGuardHandler)
+	return ok
 }
 
 // RequireNonLensContext rejects a request in a lens for what belongs to the user's membership rather than to the

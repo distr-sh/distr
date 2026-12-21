@@ -26,13 +26,11 @@ func TestEveryUserRouteDecidesOnAccessTokens(t *testing.T) {
 		Route("/api", ApiRouter(zap.NewNop(), nil, nil, nil, &tracers.Tracers{}, nil, nil, nil))
 
 	isUserAuthenticated := hasMiddleware(auth.Authentication.Middleware)
-	// Matches middleware.RequireAccessTokenScope as well, since every access token guard shares one code pointer.
-	isAccessTokenGuard := hasMiddleware(middleware.RequireNonAccessToken)
 	var decided, undecided []string
 	err := chi.Walk(baseRouter, func(method, route string, _ http.Handler, mws ...func(http.Handler) http.Handler) error {
 		if !slices.ContainsFunc(mws, isUserAuthenticated) {
 			return nil
-		} else if slices.ContainsFunc(mws, isAccessTokenGuard) {
+		} else if slices.ContainsFunc(mws, middleware.IsAccessTokenGuard) {
 			decided = append(decided, method+" "+route)
 		} else {
 			undecided = append(undecided, method+" "+route)
@@ -45,8 +43,8 @@ func TestEveryUserRouteDecidesOnAccessTokens(t *testing.T) {
 	g.Expect(decided).To(ContainElements("GET /api/v1/applications/", "GET /api/v1/settings/tokens/"))
 }
 
-// hasMiddleware compares code pointers, since functions cannot be compared in Go. All middlewares returned by the
-// same factory share one, and so do all method values of the same method.
+// hasMiddleware compares code pointers, since functions cannot be compared in Go. All method values of the same
+// method share one.
 func hasMiddleware(mw func(http.Handler) http.Handler) func(func(http.Handler) http.Handler) bool {
 	pointer := reflect.ValueOf(mw).Pointer()
 	return func(other func(http.Handler) http.Handler) bool {
