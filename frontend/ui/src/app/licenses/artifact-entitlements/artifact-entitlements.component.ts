@@ -12,15 +12,18 @@ import {AlertComponent} from '../../components/alert/alert.component';
 import {DrawerComponent} from '../../components/drawer/drawer.component';
 import {SpinnerComponent} from '../../components/spinner/spinner.component';
 import {ClickableRowDirective} from '../../directives/clickable-row.directive';
+import {ApplicationEntitlementsService} from '../../services/application-entitlements.service';
 import {ArtifactEntitlementsService} from '../../services/artifact-entitlements.service';
 import {ArtifactsService} from '../../services/artifacts.service';
 import {AuthService} from '../../services/auth.service';
 import {CustomerOrganizationsService} from '../../services/customer-organizations.service';
+import {OrganizationService} from '../../services/organization.service';
 import {DialogRef, OverlayService} from '../../services/overlay.service';
 import {ToastService} from '../../services/toast.service';
 import {ArtifactEntitlement, ArtifactEntitlementSelection} from '../../types/artifact-entitlement';
 import {EditArtifactEntitlementComponent} from './edit-artifact-entitlement.component';
 import {EditSingleArtifactEntitlementComponent} from './edit-single-artifact-entitlement.component';
+import {mightMissArtifactEntitlements} from './missing-artifact-entitlements';
 
 type EntitlementForm = 'standard' | 'legacy';
 
@@ -51,6 +54,8 @@ export class ArtifactEntitlementsComponent {
   private readonly toast = inject(ToastService);
   private readonly customerOrganizationService = inject(CustomerOrganizationsService);
   private readonly artifactsService = inject(ArtifactsService);
+  private readonly applicationEntitlementsService = inject(ApplicationEntitlementsService);
+  private readonly organizationService = inject(OrganizationService);
 
   protected readonly canOpenDetails = this.auth.isVendor() || this.auth.isPartner();
 
@@ -70,6 +75,24 @@ export class ArtifactEntitlementsComponent {
       (it) =>
         (!customerOrganizationId || it.customerOrganizationId === customerOrganizationId) &&
         (!search || (it.name || '').toLowerCase().includes(search))
+    );
+  });
+
+  private readonly organization = toSignal(this.organizationService.get());
+  private readonly artifacts = toSignal(this.artifactsService.list(), {initialValue: []});
+  private readonly applicationEntitlements = toSignal(this.applicationEntitlementsService.list(), {initialValue: []});
+
+  protected readonly missingArtifactEntitlementsWarningVisible = computed(() => {
+    const customerOrganizationId = this.customerOrganizationId();
+    const organization = this.organization();
+    return (
+      this.auth.isVendor() &&
+      !!customerOrganizationId &&
+      !!organization &&
+      this.applicationEntitlements().some(
+        (entitlement) => entitlement.customerOrganizationId === customerOrganizationId && !isExpired(entitlement)
+      ) &&
+      mightMissArtifactEntitlements(organization, this.artifacts(), this.entitlements() ?? [], customerOrganizationId)
     );
   });
 

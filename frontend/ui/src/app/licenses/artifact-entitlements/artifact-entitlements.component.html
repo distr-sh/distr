@@ -14,6 +14,23 @@
       }
     </div>
   </div>
+  @if (missingArtifactEntitlementsWarningVisible()) {
+    <app-alert type="warning" heading="This customer might be missing artifact entitlements." class="mx-4 mb-4">
+      The customer has an application entitlement but no valid artifact entitlement. If the application uses artifacts
+      from the Distr registry, the customer's deployments cannot pull them until you add the required artifact
+      entitlements.
+      @if (auth.hasAnyRole('read_write', 'admin')) {
+        <button
+          alertActions
+          type="button"
+          (click)="openDrawer(manageEntitlementDrawer)"
+          class="distr-btn-primary distr-btn-sm shrink-0">
+          <fa-icon [icon]="faPlus" />
+          Create Artifact Entitlement
+        </button>
+      }
+    </app-alert>
+  }
   <div class="overflow-x-auto">
     <table class="distr-table">
       <thead class="distr-table-head">
