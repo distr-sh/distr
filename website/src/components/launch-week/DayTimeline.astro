@@ -1,0 +1,69 @@
+---
+import {Icon} from 'astro-icon/components';
+import {dayPath, days, isLive} from '~/utils/launch-week';
+
+interface Props {
+  // The day of the post page showing the timeline; links then lead to the day pages.
+  current?: number;
+}
+
+const {current} = Astro.props;
+const timeline = days.map(day => ({
+  ...day,
+  isLive: isLive(day.date),
+  href: current === undefined ? `#day-${day.day}` : dayPath(day.day),
+}));
+---
+
+<nav class="not-content" aria-label="Launch Week days">
+  <ol class="grid grid-cols-5 gap-2 sm:gap-3">
+    {timeline.map(day => {
+      const isCurrent = day.day === current;
+      const Tag = day.isLive || current === undefined ? 'a' : 'div';
+      return (
+        <li>
+          <Tag
+            href={Tag === 'a' ? day.href : undefined}
+            aria-current={isCurrent ? 'page' : undefined}
+            class="group block no-underline">
+            <span
+              class:list={[
+                'block h-1.5 rounded-full transition-colors',
+                day.isLive
+                  ? 'bg-primary-600 dark:bg-primary-500'
+                  : 'bg-gray-200 dark:bg-gray-700',
+                isCurrent &&
+                  'ring-2 ring-primary-600 ring-offset-2 ring-offset-white dark:ring-primary-500 dark:ring-offset-gray-900',
+              ]}
+            />
+            <span
+              class:list={[
+                'mt-3 flex items-center gap-1.5 text-xs font-semibold tracking-wider uppercase',
+                day.isLive
+                  ? 'text-primary-600 dark:text-primary-500'
+                  : 'text-gray-500 dark:text-gray-400',
+              ]}>
+              <Icon
+                name={day.isLive ? 'lucide:circle-check' : 'lucide:lock'}
+                class="h-3.5 w-3.5 shrink-0"
+              />
+              <span>
+                Day {day.day}
+                <span class="sr-only">{day.isLive ? 'live' : 'locked'}</span>
+              </span>
+            </span>
+            <span class="mt-1 hidden text-sm font-medium text-gray-900 group-hover:text-primary-600 sm:block dark:text-white dark:group-hover:text-primary-500">
+              {day.isLive ? day.title : 'Locked'}
+            </span>
+            <span class="distr-text-muted mt-0.5 block text-xs">
+              <span class="sm:hidden">{day.weekday.slice(0, 3)}</span>
+              <span class="hidden sm:inline">
+                {day.weekday}, {day.dateLabel}
+              </span>
+            </span>
+          </Tag>
+        </li>
+      );
+    })}
+  </ol>
+</nav>

@@ -1,40 +1,36 @@
 ---
-title: 'Distr Launch Week: Debug Customer Environments Without SSH'
+title: 'Debug Customer Environments Without SSH'
 description: 'Logs, metrics and support bundles: how you and your coding agent find out what is wrong in an environment you cannot log in to.'
 publishDate: 2027-02-03
 lastUpdated: 2027-02-03
-slug: 'launch-week-day-3'
 authors:
   - name: 'Louis Weston'
     role: 'Co-Founder'
     image: '/src/assets/blog/authors/louis.jpg'
     linkedIn: https://www.linkedin.com/in/louisnweston/
     gitHub: https://github.com/thekubernaut
-image: '/src/assets/blog/2027-02-03-launch-week-day-3/thumb.png'
-tags:
-  - distr-launch-week
-  - Features
+image: '/src/assets/launch-week/2/day-3/thumb.png'
 ---
 
 import ThemedImage from '~/components/util/ThemedImage.astro';
 import DemoVideo from '~/components/util/DemoVideo.astro';
-import clipLogsAndMetricsMp4 from '~/assets/blog/2027-02-03-launch-week-day-3/clip-logs-and-metrics.mp4';
-import clipLogsAndMetricsWebm from '~/assets/blog/2027-02-03-launch-week-day-3/clip-logs-and-metrics.webm';
-import clipLogsAndMetricsPoster from '~/assets/blog/2027-02-03-launch-week-day-3/clip-logs-and-metrics-poster.png';
-import conceptDebugWithoutSsh from '~/assets/blog/2027-02-03-launch-week-day-3/concept-debug-without-ssh.png';
-import deploymentsWithMetrics from '~/assets/blog/2027-02-03-launch-week-day-3/01-deployments-with-metrics.png';
-import hostMetricsDetail from '~/assets/blog/2027-02-03-launch-week-day-3/02-host-metrics-detail.png';
-import containerResourceMetrics from '~/assets/blog/2027-02-03-launch-week-day-3/06-container-resource-metrics.png';
-import applicationLogsBackend from '~/assets/blog/2027-02-03-launch-week-day-3/03-application-logs-backend.png';
-import applicationLogsFilteredErrors from '~/assets/blog/2027-02-03-launch-week-day-3/04-application-logs-filtered-errors.png';
-import controllerLogs from '~/assets/blog/2027-02-03-launch-week-day-3/05-controller-logs.png';
-import customerSupportRequests from '~/assets/blog/2027-02-03-launch-week-day-3/07-customer-support-requests.png';
-import customerNewSupportRequest from '~/assets/blog/2027-02-03-launch-week-day-3/08-customer-new-support-request.png';
-import supportCollectorTerminal from '~/assets/blog/2027-02-03-launch-week-day-3/13-support-collector-terminal.png';
-import vendorSupportInbox from '~/assets/blog/2027-02-03-launch-week-day-3/09-vendor-support-inbox.png';
-import supportBundleDetail from '~/assets/blog/2027-02-03-launch-week-day-3/10-support-bundle-detail.png';
-import supportBundleContainerLogs from '~/assets/blog/2027-02-03-launch-week-day-3/11-support-bundle-container-logs.png';
-import supportBundleSettings from '~/assets/blog/2027-02-03-launch-week-day-3/12-support-bundle-settings.png';
+import clipLogsAndMetricsMp4 from '~/assets/launch-week/2/day-3/clip-logs-and-metrics.mp4';
+import clipLogsAndMetricsWebm from '~/assets/launch-week/2/day-3/clip-logs-and-metrics.webm';
+import clipLogsAndMetricsPoster from '~/assets/launch-week/2/day-3/clip-logs-and-metrics-poster.png';
+import conceptDebugWithoutSsh from '~/assets/launch-week/2/day-3/concept-debug-without-ssh.png';
+import deploymentsWithMetrics from '~/assets/launch-week/2/day-3/01-deployments-with-metrics.png';
+import hostMetricsDetail from '~/assets/launch-week/2/day-3/02-host-metrics-detail.png';
+import containerResourceMetrics from '~/assets/launch-week/2/day-3/06-container-resource-metrics.png';
+import applicationLogsBackend from '~/assets/launch-week/2/day-3/03-application-logs-backend.png';
+import applicationLogsFilteredErrors from '~/assets/launch-week/2/day-3/04-application-logs-filtered-errors.png';
+import controllerLogs from '~/assets/launch-week/2/day-3/05-controller-logs.png';
+import customerSupportRequests from '~/assets/launch-week/2/day-3/07-customer-support-requests.png';
+import customerNewSupportRequest from '~/assets/launch-week/2/day-3/08-customer-new-support-request.png';
+import supportCollectorTerminal from '~/assets/launch-week/2/day-3/13-support-collector-terminal.png';
+import vendorSupportInbox from '~/assets/launch-week/2/day-3/09-vendor-support-inbox.png';
+import supportBundleDetail from '~/assets/launch-week/2/day-3/10-support-bundle-detail.png';
+import supportBundleContainerLogs from '~/assets/launch-week/2/day-3/11-support-bundle-container-logs.png';
+import supportBundleSettings from '~/assets/launch-week/2/day-3/12-support-bundle-settings.png';
 
 Day 3 of Distr Launch Week is about the moment every vendor of self-hosted software knows: a customer writes "it's broken" and you have no way to look.
 

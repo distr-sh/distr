@@ -70,12 +70,16 @@ export default defineConfig({
           '/demo/success/',
           '/terms-of-service/',
           '/data-processing-agreement/',
-          '/launch-week/',
         ];
+        // Launch Week stays out until it is announced, see isAnnounced in src/utils/launch-week.ts
+        const excludedPrefixes = ['/launch-week/'];
         const url = new URL(page);
         const pathname = url.pathname;
 
-        return !excludedSlugs.some(slug => slug === pathname);
+        return (
+          !excludedSlugs.some(slug => slug === pathname) &&
+          !excludedPrefixes.some(prefix => pathname.startsWith(prefix))
+        );
       },
     }),
     // Has to run before mdx() to render the code blocks in MDX

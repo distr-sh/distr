@@ -1,0 +1,225 @@
+---
+import {existsSync} from 'node:fs';
+import {join} from 'node:path';
+import {getCollection, render} from 'astro:content';
+import {Icon} from 'astro-icon/components';
+import Ctas from '~/components/frontpage/Ctas.astro';
+import DayCard from '~/components/launch-week/DayCard.astro';
+import Banner from '~/components/launch-week/Banner.astro';
+import DayTimeline from '~/components/launch-week/DayTimeline.astro';
+import SignUpCta from '~/components/cta/standalone/SignUpCta.astro';
+import NewsletterSection from '~/components/sections/NewsletterSection.astro';
+import Layout from '~/layouts/SiteLayout.astro';
+import type {HeadConfig} from '~/utils/head';
+import {
+  dateRangeLabel,
+  dayPath,
+  days,
+  edition,
+  editionTitle,
+  isAnnounced,
+  isLive,
+} from '~/utils/launch-week';
+
+export function getStaticPaths() {
+  return [{params: {edition: String(edition)}}];
+}
+
+const description = `Five days, five launches: one new Distr capability for shipping software to self-managed customers every day from ${dateRangeLabel}.`;
+
+const posts = await getCollection('launchWeek', ({id}) =>
+  id.startsWith(`${edition}/`),
+);
+const highlights = await getCollection('launchWeekHighlights', ({id}) =>
+  id.startsWith(`${edition}/`),
+);
+const launchDays = await Promise.all(
+  days.map(async day => {
+    const post = posts.find(({id}) => id === `${edition}/day-${day.day}`);
+    const highlight = highlights.find(
+      ({id}) => id === `${edition}/highlights/day-${day.day}`,
+    );
+    return {
+      day,
+      isLive: isLive(day.date),
+      href: post && dayPath(day.day),
+      thumbnail: post?.data.image,
+      Highlight: highlight && (await render(highlight)).Content,
+    };
+  }),
+);
+const latestLive = launchDays.findLast(({isLive}) => isLive);
+
+const previousLaunchWeek = (
+  await getCollection('blog', ({data}) =>
+    data.tags.includes('distr-launch-week'),
+  )
+).sort((a, b) => a.data.publishDate.valueOf() - b.data.publishDate.valueOf());
+
+const ogImagePath = '/og-launch-week.png';
+const hasOgImage = existsSync(join(process.cwd(), 'public', ogImagePath));
+
+const head: HeadConfig = [
+  ...(isAnnounced
+    ? []
+    : [{tag: 'meta', attrs: {name: 'robots', content: 'noindex'}}]),
+  ...(hasOgImage
+    ? [
+        {
+          tag: 'meta',
+          attrs: {
+            property: 'og:image',
+            content: new URL(ogImagePath, Astro.site).href,
+          },
+        },
+        {tag: 'meta', attrs: {property: 'og:image:width', content: '1200'}},
+        {tag: 'meta', attrs: {property: 'og:image:height', content: '630'}},
+        {tag: 'meta', attrs: {property: 'og:image:alt', content: editionTitle}},
+      ]
+    : []),
+];
+---
+
+<Layout
+  title={editionTitle}
+  description={description}
+  head={head}
+  searchable={isAnnounced}>
+  <Banner>
+    <div class="mx-auto max-w-6xl px-6 pt-14 pb-12 sm:px-8 sm:pt-20 lg:px-10">
+      <div class="flex flex-col-reverse gap-10 lg:flex-row lg:items-center lg:justify-between">
+        <div class="max-w-2xl">
+          <p class="text-sm font-semibold tracking-wider text-primary-600 uppercase dark:text-primary-500">
+            {dateRangeLabel}
+          </p>
+          <h1 class="mt-5 text-5xl/none font-semibold tracking-tight text-gray-900 md:text-6xl/none xl:text-7xl/none dark:text-white">
+            Distr{' '}
+            <span class="whitespace-nowrap">
+              Launch Week{' '}
+              <span class="text-primary-600 dark:text-primary-500">
+                {edition}
+              </span>
+            </span>
+          </h1>
+          <p class="distr-text-muted mt-6 text-lg text-pretty lg:text-xl">
+            Five days, five launches. Every day we ship a new way to package,
+            deliver, license and operate software in the environments your
+            customers control, with a post that shows how it works.
+          </p>
+          <p class="mt-6 flex items-center gap-2 text-sm font-medium text-gray-900 dark:text-white">
+            {latestLive ? (
+              <>
+                <span class="relative flex h-2.5 w-2.5">
+                  {latestLive.day.day < days.length && (
+                    <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary-500 opacity-75 motion-reduce:hidden" />
+                  )}
+                  <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-primary-600 dark:bg-primary-500" />
+                </span>
+                {latestLive.day.day < days.length ? (
+                  <a
+                    href={`#day-${latestLive.day.day}`}
+                    class="no-underline hover:text-primary-600 dark:hover:text-primary-500">
+                    Day {latestLive.day.day} is live: {latestLive.day.title}
+                  </a>
+                ) : (
+                  'All five launches are live'
+                )}
+              </>
+            ) : (
+              <>
+                <Icon
+                  name="lucide:calendar"
+                  class="h-4 w-4 text-primary-600 dark:text-primary-500"
+                />
+                Kicks off {days[0].weekday}, {days[0].dateLabel}
+              </>
+            )}
+          </p>
+          <Ctas />
+        </div>
+
+        <div
+          class="numeral distr-panel relative hidden aspect-square w-40 shrink-0 flex-col justify-between overflow-hidden p-4 sm:flex sm:w-56 lg:w-80 lg:p-6"
+          aria-hidden="true">
+          <span class="relative text-xs font-semibold tracking-wider text-gray-500 uppercase lg:text-sm dark:text-gray-400">
+            Launch Week
+          </span>
+          <span class="relative self-end text-[8rem]/[0.8] font-semibold tracking-tighter text-primary-600 sm:text-[11rem]/[0.8] lg:text-[16rem]/[0.8] dark:text-primary-500">
+            {edition}
+          </span>
+        </div>
+      </div>
+
+      <div class="mt-14">
+        <DayTimeline />
+      </div>
+    </div>
+  </Banner>
+
+  <section class="not-content py-12 sm:py-16" aria-label="Launches">
+    <div class="mx-auto flex max-w-6xl flex-col gap-4 px-6 sm:px-8 lg:px-10">
+      {launchDays.map(launchDay => (
+        <DayCard {...launchDay} />
+      ))}
+    </div>
+  </section>
+
+  {previousLaunchWeek.length > 0 && (
+    <section class="not-content pb-12 sm:pb-16">
+      <div class="mx-auto max-w-6xl px-6 sm:px-8 lg:px-10">
+        <h2 class="text-xl font-semibold tracking-tight text-gray-900 dark:text-white">
+          The first Distr Launch Week
+        </h2>
+        <p class="distr-text-muted mt-2">
+          May 2025: five launches that got Distr where it is today.
+        </p>
+        <ol class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {previousLaunchWeek.map((post, i) => (
+            <li>
+              <a
+                href={`/blog/${post.data.slug}/`}
+                class="distr-card distr-card-clickable p-4 no-underline">
+                <span class="distr-text-muted text-xs font-semibold tracking-wider uppercase">
+                  Day {i + 1}
+                </span>
+                <span class="mt-1 text-sm font-medium text-gray-900 dark:text-white">
+                  {post.data.title.replace(/^Distr Launch Week: /, '')}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  <div id="newsletter" class="scroll-mt-16">
+    <NewsletterSection />
+  </div>
+  <SignUpCta
+    bgClass="bg-white dark:bg-gray-900"
+    title="Ship to self-managed customers with Distr"
+    description="Every launch this week builds on the same platform: packaging, licensing, delivery and operations for software that runs in your customers' environments. Start a free trial or book a demo with our team."
+  />
+</Layout>
+
+<style>
+  @reference '../../../styles/global.css';
+
+  .numeral {
+    --dot: var(--color-gray-300);
+
+    @variant dark {
+      --dot: var(--color-gray-700);
+    }
+  }
+
+  .numeral::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(var(--dot) 1px, transparent 1.5px);
+    background-size: 16px 16px;
+    pointer-events: none;
+  }
+</style>
