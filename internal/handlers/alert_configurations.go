@@ -18,6 +18,7 @@ import (
 
 func AlertConfigurationsRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Notifications"))
+	requireAccessTokenScope(r, types.AccessTokenResourceNotifications)
 
 	r.Use(middleware.NotificationsFeatureMiddleware, middleware.AlertsCustomerFeatureMiddleware)
 

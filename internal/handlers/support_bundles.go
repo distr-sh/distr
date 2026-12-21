@@ -32,6 +32,7 @@ const supportBundleSecretValidity = 24 * time.Hour
 
 func SupportBundlesRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Support Bundles"))
+	requireAccessTokenScope(r, types.AccessTokenResourceSupport)
 	r.Use(middleware.SupportBundlesCustomerFeatureMiddleware)
 
 	r.With(middleware.RequireVendor, middleware.RequireOrgAndRole).Route("/configuration", func(r chiopenapi.Router) {

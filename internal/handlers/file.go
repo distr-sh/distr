@@ -33,6 +33,7 @@ var imageDoesNotExist = respond.BadRequest("image does not exist")
 
 func FileRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Files"))
+	requireAccessTokenScope(r, types.AccessTokenResourceFiles)
 	r.With(middleware.RequireOrgAndRole).Group(func(r chiopenapi.Router) {
 		r.Post("/", respond.Handler(createFileHandler)).
 			With(option.Description("Upload a new file")).

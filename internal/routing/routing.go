@@ -156,6 +156,7 @@ func ApiRouter(
 	requestSize1MiB := middleware.RequestSize(1024 * 1024)
 	requestSize10MiB := middleware.RequestSize(10 * 1024 * 1024)
 	requestSize50MiB := middleware.RequestSize(50 * 1024 * 1024)
+
 	return func(r chiopenapi.Router) {
 		r.Use(
 			chimiddleware.RequestID,
@@ -185,7 +186,7 @@ func ApiRouter(
 
 				// authenticated routes go here
 				r.Group(func(r chiopenapi.Router) {
-					// Access tokens are declared by handlers.WithAccessTokenScope, together with the scope they need.
+					// Each router declares access tokens itself, together with the scope they need.
 					r.WithOptions(option.GroupSecurity("bearer"))
 
 					r.Use(
@@ -204,7 +205,7 @@ func ApiRouter(
 					// routers guard what they hold beyond that with middleware.RequireActiveSubscription themselves.
 					r.Route("/billing", handlers.BillingRouter)
 					r.Route("/context", handlers.ContextRouter)
-					r.Route("/files", handlers.WithAccessTokenScope(types.AccessTokenResourceFiles, handlers.FileRouter))
+					r.Route("/files", handlers.FileRouter)
 					r.Route("/lenses", handlers.LensesRouter)
 					r.Route("/organization", handlers.OrganizationRouter)
 					r.Route("/organizations", handlers.OrganizationsRouter)
@@ -213,62 +214,43 @@ func ApiRouter(
 					r.Group(func(r chiopenapi.Router) {
 						r.Use(middleware.RequireActiveSubscription)
 
-						r.Route("/controller-versions",
-							handlers.WithAccessTokenScope(types.AccessTokenResourceDeployments, handlers.ControllerVersionsRouter))
-						r.Route("/application-entitlements",
-							handlers.WithAccessTokenScope(types.AccessTokenResourceLicensing, handlers.ApplicationEntitlementsRouter))
+						r.Route("/controller-versions", handlers.ControllerVersionsRouter)
+						r.Route("/application-entitlements", handlers.ApplicationEntitlementsRouter)
 						r.Route("/activity-feed", handlers.ActivityFeedRouter)
-						r.Route("/applications",
-							handlers.WithAccessTokenScope(types.AccessTokenResourceApplications, handlers.ApplicationsRouter))
-						r.Route("/artifact-entitlements",
-							handlers.WithAccessTokenScope(types.AccessTokenResourceLicensing, handlers.ArtifactEntitlementsRouter))
-						r.With(middleware.UseReadonlyDB).Route("/artifact-pulls",
-							handlers.WithAccessTokenScope(types.AccessTokenResourceRegistry, handlers.ArtifactPullsRouter))
-						r.Route("/artifacts",
-							handlers.WithAccessTokenScope(types.AccessTokenResourceRegistry, handlers.ArtifactsRouter))
-						r.Route("/customer-organizations",
-							handlers.WithAccessTokenScope(types.AccessTokenResourceCustomers, handlers.CustomerOrganizationsRouter))
-						r.Route("/customer-settings",
-							handlers.WithAccessTokenScope(types.AccessTokenResourceCustomers, handlers.CustomerSettingsRouter))
-						r.With(middleware.CustomDomainsFeatureMiddleware).Route("/custom-domains",
-							handlers.WithAccessTokenScope(types.AccessTokenResourceSettings, handlers.CustomDomainsRouter))
-						r.With(middleware.CustomEmailsFeatureMiddleware).Route("/custom-email",
-							handlers.WithAccessTokenScope(types.AccessTokenResourceSettings, handlers.CustomEmailsRouter))
-						r.With(middleware.CustomOidcProvidersFeatureMiddleware).Route("/custom-oidc",
-							handlers.WithAccessTokenScope(types.AccessTokenResourceSettings, handlers.CustomOIDCConfigurationsRouter))
-						r.With(middleware.PartnerManagementFeatureMiddleware).Route("/partner-organizations",
-							handlers.WithAccessTokenScope(types.AccessTokenResourcePartners, handlers.PartnerOrganizationsRouter))
-						r.Route("/alert-configurations",
-							handlers.WithAccessTokenScope(types.AccessTokenResourceNotifications, handlers.AlertConfigurationsRouter))
-						r.Route("/update-notification-configurations", handlers.WithAccessTokenScope(
-							types.AccessTokenResourceNotifications, handlers.UpdateNotificationConfigurationsRouter,
-						))
-						r.With(middleware.UseReadonlyDB).Route("/deployment-target-metrics",
-							handlers.WithAccessTokenScope(types.AccessTokenResourceDeployments, handlers.DeploymentTargetMetricsRouter))
-						r.Route("/deployment-targets",
-							handlers.WithAccessTokenScope(types.AccessTokenResourceDeployments, handlers.DeploymentTargetsRouter))
-						r.Route("/deployments",
-							handlers.WithAccessTokenScope(types.AccessTokenResourceDeployments, handlers.DeploymentsRouter))
-						r.With(middleware.UseReadonlyDB).Route("/notification-records",
-							handlers.WithAccessTokenScope(types.AccessTokenResourceNotifications, handlers.NotificationRecordsRouter))
-						r.Route("/secrets",
-							handlers.WithAccessTokenScope(types.AccessTokenResourceSecrets, handlers.SecretsRouter))
-						r.With(middleware.SupportFeatureMiddleware).Route("/support-bundles",
-							handlers.WithAccessTokenScope(types.AccessTokenResourceSupport, handlers.SupportBundlesRouter))
+						r.Route("/applications", handlers.ApplicationsRouter)
+						r.Route("/artifact-entitlements", handlers.ArtifactEntitlementsRouter)
+						r.With(middleware.UseReadonlyDB).Route("/artifact-pulls", handlers.ArtifactPullsRouter)
+						r.Route("/artifacts", handlers.ArtifactsRouter)
+						r.Route("/customer-organizations", handlers.CustomerOrganizationsRouter)
+						r.Route("/customer-settings", handlers.CustomerSettingsRouter)
+						r.With(middleware.CustomDomainsFeatureMiddleware).
+							Route("/custom-domains", handlers.CustomDomainsRouter)
+						r.With(middleware.CustomEmailsFeatureMiddleware).
+							Route("/custom-email", handlers.CustomEmailsRouter)
+						r.With(middleware.CustomOidcProvidersFeatureMiddleware).
+							Route("/custom-oidc", handlers.CustomOIDCConfigurationsRouter)
+						r.With(middleware.PartnerManagementFeatureMiddleware).
+							Route("/partner-organizations", handlers.PartnerOrganizationsRouter)
+						r.Route("/alert-configurations", handlers.AlertConfigurationsRouter)
+						r.Route("/update-notification-configurations",
+							handlers.UpdateNotificationConfigurationsRouter)
+						r.With(middleware.UseReadonlyDB).
+							Route("/deployment-target-metrics", handlers.DeploymentTargetMetricsRouter)
+						r.Route("/deployment-targets", handlers.DeploymentTargetsRouter)
+						r.Route("/deployments", handlers.DeploymentsRouter)
+						r.With(middleware.UseReadonlyDB).
+							Route("/notification-records", handlers.NotificationRecordsRouter)
+						r.Route("/secrets", handlers.SecretsRouter)
+						r.With(middleware.SupportFeatureMiddleware).Route("/support-bundles", handlers.SupportBundlesRouter)
 						r.Route("/tutorial-progress", handlers.TutorialsRouter)
-						r.Route("/license-keys",
-							handlers.WithAccessTokenScope(types.AccessTokenResourceLicensing, handlers.LicenseKeysRouter))
-						r.Route("/license-templates",
-							handlers.WithAccessTokenScope(types.AccessTokenResourceLicensing, handlers.LicenseTemplatesRouter))
-						r.Route("/licenses",
-							handlers.WithAccessTokenScope(types.AccessTokenResourceLicensing, handlers.LicensesRouter))
-						r.Route("/user-accounts",
-							handlers.WithAccessTokenScope(types.AccessTokenResourceUsers, handlers.UserAccountsRouter))
+						r.Route("/license-keys", handlers.LicenseKeysRouter)
+						r.Route("/license-templates", handlers.LicenseTemplatesRouter)
+						r.Route("/licenses", handlers.LicensesRouter)
+						r.Route("/user-accounts", handlers.UserAccountsRouter)
 						r.With(
 							middleware.VulnerabilitiesFeatureMiddleware,
 							middleware.VulnerabilitiesCustomerFeatureMiddleware,
-						).Route("/advisories",
-							handlers.WithAccessTokenScope(types.AccessTokenResourceSecurity, handlers.AdvisoriesRouter))
+						).Route("/advisories", handlers.AdvisoriesRouter)
 					})
 				})
 			})

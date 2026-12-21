@@ -32,6 +32,7 @@ import (
 
 func UserAccountsRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Users"))
+	requireAccessTokenScope(r, types.AccessTokenResourceUsers)
 	r.With(middleware.RequireOrgAndRole).Group(func(r chiopenapi.Router) {
 		r.Get("/", respond.Handler(getUserAccountsHandler)).
 			With(option.Description("List all user accounts")).

@@ -28,6 +28,7 @@ import (
 
 func ApplicationsRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Applications"))
+	requireAccessTokenScope(r, types.AccessTokenResourceApplications)
 	r.Use(middleware.RequireOrgAndRole)
 
 	r.Get("/", respond.Handler(getApplications)).

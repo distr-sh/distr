@@ -44,6 +44,7 @@ func advisoryFilter(
 
 func AdvisoriesRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Advisories"))
+	requireAccessTokenScope(r, types.AccessTokenResourceSecurity)
 
 	r.With(middleware.RequireOrgAndRole).Group(func(r chiopenapi.Router) {
 		r.Get("/", respond.Handler(getAdvisoriesHandler)).

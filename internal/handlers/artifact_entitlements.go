@@ -23,6 +23,7 @@ import (
 
 func ArtifactEntitlementsRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Artifacts", "Licensing"))
+	requireAccessTokenScope(r, types.AccessTokenResourceLicensing)
 	r.Use(middleware.RequireOrgAndRole, middleware.LicensingFeatureFlagEnabledMiddleware)
 	r.Get("/", respond.Handler(getArtifactEntitlements)).
 		With(option.Description("List all artifact entitlements")).

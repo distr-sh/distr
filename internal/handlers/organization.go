@@ -27,7 +27,7 @@ func OrganizationRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Organizations"))
 	r.Use(middleware.RequireOrgAndRole)
 
-	r.Group(WithAccessTokenScope(types.AccessTokenResourceSettings, organizationSettingsRouter))
+	r.Group(organizationSettingsRouter)
 
 	r.With(
 		middleware.RequireNonAccessToken,
@@ -40,10 +40,11 @@ func OrganizationRouter(r chiopenapi.Router) {
 		With(option.Description("Delete current organization")).
 		With(option.Hidden(true))
 
-	r.Route("/branding", WithAccessTokenScope(types.AccessTokenResourceBranding, OrganizationBrandingRouter))
+	r.Route("/branding", OrganizationBrandingRouter)
 }
 
 func organizationSettingsRouter(r chiopenapi.Router) {
+	requireAccessTokenScope(r, types.AccessTokenResourceSettings)
 	r.Get("/", respond.Handler(getOrganization)).
 		With(option.Description("Get current organization")).
 		With(option.Response(http.StatusOK, api.OrganizationResponse{}))
