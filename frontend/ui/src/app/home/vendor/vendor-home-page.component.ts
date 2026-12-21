@@ -19,7 +19,6 @@ import {ActivityFeedComponent} from '../../components/activity-feed/activity-fee
 import {AvatarComponent} from '../../components/avatar.component';
 import {CardHeadingComponent} from '../../components/card-heading.component';
 import {CustomerUpdateStatus} from '../../components/customer-organizations/customer-list-display';
-import {CustomerLicenseStatus} from '../../components/customer-organizations/customer-list-mappers';
 import {LoadingCardComponent} from '../../components/loading-card/loading-card.component';
 import {PageComponent} from '../../components/page.component';
 import {ActivityFeedService} from '../../services/activity-feed.service';
@@ -37,7 +36,7 @@ import {SupportBundlesService} from '../../services/support-bundles.service';
 import {TutorialsService} from '../../services/tutorials.service';
 import {QuickNavigationCardComponent, QuickNavigationCardType} from '../quick-navigation-card.component';
 import {CustomerIssuesBadgeComponent} from './customer-issues-badge.component';
-import {DeploymentHealth, VendorHomeLicenses, VendorHomeUpdates} from './vendor-home';
+import {DeploymentHealth, VendorHomeLicenseIssueType, VendorHomeLicenses, VendorHomeUpdates} from './vendor-home';
 import {
   filterOpenSupportBundles,
   licenseExpiryWindowDays,
@@ -85,9 +84,10 @@ function updatesCardType(updates: VendorHomeUpdates): QuickNavigationCardType {
 }
 
 function licensesCardType(licenses: VendorHomeLicenses): QuickNavigationCardType {
-  if (licenses.expiredCustomerIds.length > 0) {
+  const issues = [...licenses.issueByCustomer.values()];
+  if (issues.includes('expired')) {
     return 'error';
-  } else if (licenses.expiringCustomerIds.length + licenses.unlicensedCustomerIds.length > 0) {
+  } else if (issues.length > 0) {
     return 'warning';
   } else if (licenses.isLicensingInUse) {
     return 'success';
@@ -216,19 +216,14 @@ export class VendorHomePageComponent {
     if (licenses === undefined || licenses === null) {
       return licenses;
     }
-    const expired = licenses.expiredCustomerIds.length;
-    const expiring = licenses.expiringCustomerIds.length;
-    const unlicensed = licenses.unlicensedCustomerIds.length;
-    const statuses: CustomerLicenseStatus[] = [
-      ...(expired > 0 ? ['expired' as const] : []),
-      ...(expiring > 0 ? ['expiring' as const] : []),
-      ...(unlicensed > 0 ? ['no_license' as const] : []),
-    ];
+    const issues = [...licenses.issueByCustomer.values()];
+    const count = (issue: VendorHomeLicenseIssueType) => issues.filter((it) => it === issue).length;
+    const statuses = (['expired', 'expiring', 'no_license'] as const).filter((issue) => issues.includes(issue));
     return {
-      customers: expired + expiring + unlicensed,
-      expired,
-      expiring,
-      unlicensed,
+      customers: issues.length,
+      expired: count('expired'),
+      expiring: count('expiring'),
+      unlicensed: count('no_license'),
       statusCount: statuses.length,
       type: licensesCardType(licenses),
       link: '/customers',

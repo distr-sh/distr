@@ -1,3 +1,5 @@
+import {CustomerLicenseStatus} from '../../components/customer-organizations/customer-list-mappers';
+
 export interface DeploymentHealth {
   total: number;
   healthy: number;
@@ -13,11 +15,11 @@ export interface VendorHomeUpdates {
   outdatedCustomers: number;
 }
 
+export type VendorHomeLicenseIssueType = Exclude<CustomerLicenseStatus, 'valid'>;
+
 export interface VendorHomeLicenses {
   isLicensingInUse: boolean;
-  expiredCustomerIds: string[];
-  expiringCustomerIds: string[];
-  unlicensedCustomerIds: string[];
+  issueByCustomer: Map<string, VendorHomeLicenseIssueType>;
 }
 
 export interface VendorHomeAdvisoryCounts {
@@ -28,8 +30,7 @@ export interface VendorHomeAdvisoryCounts {
   published: number;
 }
 
-export type VendorHomeCustomerIssueType =
-  'error' | 'stale' | 'outdated' | 'license_expired' | 'license_expiring' | 'no_license' | 'support';
+export type VendorHomeCustomerIssueType = 'error' | 'stale' | 'outdated' | VendorHomeLicenseIssueType | 'support';
 
 export interface VendorHomeCustomerIssue {
   type: VendorHomeCustomerIssueType;

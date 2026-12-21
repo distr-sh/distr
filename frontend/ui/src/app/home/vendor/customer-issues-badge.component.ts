@@ -33,10 +33,10 @@ import {countCustomerIssues} from './vendor-home-mappers';
         @case ('outdated') {
           Outdated
         }
-        @case ('license_expired') {
+        @case ('expired') {
           License expired
         }
-        @case ('license_expiring') {
+        @case ('expiring') {
           License expiring
         }
         @case ('no_license') {
@@ -66,11 +66,11 @@ export class CustomerIssuesBadgeComponent {
 function customerIssueVariant(type: VendorHomeCustomerIssueType): BadgeVariant {
   switch (type) {
     case 'error':
-    case 'license_expired':
+    case 'expired':
       return 'error';
     case 'stale':
     case 'outdated':
-    case 'license_expiring':
+    case 'expiring':
     case 'no_license':
     case 'support':
       return 'warning';

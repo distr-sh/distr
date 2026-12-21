@@ -8,6 +8,7 @@ import {
 } from '@distr-sh/distr-sdk';
 import dayjs, {Dayjs} from 'dayjs';
 import {isDeploymentOutdated} from '../../../util/versions';
+import {toCustomerLicenseStatus} from '../../components/customer-organizations/customer-list-mappers';
 import {
   DeploymentDisplayStatus,
   deploymentDisplayStatus,
@@ -21,7 +22,7 @@ import {
   VendorHomeAdvisoryCounts,
   VendorHomeCustomer,
   VendorHomeCustomerIssue,
-  VendorHomeCustomerIssueType,
+  VendorHomeLicenseIssueType,
   VendorHomeLicenses,
   VendorHomeUpdates,
 } from './vendor-home';
@@ -31,40 +32,23 @@ export const vendorHomeAttentionStatuses: readonly DeploymentDisplayStatus[] = [
 
 export const licenseExpiryWindowDays = 30;
 
-/**
- * The customers with an expired license key or entitlement, those without one but with one that expires within the
- * window and, once some customer has a license, those without one, so that every customer counts once.
- */
 export function toVendorHomeLicenses(
   customers: CustomerOrganization[],
   licenses: License[],
   now: Dayjs = dayjs()
 ): VendorHomeLicenses {
-  const threshold = now.add(licenseExpiryWindowDays, 'day');
   const licenseByCustomer = new Map(licenses.map((license) => [license.customerOrganization.id, license]));
-  const grants = (license: License | undefined) =>
-    license ? [...license.licenseKeys, ...license.applicationEntitlements, ...license.artifactEntitlements] : [];
-  const isLicensingInUse = licenses.some((license) => grants(license).length > 0);
-  const result: VendorHomeLicenses = {
-    isLicensingInUse,
-    expiredCustomerIds: [],
-    expiringCustomerIds: [],
-    unlicensedCustomerIds: [],
-  };
-  for (const customer of customers) {
-    const customerGrants = grants(licenseByCustomer.get(customer.id));
-    const dates = customerGrants.map((it) => it.expiresAt).filter((expiresAt) => expiresAt !== undefined);
-    if (customerGrants.length === 0) {
-      if (isLicensingInUse) {
-        result.unlicensedCustomerIds.push(customer.id);
-      }
-    } else if (dates.some((expiresAt) => !now.isBefore(expiresAt))) {
-      result.expiredCustomerIds.push(customer.id);
-    } else if (dates.some((expiresAt) => !threshold.isBefore(expiresAt))) {
-      result.expiringCustomerIds.push(customer.id);
+  const statuses = customers.map(
+    (customer) => [customer.id, toCustomerLicenseStatus(licenseByCustomer.get(customer.id), now)] as const
+  );
+  const isLicensingInUse = statuses.some(([, status]) => status !== 'no_license');
+  const issueByCustomer = new Map<string, VendorHomeLicenseIssueType>();
+  for (const [id, status] of statuses) {
+    if (status !== 'valid' && (status !== 'no_license' || isLicensingInUse)) {
+      issueByCustomer.set(id, status);
     }
   }
-  return result;
+  return {isLicensingInUse, issueByCustomer};
 }
 
 export function filterOpenSupportBundles(bundles: SupportBundle[]): SupportBundle[] {
@@ -190,16 +174,11 @@ export function toVendorHomeCustomers(
   licenses: VendorHomeLicenses | null,
   openSupportBundles: SupportBundle[] | null
 ): VendorHomeCustomer[] {
-  const licenseIssues = new Map<string, VendorHomeCustomerIssueType>([
-    ...(licenses?.expiredCustomerIds ?? []).map((id) => [id, 'license_expired'] as const),
-    ...(licenses?.expiringCustomerIds ?? []).map((id) => [id, 'license_expiring'] as const),
-    ...(licenses?.unlicensedCustomerIds ?? []).map((id) => [id, 'no_license'] as const),
-  ]);
   return customers
     .map((customer) => {
       const health = toDeploymentHealth(customerTargets(customer, targets));
       const updates = toCustomerUpdates(customer, targets, applications, entitlements, pulls);
-      const licenseIssue = licenseIssues.get(customer.id);
+      const licenseIssue = licenses?.issueByCustomer.get(customer.id);
       const issues: VendorHomeCustomerIssue[] = [
         {type: 'error', count: health.error},
         {type: 'stale', count: health.stale},
