@@ -1,8 +1,9 @@
 ---
 import {Icon} from 'astro-icon/components';
 import distrBrandLogo from '~/assets/distr-brand.svg';
-import CalComIFrame from '~/components/booking/CalComIFrame.astro';
+import CalEmbed from '~/components/booking/CalEmbed.astro';
 import {BOOKING_FLOW_STORAGE_KEY} from '~/utils/analytics';
+import {onboardingCalLink} from '~/utils/cal';
 
 const formsServerBaseUrl = import.meta.env.FORMS_SERVER;
 const reCaptchaKeyV2 = import.meta.env.RE_CAPTCHA_KEY_v2;
@@ -148,7 +149,9 @@ const features = [
       <div
         id="rightColumn"
         class="lg:col-span-1 lg:group-has-[#step0:not(.hidden)]:col-span-2">
-        <div class="distr-panel lg:p-10 lg:group-has-[#step0:not(.hidden)]:p-8">
+        <div
+          id="formPanel"
+          class="distr-panel lg:p-10 lg:group-has-[#step0:not(.hidden)]:p-8">
           <!-- Step Indicators -->
           <div id="stepIndicators" class="mb-8 hidden">
             <div class="flex items-center">
@@ -887,7 +890,7 @@ const features = [
                 {successMessage}
               </p>
             </div>
-            <CalComIFrame />
+            <CalEmbed />
           </div>
 
           <!-- Error Message -->
@@ -914,6 +917,7 @@ const features = [
     requirePassword,
     formsServerBaseUrl,
     BOOKING_FLOW_STORAGE_KEY,
+    onboardingCalLink,
   }}>
   // Store user data across steps
   let userData = {};
@@ -1447,6 +1451,24 @@ const features = [
       });
       document.getElementById('successMessage').classList.remove('hidden');
       document.getElementById('stepIndicators').classList.add('hidden');
+      document
+        .getElementById('formPanel')
+        .classList.remove('distr-panel', 'lg:p-10');
+
+      // Our Cal cannot redirect after a booking, so the embed's booked event
+      // leads to /demo/success, which records the booking.
+      const calBooking = document.getElementById('calBooking');
+      calBooking.addEventListener(
+        'cal:booked',
+        () => window.location.assign('/demo/success'),
+        {once: true},
+      );
+      window.calEmbed?.mount(calBooking, {
+        link: onboardingCalLink,
+        name: [userData.firstName, userData.lastName].filter(Boolean).join(' '),
+        email: userData.email,
+        theme: document.documentElement.dataset.theme,
+      });
 
       // Hide left column on the final step for onboarding flow
       const leftColumn = document.getElementById('leftColumn');
