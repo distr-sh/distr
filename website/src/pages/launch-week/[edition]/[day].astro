@@ -6,6 +6,7 @@ import Image from '~/components/common/Image.astro';
 import Banner from '~/components/launch-week/Banner.astro';
 import DayTimeline from '~/components/launch-week/DayTimeline.astro';
 import SignUpCta from '~/components/cta/standalone/SignUpCta.astro';
+import TestimonialsSection from '~/components/sections/TestimonialsSection.astro';
 import Layout from '~/layouts/SiteLayout.astro';
 import type {HeadConfig} from '~/utils/head';
 import {
@@ -199,4 +200,5 @@ const head: HeadConfig = [
   </nav>
 
   <SignUpCta bgClass="bg-white dark:bg-gray-900" />
+  <TestimonialsSection />
 </Layout>

@@ -9,6 +9,8 @@ import Banner from '~/components/launch-week/Banner.astro';
 import Trailer from '~/components/launch-week/Trailer.astro';
 import DayTimeline from '~/components/launch-week/DayTimeline.astro';
 import SignUpCta from '~/components/cta/standalone/SignUpCta.astro';
+import TestimonialsSection from '~/components/sections/TestimonialsSection.astro';
+import TrustBar from '~/components/sections/TrustBar.astro';
 import NewsletterSection from '~/components/sections/NewsletterSection.astro';
 import Layout from '~/layouts/SiteLayout.astro';
 import type {HeadConfig} from '~/utils/head';
@@ -136,7 +138,9 @@ const head: HeadConfig = [
         <Trailer />
       </div>
 
-      <div class="mt-14">
+      <TrustBar class="mt-12" />
+
+      <div class="mt-12">
         <DayTimeline />
       </div>
     </div>
@@ -149,6 +153,8 @@ const head: HeadConfig = [
       ))}
     </div>
   </section>
+
+  <TestimonialsSection />
 
   <div id="newsletter" class="scroll-mt-16">
     <NewsletterSection />
