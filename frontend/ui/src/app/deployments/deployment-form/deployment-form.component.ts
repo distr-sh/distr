@@ -236,6 +236,10 @@ export class DeploymentFormComponent implements OnInit, AfterViewInit, OnDestroy
   protected readonly formConfiguration = signal<DeploymentFormConfiguration | null | undefined>(undefined);
   protected readonly deploymentFormControls = signal<DeploymentFormControls | undefined>(undefined);
   protected readonly deploymentForm = signal<DeploymentForm | undefined>(undefined);
+  /** The configuration is valid only while its render belongs to the current answers, which it does not during the debounce after a change. */
+  private readonly answersJson = signal<string | undefined>(undefined);
+  private readonly renderedAnswersJson = signal<string | undefined>(undefined);
+  private renderRequest?: DeploymentFormRenderRequest;
   protected readonly deploymentFormPending = signal(false);
   protected readonly deploymentFormError = signal<string | undefined>(undefined);
   protected readonly lockedFields = signal<ReadonlySet<string>>(new Set());
@@ -256,6 +260,7 @@ export class DeploymentFormComponent implements OnInit, AfterViewInit, OnDestroy
     return (
       !!this.formConfiguration() &&
       !!form &&
+      this.answersJson() === this.renderedAnswersJson() &&
       !this.deploymentFormPending() &&
       !this.deploymentFormError() &&
       form.errors.length === 0 &&
@@ -555,6 +560,7 @@ export class DeploymentFormComponent implements OnInit, AfterViewInit, OnDestroy
           this.replaceDeploymentFormControls(undefined, undefined);
           this.formConfiguration.set(undefined);
           this.deploymentForm.set(undefined);
+          this.renderRequest = undefined;
           if (!applicationId || !applicationVersionId) {
             return EMPTY;
           }
@@ -564,6 +570,7 @@ export class DeploymentFormComponent implements OnInit, AfterViewInit, OnDestroy
             deploymentId: deploymentId || undefined,
             customerOrganizationId: deploymentTargetId ? undefined : customerOrganizationId,
           };
+          this.renderRequest = request;
           return this.loadFormConfiguration(applicationId, applicationVersionId).pipe(
             switchMap((configuration) => {
               if (!configuration) {
@@ -571,11 +578,11 @@ export class DeploymentFormComponent implements OnInit, AfterViewInit, OnDestroy
               }
               return this.renderForm({...request, formState}).pipe(
                 switchMap((form) => this.configurationAnswers(this.initDeploymentForm(configuration, form))),
-                switchMap((answers) => this.renderForm({...request, formState: answers})),
-                tap((form) => {
-                  this.deploymentForm.set(form);
-                  this.showRenderedConfiguration(form);
-                })
+                switchMap((answers) =>
+                  this.renderForm({...request, formState: answers}).pipe(
+                    tap((form) => this.showDeploymentForm(form, answers))
+                  )
+                )
               );
             })
           );
@@ -796,8 +803,35 @@ export class DeploymentFormComponent implements OnInit, AfterViewInit, OnDestroy
       this.configurationModeTab.set(this.deployForm.controls.configurationMode.value);
       return;
     }
+    if (mode === 'manual' && !(await this.renderLatestAnswers())) {
+      this.configurationModeTab.set(this.deployForm.controls.configurationMode.value);
+      return;
+    }
     this.isConfigurationModeChosen = true;
     this.deployForm.controls.configurationMode.setValue(mode);
+  }
+
+  /** Renders the answers whose debounced render is still pending, so that the manual editor starts from them. */
+  private async renderLatestAnswers(): Promise<boolean> {
+    const controls = this.deploymentFormControls();
+    if (!controls || !this.renderRequest || this.answersJson() === this.renderedAnswersJson()) {
+      return true;
+    }
+    const answers = deploymentFormAnswers(controls);
+    const form = await firstValueFrom(this.renderForm({...this.renderRequest, formState: answers}), {
+      defaultValue: undefined,
+    });
+    if (!form) {
+      return false;
+    }
+    this.showDeploymentForm(form, answers);
+    return true;
+  }
+
+  private showDeploymentForm(form: DeploymentForm, answers: DeploymentFormState) {
+    this.deploymentForm.set(form);
+    this.renderedAnswersJson.set(JSON.stringify(answers));
+    this.showRenderedConfiguration(form);
   }
 
   private loadFormConfiguration(
@@ -864,8 +898,12 @@ export class DeploymentFormComponent implements OnInit, AfterViewInit, OnDestroy
         ? controls.valueChanges.subscribe(() => {
             this.configurationErrorsVisible.set(true);
             applyDeploymentFormVisibility(configuration, controls, this.lockedFields());
+            this.answersJson.set(JSON.stringify(deploymentFormAnswers(controls)));
           })
         : undefined;
+    const answersJson = controls ? JSON.stringify(deploymentFormAnswers(controls)) : undefined;
+    this.answersJson.set(answersJson);
+    this.renderedAnswersJson.set(answersJson);
     this.deploymentFormControls.set(controls);
   }
 
