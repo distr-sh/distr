@@ -6,6 +6,7 @@ import {Icon} from 'astro-icon/components';
 import Ctas from '~/components/frontpage/Ctas.astro';
 import DayCard from '~/components/launch-week/DayCard.astro';
 import Banner from '~/components/launch-week/Banner.astro';
+import Trailer from '~/components/launch-week/Trailer.astro';
 import DayTimeline from '~/components/launch-week/DayTimeline.astro';
 import SignUpCta from '~/components/cta/standalone/SignUpCta.astro';
 import NewsletterSection from '~/components/sections/NewsletterSection.astro';
@@ -50,12 +51,6 @@ const launchDays = await Promise.all(
 );
 const latestLive = launchDays.findLast(({isLive}) => isLive);
 
-const previousLaunchWeek = (
-  await getCollection('blog', ({data}) =>
-    data.tags.includes('distr-launch-week'),
-  )
-).sort((a, b) => a.data.publishDate.valueOf() - b.data.publishDate.valueOf());
-
 const ogImagePath = '/og-launch-week.png';
 const hasOgImage = existsSync(join(process.cwd(), 'public', ogImagePath));
 
@@ -87,12 +82,12 @@ const head: HeadConfig = [
   searchable={isAnnounced}>
   <Banner>
     <div class="mx-auto max-w-6xl px-6 pt-14 pb-12 sm:px-8 sm:pt-20 lg:px-10">
-      <div class="flex flex-col-reverse gap-10 lg:flex-row lg:items-center lg:justify-between">
-        <div class="max-w-2xl">
+      <div class="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-14">
+        <div>
           <p class="text-sm font-semibold tracking-wider text-primary-600 uppercase dark:text-primary-500">
             {dateRangeLabel}
           </p>
-          <h1 class="mt-5 text-5xl/none font-semibold tracking-tight text-gray-900 md:text-6xl/none xl:text-7xl/none dark:text-white">
+          <h1 class="mt-5 text-5xl/none font-semibold tracking-tight text-gray-900 md:text-6xl/none dark:text-white">
             Distr{' '}
             <span class="whitespace-nowrap">
               Launch Week{' '}
@@ -138,16 +133,7 @@ const head: HeadConfig = [
           <Ctas />
         </div>
 
-        <div
-          class="numeral distr-panel relative hidden aspect-square w-40 shrink-0 flex-col justify-between overflow-hidden p-4 sm:flex sm:w-56 lg:w-80 lg:p-6"
-          aria-hidden="true">
-          <span class="relative text-xs font-semibold tracking-wider text-gray-500 uppercase lg:text-sm dark:text-gray-400">
-            Launch Week
-          </span>
-          <span class="relative self-end text-[8rem]/[0.8] font-semibold tracking-tighter text-primary-600 sm:text-[11rem]/[0.8] lg:text-[16rem]/[0.8] dark:text-primary-500">
-            {edition}
-          </span>
-        </div>
+        <Trailer />
       </div>
 
       <div class="mt-14">
@@ -164,35 +150,6 @@ const head: HeadConfig = [
     </div>
   </section>
 
-  {previousLaunchWeek.length > 0 && (
-    <section class="not-content pb-12 sm:pb-16">
-      <div class="mx-auto max-w-6xl px-6 sm:px-8 lg:px-10">
-        <h2 class="text-xl font-semibold tracking-tight text-gray-900 dark:text-white">
-          The first Distr Launch Week
-        </h2>
-        <p class="distr-text-muted mt-2">
-          May 2025: five launches that got Distr where it is today.
-        </p>
-        <ol class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {previousLaunchWeek.map((post, i) => (
-            <li>
-              <a
-                href={`/blog/${post.data.slug}/`}
-                class="distr-card distr-card-clickable p-4 no-underline">
-                <span class="distr-text-muted text-xs font-semibold tracking-wider uppercase">
-                  Day {i + 1}
-                </span>
-                <span class="mt-1 text-sm font-medium text-gray-900 dark:text-white">
-                  {post.data.title.replace(/^Distr Launch Week: /, '')}
-                </span>
-              </a>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  )}
-
   <div id="newsletter" class="scroll-mt-16">
     <NewsletterSection />
   </div>
@@ -202,24 +159,3 @@ const head: HeadConfig = [
     description="Every launch this week builds on the same platform: packaging, licensing, delivery and operations for software that runs in your customers' environments. Start a free trial or book a demo with our team."
   />
 </Layout>
-
-<style>
-  @reference '../../../styles/global.css';
-
-  .numeral {
-    --dot: var(--color-gray-300);
-
-    @variant dark {
-      --dot: var(--color-gray-700);
-    }
-  }
-
-  .numeral::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image: radial-gradient(var(--dot) 1px, transparent 1.5px);
-    background-size: 16px 16px;
-    pointer-events: none;
-  }
-</style>

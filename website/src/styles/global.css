@@ -56,7 +56,9 @@
 
 @layer base {
   :root {
-    --header-height: 3.5rem;
+    --nav-height: 3.5rem;
+    --banner-height: 0rem;
+    --header-height: calc(var(--nav-height) + var(--banner-height));
     /* The content frame of the frontpage, which the header and the docs line up with. From 1280px
        on, the margin makes room for the chapter rail on the left of the frontpage. */
     --site-width: 1500px;
@@ -64,7 +66,11 @@
     --site-margin: var(--site-gutter);
 
     @media (min-width: 50rem) {
-      --header-height: 4rem;
+      --nav-height: 4rem;
+    }
+
+    &:has([data-announcement-bar]) {
+      --banner-height: 2.5rem;
     }
 
     @media (min-width: 1280px) {
