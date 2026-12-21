@@ -57,9 +57,7 @@ const ogImagePath = '/og-launch-week.png';
 const hasOgImage = existsSync(join(process.cwd(), 'public', ogImagePath));
 
 const head: HeadConfig = [
-  ...(isAnnounced
-    ? []
-    : [{tag: 'meta', attrs: {name: 'robots', content: 'noindex'}}]),
+  {tag: 'meta', attrs: {name: 'robots', content: 'noindex'}},
   ...(hasOgImage
     ? [
         {

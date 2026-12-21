@@ -46,9 +46,7 @@ const formattedDate = new Intl.DateTimeFormat('en-US', {
 
 const ogImage = await getImage({src: image, width: 1200, height: 630});
 const head: HeadConfig = [
-  ...(isAnnounced
-    ? []
-    : [{tag: 'meta', attrs: {name: 'robots', content: 'noindex'}}]),
+  {tag: 'meta', attrs: {name: 'robots', content: 'noindex'}},
   {
     tag: 'meta',
     attrs: {

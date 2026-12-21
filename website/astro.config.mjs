@@ -71,7 +71,7 @@ export default defineConfig({
           '/terms-of-service/',
           '/data-processing-agreement/',
         ];
-        // Launch Week stays out until it is announced, see isAnnounced in src/utils/launch-week.ts
+        // Launch Week pages are campaign pages that repeat the docs and carry noindex for good
         const excludedPrefixes = ['/launch-week/'];
         const url = new URL(page);
         const pathname = url.pathname;

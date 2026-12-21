@@ -3,8 +3,7 @@ export const edition = 2;
 export const editionTitle = `Distr Launch Week ${edition}`;
 export const dateRangeLabel = 'January 11 to 15, 2027';
 
-// While false, the pages carry noindex and stay out of the site search. Remove /launch-week/ from
-// the sitemap exclusions in astro.config.mjs together with this.
+// While false, the pages stay out of the site search and the announcement bar stays hidden.
 export const isAnnounced = false;
 
 export const launchWeekPath = `/launch-week/${edition}/`;
