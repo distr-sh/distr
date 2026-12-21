@@ -20,6 +20,8 @@ import {
   DeploymentHealth,
   VendorHomeAdvisoryCounts,
   VendorHomeCustomer,
+  VendorHomeCustomerIssue,
+  VendorHomeCustomerIssueType,
   VendorHomeLicenses,
   VendorHomeUpdates,
 } from './vendor-home';
@@ -174,9 +176,9 @@ function toCustomerUsage(
 }
 
 /**
- * Counts as open items of a customer every deployment in error or stale, every outdated deployment (or the outdated
- * artifact pulls of a customer without deployments, as one item), a license that needs attention and every open
- * support request. Customers with open items come first, the most first, and the rest follow alphabetically.
+ * Counts as issues of a customer every deployment in error or stale, every outdated deployment (or the outdated
+ * artifact pulls of a customer without deployments, as one issue), a license that needs attention and every open
+ * support request. Customers with issues come first, the most first, and the rest follow alphabetically.
  * `licenses` and `openSupportBundles` are `null` while the organization lacks the feature.
  */
 export function toVendorHomeCustomers(
@@ -188,47 +190,37 @@ export function toVendorHomeCustomers(
   licenses: VendorHomeLicenses | null,
   openSupportBundles: SupportBundle[] | null
 ): VendorHomeCustomer[] {
-  const licenseCustomerIds = new Set([
-    ...(licenses?.expiredCustomerIds ?? []),
-    ...(licenses?.expiringCustomerIds ?? []),
-    ...(licenses?.unlicensedCustomerIds ?? []),
+  const licenseIssues = new Map<string, VendorHomeCustomerIssueType>([
+    ...(licenses?.expiredCustomerIds ?? []).map((id) => [id, 'license_expired'] as const),
+    ...(licenses?.expiringCustomerIds ?? []).map((id) => [id, 'license_expiring'] as const),
+    ...(licenses?.unlicensedCustomerIds ?? []).map((id) => [id, 'no_license'] as const),
   ]);
   return customers
     .map((customer) => {
       const health = toDeploymentHealth(customerTargets(customer, targets));
       const updates = toCustomerUpdates(customer, targets, applications, entitlements, pulls);
-      const openItems = countCustomerOpenItems(
-        health,
-        updates,
-        licenseCustomerIds.has(customer.id),
-        (openSupportBundles ?? []).filter((bundle) => bundle.customerOrganizationId === customer.id).length
-      );
+      const licenseIssue = licenseIssues.get(customer.id);
+      const issues: VendorHomeCustomerIssue[] = [
+        {type: 'error', count: health.error},
+        {type: 'stale', count: health.stale},
+        {type: 'outdated', count: updates.outdatedDeployments || (updates.isOutdated ? 1 : 0)},
+        ...(licenseIssue ? [{type: licenseIssue, count: 1}] : []),
+        {
+          type: 'support',
+          count: (openSupportBundles ?? []).filter((bundle) => bundle.customerOrganizationId === customer.id).length,
+        },
+      ];
       return {
         id: customer.id,
         name: customer.name,
         imageUrl: customer.imageUrl,
         usage: toCustomerUsage(customer, health.total, pulls),
-        openItems,
+        issues: issues.filter((issue) => issue.count > 0),
       };
     })
-    .sort(compareByOpenItems);
+    .sort((a, b) => countCustomerIssues(b.issues) - countCustomerIssues(a.issues) || a.name.localeCompare(b.name));
 }
 
-export function countCustomerOpenItems(
-  health: DeploymentHealth | undefined,
-  updates: CustomerUpdates | undefined,
-  hasLicenseIssue: boolean,
-  openSupportBundles: number
-): number {
-  return (
-    (health?.error ?? 0) +
-    (health?.stale ?? 0) +
-    (updates?.outdatedDeployments || (updates?.isOutdated ? 1 : 0)) +
-    (hasLicenseIssue ? 1 : 0) +
-    openSupportBundles
-  );
-}
-
-export function compareByOpenItems(a: {name: string; openItems: number}, b: {name: string; openItems: number}): number {
-  return b.openItems - a.openItems || a.name.localeCompare(b.name);
+export function countCustomerIssues(issues: VendorHomeCustomerIssue[]): number {
+  return issues.reduce((count, issue) => count + issue.count, 0);
 }

@@ -28,10 +28,19 @@ export interface VendorHomeAdvisoryCounts {
   published: number;
 }
 
+export type VendorHomeCustomerIssueType =
+  'error' | 'stale' | 'outdated' | 'license_expired' | 'license_expiring' | 'no_license' | 'support';
+
+export interface VendorHomeCustomerIssue {
+  type: VendorHomeCustomerIssueType;
+  count: number;
+}
+
 export interface VendorHomeCustomer {
   id: string;
   name: string;
   imageUrl?: string;
   usage: {type: 'deployments' | 'downloads' | 'users'; count: number};
-  openItems: number;
+  /** One entry per type of issue the customer has. */
+  issues: VendorHomeCustomerIssue[];
 }

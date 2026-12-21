@@ -36,6 +36,7 @@ import {OrganizationService} from '../../services/organization.service';
 import {SupportBundlesService} from '../../services/support-bundles.service';
 import {TutorialsService} from '../../services/tutorials.service';
 import {QuickNavigationCardComponent, QuickNavigationCardType} from '../quick-navigation-card.component';
+import {CustomerIssuesBadgeComponent} from './customer-issues-badge.component';
 import {DeploymentHealth, VendorHomeLicenses, VendorHomeUpdates} from './vendor-home';
 import {
   filterOpenSupportBundles,
@@ -121,6 +122,7 @@ function supportCardType(open: number, isConfigured: boolean): QuickNavigationCa
     ActivityFeedComponent,
     QuickNavigationCardComponent,
     VendorHomeTutorialsComponent,
+    CustomerIssuesBadgeComponent,
   ],
 })
 export class VendorHomePageComponent {

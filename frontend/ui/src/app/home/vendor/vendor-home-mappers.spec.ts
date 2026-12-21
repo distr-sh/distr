@@ -214,7 +214,7 @@ describe('toVendorHomeCustomers', () => {
     userCount = 0
   ): CustomerOrganizationWithUsage => ({...customer(id), features, userCount, deploymentTargetCount: 0});
 
-  it('should count the open items of each customer and order customers by them, then by name', () => {
+  it('should collect the issues of each customer and order customers by their count, then by name', () => {
     const [zeta, alpha, errors, pulled, licensed, support] = [
       'zeta',
       'alpha',
@@ -244,13 +244,26 @@ describe('toVendorHomeCustomers', () => {
       },
       [bundle('support'), bundle('support'), bundle('other')]
     );
-    expect(result.map((c) => [c.id, c.openItems])).toEqual([
-      ['errors', 3],
-      ['support', 3],
-      ['licensed', 1],
-      ['pulled', 1],
-      ['alpha', 0],
-      ['zeta', 0],
+    expect(result.map((c) => [c.id, c.issues])).toEqual([
+      [
+        'errors',
+        [
+          {type: 'error', count: 1},
+          {type: 'stale', count: 1},
+          {type: 'outdated', count: 1},
+        ],
+      ],
+      [
+        'support',
+        [
+          {type: 'license_expiring', count: 1},
+          {type: 'support', count: 2},
+        ],
+      ],
+      ['licensed', [{type: 'license_expired', count: 1}]],
+      ['pulled', [{type: 'outdated', count: 1}]],
+      ['alpha', []],
+      ['zeta', []],
     ]);
   });
 
