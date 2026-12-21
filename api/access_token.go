@@ -70,9 +70,7 @@ func validateAccessTokenScopes(scopes types.AccessTokenScopes) error {
 	}
 	resources := make(map[types.AccessTokenResource]struct{}, len(scopes))
 	for _, scope := range scopes {
-		if !scope.Valid() {
-			return validation.NewValidationFailedError(fmt.Sprintf("%v is not a scope", scope))
-		} else if _, ok := resources[scope.Resource()]; ok {
+		if _, ok := resources[scope.Resource()]; ok {
 			return validation.NewValidationFailedError(
 				fmt.Sprintf("select either read or write for %v, not both", scope.Resource()))
 		}

@@ -1,6 +1,8 @@
 package types
 
 import (
+	"encoding/json"
+	"fmt"
 	"slices"
 	"strings"
 	"time"
@@ -88,12 +90,25 @@ func (scope AccessTokenScope) Resource() AccessTokenResource {
 	return AccessTokenResource(resource)
 }
 
-// Valid reports whether the scope is a value of the ACCESS_TOKEN_SCOPE enum.
-func (scope AccessTokenScope) Valid() bool {
-	return slices.ContainsFunc(AllAccessTokenResources, func(resource AccessTokenResource) bool {
-		return scope == NewAccessTokenScope(resource, AccessTokenPermissionRead) ||
-			scope == NewAccessTokenScope(resource, AccessTokenPermissionWrite)
-	})
+func ParseAccessTokenScope(value string) (AccessTokenScope, error) {
+	resource, permission, _ := strings.Cut(value, ":")
+	if slices.Contains(AllAccessTokenResources, AccessTokenResource(resource)) &&
+		(permission == string(AccessTokenPermissionRead) || permission == string(AccessTokenPermissionWrite)) {
+		return AccessTokenScope(value), nil
+	}
+	return "", fmt.Errorf("%v is not a scope", value)
+}
+
+func (ref *AccessTokenScope) UnmarshalJSON(data []byte) error {
+	var value string
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	} else if scope, err := ParseAccessTokenScope(value); err != nil {
+		return err
+	} else {
+		*ref = scope
+		return nil
+	}
 }
 
 type AccessTokenScopes []AccessTokenScope
