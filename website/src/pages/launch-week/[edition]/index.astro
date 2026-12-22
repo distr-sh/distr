@@ -42,7 +42,7 @@ const launchDays = days.map(day => {
     thumbnail: post?.data.image,
   };
 });
-const latestLive = launchDays.findLast(({isLive}) => isLive);
+const hasStarted = launchDays.some(({isLive}) => isLive);
 
 const ogImagePath = '/og-launch-week.png';
 const hasOgImage = existsSync(join(process.cwd(), 'public', ogImagePath));
@@ -92,35 +92,15 @@ const head: HeadConfig = [
             deliver, license and operate software in the environments your
             customers control, with a post that shows how it works.
           </p>
-          <p class="mt-6 flex items-center gap-2 text-sm font-medium text-gray-900 dark:text-white">
-            {latestLive ? (
-              <>
-                <span class="relative flex h-2.5 w-2.5">
-                  {latestLive.day.day < days.length && (
-                    <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary-500 opacity-75 motion-reduce:hidden" />
-                  )}
-                  <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-primary-600 dark:bg-primary-500" />
-                </span>
-                {latestLive.day.day < days.length ? (
-                  <a
-                    href={`#day-${latestLive.day.day}`}
-                    class="no-underline hover:text-primary-600 dark:hover:text-primary-500">
-                    Day {latestLive.day.day} is live: {latestLive.day.title}
-                  </a>
-                ) : (
-                  'All five launches are live'
-                )}
-              </>
-            ) : (
-              <>
-                <Icon
-                  name="lucide:calendar"
-                  class="h-4 w-4 text-primary-600 dark:text-primary-500"
-                />
-                Kicks off {days[0].weekday}, {days[0].dateLabel}
-              </>
-            )}
-          </p>
+          {!hasStarted && (
+            <p class="mt-6 flex items-center gap-2 text-sm font-medium text-gray-900 dark:text-white">
+              <Icon
+                name="lucide:calendar"
+                class="h-4 w-4 text-primary-600 dark:text-primary-500"
+              />
+              Kicks off {days[0].weekday}, {days[0].dateLabel}
+            </p>
+          )}
           <Ctas />
         </div>
 

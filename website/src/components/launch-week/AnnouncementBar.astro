@@ -2,36 +2,25 @@
 import {Icon} from 'astro-icon/components';
 import {
   dateRangeLabel,
-  dayPath,
-  days,
   editionTitle,
   isAnnouncementBarShown,
-  isLive,
   launchWeekPath,
 } from '~/utils/launch-week';
 
 const isShown =
   isAnnouncementBarShown() && !Astro.url.pathname.startsWith('/launch-week/');
-const latestLive = days.findLast(({date}) => isLive(date));
-const isRunning = latestLive && latestLive.day < days.length;
 ---
 
 {isShown && (
   <a
-    href={isRunning ? dayPath(latestLive.day) : launchWeekPath}
+    href={launchWeekPath}
     data-announcement-bar
     class="flex h-(--banner-height) items-center justify-center gap-2 bg-primary-700 px-4 text-sm text-white no-underline hover:bg-primary-800">
     <span class="shrink-0 font-semibold">{editionTitle}</span>
     <span class="shrink-0 text-primary-200" aria-hidden="true">
       ·
     </span>
-    <span class="truncate">
-      {isRunning
-        ? `Day ${latestLive.day} is live: ${latestLive.title}`
-        : latestLive
-          ? 'All five launches are live'
-          : dateRangeLabel}
-    </span>
+    <span class="truncate">{dateRangeLabel}</span>
     <Icon
       name="lucide:arrow-right"
       class="size-4 shrink-0"
