@@ -172,6 +172,7 @@ func NewDefault(
 		WithAuthorizer(authz.NewAuthorizer()),
 		WithAuditor(audit.NewAuditor()),
 		WithUpstreamFetcher(new(upstream.Syncer)),
+		WithBlobOwnership(dbBlobOwnership{}),
 		WithMiddlewares(
 			chimiddleware.Recoverer,
 			chimiddleware.RequestID,
@@ -269,5 +270,11 @@ func WithAuditor(a audit.ArtifactAuditor) Option {
 func WithUpstreamFetcher(fetcher UpstreamBlobFetcher) Option {
 	return func(r *registry) {
 		r.blobs.upstreamFetcher = fetcher
+	}
+}
+
+func WithBlobOwnership(ownership BlobOwnership) Option {
+	return func(r *registry) {
+		r.blobs.ownership = ownership
 	}
 }

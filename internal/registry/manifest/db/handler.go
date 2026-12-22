@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"regexp"
 	"slices"
+	"strings"
 
 	"github.com/distr-sh/distr/internal/auth"
 	"github.com/distr-sh/distr/internal/db"
@@ -16,6 +17,7 @@ import (
 	"github.com/distr-sh/distr/internal/types"
 	"github.com/google/uuid"
 	"github.com/opencontainers/go-digest"
+	imagemanifest "go.podman.io/image/v5/manifest"
 )
 
 type handler struct{}
@@ -209,6 +211,10 @@ func (h *handler) Put(
 		artifact, err := db.GetOrCreateArtifact(ctx, *auth.CurrentOrgID(), name.ArtifactName)
 		if err != nil {
 			return err
+		} else if err := verifyReferences(
+			ctx, *auth.CurrentOrgID(), artifact.ID, manifestData.ContentType, blobs,
+		); err != nil {
+			return err
 		}
 
 		version := types.ArtifactVersion{
@@ -274,6 +280,34 @@ func (h *handler) Put(
 		})
 	}
 
+	return nil
+}
+
+// verifyReferences rejects a manifest that references content the organization has not pushed. Blobs are stored once
+// per digest for all organizations, so referencing a digest must not be a way to read it. The children of an index
+// have to be in the same artifact, since that is where a pull looks them up.
+func verifyReferences(
+	ctx context.Context,
+	orgID, artifactID uuid.UUID,
+	contentType string,
+	blobs []manifest.Blob,
+) error {
+	digests := make([]string, len(blobs))
+	for i, blob := range blobs {
+		digests[i] = blob.Digest.String()
+	}
+	var missing []string
+	var err error
+	if imagemanifest.MIMETypeIsMultiImage(contentType) {
+		missing, err = db.GetMissingArtifactVersionDigests(ctx, artifactID, digests)
+	} else {
+		missing, err = db.ClaimOrganizationArtifactBlobs(ctx, orgID, digests)
+	}
+	if err != nil {
+		return err
+	} else if len(missing) > 0 {
+		return fmt.Errorf("%w: %s", manifest.ErrBlobUnknown, strings.Join(missing, ", "))
+	}
 	return nil
 }
 

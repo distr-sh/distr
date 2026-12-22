@@ -75,6 +75,7 @@ type blobs struct {
 	authz           authz.Authorizer
 	log             *zap.SugaredLogger
 	upstreamFetcher UpstreamBlobFetcher
+	ownership       BlobOwnership
 }
 
 func (b *blobs) handle(resp http.ResponseWriter, req *http.Request) *regError {
@@ -153,8 +154,14 @@ func (b *blobs) handleHead(resp http.ResponseWriter, req *http.Request, repo, ta
 		return regErrDigestInvalid
 	}
 
-	size, err := b.blobHandler.Stat(req.Context(), repo, h)
-	if errors.Is(err, blob.ErrNotFound) {
+	var size int64
+	if unfetched, err := b.ownership.RequiresUpstreamFetch(req.Context(), repo, h); err != nil {
+		return regErrInternal(err)
+	} else if unfetched {
+		if size, err = b.statFromUpstreamDB(req.Context(), repo, h); err != nil {
+			return regErrBlobUnknown
+		}
+	} else if size, err = b.blobHandler.Stat(req.Context(), repo, h); errors.Is(err, blob.ErrNotFound) {
 		if s, upstreamErr := b.statFromUpstreamDB(req.Context(), repo, h); upstreamErr == nil {
 			size = s
 		} else {
@@ -200,6 +207,12 @@ func (b *blobs) handleGet(resp http.ResponseWriter, req *http.Request, repo, tar
 			resp.WriteHeader(http.StatusNoContent)
 			return nil
 		}
+	}
+
+	if unfetched, err := b.ownership.RequiresUpstreamFetch(req.Context(), repo, h); err != nil {
+		return regErrInternal(err)
+	} else if unfetched {
+		return b.serveFromUpstream(resp, req, repo, h)
 	}
 
 	size, err := b.blobHandler.Stat(req.Context(), repo, h)
@@ -318,7 +331,7 @@ func (b *blobs) serveFromUpstream(resp http.ResponseWriter, req *http.Request, r
 	copied := make(chan struct{})
 	go func() {
 		defer cancel()
-		storeUpstreamBlob(ctx, repo, h, bph, pr)
+		storeUpstreamBlob(ctx, repo, h, bph, b.ownership, pr)
 		<-copied
 	}()
 
@@ -343,7 +356,14 @@ func (b *blobs) serveFromUpstream(resp http.ResponseWriter, req *http.Request, r
 	return nil
 }
 
-func storeUpstreamBlob(ctx context.Context, repo string, h digest.Digest, bph blob.BlobPutHandler, r *io.PipeReader) {
+func storeUpstreamBlob(
+	ctx context.Context,
+	repo string,
+	h digest.Digest,
+	bph blob.BlobPutHandler,
+	ownership BlobOwnership,
+	r *io.PipeReader,
+) {
 	log := internalctx.GetLogger(ctx)
 
 	buf, err := seekbuf.New(r)
@@ -367,6 +387,8 @@ func storeUpstreamBlob(ctx context.Context, repo string, h digest.Digest, bph bl
 
 	if err := bph.Put(ctx, repo, h, "", sr); err != nil {
 		log.Warn("failed to store upstream blob", zap.Error(err))
+	} else if err := ownership.ClaimBlob(ctx, repo, h); err != nil {
+		log.Warn("failed to record upstream blob", zap.Error(err))
 	}
 }
 
@@ -480,6 +502,8 @@ func (b *blobs) handlePost(resp http.ResponseWriter, req *http.Request, repo, ta
 				log.Warn("Digest mismatch detected", zap.Error(err))
 				return regErrDigestMismatch
 			}
+			return regErrInternal(err)
+		} else if err := b.ownership.ClaimBlob(req.Context(), repo, h); err != nil {
 			return regErrInternal(err)
 		}
 		resp.Header().Set("Docker-Content-Digest", h.String())
@@ -618,6 +642,8 @@ func (b *blobs) handlePut(
 	} else if errors.Is(err, blob.ErrBadUpload) {
 		return regErrBlobUploadUnknown
 	} else if err != nil {
+		return regErrInternal(err)
+	} else if err := b.ownership.ClaimBlob(req.Context(), repo, h); err != nil {
 		return regErrInternal(err)
 	}
 
