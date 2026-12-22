@@ -19,6 +19,8 @@ import diagramRemoteAccessLight from '~/assets/launch-week/2/day-3/diagram-remot
 import diagramRemoteAccessDark from '~/assets/launch-week/2/day-3/diagram-remote-access-dark.png';
 import diagramKubernetesSupportBundleLight from '~/assets/launch-week/2/day-3/diagram-kubernetes-support-bundle-light.png';
 import diagramKubernetesSupportBundleDark from '~/assets/launch-week/2/day-3/diagram-kubernetes-support-bundle-dark.png';
+import diagramCodingAgentLight from '~/assets/launch-week/2/day-3/diagram-coding-agent-light.png';
+import diagramCodingAgentDark from '~/assets/launch-week/2/day-3/diagram-coding-agent-dark.png';
 import supportBundleDetail from '~/assets/launch-week/2/day-3/10-support-bundle-detail.png';
 
 Day 3 of Distr Launch Week is about the moment every vendor of self-hosted software knows: a customer writes "it's broken", and the software runs somewhere you cannot see.
@@ -93,13 +95,15 @@ On Monday, we showed how the [Distr skill](/docs/integrations/skills/) lets your
 
 Your agent works with your access in Distr. It never reaches into the customer's environment.
 
-## Good to know
-
-- **Remote access needs the customer's consent.** It reaches into an environment they operate, so agree on when you use it and what you may do.
-- **The support collector needs a way out.** The machine it runs on downloads the collector and uploads the bundle, so it needs access to GitHub and to Distr.
-
-The [remote access](/docs/integrations/remote-access/) and [support bundle](/docs/platform/support-bundles/) documentation covers setup, permissions and limits.
+<ThemedImage
+  alt="Your coding agent working with Distr: it reads the health, the recent changes and the logs Distr collects, takes the support bundles you hand it and works on the fix in your repository"
+  lightSrc={diagramCodingAgentLight}
+  darkSrc={diagramCodingAgentDark}
+  dropShadow={false}
+/>
 
 ## Support every customer, connected or not
+
+The [remote access](/docs/integrations/remote-access/) and [support bundle](/docs/platform/support-bundles/) documentation covers setup, permissions and limits.
 
 - [Read the remote access guide](/docs/integrations/remote-access/)

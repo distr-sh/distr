@@ -47,7 +47,7 @@ The other common answer is a fully self-contained version that ships the databas
 
 This is where the [Infra Controllers](/docs/controllers/infrastructure-controllers/) come in. They let Distr provision the infrastructure in your customer's cloud account, not just deploy the application onto it.
 
-The first Infra Controller runs OpenTofu, the open source fork of Terraform, so the infrastructure code many teams already have works as it is. The Infra Controllers are open source too.
+The first Infra Controller runs OpenTofu, the open source fork of Terraform. You do not have to start over: your existing Terraform or OpenTofu code and its providers work without changes, packaged into a version like any other release. The Infra Controllers are open source too.
 
 The idea is simple: your infrastructure becomes an application in Distr. You describe it once, and it gets versions, customers, logs, health and updates, just like your product.
 
@@ -90,7 +90,8 @@ Infrastructure and applications change at different speeds. You might ship a new
 />
 
 - **A new product version never forces an infrastructure change,** and the other way round.
-- **Infrastructure changes ship like releases.** To give every customer a bigger database, you publish a new infrastructure version and roll it out. Every BYOC customer ends up on the same setup instead of a hand-edited copy.
+- **Infrastructure changes ship like releases.** To change the setup for your customers, you publish a new infrastructure version and roll it out.
+- **Every setup is on record.** Customers can run bigger or smaller setups, such as more cluster nodes or a larger database. Each version brings a template with sensible defaults that you adjust per customer, and every customer's configuration is stored and visible in Distr instead of living in a hand-edited copy.
 - **Distr keeps watching.** The Infra Controller checks the infrastructure regularly and notices when someone changed it by hand.
 - **Problems show up where you look anyway.** When something fails, the infrastructure turns unhealthy in Distr and can send you an [alert](/docs/controllers/alerts/), just like your product would.
 

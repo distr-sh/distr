@@ -27,11 +27,14 @@ Day 5 of Distr Launch Week is about Distr itself. We rebuilt how you move throug
 
 ## When fifty cards stop telling you anything
 
-The old Distr dashboard showed a card for every customer environment. With a handful of customers that was fine. With fifty, it turned into a wall of cards that hid the one that was failing. Looking after a single customer meant visiting one page for its users, another for its portal and yet another for its licenses.
+The old Distr dashboard showed a card for every customer environment. With fifty customers, that became a wall of cards that hid the one that was failing. The new Distr answers the questions you ask every morning first: is anything broken, who runs an old version and what happened recently.
 
-We watched how vendors move through Distr day to day. The questions they ask every morning are short. Is anything broken? Who runs an old version? Whose license is about to expire? Which support requests are open? And for one customer: what do they have, and what happened there recently?
-
-The new Distr experience answers those questions first, and gets you to the answer faster.
+<DemoVideo
+  label="Going from the home page to a customer's page and through its deployments, licenses and support"
+  mp4={clipVendorHomeToCustomerMp4}
+  webm={clipVendorHomeToCustomerWebm}
+  poster={clipVendorHomeToCustomerPoster}
+/>
 
 <ThemedImage
   alt="How you move through the new Distr: the home shows what needs attention, each customer has one page, the activity history shows what happened and the keyboard gets you anywhere"
@@ -40,7 +43,7 @@ The new Distr experience answers those questions first, and gets you to the answ
   dropShadow={false}
 />
 
-## One home that shows what needs your attention
+## The new home
 
 The home page no longer lists everything. It counts what needs you across all your customers: failing deployments, customers on an older version, license problems, open support requests and unresolved security advisories. Every number is a shortcut. One click opens the list behind it, already filtered.
 
@@ -50,22 +53,15 @@ Below the numbers, the customers who need attention come first, so the one that 
 
 Everything you manage for a customer now lives on one page: their users, deployments, artifacts, secrets, licenses, notifications, support requests and settings. Onboarding a new customer, changing what they may access and helping an existing one all start in the same place. From the home page, the customer who needs you is one click away.
 
-<DemoVideo
-  label="Going from the home page to a customer's page and through its deployments, licenses and support"
-  mp4={clipVendorHomeToCustomerMp4}
-  webm={clipVendorHomeToCustomerWebm}
-  poster={clipVendorHomeToCustomerPoster}
-/>
-
 The deployments page works the same way across all customers: one list of every deployment, with filters right above it. Filter it to **outdated**, and everyone who still needs an update is in front of you.
 
-## Everything that happened, in one place
+## Activity history
 
 The current status rarely tells the whole story. The activity history on the home page shows what happened across your organization in one stream, and each customer's page shows the part that concerns them: new versions, new and updated deployments, new customers and users, license keys and support requests. Every entry links to what it is about.
 
 Your customers get the same history for their own environments on the home page of their customer portal. When something breaks, both sides look at the same record.
 
-## Type a few letters, get anywhere
+## Shortcuts and command palette
 
 Press <kbd>⌘</kbd>+<kbd>K</kbd> on macOS or <kbd>Ctrl</kbd>+<kbd>K</kbd> on Windows and Linux to open the command palette. Type a few letters of a customer, an application or a deployment and jump straight to it, filter the deployments by status or switch organizations.
 
@@ -75,8 +71,6 @@ Press <kbd>⌘</kbd>+<kbd>K</kbd> on macOS or <kbd>Ctrl</kbd>+<kbd>K</kbd> on Wi
   webm={clipCommandPaletteWebm}
   poster={clipCommandPalettePoster}
 />
-
-## Move through Distr without the mouse
 
 The pages you open most have shortcuts of their own. Press <kbd>G</kbd> and then the page's letter, which the sidebar shows when you hover over its entry: <kbd>G</kbd> <kbd>H</kbd> takes you home, <kbd>G</kbd> <kbd>C</kbd> to your customers and <kbd>G</kbd> <kbd>D</kbd> to all deployments. Together with the command palette, you can work through a morning of customer checks without reaching for the mouse.
 
@@ -89,10 +83,6 @@ That portal has a home page of its own now too. Your customers see their deploym
 ## Built for you and your coding agent
 
 On Monday, we showed how your coding agent works with Distr through the Distr skill. Everything it does lands in the same places you look: a version it publishes shows up in the activity history and a deployment it updates appears in the deployments list with its new status. You hand a task to your agent and check the outcome in Distr.
-
-## Available today
-
-Distr Cloud already runs the new experience, and self-hosted Distr includes it from version 4.11 on. The update needs no configuration changes, and your customers' installations keep working as they are. The [release notes of Distr 4.11](https://github.com/distr-sh/distr/releases/tag/4.11.0) list what changed for self-hosted instances and integrations.
 
 ## Try the new Distr
 
