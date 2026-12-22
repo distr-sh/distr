@@ -4,7 +4,7 @@ import {defineCollection, reference, type SchemaContext} from 'astro:content';
 import {readFileSync, readdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {parse} from 'yaml';
-import {isPublished} from '~/utils/launch-week';
+import {isLive} from '~/utils/launch-week';
 
 // getCollection() returns the entries of a file sorted by id, so each one keeps its position in
 // the file as `order`. Read these collections with getOrderedCollection().
@@ -338,7 +338,7 @@ const publishedLaunchWeekEntries = readdirSync(launchWeekBase, {
   const publishDate = readFileSync(join(launchWeekBase, path), 'utf8').match(
     /^publishDate: (\S+)$/m,
   )?.[1];
-  return publishDate !== undefined && isPublished(new Date(publishDate));
+  return publishDate !== undefined && isLive(new Date(publishDate));
 });
 const launchWeekLoader = (entry: RegExp) =>
   glob({

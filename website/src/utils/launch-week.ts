@@ -4,20 +4,19 @@ export const editionTitle = `Distr Launch Week ${edition}`;
 export const dateRangeLabel = 'January 11 to 15, 2027';
 
 // While false, the pages stay out of the site search and the announcement bar stays hidden.
-export const isAnnounced = false;
+export const isAnnounced = true;
 
 export const launchWeekPath = `/launch-week/${edition}/`;
 export const dayPath = (day: number) => `${launchWeekPath}day-${day}/`;
 
 // A day unlocks when a build runs on or after its date, so the site has to be rebuilt every
-// morning of the week. The dev server shows every post, but keeps the cards on the real date.
-export const isLive = (date: Date) => date <= new Date();
-export const isPublished = (date: Date) => import.meta.env.DEV || isLive(date);
+// morning of the week. The dev server shows every day as live.
+export const isLive = (date: Date) => import.meta.env.DEV || date <= new Date();
 
 // The announcement bar above the site header shows from the announcement until a week after the
-// last day. The dev server shows it before the announcement as well.
+// last day.
 export const isAnnouncementBarShown = () =>
-  (import.meta.env.DEV || isAnnounced) &&
+  isAnnounced &&
   new Date() < new Date(days[days.length - 1].date.valueOf() + 7 * 86_400_000);
 
 export interface LaunchDay {
