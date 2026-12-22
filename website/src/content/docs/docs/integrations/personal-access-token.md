@@ -39,7 +39,7 @@ The scopes of a token decide which parts of Distr it may access. A scope names a
 - `read` allows reading, which in the API means `GET` requests. In the registry it allows pulling.
 - `write` allows reading and changing, which in the API means every request. In the registry it allows pushing and deleting as well.
 
-A token has at most one scope per resource and no access at all to a resource it has no scope for. The [API reference](/docs/integrations/api/#api-reference) lists the scope every endpoint needs under **Roles**.
+A token has at most one scope per resource and no access at all to a resource it has no scope for. The [API reference](/docs/integrations/api/#api-reference) names the scope every endpoint needs in its description.
 
 | Resource        | What it covers                                                                        |
 | --------------- | ------------------------------------------------------------------------------------- |
