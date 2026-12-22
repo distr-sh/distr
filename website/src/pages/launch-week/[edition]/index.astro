@@ -1,7 +1,7 @@
 ---
 import {existsSync} from 'node:fs';
 import {join} from 'node:path';
-import {getCollection, render} from 'astro:content';
+import {getCollection} from 'astro:content';
 import {Icon} from 'astro-icon/components';
 import Ctas from '~/components/frontpage/Ctas.astro';
 import DayCard from '~/components/launch-week/DayCard.astro';
@@ -33,24 +33,15 @@ const description = `Five days, five launches: one new Distr capability for ship
 const posts = await getCollection('launchWeek', ({id}) =>
   id.startsWith(`${edition}/`),
 );
-const highlights = await getCollection('launchWeekHighlights', ({id}) =>
-  id.startsWith(`${edition}/`),
-);
-const launchDays = await Promise.all(
-  days.map(async day => {
-    const post = posts.find(({id}) => id === `${edition}/day-${day.day}`);
-    const highlight = highlights.find(
-      ({id}) => id === `${edition}/highlights/day-${day.day}`,
-    );
-    return {
-      day,
-      isLive: isLive(day.date),
-      href: post && dayPath(day.day),
-      thumbnail: post?.data.image,
-      Highlight: highlight && (await render(highlight)).Content,
-    };
-  }),
-);
+const launchDays = days.map(day => {
+  const post = posts.find(({id}) => id === `${edition}/day-${day.day}`);
+  return {
+    day,
+    isLive: isLive(day.date),
+    href: post && dayPath(day.day),
+    thumbnail: post?.data.image,
+  };
+});
 const latestLive = launchDays.findLast(({isLive}) => isLive);
 
 const ogImagePath = '/og-launch-week.png';

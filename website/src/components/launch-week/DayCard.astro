@@ -1,5 +1,4 @@
 ---
-import type {AstroComponentFactory} from 'astro/runtime/server/index.js';
 import {Icon} from 'astro-icon/components';
 import LinkButton from '~/components/common/LinkButton.astro';
 import Image from '~/components/common/Image.astro';
@@ -10,11 +9,9 @@ interface Props {
   isLive: boolean;
   href?: string;
   thumbnail?: ImageMetadata;
-  Highlight?: AstroComponentFactory;
 }
 
-const {day, isLive, href, thumbnail, Highlight} = Astro.props;
-const hasMedia = Boolean(Highlight || thumbnail);
+const {day, isLive, href, thumbnail} = Astro.props;
 ---
 
 {isLive ? (
@@ -24,27 +21,21 @@ const hasMedia = Boolean(Highlight || thumbnail);
       'distr-card scroll-mt-28 lg:flex-row',
       day.day % 2 === 0 && 'lg:flex-row-reverse',
     ]}>
-    {hasMedia && (
+    {thumbnail && (
       <div class="flex items-center justify-center border-b border-gray-200 bg-gray-50 p-4 sm:p-6 lg:w-[56%] lg:shrink-0 lg:border-b-0 dark:border-gray-700 dark:bg-gray-900">
-        {Highlight ? (
-          <div class="w-full">
-            <Highlight />
-          </div>
-        ) : (
-          <a
-            href={href}
-            class="block w-full overflow-hidden rounded-lg border border-gray-200 shadow-md transition-shadow hover:shadow-lg dark:border-gray-700">
-            <Image
-              src={thumbnail!}
-              alt=""
-              widths={[400, 800, 1200]}
-              sizes="(max-width: 1024px) 100vw, 640px"
-              width={1200}
-              height={630}
-              class="block h-auto w-full"
-            />
-          </a>
-        )}
+        <a
+          href={href}
+          class="block w-full overflow-hidden rounded-lg border border-gray-200 shadow-md transition-shadow hover:shadow-lg dark:border-gray-700">
+          <Image
+            src={thumbnail}
+            alt=""
+            widths={[400, 800, 1200]}
+            sizes="(max-width: 1024px) 100vw, 640px"
+            width={1200}
+            height={630}
+            class="block h-auto w-full"
+          />
+        </a>
       </div>
     )}
     <div class="flex flex-1 flex-col justify-center p-6 sm:p-8">
@@ -72,12 +63,10 @@ const hasMedia = Boolean(Highlight || thumbnail);
       <div class="mt-6">
         {href ? (
           <LinkButton href={href} icon="lucide:arrow-right" iconPlacement="end">
-            Read the announcement
+            Read the post
           </LinkButton>
         ) : (
-          <p class="distr-text-muted text-sm">
-            The announcement is on its way.
-          </p>
+          <p class="distr-text-muted text-sm">The post is on its way.</p>
         )}
       </div>
     </div>

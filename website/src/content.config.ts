@@ -323,28 +323,19 @@ export const LaunchWeekPostConfigSchema = (context: SchemaContext) =>
     image: true,
   });
 
-export const LaunchWeekHighlightConfigSchema = z.object({
-  publishDate: z.coerce.date(),
-});
-
 // The content layer compiles every entry it loads and emits the images the entry imports, whether
 // a page renders it or not. An entry before its publish date must therefore not be loaded at all.
 const launchWeekBase = 'src/content/launch-week';
-const publishedLaunchWeekEntries = readdirSync(launchWeekBase, {
+const publishedLaunchWeekPosts = readdirSync(launchWeekBase, {
   recursive: true,
   encoding: 'utf8',
 }).filter(path => {
-  if (!path.endsWith('.mdx')) return false;
+  if (!/^\d+\/day-\d\.mdx$/.test(path)) return false;
   const publishDate = readFileSync(join(launchWeekBase, path), 'utf8').match(
     /^publishDate: (\S+)$/m,
   )?.[1];
   return publishDate !== undefined && isLive(new Date(publishDate));
 });
-const launchWeekLoader = (entry: RegExp) =>
-  glob({
-    pattern: publishedLaunchWeekEntries.filter(path => entry.test(path)),
-    base: launchWeekBase,
-  });
 
 export const collections = {
   docs: defineCollection({
@@ -357,12 +348,8 @@ export const collections = {
     schema: BlogPostConfigSchema,
   }),
   launchWeek: defineCollection({
-    loader: launchWeekLoader(/^\d+\/day-\d\.mdx$/),
+    loader: glob({pattern: publishedLaunchWeekPosts, base: launchWeekBase}),
     schema: LaunchWeekPostConfigSchema,
-  }),
-  launchWeekHighlights: defineCollection({
-    loader: launchWeekLoader(/^\d+\/highlights\/day-\d\.mdx$/),
-    schema: LaunchWeekHighlightConfigSchema,
   }),
   glossary: defineCollection({
     loader: glob({pattern: '**/*.{md,mdx}', base: 'src/content/glossary'}),
