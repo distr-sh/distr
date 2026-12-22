@@ -237,6 +237,11 @@ func (a *authorizer) AuthorizeBlob(
 	digest digest.Digest,
 	action Action,
 ) error {
+	// Uploading a blob the organization does not own yet is what makes it the owner.
+	if action == ActionWrite {
+		return a.Authorize(ctx, nameStr, action)
+	}
+
 	n, err := name.Parse(nameStr)
 	if err != nil {
 		return err
@@ -247,11 +252,6 @@ func (a *authorizer) AuthorizeBlob(
 		return authorizeAnonymousBlob(ctx, n, digest, action)
 	}
 
-	// For writes we skip ownership checks: the push may (re)associate this digest with the org, even if it already exists.
-	if action == ActionWrite {
-		return authorizeWrite(principal)
-	}
-
 	org := principal.CurrentOrg()
 	if owned, err := authorizeOrganization(org, n, func() error {
 		return authorizeAnonymousBlob(ctx, n, digest, action)
@@ -259,13 +259,10 @@ func (a *authorizer) AuthorizeBlob(
 		return err
 	}
 
-	// A pushing client stats every blob after uploading it and before any manifest references it.
-	if action != ActionStat {
-		if belongs, err := db.ArtifactBlobBelongsToOrg(ctx, org.ID, digest.String()); err != nil {
-			return err
-		} else if !belongs {
-			return distrerr.ErrNotFound
-		}
+	if belongs, err := db.ArtifactBlobBelongsToOrg(ctx, org.ID, n.ArtifactName, digest.String()); err != nil {
+		return err
+	} else if !belongs {
+		return distrerr.ErrNotFound
 	}
 
 	if requiresEntitlement(principal, action) {
