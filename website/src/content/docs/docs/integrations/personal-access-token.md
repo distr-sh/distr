@@ -25,7 +25,7 @@ The page lists the tokens that already exist for your user account, with a filte
 
 To create a token, click **Create token** in the top right corner. You will be prompted to enter a label, an expiry date and the [scopes](#scopes). You can leave the label and the expiry empty, but we recommend setting a descriptive label and an expiry date to keep your tokens organized and secure. At least one scope is required.
 
-Only the label can be changed later. The scopes cannot, so that what a token may do is settled when it is handed out; create a new token for different scopes. Neither can the expiry date: moving it would change a deadline that whatever holds the token already relies on. To keep an access token alive past that date, add a second token that expires later, as described under [rotating a token](#rotating-a-token).
+You can change the label and the scopes later on [the token's page](#a-tokens-page), but not the expiry date: moving it would change a deadline that whatever holds the token already relies on. To keep an access token alive past that date, add a second token that expires later, as described under [rotating a token](#rotating-a-token).
 
 After you have entered the details, click **Create**. Distr generates the token and opens its page, where the token is displayed.
 

@@ -126,6 +126,14 @@ describe('AccessTokenDetailComponent', () => {
       url: `/api/v1/settings/tokens/${viewerToken.id}/scopes`,
     });
     expect(request.request.body).toEqual({scopes: ['applications:read']});
+    harness.detectChanges();
+    expect(checkbox('Read registry').disabled).toBe(true);
+
+    request.flush({...viewerToken, userRole: undefined, scopes: ['applications:read']});
+    await harness.fixture.whenStable();
+    expect(rendered()).not.toContain('This token was created with the role');
+    expect(checkbox('Read registry').disabled).toBe(false);
+    expect(checkbox('Read registry').checked).toBe(false);
   });
 
   it('deletes an expired token without confirmation', async () => {

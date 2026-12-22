@@ -169,14 +169,18 @@ export class AccessTokenDetailComponent {
 
   public async saveScopes() {
     this.savingScopes.set(true);
+    this.scopesControl.disable();
     try {
-      await firstValueFrom(this.accessTokensService.updateScopes(this.tokenId()!, {scopes: this.scopesControl.value}));
+      const updated = await firstValueFrom(
+        this.accessTokensService.updateScopes(this.tokenId()!, {scopes: this.scopesControl.value})
+      );
+      this.accessTokens.update((tokens) => tokens?.map((token) => (token.id === updated.id ? updated : token)));
       this.scopesControl.markAsPristine();
       this.toast.success('scopes updated');
-      this.accessTokens.reload();
     } catch (e) {
       this.showError(e);
     } finally {
+      this.scopesControl.enable();
       this.savingScopes.set(false);
     }
   }

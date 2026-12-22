@@ -142,7 +142,7 @@ export class AccessTokensComponent {
 
   public openDrawer(template: TemplateRef<unknown>) {
     this.hideDrawer();
-    this.editForm.patchValue({
+    this.editForm.reset({
       label: '',
       expiresAt: dayjs()
         .add(dayjs.duration({days: 30}))
