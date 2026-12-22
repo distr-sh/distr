@@ -842,23 +842,24 @@ func CheckEntitlementForArtifact(
 	return nil
 }
 
-func ArtifactBlobBelongsToOrg(ctx context.Context, orgID uuid.UUID, blobDigest string) (bool, error) {
+// ArtifactBlobBelongsToOrg reports whether the organization has stored the blob, or whether the named artifact
+// references it. The latter covers a pull-through artifact, whose blobs the organization only stores once pulled.
+func ArtifactBlobBelongsToOrg(ctx context.Context, orgID uuid.UUID, artifactName, blobDigest string) (bool, error) {
 	db := internalctx.GetDb(ctx)
 	var belongs bool
 	err := db.QueryRow(ctx, `
 		SELECT EXISTS(
 			SELECT 1
+			FROM OrganizationArtifactBlob oab
+			WHERE oab.organization_id = @orgId AND oab.artifact_blob_digest = @blobDigest
+		) OR EXISTS(
+			SELECT 1
 			FROM ArtifactVersionPart avp
 			JOIN ArtifactVersion av ON av.id = avp.artifact_version_id
 			JOIN Artifact a ON a.id = av.artifact_id
-			WHERE a.organization_id = @orgId AND avp.artifact_blob_digest = @blobDigest
-		) OR EXISTS(
-			SELECT 1
-			FROM ArtifactVersion av
-			JOIN Artifact a ON a.id = av.artifact_id
-			WHERE a.organization_id = @orgId AND av.manifest_blob_digest = @blobDigest
+			WHERE a.organization_id = @orgId AND a.name = @name AND avp.artifact_blob_digest = @blobDigest
 		)`,
-		pgx.NamedArgs{"orgId": orgID, "blobDigest": blobDigest},
+		pgx.NamedArgs{"orgId": orgID, "name": artifactName, "blobDigest": blobDigest},
 	).Scan(&belongs)
 	if err != nil {
 		return false, fmt.Errorf("could not check blob ownership: %w", err)
@@ -1875,6 +1876,30 @@ func DeleteArtifactTag(ctx context.Context, artifact *types.Artifact, tagName st
 	return artifactDeleted, nil
 }
 
+// GetMissingArtifactVersionDigests returns those of the given manifest digests that no version of the artifact has.
+func GetMissingArtifactVersionDigests(ctx context.Context, artifactID uuid.UUID, digests []string) ([]string, error) {
+	db := internalctx.GetDb(ctx)
+	rows, err := db.Query(ctx, `
+		SELECT DISTINCT d.digest
+		FROM unnest(@digests::TEXT[]) AS d(digest)
+		WHERE NOT EXISTS (
+			SELECT 1
+			FROM ArtifactVersion av
+			WHERE av.artifact_id = @artifactId AND av.manifest_blob_digest = d.digest
+		)
+		ORDER BY d.digest`,
+		pgx.NamedArgs{"artifactId": artifactID, "digests": digests},
+	)
+	if err != nil {
+		return nil, fmt.Errorf("could not query missing ArtifactVersion digests: %w", err)
+	}
+	result, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	if err != nil {
+		return nil, fmt.Errorf("could not collect missing ArtifactVersion digests: %w", err)
+	}
+	return result, nil
+}
+
 // getReferencedManifestDigests returns the given version's manifest digest plus the digests of the
 // manifests it references, transitively. Layer and config digests are dropped from the result.
 func getReferencedManifestDigests(ctx context.Context, artifactID, versionID uuid.UUID) ([]string, error) {
@@ -2088,12 +2113,16 @@ func GetRegistryStorageUsage(ctx context.Context, orgID uuid.UUID) (int64, error
 	return size, nil
 }
 
+// GetAllReferencedBlobDigests includes every blob an organization has stored, referenced or not: deleting one while
+// the record remains would let that organization read whatever is stored under the digest later.
 func GetAllReferencedBlobDigests(ctx context.Context) ([]string, error) {
 	db := internalctx.GetDb(ctx)
 	rows, err := db.Query(ctx, `
 		SELECT manifest_blob_digest FROM ArtifactVersion
 		UNION ALL
 		SELECT artifact_blob_digest FROM ArtifactVersionPart
+		UNION ALL
+		SELECT artifact_blob_digest FROM OrganizationArtifactBlob
 	`)
 	if err != nil {
 		return nil, fmt.Errorf("could not query referenced blob digests: %w", err)

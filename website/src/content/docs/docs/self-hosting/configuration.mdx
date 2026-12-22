@@ -186,8 +186,15 @@ to a factor of the replica count.
 ## Custom Domains
 
 Custom domain self-service lets vendor organizations serve Distr under their own domains.
-It requires an edge proxy with on-demand TLS (e.g. Caddy, included in the Helm chart) in front of Distr.
+It requires an edge proxy with on-demand TLS in front of Distr, such as the Caddy included in the
+[enterprise Docker Compose stacks](/docs/self-hosting/docker/#custom-domains-and-customer-sso) and the
+[Helm chart](/docs/self-hosting/kubernetes/#per-customer-custom-domains-and-oidc).
 The feature is only offered in the UI when `CUSTOM_DOMAIN_TARGET` is set.
+
+The target has to resolve to that proxy through an A or AAAA record. A target that is a CNAME itself
+never passes the check described below. In the Docker Compose stacks the same Caddy serves the app and
+the custom domains, so the target can be the app hostname. With the Helm chart it needs a hostname of its
+own, because custom domains are served by a separate `LoadBalancer`.
 
 A domain is only used for links, mails, controller manifests and registry URLs once a CNAME check has
 found it to point at the CNAME target; until then the organization keeps the default host. The check runs

@@ -158,51 +158,33 @@ describe('toVendorHomeUpdates', () => {
 });
 
 describe('toVendorHomeLicenses', () => {
-  it('should count a customer with an expired license as expired only and ignore expirations after the window', () => {
+  it('should leave out valid licenses and count missing ones only once some customer has a license', () => {
     const now = dayjs('2026-06-01T00:00:00Z');
-    const inDays = (days: number) => now.add(days, 'day').toISOString();
-    const date = (expiresAt?: string) => (expiresAt === undefined ? undefined : new Date(expiresAt));
-    const license = (
-      id: string,
-      {
-        keys = [],
-        applications = [],
-        artifacts = [],
-      }: Partial<Record<'keys' | 'applications' | 'artifacts', (string | undefined)[]>>
-    ): License => ({
+    const license = (id: string, expiresInDays: number): License => ({
       customerOrganization: customer(id),
-      licenseKeys: keys.map((expiresAt) => ({id: 'key', name: 'key', expiresAt})),
-      applicationEntitlements: applications.map((expiresAt) => ({id: 'app', name: 'app', expiresAt: date(expiresAt)})),
-      artifactEntitlements: artifacts.map((expiresAt) => ({
-        id: 'artifact',
-        name: 'artifact',
-        expiresAt: date(expiresAt),
-      })),
+      licenseKeys: [{id: 'key', name: 'key', expiresAt: now.add(expiresInDays, 'day').toISOString()}],
+      applicationEntitlements: [],
+      artifactEntitlements: [],
     });
     const licenses = [
-      license('key', {keys: [inDays(10), inDays(20)]}),
-      license('application', {applications: [inDays(30)]}),
-      license('artifact', {artifacts: [inDays(400), inDays(1)]}),
-      license('expired', {keys: [inDays(-1)], applications: [inDays(-10)]}),
-      license('both', {keys: [inDays(5)], artifacts: [inDays(0)]}),
-      license('later', {keys: [inDays(31)]}),
-      license('unlimited', {keys: [undefined], applications: [undefined]}),
+      license('expired_customer', -1),
+      license('expiring_customer', 10),
+      license('valid_customer', 100),
     ];
-    const customers = [...licenses.map((it) => it.customerOrganization), customer('unlicensed')];
+    const customers = [...licenses.map((it) => it.customerOrganization), customer('unlicensed_customer')];
     expect(toVendorHomeLicenses(customers, licenses, now)).toEqual({
       isLicensingInUse: true,
-      expiredCustomerIds: ['expired', 'both'],
-      expiringCustomerIds: ['key', 'application', 'artifact'],
-      unlicensedCustomerIds: ['unlicensed'],
+      issueByCustomer: new Map([
+        ['expired_customer', 'expired'],
+        ['expiring_customer', 'expiring'],
+        ['unlicensed_customer', 'no_license'],
+      ]),
     });
-  });
-
-  it('should not count customers without a license while no customer has one', () => {
-    expect(toVendorHomeLicenses([customer('a'), customer('b')], [])).toEqual({
+    expect(
+      toVendorHomeLicenses([customer('unlicensed_customer'), customer('other_unlicensed_customer')], [], now)
+    ).toEqual({
       isLicensingInUse: false,
-      expiredCustomerIds: [],
-      expiringCustomerIds: [],
-      unlicensedCustomerIds: [],
+      issueByCustomer: new Map(),
     });
   });
 });
@@ -214,7 +196,7 @@ describe('toVendorHomeCustomers', () => {
     userCount = 0
   ): CustomerOrganizationWithUsage => ({...customer(id), features, userCount, deploymentTargetCount: 0});
 
-  it('should count the open items of each customer and order customers by them, then by name', () => {
+  it('should collect the issues of each customer and order customers by their count, then by name', () => {
     const [zeta, alpha, errors, pulled, licensed, support] = [
       'zeta',
       'alpha',
@@ -238,19 +220,33 @@ describe('toVendorHomeCustomers', () => {
       [pull('pulled', '2.0.0'), pull('zeta', '2.0.0')],
       {
         isLicensingInUse: true,
-        expiredCustomerIds: ['licensed'],
-        expiringCustomerIds: ['support'],
-        unlicensedCustomerIds: [],
+        issueByCustomer: new Map([
+          ['licensed', 'expired'],
+          ['support', 'expiring'],
+        ]),
       },
       [bundle('support'), bundle('support'), bundle('other')]
     );
-    expect(result.map((c) => [c.id, c.openItems])).toEqual([
-      ['errors', 3],
-      ['support', 3],
-      ['licensed', 1],
-      ['pulled', 1],
-      ['alpha', 0],
-      ['zeta', 0],
+    expect(result.map((c) => [c.id, c.issues])).toEqual([
+      [
+        'errors',
+        [
+          {type: 'error', count: 1},
+          {type: 'stale', count: 1},
+          {type: 'outdated', count: 1},
+        ],
+      ],
+      [
+        'support',
+        [
+          {type: 'expiring', count: 1},
+          {type: 'support', count: 2},
+        ],
+      ],
+      ['licensed', [{type: 'expired', count: 1}]],
+      ['pulled', [{type: 'outdated', count: 1}]],
+      ['alpha', []],
+      ['zeta', []],
     ]);
   });
 
