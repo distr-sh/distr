@@ -126,10 +126,11 @@ func createHelloDistrApp(ctx context.Context) (*types.Application, error) {
 	}
 
 	version := types.ApplicationVersion{
-		Name:             "1.0.17", // renovate: datasource=github-releases depName=distr-sh/hello-distr
-		LinkTemplate:     "{{ .Env.HELLO_DISTR_PROTOCOL }}://{{ .Env.HELLO_DISTR_HOST }}",
-		ComposeFileData:  composeFileData,
-		TemplateFileData: templateFileData,
+		Name:                   "1.0.17", // renovate: datasource=github-releases depName=distr-sh/hello-distr
+		LinkTemplate:           "{{ .Env.HELLO_DISTR_PROTOCOL }}://{{ .Env.HELLO_DISTR_HOST }}",
+		ComposeFileData:        composeFileData,
+		TemplateFileData:       templateFileData,
+		CreatedByUserAccountID: new(auth.CurrentUserID()),
 	}
 
 	if err := db.CreateApplication(ctx, &application, *auth.CurrentOrgID()); err != nil {
