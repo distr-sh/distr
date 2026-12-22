@@ -152,7 +152,7 @@ jobs:
             curl --fail-with-body --silent --show-error \
               -H 'content-type: application/json; charset=utf-8' \
               --data @- https://api.indexnow.org/indexnow
-      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
         id: google
         if: steps.changed.outputs.count > 0
         continue-on-error: true
