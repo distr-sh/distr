@@ -56,10 +56,10 @@ export const days: LaunchDay[] = [
     weekday: 'Wednesday',
     date: new Date('2027-01-13T00:00:00Z'),
     dateLabel: 'Jan 13',
-    teaser: 'Support for environments you cannot log into.',
-    title: 'Debug customer environments without SSH',
+    teaser: 'Support for customer environments, connected or not.',
+    title: 'Support for self-hosted customers, connected or not',
     promise:
-      'Find out what is wrong in a customer environment through logs, metrics and support bundles, on your own or with your coding agent.',
+      'Debug customers who run your software themselves: remote access the customer controls when they are connected, Kubernetes support bundles when they are not and your coding agent on top.',
   },
   {
     day: 4,
@@ -69,7 +69,7 @@ export const days: LaunchDay[] = [
     teaser: 'Vulnerabilities and the customers they affect.',
     title: 'Security advisories',
     promise:
-      'Show customers which versions a CVE affects, publish the patched versions and guide them to the update.',
+      'Find out which customers a vulnerability exposed, tell exactly those customers and roll the fix out through Distr.',
   },
   {
     day: 5,

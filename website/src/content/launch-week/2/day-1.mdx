@@ -4,11 +4,11 @@ description: "Ship your AI agent into your customers' infrastructure. With Distr
 publishDate: 2027-01-11
 lastUpdated: 2027-01-11
 authors:
-  - name: 'Philip Miglinci'
+  - name: 'Louis Weston'
     role: 'Co-Founder'
-    image: '/src/assets/blog/authors/pmig.jpg'
-    linkedIn: https://www.linkedin.com/in/pmigat/
-    gitHub: https://github.com/pmig
+    image: '/src/assets/blog/authors/louis.jpg'
+    linkedIn: https://www.linkedin.com/in/louisnweston/
+    gitHub: https://github.com/thekubernaut
 image: '/src/assets/launch-week/2/day-1/thumb.png'
 ---
 
@@ -61,7 +61,7 @@ npx skills add https://distr.sh --skill distr --global
   darkSrc={skillInstallTerminal}
 />
 
-Then you open the Atlas AI repository and ask your agent to bring Atlas AI into Distr. It checks whether Atlas AI can run outside your cloud and tells you what has to change first, for example replacing a managed database with one that ships with the product. Then it packages Atlas AI for a single server and for Kubernetes and publishes the first version, Atlas AI 1.0.0. [VERIFY BEFORE PUBLISH: the recorded demo shows the agent producing the packaging and version 1.0.0]
+Then you open the Atlas AI repository and ask your agent to bring Atlas AI into Distr. It checks whether Atlas AI can run outside your cloud and tells you what has to change first, for example replacing a managed database with one that ships with the product. Then it packages Atlas AI for a single server and for Kubernetes and publishes the first version, Atlas AI 1.0.0.
 
 Globex Bank's admin logs in to the Atlas AI customer portal, copies one command and runs it on the bank's server. A few minutes later Atlas AI is running there. Nobody from Atlas AI ever needs access to that server.
 
@@ -85,7 +85,7 @@ A week later, Distr reports that Atlas AI at Globex Bank is unhealthy. You ask y
 
 > The backend at Globex Bank is unhealthy. Find out why.
 
-The Distr skill tells your agent where to look and in which order: the status of the deployment, what changed recently and then the backend logs. There it finds the cause, a database update that fails when it runs a second time. The agent fixes it in your repository and, once you have reviewed the change, releases Atlas AI 1.0.1. Globex Bank updates and the backend is healthy again. [VERIFY BEFORE PUBLISH: the recorded demo shows the agent reading the status and logs and the update to 1.0.1]
+The Distr skill tells your agent where to look and in which order: the status of the deployment, what changed recently and then the backend logs. There it finds the cause, a database update that fails when it runs a second time. The agent fixes it in your repository and, once you have reviewed the change, releases Atlas AI 1.0.1. Globex Bank updates and the backend is healthy again.
 
 These are the same logs you see in Distr. The agent never touches Globex Bank's environment: it works with what Distr already collects.
 

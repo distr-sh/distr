@@ -1,6 +1,6 @@
 ---
 title: 'BYOC With Infra Controllers'
-description: "Distr now manages the infrastructure in your customers' cloud accounts as well as the applications that run on it, each with its own versions and lifecycle."
+description: 'For customers who want your software completely hands off, but in their own cloud account: Distr now provisions the infrastructure as well as the application that runs on it.'
 publishDate: 2027-01-12
 lastUpdated: 2027-01-12
 authors:
@@ -13,58 +13,42 @@ image: '/src/assets/launch-week/2/day-2/thumb.png'
 ---
 
 import ThemedImage from '~/components/util/ThemedImage.astro';
-import conceptByocInfraControllers from '~/assets/launch-week/2/day-2/concept-byoc-infra-controllers.png';
 import applicationsInfraAndApp from '~/assets/launch-week/2/day-2/02-applications-infra-and-app.png';
-import infrastructureApplicationVersions from '~/assets/launch-week/2/day-2/03-infrastructure-application-versions.png';
 import opentofuFirstProvisioningLogs from '~/assets/launch-week/2/day-2/04-opentofu-first-provisioning-logs.png';
-import customerInfraAndAppDeployments from '~/assets/launch-week/2/day-2/01-customer-infra-and-app-deployments.png';
-import conceptTwoLifecycles from '~/assets/launch-week/2/day-2/concept-two-lifecycles.png';
-import updateInfrastructureTo020 from '~/assets/launch-week/2/day-2/05-update-infrastructure-to-0.2.0.png';
 
-Day 2 of Distr Launch Week is about [Bring Your Own Cloud (BYOC)](/glossary/byoc-definition/). Until now, Distr delivered your software into environments your customers already had. With the Infra Controllers, Distr also creates and looks after the infrastructure your software runs on, inside your customer's own cloud account.
+Self-hosted is not one thing. In [the self-hosted spectrum](/blog/self-hosted-spectrum/) we described the range from air-gapped installations at one end to Bring Your Own Cloud (BYOC) at the other. Day 2 of Distr Launch Week is about the BYOC end, and about a new piece that makes it work: the Infra Controllers.
 
-## When the customer has a cloud account, not a server
+## Hands off, but in their own cloud
 
-On Monday, Globex Bank ran Atlas AI on a server it had prepared. Atlas AI's second enterprise customer, **Umbrella Health**, works differently. Its cloud team hands Atlas AI an AWS account and says: run it here, the way you run it for everyone else, but in our account and on our bill.
+Some customers already have an existing Kubernetes cluster or server and want to run your software on it themselves. Others want the opposite. They want your product to be completely hands off, exactly like your SaaS, but running in their own cloud account. Their data stays in their account, they pay their cloud provider directly and their security team keeps control. To them, it should feel like SaaS.
 
-That is BYOC. The data stays in the customer's account, the customer pays the cloud provider directly and their security team stays in control. Atlas AI is still expected to run it like a managed service.
+That is [BYOC](/glossary/byoc-definition/), and it puts the work on your side. Before your software can run, someone has to build the infrastructure it needs in an account you do not own: a Kubernetes cluster, a database, storage and the network around them.
 
-The catch is that someone has to build what Atlas AI needs first: servers or a cluster, a database, storage and the network around them. It has to happen in an account Atlas AI does not own, once per customer, and stay up to date for as long as the customer stays.
+## Why a Helm chart is not enough
 
-Most vendors solve this with a script and a long call. A year later, every customer runs a slightly different version of that script.
+Today, most vendors hand over a Helm chart. The chart installs the application, but everything around it is left to someone else: the database, the cache, the storage and their settings are configured by hand, once per customer, and rarely the same way twice. A year later, every customer runs a slightly different setup.
 
-## Distr now manages infrastructure as well as applications
+The other common answer is a fully self-contained version that ships the database and everything else together on one VM. That is great for a trial. For a production setup at a customer who expects a managed service, it no longer works: no managed database, no backups the cloud provider takes care of and no room to grow.
 
-The [Infra Controllers](/docs/controllers/infrastructure-controllers/) bring infrastructure into the same workflow you already use for your software. The first one runs OpenTofu, the open source fork of Terraform, so the infrastructure code many teams already have works as it is. The Infra Controllers are open source too.
+## Provision infrastructure with Distr
 
-<ThemedImage
-  alt="Distr manages both the infrastructure in the customer's cloud account and the application that runs on it"
-  lightSrc={conceptByocInfraControllers}
-  darkSrc={conceptByocInfraControllers}
-  dropShadow={false}
-/>
+This is where the [Infra Controllers](/docs/controllers/infrastructure-controllers/) come in. They let Distr provision the infrastructure in your customer's cloud account, not just deploy the application onto it.
 
-The idea is simple: your infrastructure becomes an application in Distr. It gets versions, customers, logs, health and updates, just like your product.
+The first Infra Controller runs OpenTofu, the open source fork of Terraform, so the infrastructure code many teams already have works as it is. The Infra Controllers are open source too.
+
+The idea is simple: your infrastructure becomes an application in Distr. You describe it once, and it gets versions, customers, logs, health and updates, just like your product.
 
 <ThemedImage
-  alt="Atlas AI and Atlas AI Infrastructure as two applications in Distr"
+  alt="The application and its infrastructure as two applications in Distr"
   lightSrc={applicationsInfraAndApp}
   darkSrc={applicationsInfraAndApp}
 />
 
-## How BYOC works with Distr
+## What Distr builds in your customer's account
 
-**Atlas AI describes its infrastructure once.** Its engineers write down what Atlas AI needs in OpenTofu, starting from one of the open source examples, and publish it as a new application: Atlas AI Infrastructure.
+Once the customer has given Distr access to their cloud account, Distr builds everything you described inside it. Taking AWS as the example, that means a private network, a Kubernetes cluster, a managed PostgreSQL database, encrypted storage and the permissions that let your application use them. Anything else your product needs, such as a cache, is a few more lines in the same description.
 
-<ThemedImage
-  alt="The versions of Atlas AI Infrastructure"
-  lightSrc={infrastructureApplicationVersions}
-  darkSrc={infrastructureApplicationVersions}
-/>
-
-**Umbrella Health brings its cloud account.** The access to that account stays with Umbrella Health and is handed to Distr as a secret.
-
-**Distr builds the infrastructure.** The Infra Controller creates everything that was described, inside Umbrella Health's account. Atlas AI watches every step in Distr, the same way it watches the logs of its product.
+You follow every step in Distr, the same way you follow the logs of your application.
 
 <ThemedImage
   alt="The Infra Controller creating the infrastructure, step by step in the logs"
@@ -72,44 +56,22 @@ The idea is simple: your infrastructure becomes an application in Distr. It gets
   darkSrc={opentofuFirstProvisioningLogs}
 />
 
-**Atlas AI runs on top.** Once the infrastructure is ready, Atlas AI is deployed onto it like at any other customer. [VERIFY BEFORE PUBLISH: matches how the application reaches the new infrastructure in the recorded demo]
-
-<ThemedImage
-  alt="Umbrella Health with two deployments: the infrastructure and Atlas AI"
-  lightSrc={customerInfraAndAppDeployments}
-  darkSrc={customerInfraAndAppDeployments}
-/>
+When the infrastructure is ready, your application is deployed onto it like at any other customer. The customer gets one product in their account, without ever having opened your infrastructure code.
 
 ## Two lifecycles, managed from one place
 
-Infrastructure and applications change at different speeds. Atlas AI might ship a new version of its product every week and touch the database setup twice a year. Distr keeps the two apart, each with its own versions.
-
-<ThemedImage
-  alt="Two lifecycles: frequent application releases next to occasional infrastructure releases"
-  lightSrc={conceptTwoLifecycles}
-  darkSrc={conceptTwoLifecycles}
-  dropShadow={false}
-/>
+Infrastructure and applications change at different speeds. You might ship a new version of your product every week and touch the database setup twice a year. Distr keeps the two apart, each with its own versions, and manages both from the same place.
 
 - **A new product version never forces an infrastructure change,** and the other way round.
-- **Infrastructure changes ship like releases.** To give every customer a bigger database, Atlas AI publishes a new infrastructure version and rolls it out. Every BYOC customer ends up on the same setup instead of a hand-edited copy.
+- **Infrastructure changes ship like releases.** To give every customer a bigger database, you publish a new infrastructure version and roll it out. Every BYOC customer ends up on the same setup instead of a hand-edited copy.
 - **Distr keeps watching.** The Infra Controller checks the infrastructure regularly and notices when someone changed it by hand.
 - **Problems show up where you look anyway.** When something fails, the infrastructure turns unhealthy in Distr and can send you an [alert](/docs/controllers/alerts/), just like your product would.
-
-<ThemedImage
-  alt="Updating Umbrella Health's infrastructure to version 0.2.0"
-  lightSrc={updateInfrastructureTo020}
-  darkSrc={updateInfrastructureTo020}
-/>
 
 ## Good to know
 
 - **OpenTofu comes first.** It is the only Infra Controller at launch, and anything OpenTofu or Terraform can describe works with it.
-- **The infrastructure code is yours.** Distr runs, versions and watches it, and the open source examples give you a starting point.
-- **You decide the order.** Infrastructure and product roll out independently. When a release needs both, update the infrastructure first.
+- **The infrastructure code is yours.** Distr runs, versions and watches it, and the open source examples, including one for AWS, give you a starting point.
 - **Deleting infrastructure is never an accident.** Distr removes what it created only after an explicit confirmation.
-
-The [Infra Controllers documentation](/docs/controllers/infrastructure-controllers/) explains the setup, the examples and how state and credentials are handled.
 
 ## Bring your infrastructure into Distr
 

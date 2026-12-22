@@ -1,6 +1,6 @@
 ---
-title: 'Debug Customer Environments Without SSH'
-description: 'Logs, metrics and support bundles: how you and your coding agent find out what is wrong in an environment you cannot log in to.'
+title: 'Support for Self-Hosted Customers, Connected or Not'
+description: 'Everything you need to debug customers who run your software themselves: remote access the customer controls for connected environments, Kubernetes support bundles for disconnected ones and your coding agent on top.'
 publishDate: 2027-01-13
 lastUpdated: 2027-01-13
 authors:
@@ -13,177 +13,61 @@ image: '/src/assets/launch-week/2/day-3/thumb.png'
 ---
 
 import ThemedImage from '~/components/util/ThemedImage.astro';
-import DemoVideo from '~/components/util/DemoVideo.astro';
-import clipLogsAndMetricsMp4 from '~/assets/launch-week/2/day-3/clip-logs-and-metrics.mp4';
-import clipLogsAndMetricsWebm from '~/assets/launch-week/2/day-3/clip-logs-and-metrics.webm';
-import clipLogsAndMetricsPoster from '~/assets/launch-week/2/day-3/clip-logs-and-metrics-poster.png';
-import conceptDebugWithoutSsh from '~/assets/launch-week/2/day-3/concept-debug-without-ssh.png';
-import deploymentsWithMetrics from '~/assets/launch-week/2/day-3/01-deployments-with-metrics.png';
-import hostMetricsDetail from '~/assets/launch-week/2/day-3/02-host-metrics-detail.png';
-import containerResourceMetrics from '~/assets/launch-week/2/day-3/06-container-resource-metrics.png';
-import applicationLogsBackend from '~/assets/launch-week/2/day-3/03-application-logs-backend.png';
-import applicationLogsFilteredErrors from '~/assets/launch-week/2/day-3/04-application-logs-filtered-errors.png';
-import controllerLogs from '~/assets/launch-week/2/day-3/05-controller-logs.png';
-import customerSupportRequests from '~/assets/launch-week/2/day-3/07-customer-support-requests.png';
-import customerNewSupportRequest from '~/assets/launch-week/2/day-3/08-customer-new-support-request.png';
-import supportCollectorTerminal from '~/assets/launch-week/2/day-3/13-support-collector-terminal.png';
-import vendorSupportInbox from '~/assets/launch-week/2/day-3/09-vendor-support-inbox.png';
 import supportBundleDetail from '~/assets/launch-week/2/day-3/10-support-bundle-detail.png';
-import supportBundleContainerLogs from '~/assets/launch-week/2/day-3/11-support-bundle-container-logs.png';
-import supportBundleSettings from '~/assets/launch-week/2/day-3/12-support-bundle-settings.png';
 
-Day 3 of Distr Launch Week is about the moment every vendor of self-hosted software knows: a customer writes "it's broken" and you have no way to look.
+Day 3 of Distr Launch Week is about the moment every vendor of self-hosted software knows: a customer writes "it's broken", and the software runs somewhere you cannot see.
 
-## The support ticket you cannot open
+When you run SaaS, debugging means opening a dashboard. When customers run your software themselves, every environment is different. Some let you in under the right conditions. Others never will. Distr now covers both, with everything you need to debug self-hosted customers in one place.
 
-Atlas AI's own cloud runs with dashboards, log search and alerts. Globex Bank's copy of the same software runs in a network Atlas AI cannot reach, on a server nobody at Atlas AI has ever seen, looked after by bank IT staff who do not know which part of Atlas AI matters.
+## Debugging in connected environments
 
-So debugging turns into a chat thread. Can you send us the logs? The wrong ones come back. Then a screenshot. Then a call. A day passes before you see the one line that explains everything.
+Most customer environments can talk to the outside world, even if nothing from outside may talk to them. The Distr Controller that runs your application there already reports back over its outbound connection: the health of every deployment, its [logs and metrics](/docs/controllers/logs-and-metrics/) and the logs of the controller itself. For many problems, that is all you need.
 
-Logging in to the customer's server is not the answer either. A bank will not allow it, and the few customers who do attach a security review to it.
+### New: remote access, controlled by the customer
 
-Distr gives you two ways to look that need no login at all: what the Distr Controller already reports and a support bundle the customer collects for you.
+Some problems only show up when you look at the running system yourself. Until now, that meant asking for a VPN, an SSH key or a screen-sharing session, which most security teams refuse or attach a long review to.
 
-<ThemedImage
-  alt="The Distr Controller reports logs and metrics out to Distr, the customer uploads support bundles and Atlas AI looks at both without logging in"
-  lightSrc={conceptDebugWithoutSsh}
-  darkSrc={conceptDebugWithoutSsh}
-  dropShadow={false}
-/>
+With [remote access](/docs/integrations/remote-access/), your customer deploys direct access for you instead. It is a small tunnel that you ship like any other application in Distr, and the Distr Controller runs it next to your software, on the server or in the cluster. The tunnel connects out from the customer's environment, so they open no port. Your engineers come in through it and look at the running system as if they were sitting next to it.
 
-## Look at what Distr already knows
+The customer stays in control the whole time:
 
-The Distr Controller that installs Atlas AI at Globex Bank also reports back, over the same connection it already uses. There is nothing extra to install and nothing to open.
+- **They grant it.** Remote access shows up in their portal like any other deployment. On Kubernetes, they also decide what your engineers may do and hand out access that expires on its own.
+- **They revoke it.** They can remove it at any time, and you remove it when the support case is closed.
+- **They see who did what.** Deploying remote access shows up in the activity history with the person who did it, and every engineer who connects is checked by name before the tunnel lets them in.
 
-The deployments page shows every customer at a glance, with its health and how busy its server is. On Monday, Globex Bank was the one in red.
+You set remote access up once per tool by following a guide: we have one for [Docker with Tailscale](/docs/integrations/remote-access/tailscale/) and one for [Kubernetes with Cloudflare Tunnel](/docs/integrations/remote-access/cloudflare-tunnel/).
 
-<ThemedImage
-  alt="All customer deployments with their health and resource usage"
-  lightSrc={deploymentsWithMetrics}
-  darkSrc={deploymentsWithMetrics}
-/>
+## Debugging in disconnected environments
 
-A closer look shows whether the server is running out of something, such as memory or disk.
+Other environments are closed. No tunnel is allowed in, and nobody from outside will ever look at the running system. Here, the customer brings the information to you with a [support bundle](/docs/platform/support-bundles/).
 
-<ThemedImage
-  alt="CPU, memory and disk usage of Globex Bank's server"
-  lightSrc={hostMetricsDetail}
-  darkSrc={hostMetricsDetail}
-/>
+Support bundles for Docker have been part of Distr for a while. What is new is Kubernetes, which is where most of these closed environments run.
+
+The customer opens a support request in their portal and runs one command on the machine they already manage the cluster from. Nothing is installed in the cluster. A collector asks which cluster and which namespaces to look at, gathers the state of your application and shows the customer every file before anything leaves their network. They can remove or edit whatever they do not want to share.
+
+A bundle gives you what you would look at first if you could log in: the resources of your application, its Helm releases and settings, the cluster events and the recent logs of every container, including the run before a restart. Your own checks can run as part of it too, already pointed at the right cluster and namespace. Passwords and tokens are removed before anything is stored.
+
+The bundle arrives on the support request in Distr, where you and the customer talk it through until the problem is solved.
 
 <ThemedImage
-  alt="Resource usage per part of Atlas AI"
-  lightSrc={containerResourceMetrics}
-  darkSrc={containerResourceMetrics}
-/>
-
-Then the logs. You see what Atlas AI wrote at Globex Bank, live, and narrow it down to the errors.
-
-<ThemedImage
-  alt="The backend logs of Atlas AI at Globex Bank"
-  lightSrc={applicationLogsBackend}
-  darkSrc={applicationLogsBackend}
-/>
-
-<ThemedImage
-  alt="The same logs narrowed down to errors and warnings"
-  lightSrc={applicationLogsFilteredErrors}
-  darkSrc={applicationLogsFilteredErrors}
-/>
-
-<DemoVideo
-  label="Hovering the metrics of the Globex Bank deployment, opening its logs and filtering them to errors, which shows the failing migration"
-  mp4={clipLogsAndMetricsMp4}
-  webm={clipLogsAndMetricsWebm}
-  poster={clipLogsAndMetricsPoster}
-/>
-
-The Distr Controller keeps a log of its own work as well: what it installed, what it updated and what went wrong on the way.
-
-<ThemedImage
-  alt="The log of the Distr Controller at Globex Bank"
-  lightSrc={controllerLogs}
-  darkSrc={controllerLogs}
-/>
-
-Details such as what is collected and for how long are in the [logs and metrics documentation](/docs/controllers/logs-and-metrics/).
-
-### Your coding agent reads them too
-
-On Monday, Atlas AI's coding agent found a broken database update at Globex Bank from a single prompt. It read the same data you just saw: the [Distr skill](/docs/integrations/skills/) teaches it to check the health first, then what changed recently and then the logs, the same order an experienced engineer would follow. You ask why a deployment is failing, and it comes back with the line that matters and a fix.
-
-## Ask for a support bundle
-
-Logs cover a lot, but not everything: the settings Atlas AI runs with, the state of the server or the output of a check you wrote yourself. For that, the customer collects a [support bundle](/docs/platform/support-bundles/) for you.
-
-Globex Bank's admin opens a support request in the Atlas AI customer portal and describes the problem.
-
-<ThemedImage
-  alt="Globex Bank's support requests in the Atlas AI customer portal"
-  lightSrc={customerSupportRequests}
-  darkSrc={customerSupportRequests}
-/>
-
-<ThemedImage
-  alt="Creating a new support request"
-  lightSrc={customerNewSupportRequest}
-  darkSrc={customerNewSupportRequest}
-/>
-
-The portal gives the admin one command to run on their server. Before anything is sent, it shows what it is about to collect, and the admin can leave anything out. The customer stays in control of what leaves their network.
-
-<ThemedImage
-  alt="The support collector asking the customer what to include"
-  lightSrc={supportCollectorTerminal}
-  darkSrc={supportCollectorTerminal}
-/>
-
-The bundle lands in Atlas AI's support inbox, already cleaned of passwords and other secrets.
-
-<ThemedImage
-  alt="The support inbox with Globex Bank's uploaded bundle"
-  lightSrc={vendorSupportInbox}
-  darkSrc={vendorSupportInbox}
-/>
-
-<ThemedImage
-  alt="The collected settings and logs of Globex Bank's installation"
+  alt="A support request in Distr with the collected resources of the customer's installation"
   lightSrc={supportBundleDetail}
   darkSrc={supportBundleDetail}
 />
 
-<ThemedImage
-  alt="The backend logs inside the support bundle"
-  lightSrc={supportBundleContainerLogs}
-  darkSrc={supportBundleContainerLogs}
-/>
+## Debugging with your coding agent
 
-Both sides talk on the request until the problem is solved, and a request that turns out not to be fixed can be reopened. Support bundles work for Docker and Kubernetes installations, and you decide what they collect, including checks of your own.
+On Monday, we showed how the [Distr skill](/docs/integrations/skills/) lets your coding agent work with Distr. It helps with support as well. Ask it why a deployment is failing, and it reads the health, the recent changes and the logs Distr already collects, in the order an experienced engineer would. A support bundle is plain text, so you can download it and hand it to your agent together with your repository.
 
-<ThemedImage
-  alt="The support bundle settings, where Atlas AI decides what is collected and hidden"
-  lightSrc={supportBundleSettings}
-  darkSrc={supportBundleSettings}
-/>
-
-A bundle is plain text, so it is good input for your coding agent too. Download it, hand it to the agent together with your repository and ask what the settings and the logs have in common.
-
-## When you need to look yourself
-
-Logs, metrics and support bundles answer most questions. For the rare case where your engineers have to look at the running system themselves, you can ship remote access the same way you ship your product: as a separate application in Distr, deployed next to Atlas AI for the length of a support case.
-
-It is a tunnel that connects out from the customer's environment, so the customer opens no port. The customer sees it in their portal, decides what your engineers may do and can remove it at any time. Agree with the customer before you use it. Our [guide for Kubernetes with Cloudflare Tunnel](/docs/integrations/remote-access/cloudflare-tunnel/) walks through the setup.
+Your agent works with your access in Distr. It never reaches into the customer's environment.
 
 ## Good to know
 
-- **Your software has to write its logs where Distr can see them,** not into files hidden inside the application.
-- **Hiding secrets is a safety net.** Distr removes what looks like a password or token, so mark sensitive settings in your configuration as well.
-- **Your coding agent works with your access.** It sees what you can see in Distr and never reaches into the customer's environment.
+- **Remote access needs the customer's consent.** It reaches into an environment they operate, so agree on when you use it and what you may do.
+- **The support collector needs a way out.** The machine it runs on downloads the collector and uploads the bundle, so it needs access to GitHub and to Distr.
 
-How long logs are kept, size limits and what the collector needs are in the [logs and metrics](/docs/controllers/logs-and-metrics/) and [support bundles](/docs/platform/support-bundles/) documentation.
+The [remote access](/docs/integrations/remote-access/) and [support bundle](/docs/platform/support-bundles/) documentation covers setup, permissions and limits.
 
-## Start debugging without SSH
+## Support every customer, connected or not
 
-Logs and metrics are on for every connected deployment. Support bundles are switched on per customer.
-
-- [Read the support bundles guide](/docs/platform/support-bundles/)
+- [Read the remote access guide](/docs/integrations/remote-access/)
