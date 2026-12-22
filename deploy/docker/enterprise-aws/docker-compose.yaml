@@ -31,6 +31,12 @@ services:
         cat > /etc/caddy/Caddyfile <<'EOF'
         {
         	email {$$CADDY_ACME_EMAIL}
+        	on_demand_tls {
+        		# Distr returns 200 only for registered custom domains. It listens on this port only
+        		# when CUSTOM_DOMAIN_TARGET is set, so no certificate is issued on demand otherwise.
+        		# Never publish the port on the host.
+        		ask http://distr:8085/internal/webhook/tls/ask
+        	}
         }
 
         {$$DISTR_APP_HOSTNAME} {
@@ -39,6 +45,25 @@ services:
 
         {$$DISTR_REGISTRY_HOSTNAME} {
         	reverse_proxy distr:8585
+        }
+
+        # Every other hostname is a custom domain.
+        http:// {
+        	redir https://{host}{uri}
+        }
+
+        https:// {
+        	tls {
+        		on_demand
+        	}
+        	# The OCI distribution API mandates the /v2/ path prefix for all registry
+        	# traffic, so a single custom domain serves both the app and the registry.
+        	handle /v2/* {
+        		reverse_proxy distr:8585
+        	}
+        	handle {
+        		reverse_proxy distr:8080
+        	}
         }
         EOF
         exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
