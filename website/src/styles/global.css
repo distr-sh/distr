@@ -155,22 +155,22 @@
 
   /* The body of blog posts. The site has no typography plugin, so the prose-* utilities on it do
      nothing and everything the body needs is set here. Preflight resets every margin, so the
-     blocks are spaced by the rule on adjacent siblings. Components inside the body opt out with
-     not-prose or not-content, since this layer outranks their utility classes. */
+     blocks are spaced by the rule on adjacent siblings. This layer outranks utility classes, so
+     components opt out of the spacing with not-prose and keep their insides with not-content. */
   .blog-post-body {
     font-size: 1.0625rem;
     line-height: 1.75;
 
-    & > * + :not(.not-prose, .not-content) {
+    & > * + :not(.not-prose) {
       margin-top: 1.25em;
     }
 
-    & > :is(h2, h3, h4):not(.not-prose, .not-content) {
+    & > :is(h2, h3, h4):not(.not-prose) {
       margin-top: 2.25em;
       text-wrap: balance;
     }
 
-    & > :is(h2, h3, h4) + :not(.not-prose, .not-content) {
+    & > :is(h2, h3, h4) + :not(.not-prose) {
       margin-top: 0.75em;
     }
 
@@ -206,7 +206,7 @@
       > :is(figure, picture, img, video, pre, table, .expressive-code):not(
         .not-prose
       ),
-    & > div:not(.not-prose, .not-content),
+    & > div:not(.not-prose),
     & > p:has(> :is(img, picture, video):only-child):not(.not-prose) {
       margin-block: 2em;
     }
