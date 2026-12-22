@@ -12,7 +12,10 @@ authors:
 image: '/src/assets/launch-week/2/day-5/thumb.png'
 ---
 
+import ThemedImage from '~/components/util/ThemedImage.astro';
 import DemoVideo from '~/components/util/DemoVideo.astro';
+import diagramNavigationLight from '~/assets/launch-week/2/day-5/diagram-navigation-light.png';
+import diagramNavigationDark from '~/assets/launch-week/2/day-5/diagram-navigation-dark.png';
 import clipVendorHomeToCustomerMp4 from '~/assets/launch-week/2/day-5/clip-vendor-home-to-customer.mp4';
 import clipVendorHomeToCustomerWebm from '~/assets/launch-week/2/day-5/clip-vendor-home-to-customer.webm';
 import clipVendorHomeToCustomerPoster from '~/assets/launch-week/2/day-5/clip-vendor-home-to-customer-poster.png';
@@ -29,6 +32,13 @@ The old Distr dashboard showed a card for every customer environment. With a han
 We watched how vendors move through Distr day to day. The questions they ask every morning are short. Is anything broken? Who runs an old version? Whose license is about to expire? Which support requests are open? And for one customer: what do they have, and what happened there recently?
 
 The new Distr experience answers those questions first, and gets you to the answer faster.
+
+<ThemedImage
+  alt="How you move through the new Distr: the home shows what needs attention, each customer has one page, the activity history shows what happened and the keyboard gets you anywhere"
+  lightSrc={diagramNavigationLight}
+  darkSrc={diagramNavigationDark}
+  dropShadow={false}
+/>
 
 ## One home that shows what needs your attention
 
@@ -51,7 +61,7 @@ The deployments page works the same way across all customers: one list of every 
 
 ## Everything that happened, in one place
 
-The current status rarely tells the whole story. The activity history shows what happened across your organization in one stream: new versions, new and updated deployments, new customers and users, license keys and support requests. Every entry links to what it is about.
+The current status rarely tells the whole story. The activity history on the home page shows what happened across your organization in one stream, and each customer's page shows the part that concerns them: new versions, new and updated deployments, new customers and users, license keys and support requests. Every entry links to what it is about.
 
 Your customers get the same history for their own environments on the home page of their customer portal. When something breaks, both sides look at the same record.
 
@@ -68,7 +78,7 @@ Press <kbd>⌘</kbd>+<kbd>K</kbd> on macOS or <kbd>Ctrl</kbd>+<kbd>K</kbd> on Wi
 
 ## Move through Distr without the mouse
 
-The pages you open most have shortcuts of their own. Press <kbd>G</kbd> and then the first letter of the page: <kbd>G</kbd> <kbd>H</kbd> takes you home, <kbd>G</kbd> <kbd>C</kbd> to your customers and <kbd>G</kbd> <kbd>D</kbd> to all deployments. Together with the command palette, you can work through a morning of customer checks without reaching for the mouse.
+The pages you open most have shortcuts of their own. Press <kbd>G</kbd> and then the page's letter, which the sidebar shows when you hover over its entry: <kbd>G</kbd> <kbd>H</kbd> takes you home, <kbd>G</kbd> <kbd>C</kbd> to your customers and <kbd>G</kbd> <kbd>D</kbd> to all deployments. Together with the command palette, you can work through a morning of customer checks without reaching for the mouse.
 
 ## See what your customer sees
 

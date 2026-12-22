@@ -13,11 +13,24 @@ image: '/src/assets/launch-week/2/day-3/thumb.png'
 ---
 
 import ThemedImage from '~/components/util/ThemedImage.astro';
+import diagramSupportSuiteLight from '~/assets/launch-week/2/day-3/diagram-support-suite-light.png';
+import diagramSupportSuiteDark from '~/assets/launch-week/2/day-3/diagram-support-suite-dark.png';
+import diagramRemoteAccessLight from '~/assets/launch-week/2/day-3/diagram-remote-access-light.png';
+import diagramRemoteAccessDark from '~/assets/launch-week/2/day-3/diagram-remote-access-dark.png';
+import diagramKubernetesSupportBundleLight from '~/assets/launch-week/2/day-3/diagram-kubernetes-support-bundle-light.png';
+import diagramKubernetesSupportBundleDark from '~/assets/launch-week/2/day-3/diagram-kubernetes-support-bundle-dark.png';
 import supportBundleDetail from '~/assets/launch-week/2/day-3/10-support-bundle-detail.png';
 
 Day 3 of Distr Launch Week is about the moment every vendor of self-hosted software knows: a customer writes "it's broken", and the software runs somewhere you cannot see.
 
 When you run SaaS, debugging means opening a dashboard. When customers run your software themselves, every environment is different. Some let you in under the right conditions. Others never will. Distr now covers both, with everything you need to debug self-hosted customers in one place.
+
+<ThemedImage
+  alt="The Distr support suite: logs and remote access for connected environments, support bundles for disconnected ones and your coding agent working with both"
+  lightSrc={diagramSupportSuiteLight}
+  darkSrc={diagramSupportSuiteDark}
+  dropShadow={false}
+/>
 
 ## Debugging in connected environments
 
@@ -27,15 +40,27 @@ Most customer environments can talk to the outside world, even if nothing from o
 
 Some problems only show up when you look at the running system yourself. Until now, that meant asking for a VPN, an SSH key or a screen-sharing session, which most security teams refuse or attach a long review to.
 
-With [remote access](/docs/integrations/remote-access/), your customer deploys direct access for you instead. It is a small tunnel that you ship like any other application in Distr, and the Distr Controller runs it next to your software, on the server or in the cluster. The tunnel connects out from the customer's environment, so they open no port. Your engineers come in through it and look at the running system as if they were sitting next to it.
+With [remote access](/docs/integrations/remote-access/), you ship that access like your software instead. You package a small tunnel as a separate application in Distr and deploy it to the customer's existing deployment, where the Distr Controller runs it next to your software. The tunnel connects out from the customer's environment, so they open no port, and your engineers come in through it.
+
+What they find on the other side depends on where your software runs:
+
+- **On a Docker server**, a debug container runs next to your application with the Docker tools inside. Your engineer opens a shell in it and checks containers, logs and settings as if they were logged in to the server.
+- **In a Kubernetes cluster**, your engineer works with the cluster through the tunnel under a dedicated support account. The customer creates that account, decides what it may do in the namespace of your application and keeps your engineers away from its secrets.
+
+<ThemedImage
+  alt="Remote access: the tunnel runs next to the application in the customer's environment, connects out and lets the vendor's engineers in under the customer's control"
+  lightSrc={diagramRemoteAccessLight}
+  darkSrc={diagramRemoteAccessDark}
+  dropShadow={false}
+/>
 
 The customer stays in control the whole time:
 
-- **They grant it.** Remote access shows up in their portal like any other deployment. On Kubernetes, they also decide what your engineers may do and hand out access that expires on its own.
+- **They see it.** Remote access shows up in their portal like any other deployment, so they always know when it is active.
+- **They decide how far it goes.** Each customer gets their own tunnel credential, and on Kubernetes the access your engineers use expires on its own after a few hours.
 - **They revoke it.** They can remove it at any time, and you remove it when the support case is closed.
-- **They see who did what.** Deploying remote access shows up in the activity history with the person who did it, and every engineer who connects is checked by name before the tunnel lets them in.
 
-You set remote access up once per tool by following a guide: we have one for [Docker with Tailscale](/docs/integrations/remote-access/tailscale/) and one for [Kubernetes with Cloudflare Tunnel](/docs/integrations/remote-access/cloudflare-tunnel/).
+You set remote access up once by following a guide: we have one for [Docker with Tailscale](/docs/integrations/remote-access/tailscale/) and one for [Kubernetes with Cloudflare Tunnel](/docs/integrations/remote-access/cloudflare-tunnel/).
 
 ## Debugging in disconnected environments
 
@@ -44,6 +69,13 @@ Other environments are closed. No tunnel is allowed in, and nobody from outside 
 Support bundles for Docker have been part of Distr for a while. What is new is Kubernetes, which is where most of these closed environments run.
 
 The customer opens a support request in their portal and runs one command on the machine they already manage the cluster from. Nothing is installed in the cluster. A collector asks which cluster and which namespaces to look at, gathers the state of your application and shows the customer every file before anything leaves their network. They can remove or edit whatever they do not want to share.
+
+<ThemedImage
+  alt="A Kubernetes support bundle: the collector runs on the customer's machine, reads the cluster, lets the customer review everything and uploads the bundle to Distr"
+  lightSrc={diagramKubernetesSupportBundleLight}
+  darkSrc={diagramKubernetesSupportBundleDark}
+  dropShadow={false}
+/>
 
 A bundle gives you what you would look at first if you could log in: the resources of your application, its Helm releases and settings, the cluster events and the recent logs of every container, including the run before a restart. Your own checks can run as part of it too, already pointed at the right cluster and namespace. Passwords and tokens are removed before anything is stored.
 

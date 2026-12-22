@@ -13,8 +13,14 @@ image: '/src/assets/launch-week/2/day-2/thumb.png'
 ---
 
 import ThemedImage from '~/components/util/ThemedImage.astro';
+import diagramByocHandsOffLight from '~/assets/launch-week/2/day-2/diagram-byoc-hands-off-light.png';
+import diagramByocHandsOffDark from '~/assets/launch-week/2/day-2/diagram-byoc-hands-off-dark.png';
+import diagramAwsArchitectureLight from '~/assets/launch-week/2/day-2/diagram-aws-architecture-light.png';
+import diagramAwsArchitectureDark from '~/assets/launch-week/2/day-2/diagram-aws-architecture-dark.png';
 import applicationsInfraAndApp from '~/assets/launch-week/2/day-2/02-applications-infra-and-app.png';
 import opentofuFirstProvisioningLogs from '~/assets/launch-week/2/day-2/04-opentofu-first-provisioning-logs.png';
+import diagramTwoLifecyclesLight from '~/assets/launch-week/2/day-2/diagram-two-lifecycles-light.png';
+import diagramTwoLifecyclesDark from '~/assets/launch-week/2/day-2/diagram-two-lifecycles-dark.png';
 
 Self-hosted is not one thing. In [the self-hosted spectrum](/blog/self-hosted-spectrum/) we described the range from air-gapped installations at one end to Bring Your Own Cloud (BYOC) at the other. Day 2 of Distr Launch Week is about the BYOC end, and about a new piece that makes it work: the Infra Controllers.
 
@@ -23,6 +29,13 @@ Self-hosted is not one thing. In [the self-hosted spectrum](/blog/self-hosted-sp
 Some customers already have an existing Kubernetes cluster or server and want to run your software on it themselves. Others want the opposite. They want your product to be completely hands off, exactly like your SaaS, but running in their own cloud account. Their data stays in their account, they pay their cloud provider directly and their security team keeps control. To them, it should feel like SaaS.
 
 That is [BYOC](/glossary/byoc-definition/), and it puts the work on your side. Before your software can run, someone has to build the infrastructure it needs in an account you do not own: a Kubernetes cluster, a database, storage and the network around them.
+
+<ThemedImage
+  alt="With BYOC, the vendor runs the software in the customer's own cloud account, and the customer experiences it like SaaS"
+  lightSrc={diagramByocHandsOffLight}
+  darkSrc={diagramByocHandsOffDark}
+  dropShadow={false}
+/>
 
 ## Why a Helm chart is not enough
 
@@ -48,6 +61,13 @@ The idea is simple: your infrastructure becomes an application in Distr. You des
 
 Once the customer has given Distr access to their cloud account, Distr builds everything you described inside it. Taking AWS as the example, that means a private network, a Kubernetes cluster, a managed PostgreSQL database, encrypted storage and the permissions that let your application use them. Anything else your product needs, such as a cache, is a few more lines in the same description.
 
+<ThemedImage
+  alt="What Distr provisions in the customer's AWS account: a private network, a Kubernetes cluster, a managed database, storage and the access between them"
+  lightSrc={diagramAwsArchitectureLight}
+  darkSrc={diagramAwsArchitectureDark}
+  dropShadow={false}
+/>
+
 You follow every step in Distr, the same way you follow the logs of your application.
 
 <ThemedImage
@@ -56,11 +76,18 @@ You follow every step in Distr, the same way you follow the logs of your applica
   darkSrc={opentofuFirstProvisioningLogs}
 />
 
-When the infrastructure is ready, your application is deployed onto it like at any other customer. The customer gets one product in their account, without ever having opened your infrastructure code.
+When the infrastructure is ready, you connect a Distr Controller to the new cluster and deploy your application onto it like at any other customer. The customer gets one product in their account, without ever having opened your infrastructure code.
 
 ## Two lifecycles, managed from one place
 
 Infrastructure and applications change at different speeds. You might ship a new version of your product every week and touch the database setup twice a year. Distr keeps the two apart, each with its own versions, and manages both from the same place.
+
+<ThemedImage
+  alt="Two lifecycles: frequent application releases next to occasional infrastructure releases, both rolled out from Distr"
+  lightSrc={diagramTwoLifecyclesLight}
+  darkSrc={diagramTwoLifecyclesDark}
+  dropShadow={false}
+/>
 
 - **A new product version never forces an infrastructure change,** and the other way round.
 - **Infrastructure changes ship like releases.** To give every customer a bigger database, you publish a new infrastructure version and roll it out. Every BYOC customer ends up on the same setup instead of a hand-edited copy.

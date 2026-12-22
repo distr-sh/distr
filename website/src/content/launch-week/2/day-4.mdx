@@ -14,6 +14,10 @@ image: '/src/assets/launch-week/2/day-4/thumb.png'
 
 import ThemedImage from '~/components/util/ThemedImage.astro';
 import DemoVideo from '~/components/util/DemoVideo.astro';
+import diagramAdvisoryFlowLight from '~/assets/launch-week/2/day-4/diagram-advisory-flow-light.png';
+import diagramAdvisoryFlowDark from '~/assets/launch-week/2/day-4/diagram-advisory-flow-dark.png';
+import diagramExposureRecordLight from '~/assets/launch-week/2/day-4/diagram-exposure-record-light.png';
+import diagramExposureRecordDark from '~/assets/launch-week/2/day-4/diagram-exposure-record-dark.png';
 import advisoryDetailVendor from '~/assets/launch-week/2/day-4/02-advisory-detail-vendor.png';
 import clipCustomerExposureMp4 from '~/assets/launch-week/2/day-4/clip-customer-exposure.mp4';
 import clipCustomerExposureWebm from '~/assets/launch-week/2/day-4/clip-customer-exposure.webm';
@@ -24,6 +28,13 @@ Day 4 of Distr Launch Week is about the worst kind of support request: the one y
 When you run SaaS, a security fix is one deployment. When customers run your software themselves, the same fix turns into four questions. Which customers were exposed? How do you tell them, and only them? How do you prove later when the fix was available and when each customer took it? And how do you get the fix to them?
 
 [Vulnerability Management](/docs/platform/vulnerability-management/) in Distr answers all four from the data Distr already has.
+
+<ThemedImage
+  alt="From vulnerability to fix: record the advisory, see who was exposed, inform those customers, roll out the fix and keep the record"
+  lightSrc={diagramAdvisoryFlowLight}
+  darkSrc={diagramAdvisoryFlowDark}
+  dropShadow={false}
+/>
 
 ## Which customers were exposed
 
@@ -59,6 +70,13 @@ Security teams ask the same questions after every incident. When did you know? W
 - **The timeline of the advisory** records when it was published, every change to it afterwards and the notes your team adds, such as when the fix was released and who was told. It is append-only and internal, so customers never see it.
 - **The exposure of every customer** stays on record after they update. For each deployment, the advisory shows the most recent affected version it ran and when it last ran it, so the window in which a customer was exposed is visible long after the fix landed.
 
+<ThemedImage
+  alt="The record of an advisory: the affected version was deployed, the advisory was published, the fix was released and each customer moved to it on their own date"
+  lightSrc={diagramExposureRecordLight}
+  darkSrc={diagramExposureRecordDark}
+  dropShadow={false}
+/>
+
 ## Rolling out the fix through Distr
 
 Telling customers is half the job. For customers who run your software with a Distr Controller, the fix is a regular update. You or the customer roll out the version with the fix from Distr, the controller applies it in the customer's environment and the advisory turns that customer from **Affected** to **Patched** on its own.
@@ -69,6 +87,6 @@ To find candidates for advisories in the first place, [scan every release for kn
 
 ## Publish your first advisory
 
-Open **Security** in Distr, create a draft and mark the versions it affects to see which customers were exposed before you tell anyone. Vulnerability Management is available on the Business and Enterprise [plans](/pricing/).
+Open **Security** in Distr, create a draft and mark the versions it affects to see which customers were exposed before you tell anyone.
 
 - [Read the Vulnerability Management guide](/docs/platform/vulnerability-management/)
