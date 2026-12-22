@@ -2,6 +2,7 @@ import {AsyncPipe, DatePipe} from '@angular/common';
 import {ChangeDetectionStrategy, Component, computed, inject, input, signal, TemplateRef} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
+import {RouterLink} from '@angular/router';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
 import {faCircleExclamation, faPen, faPlus, faTrash} from '@fortawesome/free-solid-svg-icons';
 import {catchError, EMPTY, filter, firstValueFrom, map, Observable, switchMap} from 'rxjs';
@@ -12,6 +13,7 @@ import {AlertComponent} from '../../components/alert/alert.component';
 import {DrawerComponent} from '../../components/drawer/drawer.component';
 import {SpinnerComponent} from '../../components/spinner/spinner.component';
 import {ClickableRowDirective} from '../../directives/clickable-row.directive';
+import {organizationSettingsTabs} from '../../organization-settings/organization-settings-navigation';
 import {ApplicationEntitlementsService} from '../../services/application-entitlements.service';
 import {ArtifactEntitlementsService} from '../../services/artifact-entitlements.service';
 import {ArtifactsService} from '../../services/artifacts.service';
@@ -40,6 +42,7 @@ type EntitlementForm = 'standard' | 'legacy';
     ClickableRowDirective,
     SpinnerComponent,
     DrawerComponent,
+    RouterLink,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './artifact-entitlements.component.html',
@@ -79,6 +82,9 @@ export class ArtifactEntitlementsComponent {
   });
 
   private readonly organization = toSignal(this.organizationService.get());
+  protected readonly canOpenGeneralSettings = toSignal(organizationSettingsTabs.canOpen('general'), {
+    initialValue: false,
+  });
   private readonly artifacts = toSignal(this.artifactsService.list(), {initialValue: []});
   private readonly applicationEntitlements = toSignal(this.applicationEntitlementsService.list(), {initialValue: []});
 
