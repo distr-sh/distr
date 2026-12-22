@@ -103,6 +103,31 @@ describe('AccessTokenDetailComponent', () => {
     expect(rendered()).not.toContain(created.key);
   });
 
+  it('saves only what a token could do under the role it was created with', async () => {
+    const viewerToken: AccessToken = {
+      ...rotatingToken,
+      userRole: 'read_only',
+      scopes: ['applications:write', 'registry:write'],
+    };
+    await open(viewerToken, [viewerToken]);
+    const checkbox = (label: string) =>
+      harness.routeNativeElement!.querySelector<HTMLInputElement>(`input[aria-label="${label}"]`)!;
+    expect(checkbox('Read applications').checked).toBe(true);
+    expect(checkbox('Write applications').checked).toBe(false);
+
+    checkbox('Read registry').click();
+    harness.detectChanges();
+    [...harness.routeNativeElement!.querySelectorAll('button')]
+      .find((button) => button.textContent?.trim() === 'Save scopes')!
+      .click();
+
+    const request = httpTesting.expectOne({
+      method: 'PUT',
+      url: `/api/v1/settings/tokens/${viewerToken.id}/scopes`,
+    });
+    expect(request.request.body).toEqual({scopes: ['applications:read']});
+  });
+
   it('deletes an expired token without confirmation', async () => {
     await open(rotatingToken, [rotatingToken]);
 

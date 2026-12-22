@@ -70,6 +70,10 @@ export interface PatchAccessTokenRequest {
   label: string;
 }
 
+export interface UpdateAccessTokenScopesRequest {
+  scopes: AccessTokenScope[];
+}
+
 export interface CreateAccessTokenSecretRequest {
   expiresAt?: Date;
 }

@@ -1,7 +1,7 @@
 import {DatePipe} from '@angular/common';
 import {Component, computed, effect, inject, signal, TemplateRef} from '@angular/core';
 import {rxResource, toSignal} from '@angular/core/rxjs-interop';
-import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
+import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {ActivatedRoute, Router} from '@angular/router';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
 import {faCircleExclamation, faPlus, faTrash, faTriangleExclamation} from '@fortawesome/free-solid-svg-icons';
@@ -9,6 +9,7 @@ import dayjs from 'dayjs';
 import {catchError, firstValueFrom, Observable, of, tap} from 'rxjs';
 import {isExpired, RelativeDatePipe} from '../../util/dates';
 import {getFormDisplayedError} from '../../util/errors';
+import {UserRoleLabelPipe} from '../../util/user-role';
 import {AlertComponent} from '../components/alert/alert.component';
 import {CreatedAccessTokenComponent} from '../components/created-access-token.component';
 import {
@@ -31,7 +32,12 @@ import {
   PatchAccessTokenRequest,
 } from '../types/access-token';
 import {accessTokenName} from './access-token-name';
-import {ACCESS_TOKEN_SCOPES_DOCS_URL, accessTokenRole} from './access-token-scopes';
+import {
+  ACCESS_TOKEN_SCOPES_DOCS_URL,
+  accessTokenRole,
+  accessTokenScopeOptions,
+  effectiveAccessTokenScopes,
+} from './access-token-scopes';
 import {AccessTokenScopesInputComponent} from './access-token-scopes-input.component';
 
 // One credential of an access token: a secret in one of the two slots, or the key itself while it
@@ -61,6 +67,7 @@ interface CredentialRow {
     AlertComponent,
     ModalComponent,
     AccessTokenScopesInputComponent,
+    UserRoleLabelPipe,
   ],
   templateUrl: './access-token-detail.component.html',
 })
@@ -124,9 +131,19 @@ export class AccessTokenDetailComponent {
   protected readonly canDeleteCredential = computed(() => this.credentials().length > 1);
   private readonly expired = computed(() => this.credentials().every((credential) => credential.expired));
 
-  // A token that was created without a role of its own acts under the role its owner has, which
-  // is re-read on every request, so it follows them when they are promoted or demoted.
-  protected readonly role = computed(() => accessTokenRole(this.token()?.userRole, this.auth.getClaims()?.role));
+  protected readonly currentUserRole = computed(() => this.auth.getClaims()?.role);
+  private readonly tokenRole = computed(() => accessTokenRole(this.token()?.userRole, this.currentUserRole()));
+  protected readonly hasLowerRole = computed(() => this.tokenRole() !== this.currentUserRole());
+  // Only what the token can do under a role it was created with, since saving the scopes removes that role.
+  private readonly savedScopes = computed(
+    () => {
+      const token = this.token();
+      const options = accessTokenScopeOptions(this.auth.getOrganizationKind(), this.tokenRole());
+      return {tokenId: token?.id, scopes: effectiveAccessTokenScopes(options, token?.scopes ?? [])};
+    },
+    // Saving the label reloads the token, which must not discard a selection that is not saved yet.
+    {equal: (a, b) => a.tokenId === b.tokenId && a.scopes.join() === b.scopes.join()}
+  );
   protected readonly createdToken = signal<AccessTokenWithKey | null>(null);
   protected readonly savingLabel = signal(false);
 
@@ -134,10 +151,11 @@ export class AccessTokenDetailComponent {
   protected readonly secretFormLoading = signal(false);
   private secretModal: DialogRef<void> | null = null;
 
-  protected readonly scopesControl = new FormControl<AccessTokenScope[]>(
-    {value: [], disabled: true},
-    {nonNullable: true}
-  );
+  protected readonly scopesControl = new FormControl<AccessTokenScope[]>([], {
+    nonNullable: true,
+    validators: Validators.required,
+  });
+  protected readonly savingScopes = signal(false);
 
   constructor() {
     // The router reuses this component for a sibling token, so the token a create handed over
@@ -146,7 +164,21 @@ export class AccessTokenDetailComponent {
       const id = this.tokenId();
       this.createdToken.set(id ? this.createdTokens.take(id) : null);
     });
-    effect(() => this.scopesControl.setValue(this.token()?.scopes ?? []));
+    effect(() => this.scopesControl.reset(this.savedScopes().scopes));
+  }
+
+  public async saveScopes() {
+    this.savingScopes.set(true);
+    try {
+      await firstValueFrom(this.accessTokensService.updateScopes(this.tokenId()!, {scopes: this.scopesControl.value}));
+      this.scopesControl.markAsPristine();
+      this.toast.success('scopes updated');
+      this.accessTokens.reload();
+    } catch (e) {
+      this.showError(e);
+    } finally {
+      this.savingScopes.set(false);
+    }
   }
 
   public async saveLabel(label: string) {

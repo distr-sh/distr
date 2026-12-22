@@ -64,6 +64,14 @@ type PatchAccessTokenRequest struct {
 	Label string `json:"label"`
 }
 
+type UpdateAccessTokenScopesRequest struct {
+	Scopes types.AccessTokenScopes `json:"scopes"`
+}
+
+func (r UpdateAccessTokenScopesRequest) Validate() error {
+	return validateAccessTokenScopes(r.Scopes)
+}
+
 func validateAccessTokenScopes(scopes types.AccessTokenScopes) error {
 	if len(scopes) == 0 {
 		return validation.NewValidationFailedError("select at least one scope")

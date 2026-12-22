@@ -129,7 +129,7 @@
         <h3 class="distr-label distr-label-required mb-1">Scopes</h3>
         <p class="distr-hint mb-4">
           The parts of Distr the token may access. It acts under your role ({{ currentUserRole() | userRoleLabel }}), so
-          it can only do what both its scopes and your role allow. The scopes cannot be changed later.
+          it can only do what both its scopes and your role allow.
           <a [href]="scopesDocsUrl" class="distr-link" target="_blank">What each scope covers</a>
         </p>
         <app-access-token-scopes-input formControlName="scopes" [role]="currentUserRole()" />

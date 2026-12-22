@@ -66,13 +66,13 @@ The form lists the resources your [role](#a-tokens-role) can use, such as `brand
 
 A token without the `registry` scope can still pull public artifacts, like a client that is not logged in at all.
 
-Tokens created before Distr introduced scopes were given `write` on every resource, so they keep working as before. To narrow one down, create a new token with only the scopes it needs, roll it out and delete the old one.
+Tokens created before Distr introduced scopes were given `write` on every resource, so they keep working as before. To narrow one down, change its scopes on [its page](#a-tokens-page).
 
 Some things cannot be done with a token at all, whatever its scopes: managing access tokens, changing your own user settings and multi-factor authentication, listing and switching organizations, deleting the organization and managing the subscription. Sign in to the web interface for those.
 
 ## A token's role
 
-A Personal Access Token acts under the role you have in the organization, which Distr reads on every request. If you are promoted or demoted, your tokens follow on their next request, so you do not need to revoke and reissue tokens after a role change. Tokens created while Distr still let you pick a role for them are the exception: they keep that role, capped at your own, so they follow a demotion but not a promotion. The token list shows their role, and a new token follows yours.
+A Personal Access Token acts under the role you have in the organization, which Distr reads on every request. If you are promoted or demoted, your tokens follow on their next request, so you do not need to revoke and reissue tokens after a role change. Tokens created while Distr still let you pick a role for them are the exception: they keep that role, capped at your own, so they follow a demotion but not a promotion. The token list shows their role. Saving the scopes of such a token removes its role, and from then on it follows yours like any other token.
 
 The role and the scopes limit a token independently, so a request only succeeds if both allow it. A **Viewer** cannot push with any token, and an **Administrator** token with only `registry:read` cannot change anything. Use the scopes to give a token less than your role allows.
 
@@ -80,11 +80,13 @@ We recommend giving every automation a dedicated token with only the scopes it n
 
 ## A token's page
 
-Click a token in the list to open its page. It shows when the access token was created and what its scopes let it do under its role, and below that the tokens issued for it, each with its own prefix and the time it was created, expires and was last used. The prefix lets you tell which of your tokens a client is configured with, and only the beginning of it is shown, because a legacy token is nothing but its prefix.
+Click a token in the list to open its page. It shows when the access token was created, its scopes and the tokens issued for it, each with its own prefix and the time it was created, expires and was last used. The prefix lets you tell which of your tokens a client is configured with, and only the beginning of it is shown, because a legacy token is nothing but its prefix.
 
 An access token can have at most two tokens at a time. That second slot exists so that you can rotate without downtime, and **Add token** is unavailable while both are in use. An access token expires when the last token issued for it does, because every token that is still valid authenticates it.
 
 The label can be changed here and is saved right away.
+
+You can change the scopes here as well. Select what the token needs and click **Save scopes**. The change applies to every client that uses the token from its next request on, so you do not have to roll out a new token. For a token that was created with a role, the page selects only what that role allowed.
 
 ## Rotating a token
 

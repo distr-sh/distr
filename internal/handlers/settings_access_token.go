@@ -82,6 +82,26 @@ func patchAccessTokenHandler(r *http.Request) (respond.Responder, error) {
 	}
 }
 
+func updateAccessTokenScopesHandler(r *http.Request) (respond.Responder, error) {
+	ctx := r.Context()
+	auth := auth.Authentication.Require(ctx)
+	if tokenID, err := uuid.Parse(r.PathValue("accessTokenId")); err != nil {
+		return accessTokenNotFound, nil
+	} else if request, resp := decodeJSON[api.UpdateAccessTokenScopesRequest](r); resp != nil {
+		return resp, nil
+	} else if err := request.Validate(); err != nil {
+		return respond.BadRequest(err.Error()), nil
+	} else if updated, err := db.UpdateAccessTokenScopes(
+		ctx, tokenID, auth.CurrentUserID(), *auth.CurrentOrgID(), request.Scopes,
+	); errors.Is(err, distrerr.ErrNotFound) {
+		return accessTokenNotFound, nil
+	} else if err != nil {
+		return nil, fmt.Errorf("error updating token scopes: %w", err)
+	} else {
+		return respond.JSON(mapping.AccessTokenToAPI(*updated)), nil
+	}
+}
+
 func deleteAccessTokenHandler(r *http.Request) (respond.Responder, error) {
 	ctx := r.Context()
 	auth := auth.Authentication.Require(ctx)

@@ -107,6 +107,35 @@ func UpdateAccessTokenLabel(ctx context.Context, id, userID, orgID uuid.UUID, la
 	}
 }
 
+// UpdateAccessTokenScopes also removes the role a token may have been created with, so that from then on
+// it acts under the role of its owner and only its scopes limit it further.
+func UpdateAccessTokenScopes(ctx context.Context, id, userID, orgID uuid.UUID, scopes types.AccessTokenScopes) (
+	*types.AccessToken, error,
+) {
+	db := internalctx.GetDb(ctx)
+	rows, err := db.Query(
+		ctx,
+		fmt.Sprintf(
+			`UPDATE AccessToken AS tok
+			SET scopes = @scopes::ACCESS_TOKEN_SCOPE[], user_role = NULL
+			WHERE tok.id = @id AND tok.user_account_id = @userId AND tok.organization_id = @orgId
+			RETURNING %v`,
+			accessTokenOutputExpr),
+		pgx.NamedArgs{"id": id, "userId": userID, "orgId": orgID, "scopes": scopes},
+	)
+	if err != nil {
+		return nil, fmt.Errorf("could not update access token scopes: %w", err)
+	}
+	if result, err := pgx.CollectExactlyOneRow(rows, pgx.RowToStructByName[types.AccessToken]); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			err = distrerr.ErrNotFound
+		}
+		return nil, fmt.Errorf("could not update access token scopes: %w", err)
+	} else {
+		return &result, nil
+	}
+}
+
 func DeleteAccessToken(ctx context.Context, id, userID uuid.UUID) error {
 	db := internalctx.GetDb(ctx)
 	if _, err := db.Exec(
