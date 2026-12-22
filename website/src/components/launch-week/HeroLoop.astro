@@ -1,0 +1,57 @@
+---
+import {getImage} from 'astro:assets';
+import poster from '~/assets/launch-week/2/hero-loop-poster.png';
+import loopMp4 from '~/assets/launch-week/2/hero-loop.mp4';
+import loopWebm from '~/assets/launch-week/2/hero-loop.webm';
+import {editionTitle} from '~/utils/launch-week';
+
+const posterImage = await getImage({src: poster, format: 'webp', width: 1280});
+---
+
+<div class="not-content overflow-hidden rounded-xl border border-gray-200 bg-gray-950 shadow-xl dark:border-gray-700">
+  {/* The media condition keeps browsers from loading the loop for visitors who prefer reduced
+  motion, so they see the poster. The script covers browsers that ignore it on video sources and
+  a preference that changes while the page is open. */}
+  <video
+    data-hero-loop
+    class="block aspect-video h-auto w-full"
+    width="1920"
+    height="1080"
+    poster={posterImage.src}
+    aria-label={editionTitle}
+    autoplay
+    muted
+    loop
+    playsinline
+    disablepictureinpicture>
+    <source
+      src={loopWebm}
+      type="video/webm"
+      media="(prefers-reduced-motion: no-preference)"
+    />
+    <source
+      src={loopMp4}
+      type="video/mp4"
+      media="(prefers-reduced-motion: no-preference)"
+    />
+  </video>
+</div>
+
+<script>
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const video = document.querySelector<HTMLVideoElement>('[data-hero-loop]');
+
+  if (video) {
+    const update = () => {
+      if (reduced.matches) {
+        video.pause();
+        video.currentTime = 0;
+      } else {
+        if (!video.currentSrc) video.load();
+        video.play().catch(() => {});
+      }
+    };
+    update();
+    reduced.addEventListener('change', update);
+  }
+</script>
