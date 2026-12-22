@@ -39,7 +39,6 @@ import (
 	"github.com/opencontainers/image-spec/specs-go"
 	imgspecv1 "github.com/opencontainers/image-spec/specs-go/v1"
 	"go.podman.io/image/v5/manifest"
-	"go.uber.org/multierr"
 	"go.uber.org/zap"
 )
 
@@ -458,7 +457,9 @@ func (handler *manifests) handlePut(resp http.ResponseWriter, req *http.Request,
 		c := m.ConfigInfo()
 		blobs = append(blobs, imanifest.Blob{Digest: c.Digest, Size: c.Size})
 		for _, l := range m.LayerInfos() {
-			blobs = append(blobs, imanifest.Blob{Digest: l.Digest, Size: l.Size})
+			if !isForeignLayer(l) {
+				blobs = append(blobs, imanifest.Blob{Digest: l.Digest, Size: l.Size})
+			}
 		}
 	}
 
@@ -470,10 +471,10 @@ func (handler *manifests) handlePut(resp http.ResponseWriter, req *http.Request,
 	// Allow future references by target (tag) and immutable digest.
 	// See https://docs.docker.com/engine/reference/commandline/pull/#pull-an-image-by-digest-immutable-identifier.
 	err := db.RunTx(req.Context(), func(ctx context.Context) error {
-		return multierr.Combine(
-			handler.manifestHandler.Put(ctx, repo, mf.Digest.String(), mf, blobs),
-			handler.manifestHandler.Put(ctx, repo, target, mf, blobs),
-		)
+		if err := handler.manifestHandler.Put(ctx, repo, mf.Digest.String(), mf, blobs); err != nil {
+			return err
+		}
+		return handler.manifestHandler.Put(ctx, repo, target, mf, blobs)
 	})
 	if errors.Is(err, distrerr.ErrQuotaExceeded) {
 		return regErrDeniedQuotaExceeded
@@ -481,6 +482,8 @@ func (handler *manifests) handlePut(resp http.ResponseWriter, req *http.Request,
 		return regErrTagAlreadyExists
 	} else if errors.Is(err, imanifest.ErrTagInvalid) {
 		return regErrDenied(err.Error())
+	} else if errors.Is(err, imanifest.ErrBlobUnknown) {
+		return regErrManifestBlobUnknown(err)
 	} else if err != nil {
 		return regErrInternal(err)
 	}
@@ -504,10 +507,10 @@ func (handler *manifests) handleDelete(resp http.ResponseWriter, req *http.Reque
 			return regErrManifestUnknown
 		}
 		if errors.Is(err, distrerr.ErrConflict) {
-			return regErrConflict
+			return regErrConflict(err)
 		}
 		if errors.Is(err, distrerr.ErrBadRequest) {
-			return regErrBadRequest
+			return regErrUnsupportedRequest(err)
 		}
 		return regErrInternal(err)
 	}
@@ -529,6 +532,25 @@ func (handler *manifests) handleDelete(resp http.ResponseWriter, req *http.Reque
 // addWarningf quotes the whole message, since its arguments may contain characters that a quoted-string must escape.
 func addWarningf(resp http.ResponseWriter, format string, args ...any) {
 	resp.Header().Add("Warning", fmt.Sprintf("299 - %q", fmt.Sprintf(format, args...)))
+}
+
+// isForeignLayer reports whether clients download the layer from its URLs rather than from the registry, so that it
+// is never uploaded. Such a layer must not become a part of the version either, since a part lets the blob endpoint
+// serve whatever is stored under its digest.
+func isForeignLayer(layer manifest.LayerInfo) bool {
+	if len(layer.URLs) == 0 {
+		return false
+	}
+	switch layer.MediaType {
+	case manifest.DockerV2Schema2ForeignLayerMediaType,
+		manifest.DockerV2Schema2ForeignLayerMediaTypeGzip,
+		imgspecv1.MediaTypeImageLayerNonDistributable,     //nolint:staticcheck // pushed by clients still
+		imgspecv1.MediaTypeImageLayerNonDistributableGzip, //nolint:staticcheck // pushed by clients still
+		imgspecv1.MediaTypeImageLayerNonDistributableZstd: //nolint:staticcheck // pushed by clients still
+		return true
+	default:
+		return false
+	}
 }
 
 // checkIncompatibleManifest rejects a manifest Distr cannot store and returns its subject, if any.

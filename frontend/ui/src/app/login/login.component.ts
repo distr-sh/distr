@@ -10,6 +10,7 @@ import {OidcButtonsComponent} from '../components/oidc-buttons.component';
 import {AutotrimDirective} from '../directives/autotrim.directive';
 import {PlaceholderDirective} from '../directives/placeholder.directive';
 import {AuthService} from '../services/auth.service';
+import {LastLoginMethodService} from '../services/last-login-method.service';
 import {PortalBrandingService} from '../services/portal-branding.service';
 import {PortalService} from '../services/portal.service';
 import {ToastService} from '../services/toast.service';
@@ -35,6 +36,7 @@ export class LoginComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly toast = inject(ToastService);
   private readonly portalBranding = inject(PortalBrandingService);
+  private readonly lastLoginMethod = inject(LastLoginMethodService);
   private readonly fb = inject(FormBuilder).nonNullable;
 
   protected readonly emailPasswordForm = this.fb.group({
@@ -123,9 +125,13 @@ export class LoginComponent implements OnInit {
         );
         break;
     }
+    if (reason?.startsWith('oidc-')) {
+      this.lastLoginMethod.fail();
+    }
 
     const jwt = this.route.snapshot.queryParamMap.get('jwt');
     if (jwt) {
+      this.lastLoginMethod.succeed();
       this.isJWTLogin.set(true);
       this.auth.loginWithToken(jwt);
       window.location.href = '/';
@@ -142,6 +148,7 @@ export class LoginComponent implements OnInit {
     }
     const spInitiated = loginConfig.oidcProviders.filter((provider) => provider.spInitiated);
     if (spInitiated.length === 1) {
+      this.lastLoginMethod.start(spInitiated[0].loginPath);
       window.location.href = spInitiated[0].loginPath;
     }
   }
@@ -170,7 +177,10 @@ export class LoginComponent implements OnInit {
       const response = await lastValueFrom(this.auth.login(email, password, mfaCode));
       if (response.requiresMfa) {
         this.mfaRequired.set(true);
-      } else if (response.redirectUrl && !this.route.snapshot.queryParamMap.has('stay')) {
+        return;
+      }
+      this.lastLoginMethod.succeed('password');
+      if (response.redirectUrl && !this.route.snapshot.queryParamMap.has('stay')) {
         window.location.href = response.redirectUrl;
       } else {
         // Re-apply branding now that the user is authenticated, since this SPA navigation does not

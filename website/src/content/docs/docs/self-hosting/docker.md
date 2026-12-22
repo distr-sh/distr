@@ -222,3 +222,33 @@ REGISTRY_SCRATCH_DIR="/scratch"
 LOKI_URL="http://loki:3100"
 LOKI_GCS_BUCKET_NAME="example-distr-logs"
 ```
+
+## Custom domains and customer SSO
+
+On the Business and Enterprise plans, Distr can be served under [custom domains](/docs/platform/branding/#custom-domains), including a separate domain with its own [identity provider](/docs/platform/custom-identity-provider/) for each customer.
+Caddy in the three enterprise stacks obtains a certificate for every registered domain on its first request, using [on-demand TLS](https://caddyserver.com/docs/automatic-https#on-demand-tls).
+One variable in `.env` enables it:
+
+```dotenv
+CUSTOM_DOMAIN_TARGET="${DISTR_APP_HOSTNAME}"
+```
+
+`CUSTOM_DOMAIN_TARGET` is the hostname that custom domains point their CNAME record at.
+We recommend reusing the app hostname: the same Caddy serves the app and every custom domain, so you need no additional DNS record.
+
+The target needs an A or AAAA record that points at the VM.
+If your app hostname is a CNAME itself, custom domains never pass the CNAME check, so use a separate hostname with an A or AAAA record instead.
+A separate hostname such as `domains.example.com` is also the better choice if your app hostname might change, since every custom domain has to update its CNAME record when the target changes.
+
+Apply the change with `docker compose up -d --remove-orphans`.
+Leave `CUSTOM_DOMAIN_VERIFICATION_CRON` set, which the enterprise stacks ship enabled, so that Distr picks up corrected DNS records [on its own](/docs/self-hosting/maintenance/#custom-domain-verification).
+Before it issues a certificate, Caddy asks Distr on port `8085` whether the domain is registered. Never publish that port on the host.
+
+To let a customer sign in with its own identity provider:
+
+1. Set an organization slug and register your Vendor Portal domain under **Settings → Domains & Sign-in**.
+2. Grant the customer the **Identity Provider** feature on its **Settings** tab.
+3. Register the customer's portal domain and create its CNAME record, pointing at the target.
+4. Connect the identity provider to that domain and register the callback URL Distr shows with it.
+
+The customer's administrators can do the last two steps themselves, see [Letting a customer bring its own provider](/docs/platform/custom-identity-provider/#letting-a-customer-bring-its-own-provider).

@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"sync/atomic"
 	"testing"
 	"testing/iotest"
 	"time"
@@ -63,13 +64,42 @@ func (c *stalledClient) SetWriteDeadline(deadline time.Time) error {
 	return nil
 }
 
-func serveUpstreamBlob(resp http.ResponseWriter, content io.Reader, h digest.Digest) blob.BlobHandler {
-	store := inmemory.NewBlobHandler()
-	b := &blobs{blobHandler: store, upstreamFetcher: &fakeUpstream{content: content}}
-	req := httptest.NewRequestWithContext(
+type fakeOwnership struct {
+	unfetched bool
+	claimed   atomic.Bool
+}
+
+func (f *fakeOwnership) ClaimBlob(context.Context, string, digest.Digest) error {
+	f.claimed.Store(true)
+	return nil
+}
+
+func (f *fakeOwnership) RequiresUpstreamFetch(context.Context, string, digest.Digest) (bool, error) {
+	return f.unfetched, nil
+}
+
+func newUpstreamBlobs(content io.Reader) (*blobs, *fakeOwnership) {
+	ownership := &fakeOwnership{}
+	return &blobs{
+		blobHandler:     inmemory.NewBlobHandler(),
+		upstreamFetcher: &fakeUpstream{content: content},
+		ownership:       ownership,
+	}, ownership
+}
+
+func newBlobRequest() *http.Request {
+	return httptest.NewRequestWithContext(
 		internalctx.WithLogger(context.Background(), zap.NewNop()), http.MethodGet, "/", nil)
-	Expect(b.serveFromUpstream(resp, req, "acme/app", h)).To(BeNil())
-	return store
+}
+
+func serveUpstreamBlob(
+	resp http.ResponseWriter,
+	content io.Reader,
+	h digest.Digest,
+) (blob.BlobHandler, *fakeOwnership) {
+	b, ownership := newUpstreamBlobs(content)
+	Expect(b.serveFromUpstream(resp, newBlobRequest(), "acme/app", h)).To(BeNil())
+	return b.blobHandler, ownership
 }
 
 func TestServeFromUpstreamStoresBlobAfterClientDisconnected(t *testing.T) {
@@ -77,10 +107,28 @@ func TestServeFromUpstreamStoresBlobAfterClientDisconnected(t *testing.T) {
 	content := bytes.Repeat([]byte("layer"), 100_000)
 	h := digest.FromBytes(content)
 
-	store := serveUpstreamBlob(&disconnectedClient{header: http.Header{}}, bytes.NewReader(content), h)
+	store, ownership := serveUpstreamBlob(&disconnectedClient{header: http.Header{}}, bytes.NewReader(content), h)
 
 	Eventually(func() ([]byte, error) { return readBlob(store, h) }).
 		WithTimeout(5 * time.Second).Should(Equal(content))
+	Eventually(ownership.claimed.Load).Should(BeTrue())
+}
+
+func TestGetUnfetchedPullThroughBlobBypassesStorage(t *testing.T) {
+	RegisterTestingT(t)
+	content := bytes.Repeat([]byte("layer"), 100_000)
+	h := digest.FromBytes(content)
+	b, ownership := newUpstreamBlobs(bytes.NewReader(content))
+	ownership.unfetched = true
+	bph := b.blobHandler.(blob.BlobPutHandler)
+	Expect(bph.Put(context.Background(), "acme/app", h, "", bytes.NewReader([]byte("stored by another org")))).
+		To(Succeed())
+	resp := httptest.NewRecorder()
+
+	Expect(b.handleGet(resp, newBlobRequest(), "acme/app", h.String(), "")).To(BeNil())
+
+	Expect(resp.Body.Bytes()).To(Equal(content))
+	Eventually(ownership.claimed.Load).WithTimeout(5 * time.Second).Should(BeTrue())
 }
 
 func TestServeFromUpstreamStoresBlobForStalledClient(t *testing.T) {
@@ -92,7 +140,7 @@ func TestServeFromUpstreamStoresBlobForStalledClient(t *testing.T) {
 	h := digest.FromBytes(content)
 	client := &stalledClient{header: http.Header{}}
 
-	store := serveUpstreamBlob(client, bytes.NewReader(content), h)
+	store, _ := serveUpstreamBlob(client, bytes.NewReader(content), h)
 
 	Expect(client.deadline.IsZero()).To(BeTrue())
 	Eventually(func() ([]byte, error) { return readBlob(store, h) }).
@@ -106,11 +154,12 @@ func TestServeFromUpstreamDoesNotStoreFailedDownload(t *testing.T) {
 	failing := io.MultiReader(bytes.NewReader(content[:1000]), iotest.ErrReader(io.ErrUnexpectedEOF))
 	resp := httptest.NewRecorder()
 
-	store := serveUpstreamBlob(resp, failing, h)
+	store, ownership := serveUpstreamBlob(resp, failing, h)
 
 	Expect(resp.Body.Bytes()).To(Equal(content[:1000]))
 	Consistently(func() error {
 		_, err := readBlob(store, h)
 		return err
 	}).WithTimeout(200 * time.Millisecond).Should(MatchError(blob.ErrNotFound))
+	Expect(ownership.claimed.Load()).To(BeFalse())
 }
