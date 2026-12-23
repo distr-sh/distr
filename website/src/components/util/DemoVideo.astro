@@ -47,7 +47,10 @@ const posterImage = await getImage({src: poster, format: 'webp'});
     const update = () => {
       video.controls = reduced.matches;
       if (onScreen && !reduced.matches) {
-        video.play().catch(() => (video.controls = true));
+        // A pause before play() settles rejects with AbortError, which is no blocked autoplay.
+        video.play().catch((error: DOMException) => {
+          if (error.name !== 'AbortError') video.controls = true;
+        });
       } else {
         video.pause();
       }
