@@ -33,55 +33,55 @@ import (
 func UserAccountsRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Users"))
 	requireAccessTokenScope(r, types.AccessTokenResourceUsers)
-	r.With(middleware.RequireOrgAndRole).Group(func(r chiopenapi.Router) {
-		r.Get("/", respond.Handler(getUserAccountsHandler)).
-			With(option.Description("List all user accounts")).
-			With(option.Response(http.StatusOK, []api.UserAccountResponse{}))
-		r.With(middleware.RequireReadWriteOrAdmin, middleware.BlockSuperAdmin).
-			Post("/", respond.Handler(createUserAccountHandler)).
-			With(option.Description("Create a new user account")).
-			With(option.Request(api.CreateUserAccountRequest{})).
+	r.Use(middleware.RequireOrgAndRole)
+
+	r.Get("/", respond.Handler(getUserAccountsHandler)).
+		With(option.Description("List all user accounts")).
+		With(option.Response(http.StatusOK, []api.UserAccountResponse{}))
+	r.With(middleware.RequireReadWriteOrAdmin, middleware.BlockSuperAdmin).
+		Post("/", respond.Handler(createUserAccountHandler)).
+		With(option.Description("Create a new user account")).
+		With(option.Request(api.CreateUserAccountRequest{})).
+		With(option.Response(http.StatusOK, api.CreateUserAccountResponse{})).
+		With(option.Response(http.StatusFailedDependency, api.CreateUserAccountResponse{},
+			option.ContentDescription("The user account was created but the invitation email could not be sent")))
+	r.With(middleware.RequireReadWriteOrAdmin, middleware.BlockSuperAdmin).Route("/{userId}", func(r chiopenapi.Router) {
+		type UserAccountRequest struct {
+			UserId string `json:"-" path:"userId"`
+		}
+
+		inviteUserRateLimiter := httprate.LimitBy(
+			3,
+			10*time.Minute,
+			httprate.JoinKeys(middleware.RateLimitUserIDKey, middleware.RateLimitPathValueKey("userId")),
+		)
+
+		r.Use(respond.Middleware(userAccountMiddleware))
+		r.With(middleware.UserRolesFeatureMiddleware).
+			Patch("/", respond.Handler(patchUserAccountHandler)).
+			With(option.Description("Partially update a user account")).
+			With(option.Request(struct {
+				UserAccountRequest
+				api.PatchUserAccountRequest
+			}{})).
+			With(option.Response(http.StatusOK, api.UserAccountResponse{}))
+		r.Delete("/", respond.Handler(deleteUserAccountHandler)).
+			With(option.Description("Delete a user account")).
+			With(option.Request(UserAccountRequest{}))
+		r.Patch("/image", respond.Handler(patchImageUserAccount)).
+			With(option.Description("Update user account image")).
+			With(option.Request(struct {
+				UserAccountRequest
+				api.PatchImageRequest
+			}{})).
+			With(option.Response(http.StatusOK, api.UserAccountResponse{}))
+		r.With(inviteUserRateLimiter).
+			Post("/invite", respond.Handler(resendUserInviteHandler)).
+			With(option.Description("Resend user invite")).
+			With(option.Request(UserAccountRequest{})).
 			With(option.Response(http.StatusOK, api.CreateUserAccountResponse{})).
-			With(option.Response(http.StatusFailedDependency, api.CreateUserAccountResponse{},
-				option.ContentDescription("The user account was created but the invitation email could not be sent")))
-		r.With(middleware.RequireReadWriteOrAdmin, middleware.BlockSuperAdmin).Route("/{userId}", func(r chiopenapi.Router) {
-			type UserAccountRequest struct {
-				UserId string `json:"-" path:"userId"`
-			}
-
-			inviteUserRateLimiter := httprate.LimitBy(
-				3,
-				10*time.Minute,
-				httprate.JoinKeys(middleware.RateLimitUserIDKey, middleware.RateLimitPathValueKey("userId")),
-			)
-
-			r.Use(respond.Middleware(userAccountMiddleware))
-			r.With(middleware.UserRolesFeatureMiddleware).
-				Patch("/", respond.Handler(patchUserAccountHandler)).
-				With(option.Description("Partially update a user account")).
-				With(option.Request(struct {
-					UserAccountRequest
-					api.PatchUserAccountRequest
-				}{})).
-				With(option.Response(http.StatusOK, api.UserAccountResponse{}))
-			r.Delete("/", respond.Handler(deleteUserAccountHandler)).
-				With(option.Description("Delete a user account")).
-				With(option.Request(UserAccountRequest{}))
-			r.Patch("/image", respond.Handler(patchImageUserAccount)).
-				With(option.Description("Update user account image")).
-				With(option.Request(struct {
-					UserAccountRequest
-					api.PatchImageRequest
-				}{})).
-				With(option.Response(http.StatusOK, api.UserAccountResponse{}))
-			r.With(inviteUserRateLimiter).
-				Post("/invite", respond.Handler(resendUserInviteHandler)).
-				With(option.Description("Resend user invite")).
-				With(option.Request(UserAccountRequest{})).
-				With(option.Response(http.StatusOK, api.CreateUserAccountResponse{})).
-				With(option.Response(http.StatusFailedDependency, "", option.ContentType("text/plain"),
-					option.ContentDescription("The invitation email could not be sent")))
-		})
+			With(option.Response(http.StatusFailedDependency, "", option.ContentType("text/plain"),
+				option.ContentDescription("The invitation email could not be sent")))
 	})
 }
 

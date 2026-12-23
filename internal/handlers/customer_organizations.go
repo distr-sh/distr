@@ -25,52 +25,52 @@ import (
 func CustomerOrganizationsRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Customers"))
 	requireAccessTokenScope(r, types.AccessTokenResourceCustomers)
-	r.With(middleware.RequireVendorOrPartner, middleware.RequireOrgAndRole).Group(func(r chiopenapi.Router) {
-		r.Get("/", respond.Handler(getCustomerOrganizationsHandler)).
-			With(option.Description("List all customer organizations")).
-			With(option.Response(http.StatusOK, []api.CustomerOrganizationWithUsage{}))
+	r.Use(middleware.RequireVendorOrPartner, middleware.RequireOrgAndRole)
 
-		r.Route("/{customerOrganizationId}", func(r chiopenapi.Router) {
-			type CustomerOrganizationIDRequest struct {
-				CustomerOrganizationID uuid.UUID `path:"customerOrganizationId"`
-			}
+	r.Get("/", respond.Handler(getCustomerOrganizationsHandler)).
+		With(option.Description("List all customer organizations")).
+		With(option.Response(http.StatusOK, []api.CustomerOrganizationWithUsage{}))
 
-			r.Route("/links", SidebarLinksRouter)
+	r.Route("/{customerOrganizationId}", func(r chiopenapi.Router) {
+		type CustomerOrganizationIDRequest struct {
+			CustomerOrganizationID uuid.UUID `path:"customerOrganizationId"`
+		}
 
-			r.With(middleware.BlockSuperAdmin).Group(func(r chiopenapi.Router) {
-				r.With(middleware.RequireVendorOrPartner).Group(func(r chiopenapi.Router) {
-					r.With(middleware.RequireReadWriteOrAdmin).
-						Put("/", respond.Handler(updateCustomerOrganizationHandler)).
-						With(option.Description("Update a customer organization")).
-						With(option.Request(struct {
-							CustomerOrganizationIDRequest
-							api.CreateUpdateCustomerOrganizationRequest
-						}{})).
-						With(option.Response(http.StatusOK, api.CustomerOrganization{}))
+		r.Route("/links", SidebarLinksRouter)
 
-					r.With(middleware.RequireAdmin).
-						Delete("/", respond.Handler(deleteCustomerOrganizationHandler)).
-						With(option.Description("Delete a customer organization")).
-						With(option.Request(CustomerOrganizationIDRequest{}))
-				})
-
-				r.With(middleware.RequireVendor, middleware.RequireReadWriteOrAdmin, middleware.PartnerManagementFeatureMiddleware).
-					Put("/partner", respond.Handler(assignCustomerToPartnerHandler)).
-					With(option.Description("Assign or unassign a partner organization for a customer organization")).
+		r.With(middleware.BlockSuperAdmin).Group(func(r chiopenapi.Router) {
+			r.With(middleware.RequireVendorOrPartner).Group(func(r chiopenapi.Router) {
+				r.With(middleware.RequireReadWriteOrAdmin).
+					Put("/", respond.Handler(updateCustomerOrganizationHandler)).
+					With(option.Description("Update a customer organization")).
 					With(option.Request(struct {
 						CustomerOrganizationIDRequest
-						api.AssignCustomerToPartnerRequest
+						api.CreateUpdateCustomerOrganizationRequest
 					}{})).
 					With(option.Response(http.StatusOK, api.CustomerOrganization{}))
-			})
-		})
 
-		r.With(middleware.RequireReadWriteOrAdmin, middleware.BlockSuperAdmin).
-			Post("/", respond.Handler(createCustomerOrganizationHandler)).
-			With(option.Description("Create a new customer organization")).
-			With(option.Request(api.CreateUpdateCustomerOrganizationRequest{})).
-			With(option.Response(http.StatusOK, api.CustomerOrganization{}))
+				r.With(middleware.RequireAdmin).
+					Delete("/", respond.Handler(deleteCustomerOrganizationHandler)).
+					With(option.Description("Delete a customer organization")).
+					With(option.Request(CustomerOrganizationIDRequest{}))
+			})
+
+			r.With(middleware.RequireVendor, middleware.RequireReadWriteOrAdmin, middleware.PartnerManagementFeatureMiddleware).
+				Put("/partner", respond.Handler(assignCustomerToPartnerHandler)).
+				With(option.Description("Assign or unassign a partner organization for a customer organization")).
+				With(option.Request(struct {
+					CustomerOrganizationIDRequest
+					api.AssignCustomerToPartnerRequest
+				}{})).
+				With(option.Response(http.StatusOK, api.CustomerOrganization{}))
+		})
 	})
+
+	r.With(middleware.RequireReadWriteOrAdmin, middleware.BlockSuperAdmin).
+		Post("/", respond.Handler(createCustomerOrganizationHandler)).
+		With(option.Description("Create a new customer organization")).
+		With(option.Request(api.CreateUpdateCustomerOrganizationRequest{})).
+		With(option.Response(http.StatusOK, api.CustomerOrganization{}))
 }
 
 func getCustomerOrganizationsHandler(r *http.Request) (respond.Responder, error) {

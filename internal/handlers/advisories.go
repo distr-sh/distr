@@ -45,65 +45,67 @@ func advisoryFilter(
 func AdvisoriesRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Advisories"))
 	requireAccessTokenScope(r, types.AccessTokenResourceSecurity)
-	r.Use(middleware.VulnerabilitiesFeatureMiddleware, middleware.VulnerabilitiesCustomerFeatureMiddleware)
+	r.Use(
+		middleware.RequireOrgAndRole,
+		middleware.VulnerabilitiesFeatureMiddleware,
+		middleware.VulnerabilitiesCustomerFeatureMiddleware,
+	)
 
-	r.With(middleware.RequireOrgAndRole).Group(func(r chiopenapi.Router) {
-		r.Get("/", respond.Handler(getAdvisoriesHandler)).
-			With(option.Description("List advisories")).
-			With(option.Request(api.ListAdvisoriesRequest{})).
-			With(option.Response(http.StatusOK, []api.Advisory{}))
+	r.Get("/", respond.Handler(getAdvisoriesHandler)).
+		With(option.Description("List advisories")).
+		With(option.Request(api.ListAdvisoriesRequest{})).
+		With(option.Response(http.StatusOK, []api.Advisory{}))
 
-		r.With(middleware.RequireVendor).
-			Get("/tags", respond.Handler(getAdvisoryTagsHandler)).
-			With(option.Description("List all advisory tags used in the organization")).
-			With(option.Response(http.StatusOK, []string{}))
+	r.With(middleware.RequireVendor).
+		Get("/tags", respond.Handler(getAdvisoryTagsHandler)).
+		With(option.Description("List all advisory tags used in the organization")).
+		With(option.Response(http.StatusOK, []string{}))
 
-		r.With(middleware.RequireVendor, middleware.RequireReadWriteOrAdmin, middleware.BlockSuperAdmin).
-			Post("/", respond.Handler(createAdvisoryHandler)).
-			With(option.Description("Create a new advisory")).
-			With(option.Request(api.CreateUpdateAdvisoryRequest{})).
+	r.With(middleware.RequireVendor, middleware.RequireReadWriteOrAdmin, middleware.BlockSuperAdmin).
+		Post("/", respond.Handler(createAdvisoryHandler)).
+		With(option.Description("Create a new advisory")).
+		With(option.Request(api.CreateUpdateAdvisoryRequest{})).
+		With(option.Response(http.StatusOK, api.AdvisoryDetail{}))
+
+	r.Route("/{advisoryId}", func(r chiopenapi.Router) {
+		r.Get("/", respond.Handler(getAdvisoryDetailHandler)).
+			With(option.Description("Get advisory detail")).
+			With(option.Request(api.AdvisoryIDRequest{})).
 			With(option.Response(http.StatusOK, api.AdvisoryDetail{}))
 
-		r.Route("/{advisoryId}", func(r chiopenapi.Router) {
-			r.Get("/", respond.Handler(getAdvisoryDetailHandler)).
-				With(option.Description("Get advisory detail")).
-				With(option.Request(api.AdvisoryIDRequest{})).
-				With(option.Response(http.StatusOK, api.AdvisoryDetail{}))
+		// Deliberately not served from the read-only database: the detail view refetches
+		// impact right after an edit, and replica lag would show the state from before it.
+		r.Get("/impact", respond.Handler(getAdvisoryImpactHandler)).
+			With(option.Description("Get the deployments and downloads affected by this advisory")).
+			With(option.Request(api.AdvisoryIDRequest{})).
+			With(option.Response(http.StatusOK, api.AdvisoryImpact{}))
 
-			// Deliberately not served from the read-only database: the detail view refetches
-			// impact right after an edit, and replica lag would show the state from before it.
-			r.Get("/impact", respond.Handler(getAdvisoryImpactHandler)).
-				With(option.Description("Get the deployments and downloads affected by this advisory")).
-				With(option.Request(api.AdvisoryIDRequest{})).
-				With(option.Response(http.StatusOK, api.AdvisoryImpact{}))
+		r.With(middleware.RequireVendor, middleware.RequireReadWriteOrAdmin, middleware.BlockSuperAdmin).
+			Group(func(r chiopenapi.Router) {
+				r.Put("/", respond.Handler(updateAdvisoryHandler)).
+					With(option.Description("Update an advisory")).
+					With(option.Request(struct {
+						api.AdvisoryIDRequest
+						api.CreateUpdateAdvisoryRequest
+					}{})).
+					With(option.Response(http.StatusOK, api.AdvisoryDetail{}))
 
-			r.With(middleware.RequireVendor, middleware.RequireReadWriteOrAdmin, middleware.BlockSuperAdmin).
-				Group(func(r chiopenapi.Router) {
-					r.Put("/", respond.Handler(updateAdvisoryHandler)).
-						With(option.Description("Update an advisory")).
-						With(option.Request(struct {
-							api.AdvisoryIDRequest
-							api.CreateUpdateAdvisoryRequest
-						}{})).
-						With(option.Response(http.StatusOK, api.AdvisoryDetail{}))
+				r.Patch("/", respond.Handler(patchAdvisoryHandler)).
+					With(option.Description("Change the status or severity of an advisory")).
+					With(option.Request(struct {
+						api.AdvisoryIDRequest
+						api.PatchAdvisoryRequest
+					}{})).
+					With(option.Response(http.StatusOK, api.AdvisoryDetail{}))
 
-					r.Patch("/", respond.Handler(patchAdvisoryHandler)).
-						With(option.Description("Change the status or severity of an advisory")).
-						With(option.Request(struct {
-							api.AdvisoryIDRequest
-							api.PatchAdvisoryRequest
-						}{})).
-						With(option.Response(http.StatusOK, api.AdvisoryDetail{}))
-
-					r.Post("/comments", respond.Handler(createAdvisoryCommentHandler)).
-						With(option.Description("Add a comment to the advisory timeline")).
-						With(option.Request(struct {
-							api.AdvisoryIDRequest
-							api.CreateAdvisoryCommentRequest
-						}{})).
-						With(option.Response(http.StatusOK, api.AdvisoryEvent{}))
-				})
-		})
+				r.Post("/comments", respond.Handler(createAdvisoryCommentHandler)).
+					With(option.Description("Add a comment to the advisory timeline")).
+					With(option.Request(struct {
+						api.AdvisoryIDRequest
+						api.CreateAdvisoryCommentRequest
+					}{})).
+					With(option.Response(http.StatusOK, api.AdvisoryEvent{}))
+			})
 	})
 }
 
