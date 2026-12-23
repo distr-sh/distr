@@ -69,8 +69,7 @@ const head: HeadConfig = [
           href={launchWeekPath}
           class="inline-flex items-center gap-1.5 text-lg font-semibold tracking-tight text-gray-900 no-underline hover:text-primary-600 dark:text-white dark:hover:text-primary-500">
           <Icon name="lucide:arrow-left" class="h-4 w-4" />
-          Distr Launch Week{' '}
-          <span class="text-primary-600 dark:text-primary-500">{edition}</span>
+          {editionTitle}
         </a>
         <span class="distr-text-muted text-sm">
           Day {day.day} of {days.length}

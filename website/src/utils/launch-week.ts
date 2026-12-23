@@ -1,6 +1,6 @@
 // Glasskube held Launch Weeks 1 and 2 (2024), Distr its first, unnumbered one in May 2025.
 export const edition = 2;
-export const editionTitle = `Distr Launch Week ${edition}`;
+export const editionTitle = 'Distr Launch Week';
 export const dateRangeLabel = 'January 11 to 15, 2027';
 
 // While false, the pages stay out of the site search and the announcement bar stays hidden.
