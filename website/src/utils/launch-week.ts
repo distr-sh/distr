@@ -7,7 +7,7 @@ export const dateRangeLabel = 'January 11 to 15, 2027';
 export const isAnnounced = true;
 
 // The YouTube video in the hero of the Launch Week page. While empty, the hero shows its poster.
-export const heroYouTubeVideoId = '';
+export const heroYouTubeVideoId = 'QbLvIL-6fpY';
 
 export const launchWeekPath = `/launch-week/${edition}/`;
 export const dayPath = (day: number) => `${launchWeekPath}day-${day}/`;
