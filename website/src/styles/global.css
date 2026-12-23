@@ -9,6 +9,7 @@
 @import './content-components.css';
 
 @plugin 'flowbite/plugin';
+@plugin '@tailwindcss/typography';
 
 /* ThemeScript sets the theme on <html> before the first paint */
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
@@ -106,10 +107,11 @@
     font-weight: 600;
   }
 
-  /* <Steps> renders an ol.steps that draws its own numbers */
+  /* <Steps> renders an ol.steps that draws its own numbers. The typography plugin styles the
+     lists inside .prose. */
   .markdown-content {
-    ul:not(:where(.not-content *)),
-    ol:not(.steps, :where(.not-content *)) {
+    ul:not(:where(.not-content *, .prose *)),
+    ol:not(.steps, :where(.not-content *, .prose *)) {
       @apply space-y-1;
 
       li {
@@ -118,11 +120,11 @@
       }
     }
 
-    ul:not(:where(.not-content *)) {
+    ul:not(:where(.not-content *, .prose *)) {
       @apply list-disc;
     }
 
-    ol:not(.steps, :where(.not-content *)) {
+    ol:not(.steps, :where(.not-content *, .prose *)) {
       @apply list-decimal;
     }
   }
@@ -130,122 +132,6 @@
   /* Remove default list styling for custom lists outside markdown content */
   ul.list-none li {
     list-style-type: none;
-  }
-
-  .prose {
-    ul,
-    ol {
-      @apply space-y-1;
-
-      li {
-        @apply ms-6;
-        @apply ps-1;
-        @apply list-outside;
-      }
-    }
-
-    ul {
-      @apply list-disc;
-    }
-
-    ol {
-      @apply list-decimal;
-    }
-  }
-
-  /* The body of blog posts. The site has no typography plugin, so the prose-* utilities on it do
-     nothing and everything the body needs is set here. Preflight resets every margin, so the
-     blocks are spaced by the rule on adjacent siblings. This layer outranks utility classes, so
-     components opt out of the spacing with not-prose and keep their insides with not-content. */
-  .blog-post-body {
-    font-size: 1.0625rem;
-    line-height: 1.75;
-
-    & > * + :not(.not-prose) {
-      margin-top: 1.25em;
-    }
-
-    & > :is(h2, h3, h4):not(.not-prose) {
-      margin-top: 2.25em;
-      text-wrap: balance;
-    }
-
-    & > :is(h2, h3, h4) + :not(.not-prose) {
-      margin-top: 0.75em;
-    }
-
-    & > h2:not(.not-prose, .not-content) {
-      font-size: 1.5rem;
-      line-height: 1.25;
-    }
-
-    & > h3:not(.not-prose, .not-content) {
-      font-size: 1.25rem;
-      line-height: 1.3;
-    }
-
-    & > h4:not(.not-prose, .not-content) {
-      font-size: 1.0625rem;
-    }
-
-    @media (min-width: 50em) {
-      & > h2:not(.not-prose, .not-content) {
-        font-size: 1.75rem;
-      }
-
-      & > h3:not(.not-prose, .not-content) {
-        font-size: 1.375rem;
-      }
-    }
-
-    & strong:not(:where(.not-prose *, .not-content *)) {
-      @apply font-semibold text-gray-900 dark:text-white;
-    }
-
-    &
-      > :is(figure, picture, img, video, pre, table, .expressive-code):not(
-        .not-prose
-      ),
-    & > div:not(.not-prose),
-    & > p:has(> :is(img, picture, video):only-child):not(.not-prose) {
-      margin-block: 2em;
-    }
-
-    & :is(img, video):not(:where(.not-prose *, .not-content *)) {
-      @apply mx-auto rounded-lg border border-gray-200 dark:border-gray-700;
-    }
-
-    & figcaption:not(:where(.not-prose *, .not-content *)) {
-      @apply mt-3 text-center text-sm text-gray-500 dark:text-gray-400;
-    }
-
-    & blockquote:not(:where(.not-prose *, .not-content *)) {
-      @apply border-s-2 text-gray-600 dark:text-gray-400;
-    }
-
-    & :is(ul, ol):not(.steps, :where(.not-prose *, .not-content *)) {
-      @apply space-y-0 ps-6;
-
-      & li {
-        @apply ms-0 list-outside ps-1.5;
-      }
-
-      & li + li {
-        margin-top: 0.5em;
-      }
-
-      & li::marker {
-        @apply text-gray-400 dark:text-gray-500;
-      }
-
-      & :is(ul, ol) {
-        margin-top: 0.5em;
-      }
-    }
-
-    & ol:not(.steps, :where(.not-prose *, .not-content *)) li::marker {
-      @apply font-semibold;
-    }
   }
 
   /* Blog post inline code styling */

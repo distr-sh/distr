@@ -75,26 +75,6 @@ if (term) {
 }
 ---
 
-<style>
-  .prose {
-    p {
-      @apply hyphens-auto text-justify;
-      margin-top: 1rem;
-      margin-bottom: 1rem;
-    }
-    pre {
-      margin-top: 2rem;
-    }
-    ul,
-    ol {
-      margin-top: 2rem;
-    }
-    table {
-      margin-top: 2rem;
-    }
-  }
-</style>
-
 <Layout title={title} description={description} head={head} searchable={false}>
   <div class="relative overflow-hidden bg-gray-50 dark:bg-gray-900 py-12 sm:py-20">
     <div class="absolute inset-0 bg-gray-50/80 dark:bg-gray-900/80"></div>
@@ -113,20 +93,13 @@ if (term) {
         </header>
 
         <div
-          class="prose prose-lg dark:prose-invert max-w-none
-                 prose-headings:font-bold prose-headings:tracking-tight
-                 prose-h2:text-xl prose-h2:mt-12 prose-h2:mb-4
-                 prose-h3:text-lg prose-h3:mt-8 prose-h3:mb-3
-                 prose-h4:text-base prose-h4:mt-6 prose-h4:mb-2
-                 prose-p:leading-relaxed prose-p:mb-6
-                 prose-a:text-blue-600 dark:prose-a:text-blue-400
-                 prose-a:no-underline hover:prose-a:underline
-                 prose-code:text-sm prose-code:bg-gray-100 dark:prose-code:bg-gray-800
-                 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded
-                 prose-pre:bg-gray-100 dark:prose-pre:bg-gray-900
-                 prose-pre:border prose-pre:border-gray-200 dark:prose-pre:border-gray-700
-                 prose-ul:mt-8 prose-ul:mb-6 prose-ol:mt-8 prose-ol:mb-6 prose-li:my-2
-                 prose-img:rounded-lg prose-img:my-8">
+          class="prose dark:prose-invert max-w-none text-[1.0625rem]
+                 prose-headings:text-balance prose-h2:mt-12 prose-h2:mb-5 prose-h2:text-3xl prose-h3:text-2xl prose-h4:text-xl
+                 prose-p:text-justify prose-p:hyphens-auto
+                 prose-a:font-normal prose-a:text-primary-600 prose-a:no-underline hover:prose-a:text-gray-900
+                 dark:prose-a:text-primary-200 dark:hover:prose-a:text-white
+                 prose-code:font-normal prose-code:before:content-none prose-code:after:content-none
+                 prose-img:mx-auto prose-img:rounded-lg prose-img:border prose-img:border-gray-200 dark:prose-img:border-gray-700">
           <Content />
         </div>
 
