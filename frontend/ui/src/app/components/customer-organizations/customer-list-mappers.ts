@@ -2,6 +2,7 @@ import {Application, CustomerOrganizationWithUsage, DeploymentTarget} from '@dis
 import dayjs, {Dayjs} from 'dayjs';
 import {DeploymentHealth} from '../../home/vendor/vendor-home';
 import {
+  CustomerUpdates,
   filterOpenSupportBundles,
   licenseExpiryWindowDays,
   toCustomerUpdates,
@@ -37,9 +38,7 @@ export interface CustomerListRow {
   /** Undefined while the deployments and pulls are loading. */
   deployments?: CustomerListDeployments;
   /** Undefined while the deployments and pulls are loading. */
-  isOutdated?: boolean;
-  /** Undefined while the deployments and pulls are loading. */
-  hasDeploymentsOrPulls?: boolean;
+  updates?: CustomerUpdates;
   /** Undefined while the support bundles are loading or the organization's plan has none. */
   supportBundles?: CustomerListSupportBundles;
 }
@@ -179,8 +178,7 @@ export function toCustomerListRows(
           ...health,
           noStatus: health.total - health.healthy - health.running - health.error - health.stale - health.progressing,
         },
-        isOutdated: updates?.isOutdated,
-        hasDeploymentsOrPulls: updates?.hasDeploymentsOrPulls,
+        updates,
         supportBundles:
           supportBundles &&
           toCustomerSupportBundles(supportBundles.filter((bundle) => bundle.customerOrganizationId === customer.id)),
