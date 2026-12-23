@@ -21,7 +21,11 @@ func NotificationRecordsRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Notifications"))
 	requireAccessTokenScope(r, types.AccessTokenResourceNotifications)
 
-	r.Use(middleware.NotificationsFeatureMiddleware, middleware.NotificationHistoryCustomerFeatureMiddleware)
+	r.Use(
+		middleware.NotificationsFeatureMiddleware,
+		middleware.NotificationHistoryCustomerFeatureMiddleware,
+		middleware.UseReadonlyDB,
+	)
 
 	r.Get("/", respond.Handler(getNotificationRecordsHandler)).
 		With(option.Request(struct {
