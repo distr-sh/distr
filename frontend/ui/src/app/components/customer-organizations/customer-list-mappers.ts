@@ -17,6 +17,11 @@ export type CustomerManagement = 'controller' | 'self' | 'unknown';
 
 export type CustomerLicenseStatus = 'no_license' | 'expired' | 'expiring' | 'valid';
 
+/** `days` counts the calendar days since or until the expiration, 0 being today. */
+export type CustomerLicenseSummary =
+  | {status: Exclude<CustomerLicenseStatus, 'expired' | 'expiring'>}
+  | {status: Extract<CustomerLicenseStatus, 'expired' | 'expiring'>; days: number};
+
 export interface CustomerListRow {
   id: string;
   name: string;
@@ -26,7 +31,7 @@ export interface CustomerListRow {
   /** The tab that shows what the updates column judges: the deployments, or the downloads of a customer without. */
   updatesTab: Extract<CustomerDetailTabId, 'deployments' | 'registry'>;
   /** Undefined while the licenses are loading or the organization has no licensing. */
-  license?: CustomerLicenseStatus;
+  license?: CustomerLicenseSummary;
   /** Undefined while the licenses are loading or the organization has no licensing. */
   isLicensingInUse?: boolean;
   /** Undefined while the deployments and pulls are loading. */
@@ -90,10 +95,12 @@ export interface LicenseGrantCounts {
   expiring: number;
 }
 
+function licenseGrants(license: License | undefined) {
+  return license ? [...license.licenseKeys, ...license.applicationEntitlements, ...license.artifactEntitlements] : [];
+}
+
 export function toLicenseGrantCounts(license: License | undefined, now: Dayjs = dayjs()): LicenseGrantCounts {
-  const grants = license
-    ? [...license.licenseKeys, ...license.applicationEntitlements, ...license.artifactEntitlements]
-    : [];
+  const grants = licenseGrants(license);
   const expirations = grants.map((it) => it.expiresAt).filter((expiresAt) => expiresAt !== undefined);
   const threshold = now.add(licenseExpiryWindowDays, 'day');
   const expired = expirations.filter((expiresAt) => !now.isBefore(expiresAt)).length;
@@ -117,6 +124,20 @@ export function toCustomerLicenseStatus(license: License | undefined, now: Dayjs
   }
 }
 
+/** Counts the days for the grant that expires first, so an expired license shows how long it has been expired. */
+export function toCustomerLicenseSummary(license: License | undefined, now: Dayjs = dayjs()): CustomerLicenseSummary {
+  const status = toCustomerLicenseStatus(license, now);
+  if (status !== 'expired' && status !== 'expiring') {
+    return {status};
+  }
+  const firstExpiration = licenseGrants(license)
+    .map((grant) => grant.expiresAt)
+    .filter((expiresAt) => expiresAt !== undefined)
+    .map((expiresAt) => dayjs(expiresAt))
+    .reduce((first, expiresAt) => (expiresAt.isBefore(first) ? expiresAt : first));
+  return {status, days: Math.abs(firstExpiration.startOf('day').diff(now.startOf('day'), 'day'))};
+}
+
 export function toCustomerListRows(
   customers: CustomerOrganizationWithUsage[],
   deployments: CustomerListDeploymentSources | undefined,
@@ -125,12 +146,12 @@ export function toCustomerListRows(
   now: Dayjs = dayjs()
 ): CustomerListRow[] {
   const licenseByCustomer = new Map(licenses?.map((license) => [license.customerOrganization.id, license]));
-  const licenseStatuses = new Map<string, CustomerLicenseStatus>(
+  const licenseSummaries = new Map<string, CustomerLicenseSummary>(
     licenses
-      ? customers.map((customer) => [customer.id, toCustomerLicenseStatus(licenseByCustomer.get(customer.id), now)])
+      ? customers.map((customer) => [customer.id, toCustomerLicenseSummary(licenseByCustomer.get(customer.id), now)])
       : []
   );
-  const isLicensingInUse = [...licenseStatuses.values()].some((status) => status !== 'no_license');
+  const isLicensingInUse = [...licenseSummaries.values()].some((license) => license.status !== 'no_license');
   return customers
     .map((customer): CustomerListRow => {
       const health =
@@ -152,7 +173,7 @@ export function toCustomerListRows(
         imageUrl: customer.imageUrl,
         management: toCustomerManagement(customer, health, pulls),
         updatesTab: (health?.total ?? 0) > 0 ? 'deployments' : 'registry',
-        license: licenseStatuses.get(customer.id),
+        license: licenseSummaries.get(customer.id),
         isLicensingInUse: licenses && isLicensingInUse,
         deployments: health && {
           ...health,
