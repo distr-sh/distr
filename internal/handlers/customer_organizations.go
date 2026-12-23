@@ -39,21 +39,19 @@ func CustomerOrganizationsRouter(r chiopenapi.Router) {
 		r.Route("/links", SidebarLinksRouter)
 
 		r.With(middleware.BlockSuperAdmin).Group(func(r chiopenapi.Router) {
-			r.With(middleware.RequireVendorOrPartner).Group(func(r chiopenapi.Router) {
-				r.With(middleware.RequireReadWriteOrAdmin).
-					Put("/", respond.Handler(updateCustomerOrganizationHandler)).
-					With(option.Description("Update a customer organization")).
-					With(option.Request(struct {
-						CustomerOrganizationIDRequest
-						api.CreateUpdateCustomerOrganizationRequest
-					}{})).
-					With(option.Response(http.StatusOK, api.CustomerOrganization{}))
+			r.With(middleware.RequireReadWriteOrAdmin).
+				Put("/", respond.Handler(updateCustomerOrganizationHandler)).
+				With(option.Description("Update a customer organization")).
+				With(option.Request(struct {
+					CustomerOrganizationIDRequest
+					api.CreateUpdateCustomerOrganizationRequest
+				}{})).
+				With(option.Response(http.StatusOK, api.CustomerOrganization{}))
 
-				r.With(middleware.RequireAdmin).
-					Delete("/", respond.Handler(deleteCustomerOrganizationHandler)).
-					With(option.Description("Delete a customer organization")).
-					With(option.Request(CustomerOrganizationIDRequest{}))
-			})
+			r.With(middleware.RequireAdmin).
+				Delete("/", respond.Handler(deleteCustomerOrganizationHandler)).
+				With(option.Description("Delete a customer organization")).
+				With(option.Request(CustomerOrganizationIDRequest{}))
 
 			r.With(middleware.RequireVendor, middleware.RequireReadWriteOrAdmin, middleware.PartnerManagementFeatureMiddleware).
 				Put("/partner", respond.Handler(assignCustomerToPartnerHandler)).
