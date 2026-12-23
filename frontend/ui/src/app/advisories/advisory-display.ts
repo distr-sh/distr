@@ -37,10 +37,7 @@ export function statusLabel(status: AdvisoryStatus): string {
   }
 }
 
-/**
- * What customers and partners see in place of the status. A missing flag means the caller is a
- * vendor, who never reaches this.
- */
+/** What customers and partners see in place of the status. */
 export function affectedLabel(affected: boolean | undefined): string {
   return affected ? 'Affected' : 'Not affected';
 }

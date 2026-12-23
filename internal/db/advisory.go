@@ -69,8 +69,7 @@ const advisoryWithDetailsOutputExpr = `
 	(SELECT count(*) FROM AdvisoryReference vr WHERE vr.advisory_id = v.id) AS reference_count
 `
 
-// applyScope drops the advisories the caller may not see and stamps CallerAffected for the
-// callers who are shown their own exposure instead of the editorial status. Both need the
+// applyScope drops the advisories the caller may not see and stamps CallerAffected. Both need the
 // advisories' affected versions, so those are loaded once and shared.
 //
 // The rules themselves live in the advisory package; this only loads what they need. They run
@@ -83,7 +82,7 @@ func applyScope(
 	orgID uuid.UUID,
 	scope AdvisoryScope,
 ) ([]types.AdvisoryWithDetails, error) {
-	if len(advisories) == 0 || (scope.CustomerOrgID == nil && scope.PartnerOrgID == nil) {
+	if len(advisories) == 0 {
 		return advisories, nil
 	}
 
@@ -96,10 +95,35 @@ func applyScope(
 		return nil, err
 	}
 
+	if scope.CustomerOrgID != nil || scope.PartnerOrgID != nil {
+		if advisories, err = filterVisibleAdvisories(ctx, advisories, orgID, scope, marked); err != nil {
+			return nil, err
+		}
+	}
+
+	exposureByCustomer, err := getExposureByCustomer(ctx, orgID, scope, marked)
+	if err != nil {
+		return nil, err
+	}
+	for i := range advisories {
+		stillAffected := advisory.IsAnyStillAffected(marked[advisories[i].ID], exposureByCustomer)
+		advisories[i].CallerAffected = &stillAffected
+	}
+
+	return applyVersionCounts(ctx, advisories, orgID, scope)
+}
+
+func filterVisibleAdvisories(
+	ctx context.Context,
+	advisories []types.AdvisoryWithDetails,
+	orgID uuid.UUID,
+	scope AdvisoryScope,
+	marked map[uuid.UUID]advisory.MarkedVersions,
+) ([]types.AdvisoryWithDetails, error) {
 	var view advisory.CustomerView
 	if scope.CustomerOrgID != nil {
-		view, err = GetCustomerView(ctx, orgID, *scope.CustomerOrgID)
-		if err != nil {
+		var err error
+		if view, err = GetCustomerView(ctx, orgID, *scope.CustomerOrgID); err != nil {
 			return nil, err
 		}
 	}
@@ -128,18 +152,7 @@ func applyScope(
 			visible = append(visible, v)
 		}
 	}
-	advisories = visible
-
-	exposure, err := getExposure(ctx, orgID, scope, marked)
-	if err != nil {
-		return nil, err
-	}
-	for i := range advisories {
-		stillAffected := advisory.IsStillAffected(marked[advisories[i].ID], exposure)
-		advisories[i].CallerAffected = &stillAffected
-	}
-
-	return applyVersionCounts(ctx, advisories, orgID, scope)
+	return visible, nil
 }
 
 // applyVersionCounts restates the version counts over what the caller may actually be told
@@ -195,26 +208,41 @@ func applyVersionCounts(
 	return advisories, nil
 }
 
-func getExposure(
+func getExposureByCustomer(
 	ctx context.Context,
 	orgID uuid.UUID,
 	scope AdvisoryScope,
 	marked map[uuid.UUID]advisory.MarkedVersions,
-) (advisory.Exposure, error) {
-	var exposure advisory.Exposure
-
-	current, err := getCurrentApplicationVersionIDs(ctx, orgID, scope)
+) (map[uuid.UUID]advisory.Exposure, error) {
+	current, err := getCurrentApplicationVersionIDs(ctx, orgID, scope, affectedApplicationVersionIDs(marked))
 	if err != nil {
-		return exposure, err
+		return nil, err
 	}
 	pulled, err := getPulledArtifactVersionIDs(ctx, orgID, scope, markedArtifactVersionIDs(marked))
 	if err != nil {
-		return exposure, err
+		return nil, err
 	}
 
-	exposure.CurrentApplicationVersionIDs = current
-	exposure.PulledArtifactVersionIDs = pulled
-	return exposure, nil
+	result := make(map[uuid.UUID]advisory.Exposure)
+	for customerOrgID, versionIDs := range current {
+		result[customerOrgID] = advisory.Exposure{CurrentApplicationVersionIDs: versionIDs}
+	}
+	for customerOrgID, versionIDs := range pulled {
+		exposure := result[customerOrgID]
+		exposure.PulledArtifactVersionIDs = versionIDs
+		result[customerOrgID] = exposure
+	}
+	return result, nil
+}
+
+func affectedApplicationVersionIDs(marked map[uuid.UUID]advisory.MarkedVersions) []uuid.UUID {
+	var ids []uuid.UUID
+	for _, m := range marked {
+		for _, ref := range m.AffectedApplicationVersions {
+			ids = append(ids, ref.VersionID)
+		}
+	}
+	return ids
 }
 
 func markedArtifactVersionIDs(marked map[uuid.UUID]advisory.MarkedVersions) []uuid.UUID {

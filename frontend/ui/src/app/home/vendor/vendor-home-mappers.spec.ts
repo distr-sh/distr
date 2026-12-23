@@ -1,4 +1,6 @@
 import {
+  Advisory,
+  AdvisoryStatus,
   Application,
   ApplicationVersion,
   CustomerOrganization,
@@ -16,6 +18,7 @@ import {SupportBundle} from '../../types/support-bundle';
 import {
   toAffectedCustomerNames,
   toDeploymentHealth,
+  toVendorHomeAdvisorySummary,
   toVendorHomeCustomers,
   toVendorHomeLicenses,
   toVendorHomeUpdates,
@@ -154,6 +157,15 @@ describe('toVendorHomeUpdates', () => {
     expect(
       toVendorHomeUpdates([current, outdated, pulledOutdated, pulledCurrent, idle], targets, [application], [], pulls)
     ).toEqual({totalCustomers: 5, hasDeploymentsOrPulls: true, outdatedCustomers: 2});
+  });
+});
+
+describe('toVendorHomeAdvisorySummary', () => {
+  it('should report affected customers for open advisories only', () => {
+    const advisory = (status: AdvisoryStatus, affected: boolean) => ({status, affected}) as Advisory;
+    const closed = [advisory('resolved', true), advisory('canceled', true)];
+    expect(toVendorHomeAdvisorySummary([...closed, advisory('published', false)]).anyCustomerAffected).toBe(false);
+    expect(toVendorHomeAdvisorySummary([...closed, advisory('published', true)]).anyCustomerAffected).toBe(true);
   });
 });
 

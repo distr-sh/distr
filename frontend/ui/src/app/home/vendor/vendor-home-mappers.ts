@@ -19,7 +19,7 @@ import {License} from '../../types/license';
 import {SupportBundle} from '../../types/support-bundle';
 import {
   DeploymentHealth,
-  VendorHomeAdvisoryCounts,
+  VendorHomeAdvisorySummary,
   VendorHomeCustomer,
   VendorHomeCustomerIssue,
   VendorHomeLicenseIssueType,
@@ -58,14 +58,16 @@ export function filterOpenSupportBundles(bundles: SupportBundle[]): SupportBundl
 /** The advisory statuses the advisories card counts and links to. */
 export const vendorHomeOpenAdvisoryStatuses: AdvisoryStatus[] = ['triage', 'draft', 'published'];
 
-export function toVendorHomeAdvisoryCounts(advisories: Advisory[]): VendorHomeAdvisoryCounts {
+export function toVendorHomeAdvisorySummary(advisories: Advisory[]): VendorHomeAdvisorySummary {
   const count = (status: AdvisoryStatus) => advisories.reduce((c, it) => (it.status === status ? c + 1 : c), 0);
+  const open = advisories.filter((it) => vendorHomeOpenAdvisoryStatuses.includes(it.status));
   return {
     total: advisories.length,
-    open: advisories.filter((it) => vendorHomeOpenAdvisoryStatuses.includes(it.status)).length,
+    open: open.length,
     triage: count('triage'),
     draft: count('draft'),
     published: count('published'),
+    anyCustomerAffected: open.some((it) => it.affected),
   };
 }
 

@@ -218,7 +218,7 @@
         <app-loading-card layout="stat" class="min-h-32" />
       }
       @if (isVendor) {
-        @let advisories = advisoryCounts();
+        @let advisories = advisorySummary();
         @if (advisories === null) {
           <app-quick-navigation-card
             class="min-h-32"
@@ -232,7 +232,7 @@
             class="min-h-32"
             [icon]="faShieldHalved"
             heading="Security"
-            [type]="advisories.total > 0 && advisories.open === 0 ? 'success' : 'neutral'"
+            [type]="advisories.type"
             [count]="advisories.total > 0 ? advisories.open : undefined"
             link="/security"
             [queryParams]="advisories.open > 0 ? openAdvisoryQueryParams : undefined">
