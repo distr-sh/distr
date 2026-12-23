@@ -40,7 +40,7 @@ import {
   switchMap,
   takeUntil,
 } from 'rxjs';
-import {isArchived, isExpired} from '../../../util/dates';
+import {isArchived} from '../../../util/dates';
 import {toBase64} from '../../../util/encoding';
 import {DURATION_REGEX, HELM_RELEASE_NAME_MAX_LENGTH, HELM_RELEASE_NAME_REGEX} from '../../../util/validation';
 import {
@@ -54,6 +54,7 @@ import {EditorComponent} from '../../components/editor.component';
 import {TabBarComponent, TabItem} from '../../components/tab-bar.component';
 import {AutotrimDirective} from '../../directives/autotrim.directive';
 import {InnerMarkdownDirective} from '../../directives/inner-markdown.directive';
+import {mightMissArtifactEntitlements} from '../../licenses/artifact-entitlements/missing-artifact-entitlements';
 import {ApplicationEntitlementsService} from '../../services/application-entitlements.service';
 import {ApplicationsService} from '../../services/applications.service';
 import {ArtifactEntitlementsService} from '../../services/artifact-entitlements.service';
@@ -245,10 +246,6 @@ export class DeploymentFormComponent implements OnInit, AfterViewInit, OnDestroy
     shareReplay(1)
   );
 
-  /**
-   * Only a vendor sees every customer's artifact entitlements, which the warning needs to tell whether the
-   * registry restricts pulls at all.
-   */
   protected readonly artifactEntitlementsWarningVisible$ = combineLatest([
     this.featureFlags.isLicensingEnabled$,
     this.customerOrganizationId$,
@@ -256,14 +253,8 @@ export class DeploymentFormComponent implements OnInit, AfterViewInit, OnDestroy
     switchMap(([isLicensingEnabled, customerOrgId]) =>
       isLicensingEnabled && customerOrgId && this.auth.isVendor()
         ? combineLatest([this.organization.get(), this.artifacts.list(), this.artifactEntitlements.list()]).pipe(
-            map(
-              ([organization, artifacts, entitlements]) =>
-                !organization.controllerArtifactEntitlementBypassEnabled &&
-                artifacts.length > 0 &&
-                entitlements.length > 0 &&
-                entitlements.every(
-                  (entitlement) => entitlement.customerOrganizationId !== customerOrgId || isExpired(entitlement)
-                )
+            map(([organization, artifacts, entitlements]) =>
+              mightMissArtifactEntitlements(organization, artifacts, entitlements, customerOrgId)
             )
           )
         : of(false)
