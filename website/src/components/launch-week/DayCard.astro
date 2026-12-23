@@ -25,6 +25,8 @@ const {day, isLive, href, thumbnail} = Astro.props;
       <div class="flex items-center justify-center border-b border-gray-200 bg-gray-50 p-4 sm:p-6 lg:w-[56%] lg:shrink-0 lg:border-b-0 dark:border-gray-700 dark:bg-gray-900">
         <a
           href={href}
+          aria-hidden="true"
+          tabindex="-1"
           class="block w-full overflow-hidden rounded-lg border border-gray-200 shadow-md transition-shadow hover:shadow-lg dark:border-gray-700">
           <Image
             src={thumbnail}
