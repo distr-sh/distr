@@ -62,8 +62,6 @@ The form lists the resources your [role](#a-tokens-role) can use, such as `brand
 
 - `registry:read` for a client that only pulls artifacts.
 - `registry:write` and `applications:write` for a CI pipeline that pushes images and creates application versions.
-- `deployments:write` and `applications:read` for automation that updates deployments. Add `secrets:read` if it needs secrets.
-
 A token without the `registry` scope can still pull public artifacts, like a client that is not logged in at all.
 
 Tokens created before Distr introduced scopes were given `write` on every resource, so they keep working as before. To narrow one down, change its scopes on [its page](#a-tokens-page).
