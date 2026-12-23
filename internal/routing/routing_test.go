@@ -5,6 +5,7 @@ import (
 	"net/http/httptest"
 	"reflect"
 	"slices"
+	"strings"
 	"testing"
 	"testing/fstest"
 
@@ -41,6 +42,32 @@ func TestEveryUserRouteDecidesOnAccessTokens(t *testing.T) {
 	g.Expect(err).NotTo(HaveOccurred())
 	g.Expect(undecided).To(BeEmpty())
 	g.Expect(decided).To(ContainElements("GET /api/v1/applications/", "GET /api/v1/settings/tokens/"))
+}
+
+// TestSettingsRejectTokensWithoutOrganization fails for a settings route that accepts the tokens from password reset,
+// invitation and verification mails.
+func TestSettingsRejectTokensWithoutOrganization(t *testing.T) {
+	g := NewWithT(t)
+	baseRouter := chi.NewRouter()
+	chiopenapi.NewRouter(baseRouter).
+		Route("/api", ApiRouter(zap.NewNop(), nil, nil, nil, &tracers.Tracers{}, nil, nil, nil))
+
+	requiresOrg := hasMiddleware(middleware.RequireOrgAndRole)
+	var guarded, unguarded []string
+	err := chi.Walk(baseRouter, func(method, route string, _ http.Handler, mws ...func(http.Handler) http.Handler) error {
+		if !strings.HasPrefix(route, "/api/v1/settings/") {
+			return nil
+		} else if slices.ContainsFunc(mws, requiresOrg) {
+			guarded = append(guarded, method+" "+route)
+		} else {
+			unguarded = append(unguarded, method+" "+route)
+		}
+		return nil
+	})
+
+	g.Expect(err).NotTo(HaveOccurred())
+	g.Expect(unguarded).To(BeEmpty())
+	g.Expect(guarded).To(ContainElements("POST /api/v1/settings/user/", "POST /api/v1/settings/mfa/disable"))
 }
 
 // hasMiddleware compares code pointers, since functions cannot be compared in Go. All method values of the same

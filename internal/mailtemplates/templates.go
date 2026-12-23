@@ -104,9 +104,9 @@ func InviteUser(
 	ctx context.Context,
 	userAccount types.UserAccount,
 	organization types.OrganizationWithBranding,
-	customerOrgID *uuid.UUID,
 	invitingUser types.UserAccount,
 	targetOrgName string,
+	host string,
 	inviteURL string,
 ) mailx.MailOpt {
 	return brandedHTMLBody(ctx, "invite-user.html", map[string]any{
@@ -114,9 +114,8 @@ func InviteUser(
 		"Organization":  organization,
 		"InvitingUser":  invitingUser,
 		"TargetOrgName": targetOrgName,
-		"Host": customdomains.CustomerPortalDomainOrDefault(
-			ctx, organization.ID, customerOrgID, organization.Branding),
-		"InviteURL": inviteURL,
+		"Host":          host,
+		"InviteURL":     inviteURL,
 	}, &organization)
 }
 
@@ -124,7 +123,7 @@ func VerifyEmail(
 	ctx context.Context,
 	userAccount types.UserAccount,
 	org types.OrganizationWithBranding,
-	customerOrgID *uuid.UUID,
+	host string,
 	token string,
 	greetWithOrgName bool,
 ) mailx.MailOpt {
@@ -137,7 +136,7 @@ func VerifyEmail(
 		"UserAccount":  userAccount,
 		"Organization": org,
 		"WelcomeName":  welcomeName,
-		"Host":         customdomains.CustomerPortalDomainOrDefault(ctx, org.ID, customerOrgID, org.Branding),
+		"Host":         host,
 		"Token":        token,
 	}, &org)
 }
@@ -166,13 +165,13 @@ func UpdateEmail(
 	ctx context.Context,
 	userAccount types.UserAccount,
 	org types.OrganizationWithBranding,
-	customerOrgID *uuid.UUID,
+	host string,
 	token string,
 ) mailx.MailOpt {
 	return brandedHTMLBody(ctx, "update-email.html", map[string]any{
 		"UserAccount":  userAccount,
 		"Organization": org,
-		"Host":         customdomains.CustomerPortalDomainOrDefault(ctx, org.ID, customerOrgID, org.Branding),
+		"Host":         host,
 		"Token":        token,
 	}, &org)
 }

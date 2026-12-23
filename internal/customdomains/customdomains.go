@@ -9,6 +9,7 @@ import (
 	"github.com/distr-sh/distr/internal/db"
 	"github.com/distr-sh/distr/internal/env"
 	"github.com/distr-sh/distr/internal/types"
+	"github.com/distr-sh/distr/internal/userauth"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
 )
@@ -44,6 +45,24 @@ func CustomerPortalDomainOrDefault(
 ) string {
 	return customerPortalDomainOrDefault(
 		customerDomains(ctx, orgID, customerOrgID), customerOrgID, customDomains(ctx, orgID, nil), b)
+}
+
+// UserAccountDomainOrDefault resolves the host for a link that carries a token for the account of user, such as an
+// invitation or an email verification. An account is shared by all organizations of its user, so the link points at
+// the domain of an organization only if the user belongs to no other one.
+func UserAccountDomainOrDefault(
+	ctx context.Context,
+	user types.UserAccount,
+	org types.OrganizationWithBranding,
+	customerOrgID *uuid.UUID,
+) (string, error) {
+	if onlyOrg, err := userauth.OnlyOrganization(ctx, user); err != nil {
+		return "", err
+	} else if onlyOrg == nil || onlyOrg.ID != org.ID {
+		return env.Host(), nil
+	} else {
+		return CustomerPortalDomainOrDefault(ctx, org.ID, customerOrgID, org.Branding), nil
+	}
 }
 
 func customerPortalDomainOrDefault(

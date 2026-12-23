@@ -205,6 +205,8 @@ Keep the two sources of organization features (`types.Feature`) apart. Only the 
 
 Never take the mailer straight from the context. An organization can configure its own SMTP server (`CustomEmailConfiguration`), which overrides the instance mailer built from the `MAILER_*` env vars, so resolve the transport with `custommail.MailerForOrganization(ctx, orgID)` and the sender address with `custommail.FromAddressOrDefault(ctx, orgID, branding)`. Both fall back to the instance defaults when the organization has no enabled configuration. Neither falls back when sending through a configured server fails, because the instance mailer would then send from a domain that server's sender address does not belong to, which fails SPF, DKIM and DMARC and hides the misconfiguration.
 
+Send a mail about the user's account, an invitation or an email verification being the example, with `custommail.MailerAndFromAddressForUserAccount` instead, and take the host of a link that carries a token from `customdomains.UserAccountDomainOrDefault`. An account is shared by all organizations of its user, so an organization may send such a mail through its own server or link to its own domain only if it is the user's only organization. A password reset has no organization to pass and checks `userauth.OnlyOrganization` itself.
+
 Pass the organization explicitly rather than reading it from the authentication. Background jobs carry no authentication (`internal/jobs/runner.go`), and notification mail is sent from exactly there.
 
 ## Input Trimming

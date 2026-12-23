@@ -7,6 +7,7 @@ import (
 
 	"github.com/distr-sh/distr/internal/auth"
 	internalctx "github.com/distr-sh/distr/internal/context"
+	"github.com/distr-sh/distr/internal/customdomains"
 	"github.com/distr-sh/distr/internal/custommail"
 	"github.com/distr-sh/distr/internal/db"
 	"github.com/distr-sh/distr/internal/mailtemplates"
@@ -30,12 +31,7 @@ func SendUserInviteMail(
 	log := internalctx.GetLogger(ctx)
 	auth := auth.Authentication.Require(ctx)
 
-	mailer, err := custommail.MailerForOrganization(ctx, organization.ID)
-	if err != nil {
-		return err
-	}
-
-	from, err := custommail.FromAddressOrDefault(ctx, organization.ID, organization.Branding)
+	mailer, from, err := custommail.MailerAndFromAddressForUserAccount(ctx, userAccount, organization)
 	if err != nil {
 		return err
 	}
@@ -61,13 +57,23 @@ func SendUserInviteMail(
 		targetOrgName = customerOrg.Name
 	}
 
+	var host string
+	if inviteURL == "" {
+		// The user already has an account, so the mail only links to the login and carries no token.
+		host = customdomains.CustomerPortalDomainOrDefault(ctx, organization.ID, customerOrgID, organization.Branding)
+	} else if host, err = customdomains.UserAccountDomainOrDefault(
+		ctx, userAccount, organization, customerOrgID,
+	); err != nil {
+		return fmt.Errorf("failed to resolve host for invite mail: %w", err)
+	}
+
 	if err := mailer.Send(ctx,
 		mailx.To(userAccount.Email),
 		mailx.From(*from),
 		mailx.ReplyTo(currentUser.Email),
 		mailx.Subject(subject),
 		mailtemplates.InviteUser(
-			ctx, userAccount, organization, customerOrgID, *currentUser, targetOrgName, inviteURL),
+			ctx, userAccount, organization, *currentUser, targetOrgName, host, inviteURL),
 	); err != nil {
 		log.Warn(
 			"could not send invite mail",
