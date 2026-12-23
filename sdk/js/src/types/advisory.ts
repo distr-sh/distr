@@ -36,7 +36,7 @@ export interface Advisory {
    * of the requesting partner or vendor: a deployment of theirs runs an affected version, or they
    * pulled an affected artifact version without since pulling a patched one.
    */
-  affected?: boolean;
+  affected: boolean;
 }
 
 export interface AdvisoryReference {

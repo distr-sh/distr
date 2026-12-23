@@ -12,9 +12,9 @@
 
 ## Properties
 
-### affected?
+### affected
 
-> `optional` **affected?**: `boolean`
+> **affected**: `boolean`
 
 Whether the advisory is still a live problem for the requesting customer, or for any customer
 of the requesting partner or vendor: a deployment of theirs runs an affected version, or they

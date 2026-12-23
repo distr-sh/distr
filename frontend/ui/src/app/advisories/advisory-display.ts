@@ -38,11 +38,11 @@ export function statusLabel(status: AdvisoryStatus): string {
 }
 
 /** What customers and partners see in place of the status. */
-export function affectedLabel(affected: boolean | undefined): string {
+export function affectedLabel(affected: boolean): string {
   return affected ? 'Affected' : 'Not affected';
 }
 
-export function affectedVariant(affected: boolean | undefined): BadgeVariant {
+export function affectedVariant(affected: boolean): BadgeVariant {
   return affected ? 'error' : 'success';
 }
 

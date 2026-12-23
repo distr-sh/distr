@@ -69,7 +69,7 @@ const advisoryWithDetailsOutputExpr = `
 	(SELECT count(*) FROM AdvisoryReference vr WHERE vr.advisory_id = v.id) AS reference_count
 `
 
-// applyScope drops the advisories the caller may not see and stamps CallerAffected. Both need the
+// applyScope drops the advisories the caller may not see and stamps AnyCustomerAffected. Both need the
 // advisories' affected versions, so those are loaded once and shared.
 //
 // The rules themselves live in the advisory package; this only loads what they need. They run
@@ -106,8 +106,7 @@ func applyScope(
 		return nil, err
 	}
 	for i := range advisories {
-		stillAffected := advisory.IsAnyStillAffected(marked[advisories[i].ID], exposureByCustomer)
-		advisories[i].CallerAffected = &stillAffected
+		advisories[i].AnyCustomerAffected = advisory.IsAnyStillAffected(marked[advisories[i].ID], exposureByCustomer)
 	}
 
 	return applyVersionCounts(ctx, advisories, orgID, scope)
@@ -266,7 +265,7 @@ func markedArtifactVersionIDs(marked map[uuid.UUID]advisory.MarkedVersions) []uu
 
 type AdvisoryFilter struct {
 	// Scope restricts both which advisories are returned and whose exposure decides the
-	// CallerAffected flag.
+	// AnyCustomerAffected flag.
 	Scope AdvisoryScope
 	// Each of the following matches an advisory that has any of the given values.
 	// An empty slice means the filter is not applied at all.

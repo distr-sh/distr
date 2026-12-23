@@ -39,7 +39,7 @@ type Advisory struct {
 	// customer, or for any customer of the requesting partner or vendor: a deployment of theirs
 	// runs an affected version, or they pulled an affected artifact version without since
 	// pulling a patched one.
-	Affected *bool `json:"affected,omitempty"`
+	Affected bool `json:"affected"`
 }
 
 type AdvisoryDetail struct {
