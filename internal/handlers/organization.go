@@ -27,6 +27,24 @@ func OrganizationRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Organizations"))
 	r.Use(middleware.RequireOrgAndRole)
 
+	r.Group(organizationSettingsRouter)
+
+	r.With(
+		middleware.RequireNonAccessToken,
+		middleware.RequireVendor,
+		middleware.RequireAdmin,
+		middleware.BlockCrossOrganizationAction,
+		middleware.BlockSuperAdminUnlessOrganizationExpired,
+	).
+		Delete("/", respond.Handler(deleteOrganizationHandler)).
+		With(option.Description("Delete current organization")).
+		With(option.Hidden(true))
+
+	r.Route("/branding", OrganizationBrandingRouter)
+}
+
+func organizationSettingsRouter(r chiopenapi.Router) {
+	requireAccessTokenScope(r, types.AccessTokenResourceSettings)
 	r.Get("/", respond.Handler(getOrganization)).
 		With(option.Description("Get current organization")).
 		With(option.Response(http.StatusOK, api.OrganizationResponse{}))
@@ -41,17 +59,6 @@ func OrganizationRouter(r chiopenapi.Router) {
 		With(option.Description("Update current organization")).
 		With(option.Request(api.UpdateOrganizationRequest{})).
 		With(option.Response(http.StatusOK, api.OrganizationResponse{}))
-
-	r.With(
-		middleware.RequireVendor,
-		middleware.RequireAdmin,
-		middleware.BlockCrossOrganizationAction,
-		middleware.BlockSuperAdminUnlessOrganizationExpired,
-	).
-		Delete("/", respond.Handler(deleteOrganizationHandler)).
-		With(option.Description("Delete current organization"))
-
-	r.Route("/branding", OrganizationBrandingRouter)
 
 	r.Route("/webhook", func(r chiopenapi.Router) {
 		r.Use(middleware.RequireVendor, middleware.VendorBillingFeatureMiddleware, middleware.RequireActiveSubscription)

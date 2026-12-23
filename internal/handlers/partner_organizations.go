@@ -20,6 +20,7 @@ import (
 
 func PartnerOrganizationsRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Partners"))
+	requireAccessTokenScope(r, types.AccessTokenResourcePartners)
 	r.With(middleware.RequireVendor, middleware.RequireOrgAndRole).Group(func(r chiopenapi.Router) {
 		r.Get("/", respond.Handler(getPartnerOrganizationsHandler)).
 			With(option.Description("List all partner organizations")).

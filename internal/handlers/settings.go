@@ -26,14 +26,15 @@ import (
 
 func SettingsRouter(r chiopenapi.Router) {
 	r.Route("/user", func(r chiopenapi.Router) {
-		r.WithOptions(option.GroupTags("Settings"))
+		r.WithOptions(option.GroupTags("Settings"), option.GroupHidden(true))
+		r.Use(middleware.RequireNonAccessToken)
 
 		r.Post("/", respond.Handler(userSettingsUpdateHandler)).
 			With(option.Description("Update user settings")).
 			With(option.Request(api.UpdateUserAccountRequest{})).
 			With(option.Response(http.StatusOK, types.UserAccount{}))
 
-		r.With(middleware.RequireNonAccessToken, middleware.RequireNonOidcToken).
+		r.With(middleware.RequireNonOidcToken).
 			Post("/email", respond.Handler(userSettingsUpdateEmailHandler)).
 			With(option.Description("Update current user email address")).
 			With(option.Request(api.UpdateUserAccountEmailRequest{})).
@@ -48,7 +49,7 @@ func SettingsRouter(r chiopenapi.Router) {
 				With(option.Description("List the identity provider accounts connected to the current user")).
 				With(option.Response(http.StatusOK, []api.UserAccountOIDCIdentity{}))
 
-			r.With(middleware.RequireNonAccessToken, middleware.RequireNonOidcToken).
+			r.With(middleware.RequireNonOidcToken).
 				Delete("/{oidcIdentityId}", respond.Handler(deleteOIDCIdentityHandler)).
 				With(option.Description("Disconnect an identity provider account from the current user")).
 				With(option.Request(OIDCIdentityIDRequest{}))
@@ -56,17 +57,18 @@ func SettingsRouter(r chiopenapi.Router) {
 	})
 
 	r.Route("/mfa", func(r chiopenapi.Router) {
-		r.WithOptions(option.GroupTags("Security"))
+		r.WithOptions(option.GroupTags("Security"), option.GroupHidden(true))
+		r.Use(middleware.RequireNonAccessToken)
 
 		// Enrollment is gated because it needs no password and would hand whoever performs it a second
 		// factor the account's owner does not have. Disabling MFA and regenerating the recovery codes
 		// verify the password, which is proof of ownership on its own.
-		r.With(middleware.RequireNonAccessToken, middleware.RequireNonOidcToken).
+		r.With(middleware.RequireNonOidcToken).
 			Post("/setup", respond.Handler(mfaSetupHandler)).
 			With(option.Description("Setup a new TOTP secret for the current user. MFA must still be enabled afterwards")).
 			With(option.Response(http.StatusOK, api.SetupMFAResponse{}))
 
-		r.With(middleware.RequireNonAccessToken, middleware.RequireNonOidcToken).
+		r.With(middleware.RequireNonOidcToken).
 			Post("/enable", respond.Handler(mfaEnableHandler)).
 			With(option.Description("Enable MFA for the current user and receive recovery codes")).
 			With(option.Request(api.EnableMFARequest{})).
@@ -121,10 +123,8 @@ func userSettingsUpdateHandler(r *http.Request) (respond.Responder, error) {
 		return resp, nil
 	} else if err := body.Validate(); err != nil {
 		return respond.BadRequest(err.Error()), nil
-	} else if body.Password != nil && auth.IsAccessToken() {
-		// Only the password is a credential change; the name and the image stay available to every session.
-		return respond.Forbidden(middleware.AccessTokenBlockedMessage), nil
 	} else if body.Password != nil && auth.IsCustomOIDCSession() {
+		// Only the password is a credential change; the name and the image stay available to every session.
 		return respond.Forbidden(middleware.OidcSessionBlockedMessage), nil
 	} else {
 		user := auth.CurrentUser()

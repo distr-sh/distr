@@ -24,6 +24,7 @@ type licenseResponse struct {
 
 func LicensesRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Licensing"))
+	requireAccessTokenScope(r, types.AccessTokenResourceLicensing)
 	r.Use(
 		middleware.RequireOrgAndRole,
 		middleware.RequireVendorOrPartner,

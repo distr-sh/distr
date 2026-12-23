@@ -26,6 +26,7 @@ import (
 
 func ArtifactPullsRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Artifacts"))
+	requireAccessTokenScope(r, types.AccessTokenResourceRegistry)
 	r.Use(
 		middleware.RequireOrgAndRole,
 		middleware.RequireVendorOrPartner,

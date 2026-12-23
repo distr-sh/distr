@@ -12,6 +12,7 @@ import (
 	"github.com/distr-sh/distr/internal/mapping"
 	"github.com/distr-sh/distr/internal/middleware"
 	"github.com/distr-sh/distr/internal/respond"
+	"github.com/distr-sh/distr/internal/types"
 	"github.com/google/uuid"
 	"github.com/oaswrap/spec/adapter/chiopenapi"
 	"github.com/oaswrap/spec/option"
@@ -19,6 +20,7 @@ import (
 
 func UpdateNotificationConfigurationsRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Notifications"))
+	requireAccessTokenScope(r, types.AccessTokenResourceNotifications)
 
 	r.Use(middleware.NotificationsFeatureMiddleware, middleware.UpdateNotificationsCustomerFeatureMiddleware)
 

@@ -24,6 +24,7 @@ import (
 
 func CustomerOrganizationsRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Customers"))
+	requireAccessTokenScope(r, types.AccessTokenResourceCustomers)
 	r.With(middleware.RequireVendorOrPartner, middleware.RequireOrgAndRole).Group(func(r chiopenapi.Router) {
 		r.Get("/", respond.Handler(getCustomerOrganizationsHandler)).
 			With(option.Description("List all customer organizations")).
