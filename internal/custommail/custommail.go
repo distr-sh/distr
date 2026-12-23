@@ -14,6 +14,7 @@ import (
 	"github.com/distr-sh/distr/internal/distrerr"
 	"github.com/distr-sh/distr/internal/env"
 	"github.com/distr-sh/distr/internal/types"
+	"github.com/distr-sh/distr/internal/userauth"
 	"github.com/go-mailx/mailx"
 	smtp "github.com/go-mailx/mailx-smtp"
 	"github.com/google/uuid"
@@ -29,6 +30,27 @@ func MailerForOrganization(ctx context.Context, orgID uuid.UUID) (*mailx.Mailer,
 		return internalctx.GetMailer(ctx), nil
 	}
 	return MailerForConfiguration(*config)
+}
+
+// MailerAndFromAddressForUserAccount is for mails about the account of user, such as an invitation or an email
+// verification. An account is shared by all organizations of its user, so an organization sends these mails through
+// its own SMTP server only if the user belongs to no other one.
+func MailerAndFromAddressForUserAccount(
+	ctx context.Context,
+	user types.UserAccount,
+	org types.OrganizationWithBranding,
+) (*mailx.Mailer, *mail.Address, error) {
+	if onlyOrg, err := userauth.OnlyOrganization(ctx, user); err != nil {
+		return nil, nil, err
+	} else if onlyOrg == nil || onlyOrg.ID != org.ID {
+		from, err := brandingFromAddressOrDefault(org.Branding)
+		return internalctx.GetMailer(ctx), from, err
+	} else if mailer, err := MailerForOrganization(ctx, org.ID); err != nil {
+		return nil, nil, err
+	} else {
+		from, err := FromAddressOrDefault(ctx, org.ID, org.Branding)
+		return mailer, from, err
+	}
 }
 
 // MailerForConfiguration does not consult the database, so that a configuration can be tested
@@ -64,6 +86,10 @@ func FromAddressOrDefault(
 	} else if config != nil {
 		return mail.ParseAddress(config.FromAddress)
 	}
+	return brandingFromAddressOrDefault(b)
+}
+
+func brandingFromAddressOrDefault(b *types.OrganizationBranding) (*mail.Address, error) {
 	if b != nil && b.EmailFromAddress != nil {
 		return mail.ParseAddress(*b.EmailFromAddress)
 	}

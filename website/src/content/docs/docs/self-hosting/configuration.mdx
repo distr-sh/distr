@@ -129,6 +129,7 @@ warning on startup for each one it found that way.
 ## Mailer
 
 Email sending is disabled unless `MAILER_TYPE` is set.
+Set it even if every organization uses [its own SMTP server](/docs/platform/branding/#custom-email). Users who belong to several organizations otherwise receive no invitations, password resets or other emails about their account.
 `MAILER_SMTP_*` values only apply when `MAILER_TYPE=smtp`.
 
 | Variable                          | Required          | Default | Description                                                                                       |

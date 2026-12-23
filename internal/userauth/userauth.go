@@ -3,6 +3,7 @@ package userauth
 import (
 	"context"
 	"errors"
+	"fmt"
 
 	"github.com/distr-sh/distr/internal/authjwt"
 	"github.com/distr-sh/distr/internal/db"
@@ -75,6 +76,20 @@ func PrimaryOrganization(ctx context.Context, user types.UserAccount) (types.Org
 		}
 	}
 	return org, nil
+}
+
+// OnlyOrganization returns nil unless the user belongs to exactly one organization. It also returns nil for a super
+// admin, who reaches every organization regardless of memberships.
+func OnlyOrganization(ctx context.Context, user types.UserAccount) (*types.OrganizationWithUserRole, error) {
+	if user.IsSuperAdmin {
+		return nil, nil
+	} else if orgs, err := db.GetOrganizationsForUser(ctx, user.ID); err != nil {
+		return nil, fmt.Errorf("could not get organizations of user: %w", err)
+	} else if len(orgs) != 1 {
+		return nil, nil
+	} else {
+		return &orgs[0], nil
+	}
 }
 
 // EnsurePrimaryOrganization returns the organization a login should default to, creating a personal organization

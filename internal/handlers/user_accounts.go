@@ -482,11 +482,11 @@ func generateUserInviteUrl(
 ) (string, error) {
 	if _, token, err := authjwt.GenerateInviteToken(userAccount, emailVerified); err != nil {
 		return "", fmt.Errorf("failed to generate invite URL: %w", err)
+	} else if host, err := customdomains.UserAccountDomainOrDefault(
+		ctx, userAccount, organization, customerOrgID,
+	); err != nil {
+		return "", fmt.Errorf("failed to generate invite URL: %w", err)
 	} else {
-		return fmt.Sprintf(
-			"%v/join?jwt=%v",
-			customdomains.CustomerPortalDomainOrDefault(ctx, organization.ID, customerOrgID, organization.Branding),
-			url.QueryEscape(token),
-		), nil
+		return fmt.Sprintf("%v/join?jwt=%v", host, url.QueryEscape(token)), nil
 	}
 }

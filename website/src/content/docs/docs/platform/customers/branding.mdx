@@ -158,6 +158,9 @@ A failed test reports the error from your SMTP server verbatim, so you can see e
 Your SMTP server must be authorized to send for the domain of your sender address.
 Set up SPF, DKIM and DMARC records for that domain at your DNS provider as documented by your mail provider. Otherwise recipients may reject your e-mails or classify them as spam.
 
+If a user also belongs to other organizations, Distr sends the e-mails about their account itself: invitations, e-mail verifications, e-mail address changes and password resets.
+Links in them that set a password or confirm an e-mail address open the default domain of Distr instead of your custom domain, because the account gives access to all of the user's organizations.
+
 <Aside type="note">
   Custom email is available on the Business plan. Unchecking "Send emails
   through your own SMTP server" and saving keeps the configuration but makes

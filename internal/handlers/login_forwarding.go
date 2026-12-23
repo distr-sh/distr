@@ -7,11 +7,11 @@ import (
 
 	internalctx "github.com/distr-sh/distr/internal/context"
 	"github.com/distr-sh/distr/internal/customdomains"
-	"github.com/distr-sh/distr/internal/db"
 	"github.com/distr-sh/distr/internal/env"
 	"github.com/distr-sh/distr/internal/handlerutil"
 	"github.com/distr-sh/distr/internal/respond"
 	"github.com/distr-sh/distr/internal/types"
+	"github.com/distr-sh/distr/internal/userauth"
 	"github.com/distr-sh/distr/internal/validation"
 	"go.uber.org/zap"
 )
@@ -34,19 +34,18 @@ func loginAppDomainRedirect(ctx context.Context, r *http.Request, user types.Use
 		log.Warn("could not resolve host for login forwarding", zap.Error(err))
 		return nil
 	}
-	if host.source != portalHostDefault || user.IsSuperAdmin {
+	if host.source != portalHostDefault {
 		return nil
 	}
 
-	organizations, err := db.GetOrganizationsForUser(ctx, user.ID)
+	organization, err := userauth.OnlyOrganization(ctx, user)
 	if err != nil {
-		log.Warn("could not resolve organizations for login forwarding", zap.Error(err))
+		log.Warn("could not resolve organization for login forwarding", zap.Error(err))
 		return nil
 	}
-	if len(organizations) != 1 {
+	if organization == nil {
 		return nil
 	}
-	organization := organizations[0]
 	var domain *string
 	if organization.CustomerOrganizationID != nil {
 		domain = customdomains.CustomerPortalDomain(ctx, organization.ID, organization.CustomerOrganizationID)
