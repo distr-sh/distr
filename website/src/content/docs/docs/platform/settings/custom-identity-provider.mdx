@@ -78,7 +78,7 @@ Issuer URLs for the most common providers:
 
 A customer portal domain (e.g. `portal.your-company.com`) is the host all of your customers sign in on. Tick **Use a customer portal domain** under **Customer Portal → Domain & Sign-in**, register it and create the shown CNAME record.
 
-Once it exists, it replaces your Vendor Portal domain in everything sent to a customer user: invitation links, password resets, email verification and notification mails. Your own team keeps the Vendor Portal domain, and controller manifests, connect commands and the artifact registry keep using it as well.
+Once it exists, it replaces your Vendor Portal domain in everything sent to a customer user: invitation links, password resets, email verification and notification mails. All of these except notification mails make an exception for users who also belong to other organizations, see [Custom Email](/docs/platform/branding/#custom-email). Your own team keeps the Vendor Portal domain, and controller manifests, connect commands and the artifact registry keep using it as well.
 
 Providers you attach to this domain apply to every customer at once. You cannot single out one customer here; a customer that needs its own provider gets its own domain instead.
 
