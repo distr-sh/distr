@@ -33,9 +33,13 @@ const supportBundleSecretValidity = 24 * time.Hour
 func SupportBundlesRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Support Bundles"))
 	requireAccessTokenScope(r, types.AccessTokenResourceSupport)
-	r.Use(middleware.SupportFeatureMiddleware, middleware.SupportBundlesCustomerFeatureMiddleware)
+	r.Use(
+		middleware.RequireOrgAndRole,
+		middleware.SupportFeatureMiddleware,
+		middleware.SupportBundlesCustomerFeatureMiddleware,
+	)
 
-	r.With(middleware.RequireVendor, middleware.RequireOrgAndRole).Route("/configuration", func(r chiopenapi.Router) {
+	r.With(middleware.RequireVendor).Route("/configuration", func(r chiopenapi.Router) {
 		r.Get("/", respond.Handler(getSupportBundleConfigurationHandler)).
 			With(option.Description("Get support bundle configuration")).
 			With(option.Response(http.StatusOK, []api.SupportBundleConfigurationEnvVar{}))
@@ -90,62 +94,60 @@ func SupportBundlesRouter(r chiopenapi.Router) {
 		})
 	})
 
-	r.With(middleware.RequireOrgAndRole).Group(func(r chiopenapi.Router) {
-		r.Get("/", respond.Handler(getSupportBundlesHandler)).
-			With(option.Description("List support bundles")).
-			With(option.Request(customerScopeQuery{})).
-			With(option.Response(http.StatusOK, []api.SupportBundle{}))
+	r.Get("/", respond.Handler(getSupportBundlesHandler)).
+		With(option.Description("List support bundles")).
+		With(option.Request(customerScopeQuery{})).
+		With(option.Response(http.StatusOK, []api.SupportBundle{}))
+
+	r.With(middleware.RequireReadWriteOrAdmin, middleware.BlockSuperAdmin).
+		Post("/", respond.Handler(createSupportBundleHandler)).
+		With(option.Description("Create a new support bundle")).
+		With(option.Request(api.CreateSupportBundleRequest{})).
+		With(option.Response(http.StatusOK, api.CreateSupportBundleResponse{}))
+
+	r.Route("/{bundleId}", func(r chiopenapi.Router) {
+		type BundleIDRequest struct {
+			BundleID uuid.UUID `path:"bundleId"`
+		}
+
+		r.Get("/", respond.Handler(getSupportBundleDetailHandler)).
+			With(option.Description("Get support bundle detail")).
+			With(option.Request(BundleIDRequest{})).
+			With(option.Response(http.StatusOK, api.SupportBundleDetail{}))
+
+		r.Get("/resources/{resourceId}", respond.Handler(getSupportBundleResourceHandler)).
+			With(option.Description("Get a support bundle resource including its content")).
+			With(option.Request(struct {
+				BundleIDRequest
+				ResourceID uuid.UUID `path:"resourceId"`
+			}{})).
+			With(option.Response(http.StatusOK, api.SupportBundleResource{}))
+
+		r.Get("/download", respond.Handler(downloadSupportBundleResourcesHandler)).
+			With(option.Description("Download all support bundle resources as a zip archive")).
+			With(option.Request(BundleIDRequest{})).
+			With(option.Response(http.StatusOK, nil, option.ContentType(contenttype.MediaTypeZIP)))
 
 		r.With(middleware.RequireReadWriteOrAdmin, middleware.BlockSuperAdmin).
-			Post("/", respond.Handler(createSupportBundleHandler)).
-			With(option.Description("Create a new support bundle")).
-			With(option.Request(api.CreateSupportBundleRequest{})).
-			With(option.Response(http.StatusOK, api.CreateSupportBundleResponse{}))
+			Patch("/status", respond.Handler(updateSupportBundleStatusHandler)).
+			With(option.Description("Update support bundle status")).
+			With(option.Request(struct {
+				BundleIDRequest
+				api.UpdateSupportBundleStatusRequest
+			}{}))
+		r.With(middleware.RequireReadWriteOrAdmin, middleware.BlockSuperAdmin).
+			Delete("/", respond.Handler(deleteSupportBundleHandler)).
+			With(option.Description("Delete a support bundle")).
+			With(option.Request(BundleIDRequest{}))
 
-		r.Route("/{bundleId}", func(r chiopenapi.Router) {
-			type BundleIDRequest struct {
-				BundleID uuid.UUID `path:"bundleId"`
-			}
-
-			r.Get("/", respond.Handler(getSupportBundleDetailHandler)).
-				With(option.Description("Get support bundle detail")).
-				With(option.Request(BundleIDRequest{})).
-				With(option.Response(http.StatusOK, api.SupportBundleDetail{}))
-
-			r.Get("/resources/{resourceId}", respond.Handler(getSupportBundleResourceHandler)).
-				With(option.Description("Get a support bundle resource including its content")).
-				With(option.Request(struct {
-					BundleIDRequest
-					ResourceID uuid.UUID `path:"resourceId"`
-				}{})).
-				With(option.Response(http.StatusOK, api.SupportBundleResource{}))
-
-			r.Get("/download", respond.Handler(downloadSupportBundleResourcesHandler)).
-				With(option.Description("Download all support bundle resources as a zip archive")).
-				With(option.Request(BundleIDRequest{})).
-				With(option.Response(http.StatusOK, nil, option.ContentType(contenttype.MediaTypeZIP)))
-
-			r.With(middleware.RequireReadWriteOrAdmin, middleware.BlockSuperAdmin).
-				Patch("/status", respond.Handler(updateSupportBundleStatusHandler)).
-				With(option.Description("Update support bundle status")).
-				With(option.Request(struct {
-					BundleIDRequest
-					api.UpdateSupportBundleStatusRequest
-				}{}))
-			r.With(middleware.RequireReadWriteOrAdmin, middleware.BlockSuperAdmin).
-				Delete("/", respond.Handler(deleteSupportBundleHandler)).
-				With(option.Description("Delete a support bundle")).
-				With(option.Request(BundleIDRequest{}))
-
-			r.With(middleware.RequireReadWriteOrAdmin, middleware.BlockSuperAdmin).
-				Post("/comments", respond.Handler(createSupportBundleCommentHandler)).
-				With(option.Description("Create a support bundle comment")).
-				With(option.Request(struct {
-					BundleIDRequest
-					api.CreateSupportBundleCommentRequest
-				}{})).
-				With(option.Response(http.StatusOK, api.SupportBundleComment{}))
-		})
+		r.With(middleware.RequireReadWriteOrAdmin, middleware.BlockSuperAdmin).
+			Post("/comments", respond.Handler(createSupportBundleCommentHandler)).
+			With(option.Description("Create a support bundle comment")).
+			With(option.Request(struct {
+				BundleIDRequest
+				api.CreateSupportBundleCommentRequest
+			}{})).
+			With(option.Response(http.StatusOK, api.SupportBundleComment{}))
 	})
 }
 
