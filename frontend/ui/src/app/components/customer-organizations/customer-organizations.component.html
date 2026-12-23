@@ -140,22 +140,36 @@
                 }
               </td>
               <td class="distr-table-cell">
-                @if (customer.isOutdated === true) {
-                  <a
-                    [routerLink]="['/', 'customers', customer.id, customer.updatesTab]"
-                    [title]="tabTitles[customer.updatesTab]"
-                    class="distr-badge distr-badge-warning hover:underline">
-                    Outdated
-                  </a>
-                } @else if (customer.hasDeploymentsOrPulls === false) {
-                  <span class="distr-text-muted">-</span>
-                } @else if (customer.isOutdated === false) {
-                  <a
-                    [routerLink]="['/', 'customers', customer.id, customer.updatesTab]"
-                    [title]="tabTitles[customer.updatesTab]"
-                    class="hover:underline">
-                    Up to date
-                  </a>
+                @if (customer.updates; as updates) {
+                  @if (updates.total === 0) {
+                    <span class="distr-text-muted">-</span>
+                  } @else if (updates.outdated > 0) {
+                    <a
+                      [routerLink]="['/', 'customers', customer.id, customer.updatesTab]"
+                      [title]="tabTitles[customer.updatesTab]"
+                      class="group block">
+                      <span class="distr-badge distr-badge-warning group-hover:underline">Outdated</span>
+                      <span class="distr-text-muted mt-0.5 block text-xs group-hover:underline">
+                        @if (updates.versionUpdate; as update) {
+                          {{ update.from }} → {{ update.to }}
+                        } @else {
+                          {{ updates.outdated }} of {{ updates.total }}
+                          @if (customer.updatesTab === 'deployments') {
+                            deployments
+                          } @else {
+                            artifacts
+                          }
+                        }
+                      </span>
+                    </a>
+                  } @else {
+                    <a
+                      [routerLink]="['/', 'customers', customer.id, customer.updatesTab]"
+                      [title]="tabTitles[customer.updatesTab]"
+                      class="hover:underline">
+                      Up to date
+                    </a>
+                  }
                 } @else {
                   <ng-container [ngTemplateOutlet]="badgeSkeleton" />
                 }
