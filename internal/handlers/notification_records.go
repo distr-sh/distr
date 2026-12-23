@@ -22,6 +22,7 @@ func NotificationRecordsRouter(r chiopenapi.Router) {
 	requireAccessTokenScope(r, types.AccessTokenResourceNotifications)
 
 	r.Use(
+		middleware.RequireOrgAndRole,
 		middleware.NotificationsFeatureMiddleware,
 		middleware.NotificationHistoryCustomerFeatureMiddleware,
 		middleware.UseReadonlyDB,

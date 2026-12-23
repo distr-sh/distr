@@ -22,7 +22,11 @@ func UpdateNotificationConfigurationsRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Notifications"))
 	requireAccessTokenScope(r, types.AccessTokenResourceNotifications)
 
-	r.Use(middleware.NotificationsFeatureMiddleware, middleware.UpdateNotificationsCustomerFeatureMiddleware)
+	r.Use(
+		middleware.RequireOrgAndRole,
+		middleware.NotificationsFeatureMiddleware,
+		middleware.UpdateNotificationsCustomerFeatureMiddleware,
+	)
 
 	r.Get("/", respond.Handler(getUpdateNotificationConfigurationsHandler)).
 		With(option.Description("list all update notification configurations")).
