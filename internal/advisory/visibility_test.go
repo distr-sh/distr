@@ -624,6 +624,24 @@ func TestIsStillAffectedDeployments(t *testing.T) {
 	}
 }
 
+func TestIsAnyStillAffectedJudgesCustomersSeparately(t *testing.T) {
+	g := NewWithT(t)
+	marked := advisory.MarkedVersions{
+		AffectedArtifactVersions: []advisory.VersionRef{artifactVersion(amd64VersionID)},
+		PatchedArtifactVersions:  []advisory.VersionRef{artifactVersion(arm64VersionID)},
+	}
+	patched := advisory.Exposure{PulledArtifactVersionIDs: []uuid.UUID{amd64VersionID, arm64VersionID}}
+	unpatched := advisory.Exposure{PulledArtifactVersionIDs: []uuid.UUID{amd64VersionID}}
+
+	g.Expect(advisory.IsAnyStillAffected(marked, map[uuid.UUID]advisory.Exposure{
+		uuid.New(): patched,
+	})).To(BeFalse())
+	g.Expect(advisory.IsAnyStillAffected(marked, map[uuid.UUID]advisory.Exposure{
+		uuid.New(): patched,
+		uuid.New(): unpatched,
+	})).To(BeTrue())
+}
+
 func otherArtifactVersion(versionID uuid.UUID) advisory.VersionRef {
 	return advisory.VersionRef{VersionID: versionID, ParentID: otherArtifactID}
 }

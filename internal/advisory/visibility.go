@@ -81,7 +81,7 @@ type MarkedVersions struct {
 	PatchedArtifactVersions     []VersionRef
 }
 
-// Exposure is what a customer or partner has actually done with the vendor's software.
+// Exposure is what one customer has actually done with the vendor's software.
 type Exposure struct {
 	// CurrentApplicationVersionIDs are the versions their deployments run right now, one per
 	// deployment, not every version they ever ran. Visibility deliberately keeps an advisory in
@@ -106,6 +106,17 @@ func IsStillAffected(marked MarkedVersions, exposure Exposure) bool {
 		return true
 	}
 	return hasUnpatchedPull(marked, exposure.PulledArtifactVersionIDs)
+}
+
+// IsAnyStillAffected judges every customer on its own, so that one customer pulling the patch does
+// not clear another who has not.
+func IsAnyStillAffected(marked MarkedVersions, exposureByCustomer map[uuid.UUID]Exposure) bool {
+	for _, exposure := range exposureByCustomer {
+		if IsStillAffected(marked, exposure) {
+			return true
+		}
+	}
+	return false
 }
 
 // hasUnpatchedPull checks each artifact on its own rather than the advisory as a whole, so that

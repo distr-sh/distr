@@ -36,10 +36,10 @@ type Advisory struct {
 	// ResolvedAt is only sent to vendors, like the creator fields.
 	ResolvedAt *time.Time `json:"resolvedAt,omitempty"`
 	// Affected reports whether the advisory is still a live problem for the requesting
-	// customer or partner: a deployment of theirs runs an affected version, or they pulled an
-	// affected artifact version without since pulling a patched one. Omitted for vendors, who
-	// see the status instead.
-	Affected *bool `json:"affected,omitempty"`
+	// customer, or for any customer of the requesting partner or vendor: a deployment of theirs
+	// runs an affected version, or they pulled an affected artifact version without since
+	// pulling a patched one.
+	Affected bool `json:"affected"`
 }
 
 type AdvisoryDetail struct {

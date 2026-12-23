@@ -29,7 +29,7 @@ func AdvisoryToAPI(
 			PatchedVersionCount:  advisory.PatchedVersionCount,
 			ReferenceCount:       advisory.ReferenceCount,
 			PublishedAt:          advisory.PublishedAt,
-			Affected:             advisory.CallerAffected,
+			Affected:             advisory.AnyCustomerAffected,
 		}
 		if isVendorViewer {
 			result.ResolvedAt = advisory.ResolvedAt
