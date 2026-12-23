@@ -329,13 +329,15 @@ const launchWeekBase = 'src/content/launch-week';
 const publishedLaunchWeekPosts = readdirSync(launchWeekBase, {
   recursive: true,
   encoding: 'utf8',
-}).filter(path => {
-  if (!/^\d+\/day-\d\.mdx$/.test(path)) return false;
-  const publishDate = readFileSync(join(launchWeekBase, path), 'utf8').match(
-    /^publishDate: (\S+)$/m,
-  )?.[1];
-  return publishDate !== undefined && isLive(new Date(publishDate));
-});
+})
+  .map(path => path.replaceAll('\\', '/'))
+  .filter(path => {
+    if (!/^\d+\/day-\d\.mdx$/.test(path)) return false;
+    const publishDate = readFileSync(join(launchWeekBase, path), 'utf8').match(
+      /^publishDate: (\S+)$/m,
+    )?.[1];
+    return publishDate !== undefined && isLive(new Date(publishDate));
+  });
 
 export const collections = {
   docs: defineCollection({
