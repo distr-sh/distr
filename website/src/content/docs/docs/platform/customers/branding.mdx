@@ -85,7 +85,7 @@ When your portal is accessed via your custom domain, all Distr-specific branding
 Organization admins can set up custom domains self-service. The Vendor Portal and Registry domains are configured under **Settings → Domains & Sign-in** and the Customer Portal domain under **Customer Portal → Domain & Sign-in**:
 
 1. **Vendor Portal domain** (e.g. `app.your-company.com`): Serves the web UI and API for your own team (and your partners, if partner management is enabled). It also serves the artifact registry under the `/v2/` path, so a single domain is usually all you need.
-2. **Customer Portal domain** (optional, e.g. `portal.your-company.com`): Serves the Customer Portal for all of your customers. When it is set, invitation links, password resets and notification mails sent to customer users point at it instead of your Vendor Portal domain; without it, they use your Vendor Portal domain like everyone else. Invitation links and password resets for users who also belong to other organizations are an exception, see [Custom Email](#custom-email).
+2. **Customer Portal domain** (optional, e.g. `portal.your-company.com`): Serves the Customer Portal for all of your customers. When it is set, invitation links, password resets and notification mails sent to customer users point at it instead of your Vendor Portal domain; without it, they use your Vendor Portal domain like everyone else. Invitation links and password resets for users who also belong to other organizations use the default domain of Distr.
 3. **Registry domain** (optional, e.g. `registry.your-company.com`): Only needed if you want a separate hostname for the artifact registry.
 
 Each of the two optional domains starts collapsed behind its own checkbox, so the page only asks for the one domain most organizations need. Tick a checkbox to enter that domain.
@@ -157,9 +157,6 @@ A failed test reports the error from your SMTP server verbatim, so you can see e
 
 Your SMTP server must be authorized to send for the domain of your sender address.
 Set up SPF, DKIM and DMARC records for that domain at your DNS provider as documented by your mail provider. Otherwise recipients may reject your e-mails or classify them as spam.
-
-If a user also belongs to other organizations, Distr sends the e-mails about their account itself: invitations, e-mail verifications, e-mail address changes and password resets.
-Links in them that set a password or confirm an e-mail address open the default domain of Distr instead of your custom domain, because the account gives access to all of the user's organizations.
 
 <Aside type="note">
   Custom email is available on the Business plan. Unchecking "Send emails
