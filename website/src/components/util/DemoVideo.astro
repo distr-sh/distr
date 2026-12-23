@@ -55,8 +55,8 @@ const posterImage = await getImage({src: poster, format: 'webp'});
         video.pause();
       }
     };
-    new IntersectionObserver(([entry]) => {
-      onScreen = entry.isIntersecting;
+    new IntersectionObserver(entries => {
+      for (const entry of entries) onScreen = entry.isIntersecting;
       update();
     }).observe(video);
     reduced.addEventListener('change', update);
