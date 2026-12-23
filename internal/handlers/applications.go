@@ -595,7 +595,7 @@ func addVersionToMatchingEntitlements(
 	version types.ApplicationVersion,
 	previousName *string,
 ) (bool, error) {
-	// The entitlement form cannot deselect an archived version, so one added here could not be removed again.
+	// Users cannot add an archived version in the entitlement form, so the auto-add regex must not add one either.
 	if version.ArchivedAt != nil {
 		return false, nil
 	}

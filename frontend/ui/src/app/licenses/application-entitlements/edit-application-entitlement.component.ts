@@ -133,10 +133,10 @@ export class EditApplicationEntitlementComponent implements OnInit, AfterViewIni
   );
   readonly entitlement = signal<ApplicationEntitlement | undefined>(undefined);
   readonly selectedSubject = signal<Application | undefined>(undefined);
-  readonly includedArchivedVersions = signal<ApplicationVersion[]>([]);
 
   readonly dropdownOpen = signal(false);
   protected readonly versionsSelected = signal(0);
+  protected readonly archivedVersionsSelected = signal(0);
   protected readonly dropdownWidth = signal(0);
 
   protected readonly faChevronDown = faChevronDown;
@@ -167,6 +167,7 @@ export class EditApplicationEntitlementComponent implements OnInit, AfterViewIni
       const allVersions = val.versionScope === 'all';
       const versions = allVersions ? [] : this.getSelectedVersions(val.activeVersions, val.archivedVersions);
       this.versionsSelected.set(versions.length);
+      this.archivedVersionsSelected.set(val.archivedVersions.filter((v) => !!v).length);
       if (this.editForm.valid) {
         this.onChange({
           id: val.id,
@@ -196,8 +197,10 @@ export class EditApplicationEntitlementComponent implements OnInit, AfterViewIni
       )
       .subscribe((selectedApp) => {
         const allVersions = sortApplicationVersions(selectedApp.versioningStrategy, selectedApp.versions ?? []);
+        const entitledVersionIds = new Set(this.entitlement()?.versions?.map((v) => v.id));
         const activeVersions = allVersions.filter((v) => !isArchived(v));
-        const archivedVersions = allVersions.filter((v) => isArchived(v));
+        // Archived versions can be removed from an entitlement but not added to it.
+        const archivedVersions = allVersions.filter((v) => isArchived(v) && entitledVersionIds.has(v.id));
 
         const appWithResortedVersions = structuredClone(selectedApp);
         appWithResortedVersions.versions = [...activeVersions, ...archivedVersions];
@@ -206,27 +209,14 @@ export class EditApplicationEntitlementComponent implements OnInit, AfterViewIni
         this.activeVersionsArray.clear({emitEvent: activeVersions.length === 0});
         this.archivedVersionsArray.clear({emitEvent: archivedVersions.length === 0});
 
-        const entitledVersions = this.entitlement()?.versions;
-        const archivedSelected = [];
-
         for (let i = 0; i < activeVersions.length; i++) {
-          const version = activeVersions[i];
-          const selected = !!entitledVersions?.some((v) => v.id === version.id);
+          const selected = entitledVersionIds.has(activeVersions[i].id);
           this.activeVersionsArray.push(this.fb.control(selected), {emitEvent: i === activeVersions.length - 1});
         }
 
         for (let i = 0; i < archivedVersions.length; i++) {
-          const version = archivedVersions[i];
-          const selected = !!entitledVersions?.some((v) => v.id === version.id);
-          if (selected) {
-            archivedSelected.push(version);
-          }
-          const ctrl = this.fb.control(selected);
-          ctrl.disable();
-          this.archivedVersionsArray.push(ctrl, {emitEvent: i === archivedVersions.length - 1});
+          this.archivedVersionsArray.push(this.fb.control(true), {emitEvent: i === archivedVersions.length - 1});
         }
-
-        this.includedArchivedVersions.set(archivedSelected);
       });
   }
 
