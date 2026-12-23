@@ -9,6 +9,7 @@ on:
     paths:
       - 'website/**'
       - 'CHANGELOG.md'
+      - 'internal/deploymentform/form-configuration.schema.json'
       - '.github/workflows/website.yaml'
   pull_request:
     branches:
@@ -16,6 +17,7 @@ on:
     paths:
       - 'website/**'
       - 'CHANGELOG.md'
+      - 'internal/deploymentform/form-configuration.schema.json'
       - '.github/workflows/website.yaml'
 
 permissions:
@@ -41,6 +43,7 @@ jobs:
           sparse-checkout: |
             website
             CHANGELOG.md
+            internal/deploymentform/form-configuration.schema.json
           sparse-checkout-cone-mode: false
           # The last updated date of a docs page comes from its git history. At depth 1
           # every docs page is stamped with the deploy commit, which misinforms

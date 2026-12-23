@@ -63,6 +63,8 @@ var (
 				binary().batched(200)
 	deploymentEnvFileData = encrypted("DeploymentRevision", "env_file_data", "deployment_id").
 				binary().batched(200)
+	deploymentFormState = encrypted("DeploymentRevision", "form_state", "deployment_id").
+				binary().batched(200)
 	supportBundleResourceContent = encrypted("SupportBundleResource", "content", "support_bundle_id").
 					batched(50)
 )
@@ -82,6 +84,7 @@ var EncryptedColumns = []EncryptedColumn{
 	supportBundleSecret,
 	deploymentValuesYaml,
 	deploymentEnvFileData,
+	deploymentFormState,
 	supportBundleResourceContent,
 }
 

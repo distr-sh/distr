@@ -451,6 +451,38 @@
                   <div class="w-full"></div>
                 </div>
               }
+              <div class="mt-4 w-full">
+                <div class="mb-2">
+                  <label #formConfigurationLabel class="distr-label" aria-describedby="form-configuration-description"
+                    >Form Configuration</label
+                  >
+                  <div
+                    id="form-configuration-description"
+                    class="text-xs text-gray-400 xl:max-w-1/2 dark:text-gray-500">
+                    Optional. Defines the fields of a form that replaces the template when somebody deploys this
+                    version. The template reads the answers as <code>.Form</code>, e.g.
+                    <code>{{ '{{ .Form.replicas }}' }}</code>.
+                    <a
+                      class="distr-link"
+                      href="https://distr.sh/docs/controllers/configuration-forms/"
+                      target="_blank"
+                      rel="noopener"
+                      >Learn more</a
+                    >
+                  </div>
+                </div>
+                <app-editor
+                  [label]="formConfigurationLabel"
+                  language="yaml"
+                  class="distr-input"
+                  [formControl]="newVersionForm.controls.formConfiguration" />
+                @if (
+                  newVersionForm.errors?.['formConfigurationWithoutTemplate'] &&
+                  newVersionForm.controls.formConfiguration.touched
+                ) {
+                  <p class="distr-field-error mt-1">Add a template that reads the answers of the form.</p>
+                }
+              </div>
               <div class="mt-4 space-y-4">
                 <label class="distr-label">Additional Resources</label>
                 @for (resource of newVersionForm.controls.resources.controls; track $index) {

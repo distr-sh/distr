@@ -1,0 +1,15 @@
+@let current = preview();
+@if (current?.kind === 'form') {
+  <app-deployment-form-fields
+    [fields]="current.configuration.fields"
+    [groups]="current.configuration.groups"
+    [group]="current.controls"
+    [errors]="noErrors"
+    [lockedFields]="noLockedFields"
+    [secretKeys]="[]"
+    [licenseKeyNames]="[]" />
+} @else if (current?.kind === 'error') {
+  <app-alert type="error">{{ current.error }}</app-alert>
+} @else if (current?.kind === 'empty') {
+  <p class="distr-hint">This version has no configuration form.</p>
+}

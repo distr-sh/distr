@@ -14,6 +14,7 @@ import (
 	"github.com/distr-sh/distr/internal/auth"
 	internalctx "github.com/distr-sh/distr/internal/context"
 	"github.com/distr-sh/distr/internal/db"
+	"github.com/distr-sh/distr/internal/deploymentform"
 	"github.com/distr-sh/distr/internal/distrerr"
 	"github.com/distr-sh/distr/internal/mapping"
 	"github.com/distr-sh/distr/internal/middleware"
@@ -145,6 +146,15 @@ func ApplicationsRouter(r chiopenapi.Router) {
 					With(option.Description("Get application version template file")).
 					With(option.Request(ApplicationVersionRequest{})).
 					With(option.Response(http.StatusOK, nil, option.ContentType("text/plain")))
+				r.Get("/form-configuration", respond.Handler(getApplicationVersionFormConfiguration)).
+					With(option.Description("Get the form configuration of an application version, which describes " +
+						"the form a deployment fills in")).
+					With(option.Request(ApplicationVersionRequest{})).
+					With(option.Response(http.StatusOK, api.DeploymentFormConfiguration{}))
+				r.Get("/form-configuration-file", respond.Handler(getApplicationVersionFormConfigurationFile)).
+					With(option.Description("Get the form configuration file of an application version, empty for none")).
+					With(option.Request(ApplicationVersionRequest{})).
+					With(option.Response(http.StatusOK, map[string]any{}, option.ContentType("application/yaml")))
 				r.Get("/values-file", respond.Handler(getApplicationVersionValuesFile)).
 					With(option.Description("Get application version values file")).
 					With(option.Request(ApplicationVersionRequest{})).
@@ -401,32 +411,45 @@ func getApplication(r *http.Request) (respond.Responder, error) {
 // outside the application in the path or, for a customer, not covered by one of their entitlements.
 // Like getApplication, it applies entitlements only once the vendor has created any.
 func getAccessibleApplicationVersion(r *http.Request) (*types.ApplicationVersion, respond.Responder, error) {
-	ctx := r.Context()
-	auth := auth.Authentication.Require(ctx)
-
 	if applicationID, err := uuid.Parse(r.PathValue("applicationId")); err != nil {
 		return nil, applicationVersionNotFound, nil
 	} else if applicationVersionID, err := uuid.Parse(r.PathValue("applicationVersionId")); err != nil {
 		return nil, applicationVersionNotFound, nil
+	} else if version, err := accessibleApplicationVersion(
+		r.Context(), applicationID, applicationVersionID,
+	); errors.Is(err, distrerr.ErrNotFound) {
+		return nil, applicationVersionNotFound, nil
+	} else if err != nil {
+		return nil, nil, err
 	} else {
-		var entitledCustomerOrgID *uuid.UUID
-		if auth.CurrentCustomerOrgID() != nil && auth.CurrentOrg().HasFeature(types.FeatureLicensing) {
-			if hasEntitlements, err := db.HasAnyApplicationEntitlement(ctx, *auth.CurrentOrgID()); err != nil {
-				return nil, nil, fmt.Errorf("failed to check for application entitlements: %w", err)
-			} else if hasEntitlements {
-				entitledCustomerOrgID = auth.CurrentCustomerOrgID()
-			}
-		}
+		return version, nil, nil
+	}
+}
 
-		if version, err := db.GetApplicationVersionOfApplication(
-			ctx, applicationVersionID, applicationID, *auth.CurrentOrgID(), entitledCustomerOrgID,
-		); errors.Is(err, distrerr.ErrNotFound) {
-			return nil, applicationVersionNotFound, nil
-		} else if err != nil {
-			return nil, nil, fmt.Errorf("failed to get application version: %w", err)
-		} else {
-			return version, nil, nil
+// accessibleApplicationVersion is getAccessibleApplicationVersion for ids that are not path
+// parameters. It fails with distrerr.ErrNotFound for a version the caller may not reach.
+func accessibleApplicationVersion(
+	ctx context.Context,
+	applicationID, applicationVersionID uuid.UUID,
+) (*types.ApplicationVersion, error) {
+	auth := auth.Authentication.Require(ctx)
+	var entitledCustomerOrgID *uuid.UUID
+	if auth.CurrentCustomerOrgID() != nil && auth.CurrentOrg().HasFeature(types.FeatureLicensing) {
+		if hasEntitlements, err := db.HasAnyApplicationEntitlement(ctx, *auth.CurrentOrgID()); err != nil {
+			return nil, fmt.Errorf("failed to check for application entitlements: %w", err)
+		} else if hasEntitlements {
+			entitledCustomerOrgID = auth.CurrentCustomerOrgID()
 		}
+	}
+
+	if version, err := db.GetApplicationVersionOfApplication(
+		ctx, applicationVersionID, applicationID, *auth.CurrentOrgID(), entitledCustomerOrgID,
+	); errors.Is(err, distrerr.ErrNotFound) {
+		return nil, err
+	} else if err != nil {
+		return nil, fmt.Errorf("failed to get application version: %w", err)
+	} else {
+		return version, nil
 	}
 }
 
@@ -456,6 +479,8 @@ func createApplicationVersion(r *http.Request) (respond.Responder, error) {
 	resources := applicationVersion.Resources
 
 	if resp, err := readTemplateFile(r, &applicationVersion); resp != nil || err != nil {
+		return resp, err
+	} else if resp, err := readFormConfiguration(r, &applicationVersion); resp != nil || err != nil {
 		return resp, err
 	} else if resp, err := readDeploymentFile(r, application.Type, &applicationVersion); resp != nil || err != nil {
 		return resp, err
@@ -503,6 +528,21 @@ func readTemplateFile(r *http.Request, version *types.ApplicationVersion) (respo
 	data, resp, err := readMultipartFile(r, "templatefile")
 	version.TemplateFileData = data
 	return resp, err
+}
+
+// readFormConfiguration has to run after readTemplateFile, since a form is only answered for the
+// template to read.
+func readFormConfiguration(r *http.Request, version *types.ApplicationVersion) (respond.Responder, error) {
+	if data, resp, err := readMultipartFile(r, "formconfigurationfile"); resp != nil || err != nil {
+		return resp, err
+	} else if data == nil {
+		return nil, nil
+	} else if err := deploymentform.ValidateConfiguration(data, version.TemplateFileData); err != nil {
+		return respond.BadRequest(err.Error()), nil
+	} else {
+		version.FormConfigurationData = data
+		return nil, nil
+	}
 }
 
 // readDeploymentFile reads the compose file of a Docker application or the values file of a Helm one.
@@ -648,6 +688,22 @@ func getApplicationVersionValuesFile(r *http.Request) (respond.Responder, error)
 
 func getApplicationVersionTemplateFile(r *http.Request) (respond.Responder, error) {
 	return applicationVersionFile(r, func(av types.ApplicationVersion) []byte { return av.TemplateFileData })
+}
+
+func getApplicationVersionFormConfigurationFile(r *http.Request) (respond.Responder, error) {
+	return applicationVersionFile(r, func(av types.ApplicationVersion) []byte { return av.FormConfigurationData })
+}
+
+func getApplicationVersionFormConfiguration(r *http.Request) (respond.Responder, error) {
+	if version, resp, err := getAccessibleApplicationVersion(r); resp != nil || err != nil {
+		return resp, err
+	} else if version.FormConfigurationData == nil {
+		return formConfigurationNotFound, nil
+	} else if configuration, err := deploymentform.ParseConfiguration(version.FormConfigurationData); err != nil {
+		return nil, fmt.Errorf("failed to parse the form configuration of application version %v: %w", version.ID, err)
+	} else {
+		return respond.JSON(mapping.DeploymentFormConfigurationToAPI(*configuration)), nil
+	}
 }
 
 func applicationVersionFile(r *http.Request, file func(types.ApplicationVersion) []byte) (respond.Responder, error) {

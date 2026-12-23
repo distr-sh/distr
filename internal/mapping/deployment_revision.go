@@ -79,6 +79,8 @@ func DeploymentRevisionToAPI(
 			HelmOptions:            PtrOrNil(r.HelmOptions, HelmOptionsToAPI),
 			Trigger:                r.Trigger,
 			CreatedBy:              creatorToAPI(r.CreatedBy),
+			ConfigurationMode:      r.ConfigurationMode,
+			FormState:              formStateToAPI(r.FormState),
 		}
 
 		if r.LatestStatus != nil {

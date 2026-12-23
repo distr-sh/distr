@@ -39,11 +39,16 @@ type DeploymentWithLatestRevision struct {
 	ChartDigest             *Digest                   `db:"chart_digest"`
 	// CurrentDeploymentRevisionID is the revision a controller last reported as applied, which differs
 	// from DeploymentRevisionID while a newer revision is being rolled out or has failed.
-	CurrentDeploymentRevisionID   *uuid.UUID                 `db:"current_deployment_revision_id"`
-	CurrentStatus                 *DeploymentRevisionStatus  `db:"current_status"`
-	CurrentApplicationVersionID   *uuid.UUID                 `db:"current_application_version_id"`
-	CurrentApplicationVersionName *string                    `db:"current_application_version_name"`
-	DeploymentRevisionCreatedBy   *DeploymentRevisionCreator `db:"deployment_revision_created_by"`
+	CurrentDeploymentRevisionID   *uuid.UUID                  `db:"current_deployment_revision_id"`
+	CurrentStatus                 *DeploymentRevisionStatus   `db:"current_status"`
+	CurrentApplicationVersionID   *uuid.UUID                  `db:"current_application_version_id"`
+	CurrentApplicationVersionName *string                     `db:"current_application_version_name"`
+	DeploymentRevisionCreatedBy   *DeploymentRevisionCreator  `db:"deployment_revision_created_by"`
+	ConfigurationMode             DeploymentConfigurationMode `db:"configuration_mode"`
+	// FormState is the JSON of the form state of the latest revision, saved with the form configuration
+	// of FormApplicationVersionID. See [DeploymentRevision.FormState].
+	FormState                dbcrypto.Bytes `db:"form_state"`
+	FormApplicationVersionID *uuid.UUID     `db:"form_application_version_id"`
 }
 
 // NewestStatus returns the status the controller reported last, no matter which revision it belongs to.

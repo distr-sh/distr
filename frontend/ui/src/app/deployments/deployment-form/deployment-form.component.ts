@@ -8,11 +8,12 @@ import {
   inject,
   Injector,
   input,
+  linkedSignal,
   OnDestroy,
   OnInit,
   signal,
 } from '@angular/core';
-import {toObservable} from '@angular/core/rxjs-interop';
+import {toObservable, toSignal} from '@angular/core/rxjs-interop';
 import {
   ControlValueAccessor,
   FormBuilder,
@@ -23,25 +24,34 @@ import {
   Validators,
 } from '@angular/forms';
 import {RouterLink} from '@angular/router';
-import {ApplicationVersionResource, DeploymentRequest, DeploymentType, HelmOptions} from '@distr-sh/distr-sdk';
+import {ApplicationVersionResource, DeploymentType, HelmOptions} from '@distr-sh/distr-sdk';
 import {
   BehaviorSubject,
   catchError,
   combineLatest,
   debounceTime,
+  defer,
   distinctUntilChanged,
+  EMPTY,
   filter,
+  finalize,
+  firstValueFrom,
   map,
+  merge,
   NEVER,
+  Observable,
   of,
   shareReplay,
   startWith,
   Subject,
+  Subscription,
   switchMap,
   takeUntil,
+  tap,
 } from 'rxjs';
 import {isArchived, isExpired} from '../../../util/dates';
-import {toBase64} from '../../../util/encoding';
+import {fromBase64, toBase64} from '../../../util/encoding';
+import {getFormDisplayedError} from '../../../util/errors';
 import {DURATION_REGEX, HELM_RELEASE_NAME_MAX_LENGTH, HELM_RELEASE_NAME_REGEX} from '../../../util/validation';
 import {
   allowsAutomaticUpdates,
@@ -51,6 +61,7 @@ import {
 } from '../../../util/versions';
 import {AlertComponent} from '../../components/alert/alert.component';
 import {EditorComponent} from '../../components/editor.component';
+import {PillTabBarComponent} from '../../components/pill-tab-bar.component';
 import {TabBarComponent, TabItem} from '../../components/tab-bar.component';
 import {AutotrimDirective} from '../../directives/autotrim.directive';
 import {InnerMarkdownDirective} from '../../directives/inner-markdown.directive';
@@ -59,8 +70,26 @@ import {ApplicationsService} from '../../services/applications.service';
 import {ArtifactEntitlementsService} from '../../services/artifact-entitlements.service';
 import {ArtifactsService} from '../../services/artifacts.service';
 import {AuthService} from '../../services/auth.service';
+import {DeploymentTargetsService} from '../../services/deployment-targets.service';
 import {FeatureFlagService} from '../../services/feature-flag.service';
 import {OrganizationService} from '../../services/organization.service';
+import {OverlayService} from '../../services/overlay.service';
+import {
+  DeploymentConfigurationMode,
+  DeploymentForm,
+  DeploymentFormConfiguration,
+  DeploymentFormRenderRequest,
+  DeploymentFormState,
+  DeploymentRequestWithForm,
+} from '../../types/deployment-form';
+import {
+  applyDeploymentFormVisibility,
+  buildDeploymentFormControls,
+  deploymentFormAnswers,
+  DeploymentFormControls,
+  resetDeploymentFormControls,
+} from './deployment-form-controls';
+import {DeploymentFormFieldsComponent} from './deployment-form-fields.component';
 
 export type DeploymentFormValue = Partial<{
   deploymentId: string;
@@ -75,10 +104,17 @@ export type DeploymentFormValue = Partial<{
   ignoreRevisionSkew: boolean;
   automaticApplicationUpdatesEnabled: boolean;
   helmOptions: Partial<HelmOptions>;
+  configurationMode: DeploymentConfigurationMode;
+  formState: DeploymentFormState;
 }>;
 
-export function mapToDeploymentRequest(value: DeploymentFormValue, deploymentTargetId: string): DeploymentRequest {
+export function mapToDeploymentRequest(
+  value: DeploymentFormValue,
+  deploymentTargetId: string
+): DeploymentRequestWithForm {
   return {
+    configurationMode: value.configurationMode,
+    formState: value.formState,
     deploymentTargetId: deploymentTargetId,
     applicationVersionId: value.applicationVersionId!,
     applicationEntitlementId: value.applicationEntitlementId || undefined,
@@ -110,6 +146,8 @@ type DeploymentFormTab = 'environment' | 'compose' | 'values' | `resource-${numb
     InnerMarkdownDirective,
     AlertComponent,
     TabBarComponent,
+    PillTabBarComponent,
+    DeploymentFormFieldsComponent,
   ],
   providers: [
     {
@@ -126,6 +164,8 @@ export class DeploymentFormComponent implements OnInit, AfterViewInit, OnDestroy
   deploymentType = input<DeploymentType>('docker');
   customerOrganizationId = input<string>();
   deploymentTargetName = input<string>('default');
+  /** Absent while the deployment target does not exist yet, where customerOrganizationId scopes the form instead. */
+  deploymentTargetId = input<string>();
 
   protected readonly secretsUrl = computed(() => {
     const customerOrgId = this.customerOrganizationId();
@@ -151,6 +191,8 @@ export class DeploymentFormComponent implements OnInit, AfterViewInit, OnDestroy
   private readonly artifacts = inject(ArtifactsService);
   private readonly artifactEntitlements = inject(ArtifactEntitlementsService);
   private readonly organization = inject(OrganizationService);
+  private readonly deploymentTargets = inject(DeploymentTargetsService);
+  private readonly overlay = inject(OverlayService);
   private readonly fb = inject(FormBuilder).nonNullable;
   private readonly injector = inject(Injector);
 
@@ -178,19 +220,89 @@ export class DeploymentFormComponent implements OnInit, AfterViewInit, OnDestroy
       cleanupOnFailure: this.fb.control(true),
       forceConflicts: this.fb.control(false),
     }),
+    configurationMode: this.fb.control<DeploymentConfigurationMode>('manual'),
   });
+  protected readonly configurationMode = toSignal(
+    this.deployForm.controls.configurationMode.valueChanges.pipe(
+      startWith(this.deployForm.controls.configurationMode.value)
+    ),
+    {requireSync: true}
+  );
+  protected readonly configurationModeTab = linkedSignal(() => this.configurationMode());
+  protected readonly configurationModeTabs: TabItem<DeploymentConfigurationMode>[] = [
+    {id: 'form', label: 'Form'},
+    {id: 'manual', label: 'Manual'},
+  ];
+  /** Undefined until the configuration of the selected version is loaded and null when that version has none. */
+  protected readonly formConfiguration = signal<DeploymentFormConfiguration | null | undefined>(undefined);
+  protected readonly deploymentFormControls = signal<DeploymentFormControls | undefined>(undefined);
+  protected readonly deploymentForm = signal<DeploymentForm | undefined>(undefined);
+  /** The configuration is valid only while its render belongs to the current answers, which it does not during the debounce after a change. */
+  private readonly answersJson = signal<string | undefined>(undefined);
+  private readonly renderedAnswersJson = signal<string | undefined>(undefined);
+  private renderRequest?: DeploymentFormRenderRequest;
+  protected readonly deploymentFormPending = signal(false);
+  protected readonly deploymentFormError = signal<string | undefined>(undefined);
+  protected readonly lockedFields = signal<ReadonlySet<string>>(new Set());
+  private readonly configurationErrorsVisible = signal(false);
+  protected readonly configurationErrors = computed<ReadonlyMap<string, string>>(() =>
+    this.configurationErrorsVisible()
+      ? new Map((this.deploymentForm()?.errors ?? []).map((error) => [error.path, error.message]))
+      : new Map()
+  );
+  protected readonly isFormMissing = computed(
+    () => this.configurationMode() === 'form' && this.formConfiguration() === null
+  );
+  private readonly configurationValid = computed(() => {
+    if (this.configurationMode() === 'manual') {
+      return true;
+    }
+    const form = this.deploymentForm();
+    return (
+      !!this.formConfiguration() &&
+      !!form &&
+      this.answersJson() === this.renderedAnswersJson() &&
+      !this.deploymentFormPending() &&
+      !this.deploymentFormError() &&
+      form.errors.length === 0 &&
+      !form.renderError
+    );
+  });
+  private readonly isTemplateNeeded = computed(() => {
+    const configuration = this.formConfiguration();
+    return configuration === null || (configuration === undefined && this.deploymentFormError() !== undefined);
+  });
+  private isConfigurationModeChosen = false;
+  private draftFormState?: DeploymentFormState;
+  private configurationVisibilitySubscription?: Subscription;
+  private readonly choicesRefresh$ = new Subject<void>();
+  protected readonly isRefreshingChoices = signal(false);
   protected readonly composeFile = this.fb.control({disabled: true, value: ''});
   protected readonly resources = signal<ApplicationVersionResource[]>([]);
-  protected readonly activeTab = signal<DeploymentFormTab>('environment');
-  protected readonly tabs = computed<TabItem<DeploymentFormTab>[]>(() => [
-    ...(this.deploymentType() === 'kubernetes'
-      ? [{id: 'values' as const, label: 'Helm Values'}]
-      : [
-          {id: 'environment' as const, label: 'Environment'},
-          {id: 'compose' as const, label: 'Docker Compose File'},
-        ]),
-    ...this.resources().map((resource, index) => ({id: `resource-${index}` as const, label: resource.name})),
-  ]);
+  protected readonly tabs = computed<TabItem<DeploymentFormTab>[]>(() => {
+    const isFormMode = this.configurationMode() === 'form';
+    return [
+      ...(this.deploymentType() === 'kubernetes'
+        ? isFormMode
+          ? []
+          : [{id: 'values' as const, label: 'Helm Values'}]
+        : [
+            ...(isFormMode ? [] : [{id: 'environment' as const, label: 'Environment'}]),
+            {id: 'compose' as const, label: 'Docker Compose File'},
+          ]),
+      ...this.resources().map((resource, index) => ({id: `resource-${index}` as const, label: resource.name})),
+    ];
+  });
+  protected readonly activeTab = linkedSignal<
+    {tabs: TabItem<DeploymentFormTab>[]; mode: DeploymentConfigurationMode},
+    DeploymentFormTab
+  >({
+    source: () => ({tabs: this.tabs(), mode: this.configurationMode()}),
+    computation: ({tabs, mode}, previous) =>
+      previous?.source.mode === mode && tabs.some((tab) => tab.id === previous.value)
+        ? previous.value
+        : (tabs[0]?.id ?? 'values'),
+  });
 
   private readonly deploymentId$ = this.deployForm.controls.deploymentId.valueChanges.pipe(
     startWith(this.deployForm.controls.deploymentId.value),
@@ -403,19 +515,82 @@ export class DeploymentFormComponent implements OnInit, AfterViewInit, OnDestroy
   private onChange?: DeploymentFormValueCallback;
   private onTouched?: DeploymentFormValueCallback;
 
+  private readonly deploymentFormChanges$ = toObservable(this.deploymentFormControls).pipe(
+    switchMap((controls) => controls?.valueChanges ?? EMPTY)
+  );
+
   ngOnInit(): void {
-    combineLatest([this.deployForm.valueChanges, this.deployForm.statusChanges])
+    merge(
+      this.deployForm.valueChanges,
+      this.deployForm.statusChanges,
+      this.deploymentFormChanges$,
+      toObservable(this.configurationValid, {injector: this.injector})
+    )
       .pipe(takeUntil(this.destroyed$))
-      .subscribe(([value, status]) => {
+      .subscribe(() => {
         // value omits disabled controls, so add back the ones a caller still needs.
         const raw = this.deployForm.getRawValue();
-        const callbackArg =
-          status === 'VALID'
-            ? {...value, applicationId: raw.applicationId, applicationVersionId: raw.applicationVersionId}
+        const controls = this.deploymentFormControls();
+        const callbackArg: DeploymentFormValue | undefined =
+          this.deployForm.valid && this.configurationValid()
+            ? {
+                ...this.deployForm.value,
+                applicationId: raw.applicationId,
+                applicationVersionId: raw.applicationVersionId,
+                configurationMode: raw.configurationMode,
+                formState: controls ? deploymentFormAnswers(controls) : undefined,
+              }
             : undefined;
         this.onChange?.(callbackArg);
         this.onTouched?.(callbackArg);
       });
+
+    combineLatest([
+      this.applicationId$,
+      this.applicationVersionId$,
+      this.deploymentId$,
+      toObservable(this.deploymentTargetId, {injector: this.injector}),
+      this.customerOrganizationId$,
+    ])
+      .pipe(
+        debounceTime(5),
+        switchMap(([applicationId, applicationVersionId, deploymentId, deploymentTargetId, customerOrganizationId]) => {
+          const controls = this.deploymentFormControls();
+          const formState = controls ? deploymentFormAnswers(controls) : this.draftFormState;
+          this.draftFormState = undefined;
+          this.replaceDeploymentFormControls(undefined, undefined);
+          this.formConfiguration.set(undefined);
+          this.deploymentForm.set(undefined);
+          this.renderRequest = undefined;
+          if (!applicationId || !applicationVersionId) {
+            return EMPTY;
+          }
+          const request: DeploymentFormRenderRequest = {
+            applicationVersionId,
+            deploymentTargetId,
+            deploymentId: deploymentId || undefined,
+            customerOrganizationId: deploymentTargetId ? undefined : customerOrganizationId,
+          };
+          this.renderRequest = request;
+          return this.loadFormConfiguration(applicationId, applicationVersionId).pipe(
+            switchMap((configuration) => {
+              if (!configuration) {
+                return EMPTY;
+              }
+              return this.renderForm({...request, formState}).pipe(
+                switchMap((form) => this.configurationAnswers(this.initDeploymentForm(configuration, form))),
+                switchMap((answers) =>
+                  this.renderForm({...request, formState: answers}).pipe(
+                    tap((form) => this.showDeploymentForm(form, answers))
+                  )
+                )
+              );
+            })
+          );
+        }),
+        takeUntil(this.destroyed$)
+      )
+      .subscribe();
 
     this.licenseControlEnabled$.pipe(takeUntil(this.destroyed$)).subscribe((licenseControlEnabled) => {
       if (licenseControlEnabled) {
@@ -475,11 +650,17 @@ export class DeploymentFormComponent implements OnInit, AfterViewInit, OnDestroy
       }
     });
 
-    combineLatest([this.applicationId$, this.applicationVersionId$, this.deploymentId$, this.deploymentType$])
+    combineLatest([
+      this.applicationId$,
+      this.applicationVersionId$,
+      this.deploymentId$,
+      this.deploymentType$,
+      toObservable(this.isTemplateNeeded, {injector: this.injector}),
+    ])
       .pipe(
         debounceTime(5),
-        switchMap(([applicationId, versionId, deploymentId, type]) =>
-          versionId && applicationId && !deploymentId
+        switchMap(([applicationId, versionId, deploymentId, type, isTemplateNeeded]) =>
+          versionId && applicationId && !deploymentId && isTemplateNeeded
             ? this.applications.getTemplateFile(applicationId, versionId).pipe(
                 catchError(() => NEVER),
                 map((templateFile) => ({templateFile, type}))
@@ -520,10 +701,7 @@ export class DeploymentFormComponent implements OnInit, AfterViewInit, OnDestroy
         ),
         takeUntil(this.destroyed$)
       )
-      .subscribe((resources) => {
-        this.resources.set(resources);
-        this.activeTab.set(this.deploymentType() === 'docker' ? 'environment' : 'values');
-      });
+      .subscribe((resources) => this.resources.set(resources));
 
     this.applicationEntitlements$.pipe(takeUntil(this.destroyed$)).subscribe((entitlements) => {
       // Only update the form control, if the previously selected license is no longer in the list
@@ -599,12 +777,185 @@ export class DeploymentFormComponent implements OnInit, AfterViewInit, OnDestroy
         takeUntil(this.destroyed$),
         filter((event) => event instanceof TouchedChangeEvent && event.touched)
       )
-      .subscribe(() => this.deployForm.markAllAsTouched());
+      .subscribe(() => {
+        this.deployForm.markAllAsTouched();
+        this.configurationErrorsVisible.set(true);
+      });
   }
 
   ngOnDestroy(): void {
+    this.configurationVisibilitySubscription?.unsubscribe();
     this.destroyed$.next();
     this.destroyed$.complete();
+  }
+
+  protected async selectConfigurationMode(mode: DeploymentConfigurationMode): Promise<void> {
+    if (mode === this.deployForm.controls.configurationMode.value) {
+      return;
+    }
+    const manualConfiguration =
+      this.deploymentType() === 'kubernetes'
+        ? this.deployForm.controls.valuesYaml.value
+        : this.deployForm.controls.envFileData.value;
+    if (
+      mode === 'form' &&
+      manualConfiguration?.trim() &&
+      !(await firstValueFrom(this.overlay.confirm('Switch back to the form? Your changes will be lost.')))
+    ) {
+      this.configurationModeTab.set(this.deployForm.controls.configurationMode.value);
+      return;
+    }
+    if (mode === 'manual') {
+      if (!(await this.renderLatestAnswers())) {
+        this.configurationModeTab.set(this.deployForm.controls.configurationMode.value);
+        return;
+      }
+      this.resetDeploymentForm();
+    }
+    this.isConfigurationModeChosen = true;
+    this.deployForm.controls.configurationMode.setValue(mode);
+  }
+
+  private resetDeploymentForm() {
+    const configuration = this.formConfiguration();
+    const controls = this.deploymentFormControls();
+    if (configuration && controls) {
+      resetDeploymentFormControls(configuration, controls, this.lockedFields());
+      this.answersJson.set(JSON.stringify(deploymentFormAnswers(controls)));
+      this.configurationErrorsVisible.set(false);
+    }
+  }
+
+  /** Renders the answers whose debounced render is still pending, so that the manual editor starts from them. */
+  private async renderLatestAnswers(): Promise<boolean> {
+    const controls = this.deploymentFormControls();
+    if (!controls || !this.renderRequest || this.answersJson() === this.renderedAnswersJson()) {
+      return true;
+    }
+    const answers = deploymentFormAnswers(controls);
+    const form = await firstValueFrom(this.renderForm({...this.renderRequest, formState: answers}), {
+      defaultValue: undefined,
+    });
+    if (!form) {
+      return false;
+    }
+    this.showDeploymentForm(form, answers);
+    return true;
+  }
+
+  private showDeploymentForm(form: DeploymentForm, answers: DeploymentFormState) {
+    this.deploymentForm.set(form);
+    this.renderedAnswersJson.set(JSON.stringify(answers));
+    this.showRenderedConfiguration(form);
+  }
+
+  private loadFormConfiguration(
+    applicationId: string,
+    applicationVersionId: string
+  ): Observable<DeploymentFormConfiguration | null> {
+    return defer(() => {
+      this.deploymentFormPending.set(true);
+      return this.applications.getFormConfiguration(applicationId, applicationVersionId);
+    }).pipe(
+      tap((configuration) => {
+        this.deploymentFormError.set(undefined);
+        this.formConfiguration.set(configuration);
+        if (!configuration && !this.deployForm.controls.deploymentId.value) {
+          this.deployForm.controls.configurationMode.setValue('manual');
+        }
+      }),
+      catchError((e) => {
+        this.deploymentFormError.set(getFormDisplayedError(e) ?? 'The configuration form could not be loaded.');
+        return EMPTY;
+      }),
+      finalize(() => this.deploymentFormPending.set(false))
+    );
+  }
+
+  private renderForm(request: DeploymentFormRenderRequest): Observable<DeploymentForm> {
+    return defer(() => {
+      this.deploymentFormPending.set(true);
+      return this.deploymentTargets.renderDeploymentForm(request);
+    }).pipe(
+      tap(() => this.deploymentFormError.set(undefined)),
+      catchError((e) => {
+        this.deploymentFormError.set(getFormDisplayedError(e) ?? 'The configuration form could not be loaded.');
+        return EMPTY;
+      }),
+      finalize(() => {
+        this.deploymentFormPending.set(false);
+        this.isRefreshingChoices.set(false);
+      })
+    );
+  }
+
+  private initDeploymentForm(configuration: DeploymentFormConfiguration, form: DeploymentForm): DeploymentFormControls {
+    this.deploymentForm.set(form);
+    this.lockedFields.set(new Set(form.lockedFields));
+    const controls = buildDeploymentFormControls(configuration.fields, configuration.groups, form.formState);
+    applyDeploymentFormVisibility(configuration, controls, this.lockedFields());
+    this.replaceDeploymentFormControls(configuration, controls);
+    if (!this.isConfigurationModeChosen) {
+      this.deployForm.controls.configurationMode.setValue('form');
+    }
+    this.showRenderedConfiguration(form);
+    return controls;
+  }
+
+  private replaceDeploymentFormControls(
+    configuration: DeploymentFormConfiguration | undefined,
+    controls: DeploymentFormControls | undefined
+  ) {
+    this.configurationVisibilitySubscription?.unsubscribe();
+    // Subscribed before anything else reads the answers, so that every reader sees the groups a change shows or hides.
+    this.configurationVisibilitySubscription =
+      configuration && controls
+        ? controls.valueChanges.subscribe(() => {
+            this.configurationErrorsVisible.set(true);
+            applyDeploymentFormVisibility(configuration, controls, this.lockedFields());
+            this.answersJson.set(JSON.stringify(deploymentFormAnswers(controls)));
+          })
+        : undefined;
+    const answersJson = controls ? JSON.stringify(deploymentFormAnswers(controls)) : undefined;
+    this.answersJson.set(answersJson);
+    this.renderedAnswersJson.set(answersJson);
+    this.deploymentFormControls.set(controls);
+  }
+
+  protected refreshChoices() {
+    this.choicesRefresh$.next();
+    this.isRefreshingChoices.set(this.deploymentFormPending());
+  }
+
+  private configurationAnswers(controls: DeploymentFormControls): Observable<DeploymentFormState> {
+    const isFormMode = () => this.deployForm.controls.configurationMode.value === 'form';
+    return merge(
+      merge(this.deployForm.controls.configurationMode.valueChanges, controls.valueChanges).pipe(
+        map(() => ({isFormMode: isFormMode(), answers: deploymentFormAnswers(controls)})),
+        distinctUntilChanged(
+          (a, b) => a.isFormMode === b.isFormMode && JSON.stringify(a.answers) === JSON.stringify(b.answers)
+        ),
+        filter((change) => change.isFormMode),
+        debounceTime(300),
+        map(({answers}) => answers)
+      ),
+      this.choicesRefresh$.pipe(
+        filter(isFormMode),
+        map(() => deploymentFormAnswers(controls))
+      )
+    );
+  }
+
+  private showRenderedConfiguration(form: DeploymentForm) {
+    const rendered = form.valuesYaml ?? form.envFileData;
+    if (rendered === undefined || this.deployForm.controls.configurationMode.value !== 'form') {
+      return;
+    }
+    if (this.deploymentType() === 'kubernetes') {
+      this.deployForm.controls.valuesYaml.setValue(fromBase64(rendered));
+    } else {
+      this.deployForm.controls.envFileData.setValue(fromBase64(rendered));
+    }
   }
 
   registerOnChange(fn: DeploymentFormValueCallback): void {
@@ -622,8 +973,14 @@ export class DeploymentFormComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   writeValue(obj: DeploymentFormValue | null | undefined): void {
+    this.isConfigurationModeChosen = !!obj?.configurationMode;
+    this.draftFormState = obj?.formState;
     if (obj) {
-      this.deployForm.patchValue({...obj, helmOptionsEnabled: !!obj.helmOptions});
+      this.deployForm.patchValue({
+        ...obj,
+        helmOptionsEnabled: !!obj.helmOptions,
+        configurationMode: obj.configurationMode ?? 'manual',
+      });
     } else {
       this.deployForm.reset();
     }

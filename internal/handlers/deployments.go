@@ -35,6 +35,13 @@ func DeploymentsRouter(r chiopenapi.Router) {
 			"from GET /api/v1/deployment-targets/{deploymentTargetId}.")).
 		With(option.Request(api.DeploymentRequest{})).
 		With(option.Response(http.StatusNoContent, nil))
+	r.With(middleware.RequireReadWriteOrAdmin, middleware.BlockSuperAdmin).
+		Post("/form-render", respond.Handler(renderDeploymentForm)).
+		With(option.Description("Fill in the form configuration of an application version with the answers " +
+			"and render the configuration they produce, without saving anything. " +
+			"The answers are carried over from deploymentId when formState is absent.")).
+		With(option.Request(api.DeploymentFormRenderRequest{})).
+		With(option.Response(http.StatusOK, api.DeploymentForm{}))
 	r.With(respond.Middleware(deploymentMiddleware)).Route("/{deploymentId}", func(r chiopenapi.Router) {
 		type DeploymentIDRequest struct {
 			DeploymentID uuid.UUID `path:"deploymentId"`
@@ -114,7 +121,7 @@ func saveDeployment(ctx context.Context, request api.DeploymentRequest) (respond
 	request.CreatedByUserAccountID = new(auth.Authentication.Require(ctx).CurrentUserID())
 	request.Trigger = types.DeploymentRevisionTriggerUser
 
-	if validationResult, resp, err := validateDeploymentRequest(ctx, request); resp != nil || err != nil {
+	if validationResult, resp, err := validateDeploymentRequest(ctx, &request); resp != nil || err != nil {
 		return resp, err
 	} else if err := setDeploymentRequestValuesHash(
 		&request, validationResult.Secrets, validationResult.LicenseKeys,
@@ -267,9 +274,11 @@ func deleteDeployment(r *http.Request) (respond.Responder, error) {
 	}
 }
 
+// validateDeploymentRequest also completes the request: it fills in what an update keeps from the
+// deployment and renders the configuration of a deployment in form mode.
 func validateDeploymentRequest(
 	ctx context.Context,
-	request api.DeploymentRequest,
+	request *api.DeploymentRequest,
 ) (*deploymentRequestValidationResult, respond.Responder, error) {
 	auth := auth.Authentication.Require(ctx)
 	orgId := *auth.CurrentOrgID()
@@ -347,30 +356,34 @@ func validateDeploymentRequest(
 		}
 	}
 
-	if entitlement, resp, err = resolveDeploymentEntitlement(ctx, request, org); resp != nil || err != nil {
+	if entitlement, resp, err = resolveDeploymentEntitlement(ctx, *request, org); resp != nil || err != nil {
 		return nil, resp, err
 	}
 
 	automaticUpdates := util.PtrDerefOrDefault(request.AutomaticApplicationUpdatesEnabled)
-	if request.AutomaticApplicationUpdatesEnabled == nil && existingDeployment != nil {
-		automaticUpdates = existingDeployment.AutomaticApplicationUpdatesEnabled &&
-			automaticUpdatesAllowed(org, app)
+	var currentVersionID *uuid.UUID
+	if existingDeployment != nil {
+		currentVersionID = &existingDeployment.ApplicationVersionID
+		if request.AutomaticApplicationUpdatesEnabled == nil {
+			automaticUpdates = existingDeployment.AutomaticApplicationUpdatesEnabled &&
+				automaticUpdatesAllowed(org, app)
+		}
 	}
 
 	if resp := validateDeploymentRequestEntitlement(
-		ctx, request, entitlement, app, target, existingDeployment,
+		ctx, *request, entitlement, app, target, existingDeployment,
 	); resp != nil {
 		return nil, resp, nil
 	} else if resp := validateDeploymentRequestDeploymentType(target, app); resp != nil {
 		return nil, resp, nil
-	} else if resp := validateDeploymentRequestDeploymentTarget(ctx, request, target); resp != nil {
+	} else if resp := validateDeploymentRequestDeploymentTarget(ctx, *request, target); resp != nil {
 		return nil, resp, nil
-	} else if resp, err := validateDeploymentRequestValues(
-		request, version, secrets, licenseKeys,
+	} else if resp, err := completeDeploymentConfiguration(
+		ctx, request, app.Type, version, existingDeployment, secrets, licenseKeys,
 	); resp != nil || err != nil {
 		return nil, resp, err
 	} else if resp := validateAutomaticApplicationUpdates(
-		request.ApplicationVersionID, automaticUpdates, entitlement, app, org,
+		request.ApplicationVersionID, currentVersionID, automaticUpdates, entitlement, app, org,
 	); resp != nil {
 		return nil, resp, nil
 	} else {
@@ -385,9 +398,11 @@ func validateDeploymentRequest(
 
 // validateAutomaticApplicationUpdates keeps a deployment with automatic updates on the newest
 // version the customer is entitled to, so that the next update does not immediately supersede the
-// revision this request creates.
+// revision this request creates. A deployment may stay on the version it is on, which is behind
+// when an automatic update is waiting for answers to the new version's configuration form.
 func validateAutomaticApplicationUpdates(
 	applicationVersionID uuid.UUID,
+	currentVersionID *uuid.UUID,
 	enabled bool,
 	entitlement *types.ApplicationEntitlement,
 	app *types.Application,
@@ -401,6 +416,9 @@ func validateAutomaticApplicationUpdates(
 	}
 	if !automaticUpdatesAllowed(org, app) {
 		return respond.BadRequest("this application does not allow automatic updates")
+	}
+	if currentVersionID != nil && *currentVersionID == applicationVersionID {
+		return nil
 	}
 	versions := app.Versions
 	if entitlement != nil && len(entitlement.Versions) > 0 {
@@ -549,6 +567,26 @@ func validateDeploymentRequestDeploymentTarget(
 	}
 
 	return nil
+}
+
+func completeDeploymentConfiguration(
+	ctx context.Context,
+	request *api.DeploymentRequest,
+	deploymentType types.DeploymentType,
+	version *types.ApplicationVersion,
+	existing *types.DeploymentWithLatestRevision,
+	secrets []types.SecretWithUpdatedBy,
+	licenseKeys []types.LicenseKey,
+) (respond.Responder, error) {
+	if previous, err := deploymentFormPrevious(ctx, existing); err != nil {
+		return nil, err
+	} else if err := applyDeploymentForm(
+		request, deploymentType, version, existing, previous, choicesOf(secrets, licenseKeys),
+	); err != nil {
+		return respond.BadRequest(err.Error()), nil
+	} else {
+		return validateDeploymentRequestValues(*request, version, secrets, licenseKeys)
+	}
 }
 
 func validateDeploymentRequestValues(

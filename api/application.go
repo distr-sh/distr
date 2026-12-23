@@ -98,10 +98,11 @@ func (r CreateApplicationVersionRequest) Validate() error {
 // CreateApplicationVersionFormRequest describes the multipart form the create application version endpoint accepts.
 // The handler reads the parts itself, so this type only feeds the OpenAPI specification.
 type CreateApplicationVersionFormRequest struct {
-	ApplicationVersion string `form:"applicationversion" required:"true" description:"The version metadata as JSON"`
-	ComposeFile        string `form:"composefile" format:"binary" description:"Docker Compose file (docker only)"`
-	ValuesFile         string `form:"valuesfile" format:"binary" description:"Helm values file (kubernetes only)"`
-	TemplateFile       string `form:"templatefile" format:"binary" description:"Template customers start from"`
+	ApplicationVersion    string `form:"applicationversion" required:"true" description:"The version metadata as JSON"`
+	ComposeFile           string `form:"composefile" format:"binary" description:"Docker Compose file (docker only)"`
+	ValuesFile            string `form:"valuesfile" format:"binary" description:"Helm values file (kubernetes only)"`
+	TemplateFile          string `form:"templatefile" format:"binary" description:"Template customers start from"`
+	FormConfigurationFile string `form:"formconfigurationfile" format:"binary" description:"Form configuration whose answers the template file reads as .Form, needs a template file"` //nolint:lll
 }
 
 type ApplicationVersionResourceRequest struct {

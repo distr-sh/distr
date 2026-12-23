@@ -25,7 +25,7 @@ const (
 	applicationVersionCreatorJoin = ` LEFT JOIN UserAccount u ON av.created_by_user_account_id = u.id `
 	applicationVersionOutputExpr  = `av.id, av.created_at, av.archived_at, av.name, av.link_template, av.application_id,
 		av.chart_type, av.chart_name, av.chart_url, av.chart_version, ` + applicationVersionCreatorOutputExpr + `,
-		av.values_file_data, av.template_file_data, av.compose_file_data`
+		av.values_file_data, av.template_file_data, av.compose_file_data, av.form_configuration_data`
 	// Nested composites omit the file blobs. Field order must match types.ApplicationVersion
 	// through the creator columns, which pgx scans positionally.
 	applicationVersionNestedRowExpr = `row(av.id, av.created_at, av.archived_at, av.name, av.link_template,
@@ -332,14 +332,18 @@ func CreateApplicationVersion(ctx context.Context, applicationVersion *types.App
 	if applicationVersion.TemplateFileData != nil {
 		args["templateFileData"] = applicationVersion.TemplateFileData
 	}
+	if applicationVersion.FormConfigurationData != nil {
+		args["formConfigurationData"] = applicationVersion.FormConfigurationData
+	}
 
 	row, err := db.Query(ctx,
 		`WITH inserted AS (
 			INSERT INTO ApplicationVersion (name, link_template, application_id, chart_type, chart_name, chart_url,
 					chart_version, compose_file_data, values_file_data, template_file_data,
-					created_by_user_account_id)
+					form_configuration_data, created_by_user_account_id)
 			VALUES (@name, @linkTemplate, @applicationId, @chartType, @chartName, @chartUrl, @chartVersion,
-				@composeFileData::bytea, @valuesFileData::bytea, @templateFileData::bytea, @createdBy)
+				@composeFileData::bytea, @valuesFileData::bytea, @templateFileData::bytea,
+				@formConfigurationData::bytea, @createdBy)
 			RETURNING *
 		)
 		SELECT `+applicationVersionOutputExpr+`

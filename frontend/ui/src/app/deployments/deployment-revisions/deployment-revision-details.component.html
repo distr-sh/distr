@@ -13,6 +13,10 @@
       <span class="block text-xs text-gray-500 dark:text-gray-400">Trigger</span>
       <div>{{ triggerLabel() }}</div>
     </div>
+    <div>
+      <span class="block text-xs text-gray-500 dark:text-gray-400">Configuration</span>
+      <div class="capitalize">{{ rev.configurationMode }}</div>
+    </div>
     @if (rev.createdBy; as createdBy) {
       <div>
         <span class="block text-xs text-gray-500 dark:text-gray-400">Created by</span>

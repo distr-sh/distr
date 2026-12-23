@@ -141,43 +141,50 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
 
   protected selectedVersionIds = signal(new Set<string>());
 
-  newVersionForm = new FormGroup({
-    versionName: new FormControl('', Validators.required),
-    linkTemplate: new FormControl(''),
-    kubernetes: new FormGroup(
-      {
-        chartType: new FormControl<HelmChartType>('repository', {
-          nonNullable: true,
-          validators: Validators.required,
-        }),
-        chartName: new FormControl('', Validators.required),
-        chartUrl: new FormControl('', Validators.required),
-        chartVersion: new FormControl('', Validators.required),
-        baseValues: new FormControl(''),
+  newVersionForm = new FormGroup(
+    {
+      versionName: new FormControl('', Validators.required),
+      linkTemplate: new FormControl(''),
+      kubernetes: new FormGroup(
+        {
+          chartType: new FormControl<HelmChartType>('repository', {
+            nonNullable: true,
+            validators: Validators.required,
+          }),
+          chartName: new FormControl('', Validators.required),
+          chartUrl: new FormControl('', Validators.required),
+          chartVersion: new FormControl('', Validators.required),
+          baseValues: new FormControl(''),
+          template: new FormControl(''),
+        },
+        (v) => {
+          if (v.value.chartType === 'oci' && v.value.chartUrl && !/^oci:\/\/.+/.test(v.value.chartUrl)) {
+            return {chartUrlOci: true};
+          }
+          if (v.value.chartType === 'repository' && v.value.chartUrl && !/^https:\/\/.+/.test(v.value.chartUrl)) {
+            return {chartUrlHttps: true};
+          }
+          return null;
+        }
+      ),
+      docker: new FormGroup({
+        compose: new FormControl(''),
         template: new FormControl(''),
-      },
-      (v) => {
-        if (v.value.chartType === 'oci' && v.value.chartUrl && !/^oci:\/\/.+/.test(v.value.chartUrl)) {
-          return {chartUrlOci: true};
-        }
-        if (v.value.chartType === 'repository' && v.value.chartUrl && !/^https:\/\/.+/.test(v.value.chartUrl)) {
-          return {chartUrlHttps: true};
-        }
-        return null;
-      }
-    ),
-    docker: new FormGroup({
-      compose: new FormControl(''),
-      template: new FormControl(''),
-    }),
-    resources: new FormArray<
-      FormGroup<{
-        name: FormControl<string>;
-        content: FormControl<string>;
-        visibleToCustomers: FormControl<boolean>;
-      }>
-    >([]),
-  });
+      }),
+      formConfiguration: new FormControl(''),
+      resources: new FormArray<
+        FormGroup<{
+          name: FormControl<string>;
+          content: FormControl<string>;
+          visibleToCustomers: FormControl<boolean>;
+        }>
+      >([]),
+    },
+    (v) => {
+      const template = v.value.docker?.template ?? v.value.kubernetes?.template;
+      return v.value.formConfiguration?.trim() && !template?.trim() ? {formConfigurationWithoutTemplate: true} : null;
+    }
+  );
   newVersionFormLoading = signal(false);
 
   protected readonly versionDetail = signal<ApplicationVersionDetail | undefined>(undefined);
@@ -190,7 +197,6 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
   protected readonly faBox = faBox;
   protected readonly faPlus = faPlus;
   protected readonly resourcePreviewIndices = signal(new Set<number>());
-
   protected readonly isArchived = isArchived;
   readonly isVersionFormExpanded = signal(false);
 
@@ -334,7 +340,8 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
             resources,
           },
           this.newVersionForm.controls.docker.controls.compose.value!,
-          this.newVersionForm.controls.docker.controls.template.value
+          this.newVersionForm.controls.docker.controls.template.value,
+          this.newVersionForm.controls.formConfiguration.value
         );
       } else {
         const versionFormVal = this.newVersionForm.controls.kubernetes.value;
@@ -350,7 +357,8 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
             resources,
           },
           versionFormVal.baseValues,
-          versionFormVal.template
+          versionFormVal.template,
+          this.newVersionForm.controls.formConfiguration.value
         );
       }
 
@@ -385,11 +393,15 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
   async loadVersionDetails(application: Application, version: ApplicationVersion) {
     try {
       const resources = await firstValueFrom(this.applicationService.getResources(application.id!, version.id!));
+      const formConfiguration = await firstValueFrom(
+        this.applicationService.getFormConfigurationFile(application.id!, version.id!)
+      );
       if (application.type === 'kubernetes') {
         const template = await firstValueFrom(this.applicationService.getTemplateFile(application.id!, version.id!));
         const baseValues = await firstValueFrom(this.applicationService.getValuesFile(application.id!, version.id!));
         return {
           linkTemplate: version.linkTemplate,
+          formConfiguration,
           kubernetes: {
             chartType: version.chartType,
             chartName: version.chartName,
@@ -405,6 +417,7 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
         const compose = await firstValueFrom(this.applicationService.getComposeFile(application.id!, version.id!));
         return {
           linkTemplate: version.linkTemplate,
+          formConfiguration,
           docker: {
             compose,
             template,
@@ -580,6 +593,7 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
         application,
         version,
         linkTemplate: val.linkTemplate ?? '',
+        formConfiguration: val.formConfiguration,
         kubernetes: val.kubernetes,
         docker: val.docker,
         resources: val.resources ?? [],
