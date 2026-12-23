@@ -25,7 +25,7 @@ const shadowClasses = dropShadow
   : '';
 ---
 
-<div class:list={[shadowClasses, className]}>
+<div class:list={['not-prose in-[.prose]:my-8', shadowClasses, className]}>
   <Image
     src={lightSrc}
     alt={alt}
