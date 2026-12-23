@@ -1,6 +1,7 @@
 package api
 
 import (
+	"fmt"
 	"time"
 
 	"github.com/distr-sh/distr/internal/types"
@@ -47,17 +48,43 @@ type AccessTokenWithKey struct {
 }
 
 type CreateAccessTokenRequest struct {
-	ExpiresAt *time.Time      `json:"expiresAt"`
-	Label     *string         `json:"label"`
-	UserRole  *types.UserRole `json:"userRole"`
+	ExpiresAt *time.Time              `json:"expiresAt"`
+	Label     *string                 `json:"label"`
+	Scopes    types.AccessTokenScopes `json:"scopes"`
 }
 
 func (r CreateAccessTokenRequest) Validate() error {
-	return validateAccessTokenExpiresAt(r.ExpiresAt)
+	if err := validateAccessTokenExpiresAt(r.ExpiresAt); err != nil {
+		return err
+	}
+	return validateAccessTokenScopes(r.Scopes)
 }
 
 type PatchAccessTokenRequest struct {
 	Label string `json:"label"`
+}
+
+type UpdateAccessTokenScopesRequest struct {
+	Scopes types.AccessTokenScopes `json:"scopes"`
+}
+
+func (r UpdateAccessTokenScopesRequest) Validate() error {
+	return validateAccessTokenScopes(r.Scopes)
+}
+
+func validateAccessTokenScopes(scopes types.AccessTokenScopes) error {
+	if len(scopes) == 0 {
+		return validation.NewValidationFailedError("select at least one scope")
+	}
+	resources := make(map[types.AccessTokenResource]struct{}, len(scopes))
+	for _, scope := range scopes {
+		if _, ok := resources[scope.Resource()]; ok {
+			return validation.NewValidationFailedError(
+				fmt.Sprintf("select either read or write for %v, not both", scope.Resource()))
+		}
+		resources[scope.Resource()] = struct{}{}
+	}
+	return nil
 }
 
 type CreateAccessTokenSecretRequest struct {

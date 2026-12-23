@@ -105,6 +105,8 @@ func SettingsRouter(r chiopenapi.Router) {
 
 			r.With(middleware.BlockSuperAdmin).Delete("/", respond.Handler(deleteAccessTokenHandler))
 
+			r.With(middleware.BlockSuperAdmin).Put("/scopes", respond.Handler(updateAccessTokenScopesHandler))
+
 			r.With(middleware.BlockSuperAdmin).Delete("/key", respond.Handler(deleteAccessTokenKeyHandler))
 
 			r.Route("/secrets", func(r chiopenapi.Router) {

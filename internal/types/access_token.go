@@ -1,7 +1,10 @@
 package types
 
 import (
+	"encoding/json"
+	"fmt"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/distr-sh/distr/internal/authkey"
@@ -28,7 +31,8 @@ func (slot AccessTokenSecretSlot) Other() AccessTokenSecretSlot {
 	return AccessTokenSecretSlot1
 }
 
-// AccessTokenResource is the part of Distr an access token scope covers.
+// AccessTokenResource is the part of Distr an access token scope covers. It is mirrored by the
+// AccessTokenResource type in frontend/ui/src/app/types/access-token.ts. Change both together.
 type AccessTokenResource string
 
 const (
@@ -81,6 +85,32 @@ func NewAccessTokenScope(resource AccessTokenResource, permission AccessTokenPer
 	return AccessTokenScope(string(resource) + ":" + string(permission))
 }
 
+func (scope AccessTokenScope) Resource() AccessTokenResource {
+	resource, _, _ := strings.Cut(string(scope), ":")
+	return AccessTokenResource(resource)
+}
+
+func ParseAccessTokenScope(value string) (AccessTokenScope, error) {
+	resource, permission, _ := strings.Cut(value, ":")
+	if slices.Contains(AllAccessTokenResources, AccessTokenResource(resource)) &&
+		(permission == string(AccessTokenPermissionRead) || permission == string(AccessTokenPermissionWrite)) {
+		return AccessTokenScope(value), nil
+	}
+	return "", fmt.Errorf("%v is not a scope", value)
+}
+
+func (ref *AccessTokenScope) UnmarshalJSON(data []byte) error {
+	var value string
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	} else if scope, err := ParseAccessTokenScope(value); err != nil {
+		return err
+	} else {
+		*ref = scope
+		return nil
+	}
+}
+
 type AccessTokenScopes []AccessTokenScope
 
 // Allows reports whether the scopes grant the permission on the resource. A resource the scopes do
@@ -95,14 +125,6 @@ func (scopes AccessTokenScopes) Allows(resource AccessTokenResource, permission 
 	default:
 		return false
 	}
-}
-
-func FullAccessTokenScopes() AccessTokenScopes {
-	scopes := make(AccessTokenScopes, len(AllAccessTokenResources))
-	for i, resource := range AllAccessTokenResources {
-		scopes[i] = NewAccessTokenScope(resource, AccessTokenPermissionWrite)
-	}
-	return scopes
 }
 
 type AccessTokenSecret struct {
@@ -167,21 +189,6 @@ func (tok AccessToken) FreeSecretSlot() *AccessTokenSecretSlot {
 		}
 	}
 	return nil
-}
-
-// AccessTokenRoleAllowed compares the role a token would act under, which for a token without an
-// explicit role is the role its owner has in the organization, against the role of the caller
-// creating or changing it, so that a credential restricted below its owner cannot hand out more
-// than it has.
-func AccessTokenRoleAllowed(tokenRole, callerRole *UserRole, membershipRole UserRole) bool {
-	if callerRole == nil {
-		return false
-	}
-	effective := membershipRole
-	if tokenRole != nil {
-		effective = *tokenRole
-	}
-	return !effective.GreaterThan(*callerRole)
 }
 
 type AccessTokenWithUserAccount struct {

@@ -92,7 +92,11 @@ func NewRouter(
 			option.SecurityAPIKey("Authorization", openapi.SecuritySchemeAPIKeyInHeader),
 			option.SecurityDescription(
 				"Provide a PAT using the Authorization header and adding the AccessToken prefix.\n\n"+
-					"Example: `Authorization: AccessToken distr-xxxxxx_yyyyyy`",
+					"Example: `Authorization: AccessToken distr-xxxxxx_yyyyyy`\n\n"+
+					"The description of every operation names the scope a PAT needs for it. A scope has the form "+
+					"`<resource>:<permission>`: `read` allows `GET` requests and `write` allows every request. "+
+					"Read more about the resources and what they cover in the "+
+					"[personal access token documentation](https://distr.sh/docs/integrations/personal-access-token/).",
 			),
 		),
 		option.WithStoplightElements(config.StoplightElements{

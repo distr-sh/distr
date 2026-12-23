@@ -19,7 +19,7 @@
         <thead class="distr-table-head">
           <tr>
             <th scope="col" class="p-4">Label</th>
-            <th scope="col" class="p-4">Role</th>
+            <th scope="col" class="p-4">Scopes</th>
             <th scope="col" class="p-4">Creation Date</th>
             <th scope="col" class="p-4">Expires</th>
             <th scope="col" class="p-4">Last used</th>
@@ -33,11 +33,16 @@
               <td class="distr-table-cell max-w-48 truncate xl:max-w-64 2xl:max-w-96" [title]="row.token.label">
                 {{ row.token.label }}
               </td>
-              <td class="truncate px-4 py-3">
-                @if (row.token.userRole; as r) {
-                  {{ r | userRoleLabel }}
+              <td class="truncate px-4 py-3" [title]="row.scopesTitle">
+                @if (row.fullAccess) {
+                  Full access
+                  @if (row.fixedRole; as fixedRole) {
+                    ({{ fixedRole | userRoleLabel }})
+                  }
+                } @else if (row.scopes.length > 2) {
+                  {{ row.scopes.length }} scopes
                 } @else {
-                  <span class="text-gray-400 italic">{{ currentUserRole() | userRoleLabel }}</span>
+                  {{ row.scopesTitle }}
                 }
               </td>
               <td class="px-4 py-3" [title]="row.token.createdAt | date: 'medium'">
@@ -100,7 +105,7 @@
     (ngSubmit)="createAccessToken()"
     animate.enter="animate-fly-in-right"
     animate.leave="animate-fly-out-right"
-    class="w-80">
+    class="w-lg">
     <app-drawer heading="Create Personal Access Token" (closed)="hideDrawer()">
       <div>
         <label for="label" class="distr-label mb-2">Label</label>
@@ -121,17 +126,16 @@
         </p>
       </div>
       <div>
-        <label for="userRole" class="distr-label mb-2">Role</label>
-        <app-user-role-select
-          id="userRole"
-          formControlName="userRole"
-          [maxRole]="currentUserRole()"
-          [emptyOptionLabel]="inheritOptionLabel()"
-          selectClass="distr-input" />
-        <p class="distr-hint mt-1">
-          Leave as "Inherit" to use your current role ({{ currentUserRole() | userRoleLabel }}). The token's effective
-          permissions are always capped by your own role.
+        <h3 class="distr-label distr-label-required mb-1">Scopes</h3>
+        <p class="distr-hint mb-4">
+          The parts of Distr the token may access. It acts under your role ({{ currentUserRole() | userRoleLabel }}), so
+          it can only do what both its scopes and your role allow.
+          <a [href]="scopesDocsUrl" class="distr-link" target="_blank">What each scope covers</a>
         </p>
+        <app-access-token-scopes-input formControlName="scopes" [role]="currentUserRole()" />
+        @if (editForm.controls.scopes.invalid && editForm.controls.scopes.dirty) {
+          <p class="distr-field-error">Select at least one scope.</p>
+        }
       </div>
       <ng-container drawerFooter>
         <button type="submit" [disabled]="editFormLoading() || editForm.invalid" class="distr-btn-primary w-full">
