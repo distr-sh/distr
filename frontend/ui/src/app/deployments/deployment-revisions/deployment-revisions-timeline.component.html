@@ -41,7 +41,7 @@
                 initialsClass="text-[0.5rem]"
                 class="size-4 rounded-full" />
               <span>{{ author.name }}</span>
-              @if (revision.createdBy?.deleted) {
+              @if (author.isDeleted) {
                 <span class="text-gray-500 dark:text-gray-400">(deleted)</span>
               }
             </div>

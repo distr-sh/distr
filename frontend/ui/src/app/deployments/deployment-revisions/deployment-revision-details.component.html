@@ -23,7 +23,7 @@
             [imageIsLogo]="!!author.isOrganization"
             class="size-5 rounded-full" />
           <span>{{ author.name }}</span>
-          @if (rev.createdBy?.deleted) {
+          @if (author.isDeleted) {
             <span class="text-gray-500 dark:text-gray-400">(deleted)</span>
           }
         </div>
