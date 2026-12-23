@@ -26,6 +26,7 @@ import (
 
 func DeploymentsRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Deployments"))
+	requireAccessTokenScope(r, types.AccessTokenResourceDeployments)
 	r.Use(middleware.RequireOrgAndRole)
 	r.With(middleware.RequireReadWriteOrAdmin, middleware.BlockSuperAdmin).
 		Put("/", respond.Handler(putDeployment)).

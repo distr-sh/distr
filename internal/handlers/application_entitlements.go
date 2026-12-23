@@ -26,6 +26,7 @@ import (
 
 func ApplicationEntitlementsRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Applications", "Licensing"))
+	requireAccessTokenScope(r, types.AccessTokenResourceLicensing)
 	r.Use(middleware.RequireOrgAndRole, middleware.LicensingFeatureFlagEnabledMiddleware)
 	r.Get("/", respond.Handler(getApplicationEntitlements)).
 		With(option.Description("List all application entitlements")).

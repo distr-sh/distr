@@ -142,6 +142,8 @@ func (reg *Registry) createDBPoolFor(ctx context.Context, url string, maxConns *
 			"NOTIFICATION_RECORD_TYPE",
 			"VERSIONING_STRATEGY",
 			"_VERSIONING_STRATEGY",
+			"ACCESS_TOKEN_SCOPE",
+			"_ACCESS_TOKEN_SCOPE",
 		}
 		for _, typeName := range typeNames {
 			if pgType, err := conn.LoadType(ctx, typeName); err != nil {

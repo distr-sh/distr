@@ -217,6 +217,8 @@ Define routes in `internal/routing/`, grouped by what they authenticate with: pu
 
 Guard every user-authenticated route that writes with a role middleware (`RequireReadWriteOrAdmin`, `RequireAdmin`) and with `middleware.BlockSuperAdmin`, since super admins pass every role check but must stay read-only. Creating an organization is the exception, which super admins may do (see `mayCreateOrganization`).
 
+Start every user-authenticated router with `requireAccessTokenScope` and a resource, or reject access tokens with `middleware.RequireNonAccessToken` and hide the route with `option.Hidden` or `option.GroupHidden`; `TestEveryUserRouteDecidesOnAccessTokens` fails otherwise. The method decides whether a token needs the read or the write permission, so never give a GET a side effect. Name a new resource in the plural for a collection (`applications`), in the singular for an area (`licensing`) and in snake_case for two words. Add it with both permissions to the `ACCESS_TOKEN_SCOPE` enum, to `types.AllAccessTokenResources`, to `AccessTokenResource`, `ACCESS_TOKEN_RESOURCES` and `WRITABLE_RESOURCES` in the frontend and to the table on the personal access token docs page, and when it takes over routes from an existing resource, grant it in the same migration to every token that holds the old one.
+
 Keep the OpenAPI spec valid, which the `chiopenapi` router generates from the route definitions. Declare path parameters, query parameters and request bodies with `option.Request()` and a struct using `path:`, `query:` and `json:` tags, composing path param structs with body request structs by embedding as the existing routes do. An endpoint with neither parameters nor a body needs no `option.Request()`.
 
 ## Generated URLs

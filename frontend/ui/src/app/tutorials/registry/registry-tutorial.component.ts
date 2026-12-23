@@ -294,6 +294,7 @@ export class RegistryTutorialComponent implements OnInit, AfterViewInit, OnDestr
       this.createdToken = await firstValueFrom(
         this.tokenService.create({
           label: 'tutorial-token',
+          scopes: ['registry:write'],
           // TODO expiry?
         })
       );

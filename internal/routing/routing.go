@@ -88,11 +88,15 @@ func NewRouter(
 		option.WithVersion(buildconfig.Version()),
 		option.WithSecurity("bearer", option.SecurityHTTPBearer("Bearer")),
 		option.WithSecurity(
-			"accessToken",
+			handlers.AccessTokenSecurityScheme,
 			option.SecurityAPIKey("Authorization", openapi.SecuritySchemeAPIKeyInHeader),
 			option.SecurityDescription(
 				"Provide a PAT using the Authorization header and adding the AccessToken prefix.\n\n"+
-					"Example: `Authorization: AccessToken distr-xxxxxx_yyyyyy`",
+					"Example: `Authorization: AccessToken distr-xxxxxx_yyyyyy`\n\n"+
+					"The description of every operation names the scope a PAT needs for it. A scope has the form "+
+					"`<resource>:<permission>`: `read` allows `GET` requests and `write` allows every request. "+
+					"Read more about the resources and what they cover in the "+
+					"[personal access token documentation](https://distr.sh/docs/integrations/personal-access-token/).",
 			),
 		),
 		option.WithStoplightElements(config.StoplightElements{
@@ -100,6 +104,7 @@ func NewRouter(
 			Logo:        "/distr-logo.svg",
 			Layout:      "responsive",
 		}),
+		option.WithDocument(declareAccessTokenScopesPerMethod),
 	)
 	openapiRouter.Route("/api", ApiRouter(logger, db, dbReadonly, mailer, tracers, oidcer, prometheusCollector, logStore))
 
@@ -157,10 +162,8 @@ func ApiRouter(
 
 				// authenticated routes go here
 				r.Group(func(r chiopenapi.Router) {
-					r.WithOptions(
-						option.GroupSecurity("accessToken"),
-						option.GroupSecurity("bearer"),
-					)
+					// Each router declares access tokens itself, together with the scope they need.
+					r.WithOptions(option.GroupSecurity("bearer"))
 
 					r.Use(
 						auth.Authentication.Middleware,

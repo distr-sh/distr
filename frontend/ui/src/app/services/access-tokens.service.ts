@@ -8,6 +8,7 @@ import {
   CreateAccessTokenRequest,
   CreateAccessTokenSecretRequest,
   PatchAccessTokenRequest,
+  UpdateAccessTokenScopesRequest,
 } from '../types/access-token';
 
 const baseUrl = '/api/v1/settings/tokens';
@@ -26,6 +27,10 @@ export class AccessTokensService {
 
   public patch(id: string, request: PatchAccessTokenRequest): Observable<AccessToken> {
     return this.httpClient.patch<AccessToken>(`${baseUrl}/${id}`, request);
+  }
+
+  public updateScopes(id: string, request: UpdateAccessTokenScopesRequest): Observable<AccessToken> {
+    return this.httpClient.put<AccessToken>(`${baseUrl}/${id}/scopes`, request);
   }
 
   public delete(id: string): Observable<void> {

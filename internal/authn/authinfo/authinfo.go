@@ -21,6 +21,8 @@ type AuthInfo interface {
 	// scope for regular login tokens, PATs and controller tokens.
 	TokenScope() authjwt.TokenScope
 	IsAccessToken() bool
+	// AccessTokenScopes returns the scopes of an access token, and nil for every other credential.
+	AccessTokenScopes() types.AccessTokenScopes
 	// IsCustomOIDCSession reports whether an organization's own identity provider authenticated the
 	// session, which the organization controls rather than the account's owner.
 	IsCustomOIDCSession() bool

@@ -30,6 +30,7 @@ type UpstreamTagSyncer interface {
 
 func ArtifactsRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Artifacts"))
+	requireAccessTokenScope(r, types.AccessTokenResourceRegistry)
 	r.Use(middleware.RequireOrgAndRole)
 	r.Get("/", respond.Handler(getArtifacts)).
 		With(option.Description("List all artifacts")).

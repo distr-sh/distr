@@ -1,6 +1,7 @@
 package api
 
 import (
+	"fmt"
 	"time"
 
 	"github.com/distr-sh/distr/internal/types"
@@ -9,14 +10,15 @@ import (
 )
 
 type AccessToken struct {
-	ID         uuid.UUID             `json:"id"`
-	KeyID      string                `json:"keyId"`
-	CreatedAt  time.Time             `json:"createdAt"`
-	LastUsedAt *time.Time            `json:"lastUsedAt,omitempty"`
-	Label      *string               `json:"label,omitempty"`
-	UserRole   *types.UserRole       `json:"userRole,omitempty"`
-	LegacyKey  *AccessTokenLegacyKey `json:"legacyKey,omitempty"`
-	Secrets    []AccessTokenSecret   `json:"secrets"`
+	ID         uuid.UUID               `json:"id"`
+	KeyID      string                  `json:"keyId"`
+	CreatedAt  time.Time               `json:"createdAt"`
+	LastUsedAt *time.Time              `json:"lastUsedAt,omitempty"`
+	Label      *string                 `json:"label,omitempty"`
+	UserRole   *types.UserRole         `json:"userRole,omitempty"`
+	Scopes     types.AccessTokenScopes `json:"scopes"`
+	LegacyKey  *AccessTokenLegacyKey   `json:"legacyKey,omitempty"`
+	Secrets    []AccessTokenSecret     `json:"secrets"`
 }
 
 type AccessTokenSecret struct {
@@ -46,17 +48,43 @@ type AccessTokenWithKey struct {
 }
 
 type CreateAccessTokenRequest struct {
-	ExpiresAt *time.Time      `json:"expiresAt"`
-	Label     *string         `json:"label"`
-	UserRole  *types.UserRole `json:"userRole"`
+	ExpiresAt *time.Time              `json:"expiresAt"`
+	Label     *string                 `json:"label"`
+	Scopes    types.AccessTokenScopes `json:"scopes"`
 }
 
 func (r CreateAccessTokenRequest) Validate() error {
-	return validateAccessTokenExpiresAt(r.ExpiresAt)
+	if err := validateAccessTokenExpiresAt(r.ExpiresAt); err != nil {
+		return err
+	}
+	return validateAccessTokenScopes(r.Scopes)
 }
 
 type PatchAccessTokenRequest struct {
 	Label string `json:"label"`
+}
+
+type UpdateAccessTokenScopesRequest struct {
+	Scopes types.AccessTokenScopes `json:"scopes"`
+}
+
+func (r UpdateAccessTokenScopesRequest) Validate() error {
+	return validateAccessTokenScopes(r.Scopes)
+}
+
+func validateAccessTokenScopes(scopes types.AccessTokenScopes) error {
+	if len(scopes) == 0 {
+		return validation.NewValidationFailedError("select at least one scope")
+	}
+	resources := make(map[types.AccessTokenResource]struct{}, len(scopes))
+	for _, scope := range scopes {
+		if _, ok := resources[scope.Resource()]; ok {
+			return validation.NewValidationFailedError(
+				fmt.Sprintf("select either read or write for %v, not both", scope.Resource()))
+		}
+		resources[scope.Resource()] = struct{}{}
+	}
+	return nil
 }
 
 type CreateAccessTokenSecretRequest struct {

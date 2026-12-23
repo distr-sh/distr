@@ -39,10 +39,6 @@
               {{ token.createdAt | date: 'shortDate' }}
             </dd>
           </div>
-          <div>
-            <dt class="distr-label mb-2">Role</dt>
-            <dd class="text-gray-900 dark:text-white">{{ roleLabel() }}</dd>
-          </div>
         </dl>
       </div>
     } @else if (!loading()) {
@@ -53,7 +49,7 @@
       </div>
     }
 
-    @if (token()) {
+    @if (token(); as token) {
       <div class="distr-table-panel">
         <div class="distr-toolbar distr-toolbar-heading">
           <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Tokens</h2>
@@ -159,6 +155,35 @@
               }
             </tbody>
           </table>
+        </div>
+      </div>
+
+      <div class="distr-panel">
+        <h2 class="mb-1 text-lg font-semibold text-gray-900 dark:text-white">Scopes</h2>
+        <p class="distr-hint mb-4">
+          What this token can access. It never does more than your role allows, whatever its scopes say. A change
+          applies to everything that uses the token, from its next request on.
+          <a [href]="scopesDocsUrl" class="distr-link" target="_blank">What each scope covers</a>
+        </p>
+        @if (hasLowerRole()) {
+          <app-alert type="info" class="mb-4">
+            This token was created with the role {{ token.userRole | userRoleLabel }}. Saving its scopes removes that
+            role, so the token then acts under your role ({{ currentUserRole() | userRoleLabel }}), limited to the
+            scopes you select.
+          </app-alert>
+        }
+        <app-access-token-scopes-input [formControl]="scopesControl" [role]="currentUserRole()" />
+        @if (scopesControl.invalid && scopesControl.dirty) {
+          <p class="distr-field-error">Select at least one scope.</p>
+        }
+        <div class="mt-4 flex justify-end">
+          <button
+            type="button"
+            (click)="saveScopes()"
+            [disabled]="savingScopes() || scopesControl.pristine || scopesControl.invalid"
+            class="distr-btn-primary distr-btn-sm">
+            Save scopes
+          </button>
         </div>
       </div>
     }

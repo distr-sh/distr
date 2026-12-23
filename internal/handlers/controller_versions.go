@@ -13,6 +13,7 @@ import (
 
 func ControllerVersionsRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupHidden(true))
+	requireAccessTokenScope(r, types.AccessTokenResourceDeployments)
 	r.Get("/", respond.Handler(getControllerVersionsHandler)).
 		With(option.Description("List all controller versions")).
 		With(option.Response(http.StatusOK, []types.ControllerVersion{}))
