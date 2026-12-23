@@ -39,10 +39,10 @@ export const days: LaunchDay[] = [
     weekday: 'Monday',
     date: new Date('2027-01-11T00:00:00Z'),
     dateLabel: 'Jan 11',
-    teaser: "AI agents meet your customers' infrastructure.",
-    title: 'Ship self-hosted AI agents',
+    teaser: 'Self-hosting is easy now.',
+    title: 'Ship self-hosted software with your coding agent',
     promise:
-      "Into your customers' infrastructure: your coding agent packages, delivers, licenses and operates the self-hosted edition of your AI agent with Distr and the Distr skill.",
+      'Your coding agent makes your product self-hostable with the Distr skill, and Distr ships it to every customer who runs it themselves.',
   },
   {
     day: 2,

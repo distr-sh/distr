@@ -1,6 +1,6 @@
 ---
-title: 'Ship Self-Hosted AI Agents'
-description: "Ship your AI agent into your customers' infrastructure. With Distr and the Distr skill, your coding agent gets your self-hosted edition there in an afternoon and helps you run it afterwards."
+title: 'Ship Self-Hosted Software With Your Coding Agent'
+description: "Shipping self-hosted software is easy now. With the Distr skill, your coding agent gets your product ready to run in your customers' infrastructure, and Distr ships it to every one of them."
 publishDate: 2027-01-11
 lastUpdated: 2027-01-11
 authors:
@@ -11,3 +11,66 @@ authors:
     gitHub: https://github.com/thekubernaut
 image: '/src/assets/launch-week/2/day-1/thumb.png'
 ---
+
+Welcome to Distr Launch Week. Every day this week we ship something that makes it easier to deliver software to customers who run it in their own infrastructure. We start with the message behind all of it: shipping self-hosted software is easy now.
+
+Two things used to stand in the way. First, getting your product ready to run outside your own cloud, which took a long time. Then, shipping it to every customer and keeping it running there. Your coding agent now takes care of the first, with the new Distr skill. Distr, the open source platform for shipping software to customers who run it themselves, takes care of the second. Together, they make self-hosting easy, and easy to scale to every customer who asks for it.
+
+## Onboarding was the hurdle. Now it is solved.
+
+A year ago, most companies decided against offering a self-hosted version. Before the first customer could install anything, the application had to change: its architecture adjusted to run outside your cloud and the deployment artifacts built for your customers' environments. It was the biggest reason to say no, and we used to help many of our customers through it ourselves.
+
+Agentic coding changed that. The latest customers who tested the Distr skill in beta, with the latest models, onboarded themselves. We think it can onboard most companies that are a fit for self-hosting. The step that held most companies back is now work your coding agent does with you.
+
+## The Distr skill
+
+The [Distr skill](/docs/integrations/skills/) works with coding agents like Claude Code, Cursor and Codex. You install it once:
+
+```shell
+gh skill install distr-sh/distr skills/distr
+```
+
+The skill is two Markdown files and no scripts. It does two jobs:
+
+- **Make your product self-hostable.** Your agent replaces common SaaS dependencies, such as a managed database or a cloud-only service, with ones that run anywhere. Then it packages your app for Distr.
+- **Work with Distr for you.** Your agent can publish a new version, update a customer's deployment or read its logs. It works with your access, and you review what it does like you would with any teammate.
+
+Distr does not run an AI model. The intelligence is the coding agent you already use; the skill gives it the knowledge it needs.
+
+## Distr solves the shipping
+
+Once your product is packaged, the rest is shipping: getting it to every customer, keeping it up to date and seeing how it runs. That is what Distr gives you and your agent, whether you have one self-hosted customer or hundreds.
+
+### Controllers that run at your customer
+
+A small [Distr Controller](/docs/controllers/) runs in each customer environment, one for Docker Compose and one for Helm. It uses Compose and Helm themselves, so your Compose file or chart behaves exactly as it does on your own machine. The controller checks with Distr which version it should run, installs or upgrades it and reports the status, host metrics and container logs back. The connection goes out from the customer's environment, so they open no port.
+
+### A registry for your images and charts
+
+Distr comes with a built-in [registry](/docs/registry/) for your container images and Helm charts. Some vendors end up giving customers access to their internal cloud registry because they have no better option. With Distr, every customer pulls with their own token, and you see who pulled which version. [Entitlements](/docs/platform/artifact-entitlements/) give you finer control, for example a bugfix release that only one customer gets.
+
+### A customer portal with your brand
+
+Your customers get a [customer portal](/docs/platform/customer-portal/) where they enter their configuration, copy the install command, get their license key and decide when to update. You put your own branding on it, and your customers can sign in with their own [identity provider](/docs/platform/custom-identity-provider/).
+
+## Open source, and yours to run
+
+Distr is [open source on GitHub](https://github.com/distr-sh/distr), and you can run it yourself. The free Community Edition is the place to start, and the paid plans add license keys, alerts and support bundles. You can self-host those too. See [pricing](/pricing/) for what each plan includes.
+
+Hundreds of software vendors use Distr today, and about 30% of our customers self-host it. You can also [run Distr on your own machine with Docker Compose](/docs/self-hosting/docker/) without creating an account, and the skill works with that too.
+
+## The rest of the week
+
+Every day this week builds on today:
+
+- **Tuesday:** BYOC with Infra Controllers, to provision the infrastructure in your customer's own cloud account.
+- **Wednesday:** support for self-hosted customers, connected or not.
+- **Thursday:** security advisories that reach exactly the customers who are exposed.
+- **Friday:** the new Distr experience, built to show you what is going on faster.
+
+## Start with your own repository
+
+Onboarding used to be the reason to say no to self-hosting. Your coding agent now handles it, and Distr handles the shipping. Install the Distr skill, open your repository and ask your coding agent to bring your product into Distr.
+
+- [Start with the Distr skill](/onboarding/)
+- [Read the Distr skill documentation](/docs/integrations/skills/)

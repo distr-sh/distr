@@ -19,8 +19,6 @@ import diagramRemoteAccessLight from '~/assets/launch-week/2/day-3/diagram-remot
 import diagramRemoteAccessDark from '~/assets/launch-week/2/day-3/diagram-remote-access-dark.png';
 import diagramKubernetesSupportBundleLight from '~/assets/launch-week/2/day-3/diagram-kubernetes-support-bundle-light.png';
 import diagramKubernetesSupportBundleDark from '~/assets/launch-week/2/day-3/diagram-kubernetes-support-bundle-dark.png';
-import diagramCodingAgentLight from '~/assets/launch-week/2/day-3/diagram-coding-agent-light.png';
-import diagramCodingAgentDark from '~/assets/launch-week/2/day-3/diagram-coding-agent-dark.png';
 import supportBundleDetail from '~/assets/launch-week/2/day-3/10-support-bundle-detail.png';
 
 Day 3 of Distr Launch Week is about the moment every vendor of self-hosted software knows: a customer writes "it's broken", and the software runs somewhere you cannot see.
@@ -91,16 +89,7 @@ The bundle arrives on the support request in Distr, where you and the customer t
 
 ## Debugging with your coding agent
 
-On Monday, we showed how the [Distr skill](/docs/integrations/skills/) lets your coding agent work with Distr. It helps with support as well. Ask it why a deployment is failing, and it reads the health, the recent changes and the logs Distr already collects, in the order an experienced engineer would. A support bundle is plain text, so you can download it and hand it to your agent together with your repository.
-
-Your agent works with your access in Distr. It never reaches into the customer's environment.
-
-<ThemedImage
-  alt="Your coding agent working with Distr: it reads the health, the recent changes and the logs Distr collects, takes the support bundles you hand it and works on the fix in your repository"
-  lightSrc={diagramCodingAgentLight}
-  darkSrc={diagramCodingAgentDark}
-  dropShadow={false}
-/>
+Your coding agent can help with all of this. It reads the logs Distr collects, and you can hand it a support bundle together with your repository. [On Monday](/launch-week/2/day-1/) we showed how your coding agent works with Distr.
 
 ## Support every customer, connected or not
 
