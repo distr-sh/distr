@@ -6,6 +6,9 @@ export const dateRangeLabel = 'January 11 to 15, 2027';
 // While false, the pages stay out of the site search and the announcement bar stays hidden.
 export const isAnnounced = true;
 
+// The YouTube video in the hero of the Launch Week page. While empty, the hero shows its poster.
+export const heroYouTubeVideoId = '';
+
 export const launchWeekPath = `/launch-week/${edition}/`;
 export const dayPath = (day: number) => `${launchWeekPath}day-${day}/`;
 
