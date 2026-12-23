@@ -162,7 +162,7 @@
               </td>
               @if (showLicenseColumn()) {
                 <td class="distr-table-cell">
-                  @if (customer.license === 'valid') {
+                  @if (customer.license?.status === 'valid') {
                     <a
                       [routerLink]="['/', 'customers', customer.id, columnTabs.license]"
                       [title]="tabTitles[columnTabs.license]"
@@ -175,7 +175,7 @@
                     <a
                       [routerLink]="['/', 'customers', customer.id, columnTabs.license]"
                       [title]="tabTitles[columnTabs.license]">
-                      <app-customer-license-badge [status]="license" class="hover:underline" />
+                      <app-customer-license-badge [license]="license" class="hover:underline" />
                     </a>
                   } @else {
                     <ng-container [ngTemplateOutlet]="badgeSkeleton" />
