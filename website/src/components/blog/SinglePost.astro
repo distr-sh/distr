@@ -154,7 +154,7 @@ const formatDate = (date: Date) => {
              prose-code:font-normal prose-code:before:content-none prose-code:after:content-none
              prose-img:mx-auto prose-img:rounded-lg prose-img:border prose-img:border-gray-200 dark:prose-img:border-gray-700
              prose-table:text-[1em] prose-th:align-top
-             [&>iframe]:my-8 [&>iframe]:rounded-lg
+             [&>:is(iframe,div:has(>iframe))]:my-8 [&_iframe]:rounded-lg
              [&_.callout]:my-5 [&_.callout]:px-4 [&_.callout]:py-3 [&_.callout]:text-[0.9375rem] [&_.callout]:leading-relaxed [&_.callout-body]:space-y-1">
       <Content />
     </div>
