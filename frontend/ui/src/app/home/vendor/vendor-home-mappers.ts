@@ -7,7 +7,7 @@ import {
   DeploymentTarget,
 } from '@distr-sh/distr-sdk';
 import dayjs, {Dayjs} from 'dayjs';
-import {isDeploymentOutdated} from '../../../util/versions';
+import {availableDeploymentUpdate} from '../../../util/versions';
 import {toCustomerLicenseStatus} from '../../components/customer-organizations/customer-list-mappers';
 import {
   DeploymentDisplayStatus,
@@ -98,10 +98,18 @@ function customerTargets(customer: CustomerOrganization, targets: DeploymentTarg
   return targets.filter((target) => target.customerOrganization?.id === customer.id);
 }
 
+export interface CustomerVersionUpdate {
+  from: string;
+  to: string;
+}
+
+/** `outdated` and `total` count the deployments, or the pulled artifacts of a customer without deployments. */
 export interface CustomerUpdates {
-  hasDeploymentsOrPulls: boolean;
-  isOutdated: boolean;
+  outdated: number;
+  total: number;
   outdatedDeployments: number;
+  /** Undefined unless every available update is between the same two versions of one application or artifact. */
+  versionUpdate?: CustomerVersionUpdate;
 }
 
 /**
@@ -117,10 +125,27 @@ export function toCustomerUpdates(
 ): CustomerUpdates {
   const deployments = customerTargets(customer, targets).flatMap((target) => target.deployments);
   const customerPulls = pulls.filter((pull) => pull.customerOrganizationId === customer.id);
-  const outdatedDeployments = deployments.filter((it) => isDeploymentOutdated(it, applications, entitlements)).length;
-  const isOutdated =
-    deployments.length > 0 ? outdatedDeployments > 0 : customerPulls.some((pull) => pull.availableUpdate !== undefined);
-  return {hasDeploymentsOrPulls: deployments.length + customerPulls.length > 0, isOutdated, outdatedDeployments};
+  const deploymentUpdates = deployments.flatMap((it) => {
+    const latest = availableDeploymentUpdate(it, applications, entitlements);
+    const from = it.currentApplicationVersionName ?? it.applicationVersionName;
+    return latest ? [{source: it.application.id, from, to: latest.name}] : [];
+  });
+  const updates =
+    deployments.length > 0
+      ? deploymentUpdates
+      : customerPulls.flatMap(({artifactId, versionName, availableUpdate}) =>
+          availableUpdate === undefined ? [] : [{source: artifactId, from: versionName, to: availableUpdate}]
+        );
+  const [first, ...others] = updates;
+  const isSingleUpdate =
+    first !== undefined &&
+    others.every((it) => it.source === first.source && it.from === first.from && it.to === first.to);
+  return {
+    outdated: updates.length,
+    total: deployments.length || customerPulls.length,
+    outdatedDeployments: deploymentUpdates.length,
+    versionUpdate: isSingleUpdate ? {from: first.from, to: first.to} : undefined,
+  };
 }
 
 export function toVendorHomeUpdates(
@@ -134,8 +159,8 @@ export function toVendorHomeUpdates(
   let outdatedCustomers = 0;
   for (const customer of customers) {
     const updates = toCustomerUpdates(customer, targets, applications, entitlements, pulls);
-    hasDeploymentsOrPulls ||= updates.hasDeploymentsOrPulls;
-    if (updates.isOutdated) {
+    hasDeploymentsOrPulls ||= updates.total > 0;
+    if (updates.outdated > 0) {
       outdatedCustomers++;
     }
   }
@@ -182,7 +207,7 @@ export function toVendorHomeCustomers(
       const issues: VendorHomeCustomerIssue[] = [
         {type: 'error', count: health.error},
         {type: 'stale', count: health.stale},
-        {type: 'outdated', count: updates.outdatedDeployments || (updates.isOutdated ? 1 : 0)},
+        {type: 'outdated', count: updates.outdatedDeployments || (updates.outdated > 0 ? 1 : 0)},
         ...(licenseIssue ? [{type: licenseIssue, count: 1}] : []),
         {
           type: 'support',

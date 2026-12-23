@@ -15,6 +15,7 @@ import {License} from '../../types/license';
 import {SupportBundle} from '../../types/support-bundle';
 import {
   toAffectedCustomerNames,
+  toCustomerUpdates,
   toDeploymentHealth,
   toVendorHomeCustomers,
   toVendorHomeLicenses,
@@ -137,6 +138,58 @@ const pull = (customerOrganizationId: string, availableUpdate?: string): LatestA
   artifactName: 'artifact',
   versionName: '1.0.0',
   availableUpdate,
+});
+
+describe('toCustomerUpdates', () => {
+  it('should name the versions only when every update is between the same two of one application or artifact', () => {
+    const acme = customer('acme');
+    const otherApplication: Application = {
+      ...application,
+      id: 'other',
+      versions: [
+        {...version('other-1', '2026-01-01T00:00:00Z'), name: '1.0.0'},
+        {...version('other-2', '2026-02-01T00:00:00Z'), name: '2.0.0'},
+      ],
+    };
+    const otherDeployment = {...deploymentOf('other-1'), application: otherApplication};
+    const versionUpdate = (deployments: DeploymentWithLatestRevision[], pulls: LatestArtifactPull[] = []) =>
+      toCustomerUpdates(acme, [target(deployments, acme)], [application, otherApplication], [], pulls).versionUpdate;
+
+    expect(versionUpdate([deploymentOf('1.0.0'), deploymentOf('1.0.0'), deploymentOf('2.0.0')])).toEqual({
+      from: '1.0.0',
+      to: '2.0.0',
+    });
+    expect(versionUpdate([deploymentOf('1.0.0'), otherDeployment])).toBeUndefined();
+    expect(
+      versionUpdate([deploymentOf('1.0.0'), {...deploymentOf('0.9.0'), applicationVersionName: '0.9.0'}])
+    ).toBeUndefined();
+    expect(versionUpdate([deploymentOf('2.0.0')], [pull('acme', '3.0.0')])).toBeUndefined();
+    expect(versionUpdate([], [pull('acme', '3.0.0'), pull('acme')])).toEqual({from: '1.0.0', to: '3.0.0'});
+    expect(versionUpdate([], [pull('acme', '3.0.0'), {...pull('acme', '3.0.0'), artifactId: 'b'}])).toBeUndefined();
+  });
+
+  it('should count the deployments and fall back to the artifact pulls without any', () => {
+    const acme = customer('acme');
+    const pulls = [pull('acme', '2.0.0'), pull('acme'), pull('acme', '3.0.0'), pull('other', '2.0.0')];
+    const counts = (deployments: DeploymentWithLatestRevision[]) =>
+      toCustomerUpdates(acme, [target(deployments, acme)], [application], [], pulls);
+    expect(counts([deploymentOf('1.0.0'), deploymentOf('2.0.0')])).toMatchObject({outdated: 1, total: 2});
+    expect(counts([])).toMatchObject({outdated: 2, total: 3});
+  });
+
+  it('should start from the version that runs while a newer revision has not been applied', () => {
+    const acme = customer('acme');
+    const pending: DeploymentWithLatestRevision = {
+      ...deploymentOf('2.0.0'),
+      applicationVersionName: '2.0.0',
+      currentApplicationVersionId: '1.0.0',
+      currentApplicationVersionName: '1.0.0',
+    };
+    expect(toCustomerUpdates(acme, [target([pending], acme)], [application], [], []).versionUpdate).toEqual({
+      from: '1.0.0',
+      to: '2.0.0',
+    });
+  });
 });
 
 describe('toVendorHomeUpdates', () => {
