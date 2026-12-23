@@ -15,7 +15,7 @@ const posterImage = await getImage({src: poster, format: 'webp'});
 
 <div
   class:list={[
-    'not-content overflow-hidden rounded-lg border border-gray-200 shadow-md dark:border-gray-700',
+    'not-content not-prose in-[.prose]:my-8 overflow-hidden rounded-lg border border-gray-200 shadow-md dark:border-gray-700',
     className,
   ]}>
   {/* Plays only through the script below, so it stays on the poster with controls without
