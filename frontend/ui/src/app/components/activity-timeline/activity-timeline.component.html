@@ -13,6 +13,9 @@
             class="absolute -inset-s-4 size-8 rounded-full bg-gray-100 ring-8 ring-white dark:bg-gray-700 dark:ring-gray-800" />
           <div class="text-sm text-gray-900 dark:text-white">
             <span class="font-medium">{{ entry.userName || 'Someone' }}</span>
+            @if (entry.isUserDeleted) {
+              <span class="ms-1 text-gray-500 dark:text-gray-400">(deleted)</span>
+            }
             {{ entry.action }}
           </div>
           <time class="block text-xs text-gray-500 dark:text-gray-400">

@@ -14,6 +14,8 @@ export interface Author {
   imageUrl?: string;
   /** Set for an organization standing in for its member, whose image is then a logo. */
   isOrganization?: boolean;
+  /** Set for a user who is no longer a member of the organization. */
+  isDeleted?: boolean;
 }
 
 export interface AuthorContext {
@@ -65,7 +67,7 @@ export function actorAuthor(actor: Actor | undefined, context: AuthorContext): A
     return undefined;
   }
   if (actor.name) {
-    return {name: actor.name, imageUrl: actor.imageUrl};
+    return {name: actor.name, imageUrl: actor.imageUrl, isDeleted: actor.deleted};
   }
   if (actor.deleted) {
     return undefined;

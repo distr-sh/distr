@@ -30,13 +30,6 @@ export function organizationKind(membership: OrganizationMembership): Organizati
   return 'vendor';
 }
 
-@Pipe({name: 'organizationKind'})
-export class OrganizationKindPipe implements PipeTransform {
-  transform(membership: OrganizationMembership): OrganizationKind {
-    return organizationKind(membership);
-  }
-}
-
 // a customer or partner membership is named after the organization it belongs to, which tells the
 // user more than the words "customer" and "partner" do
 export function membershipLabel(membership: NamedOrganizationMembership): string {
