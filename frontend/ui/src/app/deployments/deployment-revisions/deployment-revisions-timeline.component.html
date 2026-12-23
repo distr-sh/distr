@@ -1,13 +1,13 @@
-@let items = revisionsResource.value();
 @if (revisionsResource.isLoading()) {
   <div class="text-sm text-gray-500 dark:text-gray-400">Loading revisions&hellip;</div>
 } @else if (revisionsResource.error()) {
   <div class="text-sm text-red-500 dark:text-red-400">Failed to load revisions.</div>
-} @else if (!items || items.length === 0) {
+} @else if (items().length === 0) {
   <div class="text-sm text-gray-500 dark:text-gray-400">No revisions found.</div>
 } @else {
   <ol class="ms-2 space-y-1 border-s border-gray-300 dark:border-gray-700">
-    @for (revision of items; track revision.id) {
+    @for (item of items(); track item.revision.id) {
+      @let revision = item.revision;
       <li class="relative ms-2">
         <div
           class="absolute -inset-s-3.5 mt-2.5 size-3 rounded-full border border-white bg-gray-300 dark:border-gray-800 dark:bg-gray-600"></div>
@@ -32,24 +32,17 @@
               }
             }
           </div>
-          @if (revision.createdBy; as createdBy) {
-            @let createdByKind = createdBy | organizationKind;
-            @let targetKind = deploymentTarget() | organizationKind;
+          @if (item.author; as author) {
             <div class="mt-1 mb-0.5 flex items-center gap-1 text-xs text-gray-600 dark:text-gray-300">
-              @if (createdBy.name || createdBy.email) {
-                <app-avatar
-                  [image]="createdBy.imageId"
-                  [name]="createdBy.name || createdBy.email"
-                  initialsClass="text-[0.5rem]"
-                  class="size-4 rounded-full" />
-                <span>{{ createdBy.name || createdBy.email }}</span>
-                @if (createdBy.deleted) {
-                  <span class="text-gray-500 dark:text-gray-400">(deleted)</span>
-                } @else if (targetKind !== createdByKind) {
-                  <span class="text-gray-500 capitalize dark:text-gray-400">({{ createdByKind }})</span>
-                }
-              } @else {
-                <span class="capitalize">{{ createdByKind }}</span>
+              <app-avatar
+                [image]="author.imageUrl"
+                [name]="author.name"
+                [imageIsLogo]="!!author.isOrganization"
+                initialsClass="text-[0.5rem]"
+                class="size-4 rounded-full" />
+              <span>{{ author.name }}</span>
+              @if (revision.createdBy?.deleted) {
+                <span class="text-gray-500 dark:text-gray-400">(deleted)</span>
               }
             </div>
           }

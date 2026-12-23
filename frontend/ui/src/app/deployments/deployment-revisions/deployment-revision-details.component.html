@@ -13,27 +13,18 @@
       <span class="block text-xs text-gray-500 dark:text-gray-400">Trigger</span>
       <div>{{ triggerLabel() }}</div>
     </div>
-    @if (rev.createdBy; as createdBy) {
+    @if (author(); as author) {
       <div>
         <span class="block text-xs text-gray-500 dark:text-gray-400">Created by</span>
-        <div>
-          @let createdByKind = createdBy | organizationKind;
-          @let targetKind = deploymentTarget() | organizationKind;
-          @if (createdBy.name || createdBy.email) {
-            <div class="mt-0.5 flex items-center gap-1">
-              <app-avatar
-                [image]="createdBy.imageId"
-                [name]="createdBy.name || createdBy.email"
-                class="size-5 rounded-full" />
-              <span>{{ createdBy.name || createdBy.email }}</span>
-              @if (createdBy.deleted) {
-                <span class="text-gray-500 dark:text-gray-400">(deleted)</span>
-              } @else if (createdByKind !== targetKind) {
-                <span class="text-gray-500 capitalize dark:text-gray-400">({{ createdByKind }})</span>
-              }
-            </div>
-          } @else {
-            <span class="capitalize">{{ createdByKind }}</span>
+        <div class="mt-0.5 flex items-center gap-1">
+          <app-avatar
+            [image]="author.imageUrl"
+            [name]="author.name"
+            [imageIsLogo]="!!author.isOrganization"
+            class="size-5 rounded-full" />
+          <span>{{ author.name }}</span>
+          @if (rev.createdBy?.deleted) {
+            <span class="text-gray-500 dark:text-gray-400">(deleted)</span>
           }
         </div>
       </div>
