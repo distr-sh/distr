@@ -16,11 +16,11 @@ export const dayPath = (day: number) => `${launchWeekPath}day-${day}/`;
 // morning of the week. The dev server shows every day as live.
 export const isLive = (date: Date) => import.meta.env.DEV || date <= new Date();
 
-// The announcement bar above the site header shows from the announcement until a week after the
-// last day.
+// The announcement bar above the site header shows from the announcement through the seventh day
+// after the last day.
 export const isAnnouncementBarShown = () =>
   isAnnounced &&
-  new Date() < new Date(days[days.length - 1].date.valueOf() + 7 * 86_400_000);
+  new Date() < new Date(days[days.length - 1].date.valueOf() + 8 * 86_400_000);
 
 export interface LaunchDay {
   day: number;
