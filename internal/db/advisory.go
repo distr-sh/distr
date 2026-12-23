@@ -245,20 +245,14 @@ func affectedApplicationVersionIDs(marked map[uuid.UUID]advisory.MarkedVersions)
 }
 
 func markedArtifactVersionIDs(marked map[uuid.UUID]advisory.MarkedVersions) []uuid.UUID {
-	seen := make(map[uuid.UUID]struct{})
-	ids := make([]uuid.UUID, 0, len(marked))
-	collect := func(refs []advisory.VersionRef) {
-		for _, ref := range refs {
-			if _, ok := seen[ref.VersionID]; ok {
-				continue
-			}
-			seen[ref.VersionID] = struct{}{}
+	var ids []uuid.UUID
+	for _, m := range marked {
+		for _, ref := range m.AffectedArtifactVersions {
 			ids = append(ids, ref.VersionID)
 		}
-	}
-	for _, m := range marked {
-		collect(m.AffectedArtifactVersions)
-		collect(m.PatchedArtifactVersions)
+		for _, ref := range m.PatchedArtifactVersions {
+			ids = append(ids, ref.VersionID)
+		}
 	}
 	return ids
 }
