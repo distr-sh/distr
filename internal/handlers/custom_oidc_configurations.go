@@ -34,7 +34,7 @@ type customOIDCConfigurationRequest struct {
 func CustomOIDCConfigurationsRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Custom OIDC Providers"))
 	requireAccessTokenScope(r, types.AccessTokenResourceSettings)
-	r.Use(middleware.RequireOrgAndRole, middleware.RequireAdmin)
+	r.Use(middleware.RequireOrgAndRole, middleware.RequireAdmin, middleware.CustomOidcProvidersFeatureMiddleware)
 	r.Get("/", respond.Handler(getCustomOIDCConfigurationsHandler)).
 		With(option.Description("List the OIDC providers within the caller's scope: every provider for " +
 			"a vendor, one customer's own for a customer, or the providers of the customers assigned to a partner")).

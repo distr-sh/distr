@@ -181,7 +181,7 @@ Read the doc comments of `internal/dbcrypto` and `internal/db/encryption.go` bef
 
 - Apply it only to routes that run read-only queries exclusively.
 - Prefer logs, analytics, dashboards, metrics and status timeseries. Keep it away from anything the frontend refetches after an update, and from read-after-write workloads, since the replica may lag. The OCI registry always uses the primary: container clients rely on immediate consistency for push then pull, multi-arch index push and signing.
-- Place it after the authentication and authorization middleware so those lookups keep hitting the primary. Applying it at the router mount (`r.With(middleware.UseReadonlyDB).Route(...)`) is fine when the whole router is read-only; otherwise wrap only the read routes in a group.
+- Place it after the authentication and authorization middleware so those lookups keep hitting the primary. Add it last to the router's `r.Use(...)` when the whole router is read-only; otherwise wrap only the read routes in a group.
 
 ## Scheduled Jobs
 
@@ -214,6 +214,8 @@ Never trim a single request field by hand. `validation.TrimStrings` in `decodeJS
 ## API Routes
 
 Define routes in `internal/routing/`, grouped by what they authenticate with: public, user (JWT), admin, controller token and the OCI registry's own scheme.
+
+Apply a middleware that only one router needs, a feature middleware being the example, inside that router, never at its mount in `routing.go`. Only what a whole group of routers shares belongs there.
 
 Guard every user-authenticated route that writes with a role middleware (`RequireReadWriteOrAdmin`, `RequireAdmin`) and with `middleware.BlockSuperAdmin`, since super admins pass every role check but must stay read-only. Creating an organization is the exception, which super admins may do (see `mayCreateOrganization`).
 

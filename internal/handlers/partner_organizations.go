@@ -21,36 +21,40 @@ import (
 func PartnerOrganizationsRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Partners"))
 	requireAccessTokenScope(r, types.AccessTokenResourcePartners)
-	r.With(middleware.RequireVendor, middleware.RequireOrgAndRole).Group(func(r chiopenapi.Router) {
-		r.Get("/", respond.Handler(getPartnerOrganizationsHandler)).
-			With(option.Description("List all partner organizations")).
-			With(option.Response(http.StatusOK, []api.PartnerOrganizationWithUsage{}))
+	r.Use(
+		middleware.RequireVendor,
+		middleware.RequireOrgAndRole,
+		middleware.PartnerManagementFeatureMiddleware,
+	)
 
-		r.Route("/{partnerOrganizationId}", func(r chiopenapi.Router) {
-			type PartnerOrganizationIDRequest struct {
-				PartnerOrganizationID uuid.UUID `path:"partnerOrganizationId"`
-			}
+	r.Get("/", respond.Handler(getPartnerOrganizationsHandler)).
+		With(option.Description("List all partner organizations")).
+		With(option.Response(http.StatusOK, []api.PartnerOrganizationWithUsage{}))
 
-			r.With(middleware.RequireReadWriteOrAdmin, middleware.BlockSuperAdmin).Group(func(r chiopenapi.Router) {
-				r.Put("/", respond.Handler(updatePartnerOrganizationHandler)).
-					With(option.Description("Update a partner organization")).
-					With(option.Request(struct {
-						PartnerOrganizationIDRequest
-						api.CreateUpdatePartnerOrganizationRequest
-					}{})).
-					With(option.Response(http.StatusOK, api.PartnerOrganization{}))
-				r.Delete("/", respond.Handler(deletePartnerOrganizationHandler)).
-					With(option.Description("Delete a partner organization")).
-					With(option.Request(PartnerOrganizationIDRequest{}))
-			})
+	r.Route("/{partnerOrganizationId}", func(r chiopenapi.Router) {
+		type PartnerOrganizationIDRequest struct {
+			PartnerOrganizationID uuid.UUID `path:"partnerOrganizationId"`
+		}
+
+		r.With(middleware.RequireReadWriteOrAdmin, middleware.BlockSuperAdmin).Group(func(r chiopenapi.Router) {
+			r.Put("/", respond.Handler(updatePartnerOrganizationHandler)).
+				With(option.Description("Update a partner organization")).
+				With(option.Request(struct {
+					PartnerOrganizationIDRequest
+					api.CreateUpdatePartnerOrganizationRequest
+				}{})).
+				With(option.Response(http.StatusOK, api.PartnerOrganization{}))
+			r.Delete("/", respond.Handler(deletePartnerOrganizationHandler)).
+				With(option.Description("Delete a partner organization")).
+				With(option.Request(PartnerOrganizationIDRequest{}))
 		})
-
-		r.With(middleware.RequireReadWriteOrAdmin, middleware.BlockSuperAdmin).
-			Post("/", respond.Handler(createPartnerOrganizationHandler)).
-			With(option.Description("Create a new partner organization")).
-			With(option.Request(api.CreateUpdatePartnerOrganizationRequest{})).
-			With(option.Response(http.StatusOK, api.PartnerOrganization{}))
 	})
+
+	r.With(middleware.RequireReadWriteOrAdmin, middleware.BlockSuperAdmin).
+		Post("/", respond.Handler(createPartnerOrganizationHandler)).
+		With(option.Description("Create a new partner organization")).
+		With(option.Request(api.CreateUpdatePartnerOrganizationRequest{})).
+		With(option.Response(http.StatusOK, api.PartnerOrganization{}))
 }
 
 func getPartnerOrganizationsHandler(r *http.Request) (respond.Responder, error) {
