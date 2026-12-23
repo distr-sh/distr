@@ -14,3 +14,27 @@ reason = "Deeply nested selectors overflow the call stack of css-what parse(), f
 id = "CVE-2026-141401"
 ignoreUntil = 2027-06-11
 reason = "css-what parse() and stringify() let an untrusted selector carry raw CSS rule delimiters into a stylesheet, fixed in 8.1.0 only while svgo 4.1.0 requires css-what ^7.0.0 and node-html-parser requires css-select ^5.1.0 (css-what ^6.1.0). Neither emits selectors into a stylesheet from untrusted input: svgo reads only the SVGs in our repository and icon packs, node-html-parser runs only hardcoded selectors over our own pages at build time and the deployed dist output contains no css-what code."
+[[IgnoredVulns]]
+id = "CVE-2026-145158"
+ignoreUntil = 2027-06-23
+reason = "domutils compareDocumentPosition() and uniqueSort() take quadratic time on deeply nested documents, fixed in 4.1.0 only while css-select 6.0.0 (from svgo 4.1.0) and css-select 5.2.2 (from node-html-parser 6.1.13 through vite-prerender-plugin) require domutils 3.x. svgo and node-html-parser 6.1.13 pass their own adapter to css-select so domutils never runs on their trees, the Preact prerender plugin that loads node-html-parser 6.1.13 is disabled and svgo reads only the SVGs in our repository and icon packs at build time."
+[[IgnoredVulns]]
+id = "CVE-2026-145164"
+ignoreUntil = 2027-06-23
+reason = "Nested feed items multiply media objects in domutils getFeed(), fixed in 4.1.0 only while css-select 6.0.0 (from svgo 4.1.0) and css-select 5.2.2 (from node-html-parser 6.1.13 through vite-prerender-plugin) require domutils 3.x. Nothing in the website build calls getFeed() or htmlparser2 parseFeed() and css-select uses domutils only as its default adapter, which svgo and node-html-parser replace with their own."
+[[IgnoredVulns]]
+id = "CVE-2026-145165"
+ignoreUntil = 2027-06-23
+reason = "domutils removeSubsets() takes quadratic time on many nodes, fixed in 4.1.0 only while css-select 6.0.0 (from svgo 4.1.0) and css-select 5.2.2 (from node-html-parser 6.1.13 through vite-prerender-plugin) require domutils 3.x. css-select calls removeSubsets() through its adapter and svgo and node-html-parser 6.1.13 supply their own, the Preact prerender plugin that loads node-html-parser 6.1.13 is disabled and svgo reads only the SVGs in our repository and icon packs at build time."
+[[IgnoredVulns]]
+id = "CVE-2026-145166"
+ignoreUntil = 2027-06-23
+reason = "Deeply nested documents overflow the call stack of domutils findOne(), existsOne() and getElementById(), fixed in 4.1.0 only while css-select 6.0.0 (from svgo 4.1.0) and css-select 5.2.2 (from node-html-parser 6.1.13 through vite-prerender-plugin) require domutils 3.x. svgo and node-html-parser 6.1.13 pass their own adapter to css-select so domutils never runs on their trees, the Preact prerender plugin that loads node-html-parser 6.1.13 is disabled and svgo reads only the SVGs in our repository and icon packs at build time."
+[[IgnoredVulns]]
+id = "CVE-2026-145167"
+ignoreUntil = 2027-06-23
+reason = "Deeply nested documents overflow the call stack of domutils getText(), textContent() and innerText(), fixed in 4.1.0 only while css-select 6.0.0 (from svgo 4.1.0) and css-select 5.2.2 (from node-html-parser 6.1.13 through vite-prerender-plugin) require domutils 3.x. svgo and node-html-parser 6.1.13 pass their own adapter to css-select so domutils never runs on their trees, the Preact prerender plugin that loads node-html-parser 6.1.13 is disabled and svgo reads only the SVGs in our repository and icon packs at build time."
+[[IgnoredVulns]]
+id = "CVE-2026-145168"
+ignoreUntil = 2027-06-23
+reason = "domutils find(), findAll() and the helpers built on them take quadratic time on deeply nested documents, fixed in 4.1.0 only while css-select 6.0.0 (from svgo 4.1.0) and css-select 5.2.2 (from node-html-parser 6.1.13 through vite-prerender-plugin) require domutils 3.x. svgo and node-html-parser 6.1.13 pass their own adapter to css-select so domutils never runs on their trees, the Preact prerender plugin that loads node-html-parser 6.1.13 is disabled and svgo reads only the SVGs in our repository and icon packs at build time."
