@@ -17,7 +17,7 @@ It suits organizations with strict data residency or compliance requirements tha
 
 BYOC runs on two independent Distr applications.
 
-The first is an infrastructure application built on the [OpenTofu controller](/docs/controllers/infrastructure-controllers/), one of the Distr infrastructure controllers.
+The first is an infrastructure application built on the [OpenTofu controller](/docs/controllers/infrastructure-controllers/), one of the Distr Infra Controllers.
 It contains your OpenTofu or Terraform configuration, and the [Docker controller](/docs/controllers/docker-controller/) runs it on a small management VM in the end customer's cloud account.
 It reconciles their infrastructure on a loop and creates the cluster and the resources your product needs. Its cloud credentials and its state stay in the customer's account.
 

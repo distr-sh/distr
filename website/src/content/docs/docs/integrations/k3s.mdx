@@ -11,12 +11,12 @@ import {Steps} from '~/components/docs';
 Some customers want your Kubernetes application but do not operate a cluster.
 Distr gives you four ways to serve them, depending on the application and the environment:
 
-| Customer environment                       | Path                                                                                              |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------- |
-| A Linux server, application runs on Docker | [Docker Compose](/docs/controllers/docker-controller/) with the Docker controller                 |
-| A Linux server, application needs Helm     | [k3s installed by the connect command](#k3s-installed-by-the-connect-command)                     |
-| A cloud account                            | [A managed cluster from the infrastructure controller](#a-managed-cluster-in-the-customers-cloud) |
-| An air-gapped network                      | [k3s from the Zarf init package](#air-gapped-servers)                                             |
+| Customer environment                       | Path                                                                                     |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| A Linux server, application runs on Docker | [Docker Compose](/docs/controllers/docker-controller/) with the Docker controller        |
+| A Linux server, application needs Helm     | [k3s installed by the connect command](#k3s-installed-by-the-connect-command)            |
+| A cloud account                            | [A managed cluster from the Infra Controller](#a-managed-cluster-in-the-customers-cloud) |
+| An air-gapped network                      | [k3s from the Zarf init package](#air-gapped-servers)                                    |
 
 For production, deploy into a cluster the customer already operates whenever there is one.
 Otherwise use k3s on a dedicated server or a managed cluster in the customer's cloud account.
@@ -93,7 +93,7 @@ Publishing an application version with a newer `Plan` version then upgrades the 
 
 ## A managed cluster in the customer's cloud
 
-When the customer has a cloud account but no cluster, an [infrastructure controller](/docs/controllers/infrastructure-controllers/) provisions one with OpenTofu, for example Amazon EKS.
+When the customer has a cloud account but no cluster, an [Infra Controller](/docs/controllers/infrastructure-controllers/) provisions one with OpenTofu, for example Amazon EKS.
 The Kubernetes controller then deploys your application onto it.
 The [BYOC guide](/docs/use-cases/byoc-bring-your-own-cloud/) walks through the setup.
 

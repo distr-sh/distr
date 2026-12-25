@@ -1,0 +1,195 @@
+---
+import {getImage} from 'astro:assets';
+import {getCollection, render} from 'astro:content';
+import {Icon} from 'astro-icon/components';
+import Image from '~/components/common/Image.astro';
+import Banner from '~/components/launch-week/Banner.astro';
+import DayTimeline from '~/components/launch-week/DayTimeline.astro';
+import SignUpCta from '~/components/cta/standalone/SignUpCta.astro';
+import TestimonialsSection from '~/components/sections/TestimonialsSection.astro';
+import Layout from '~/layouts/SiteLayout.astro';
+import type {HeadConfig} from '~/utils/head';
+import {
+  dayPath,
+  days,
+  edition,
+  editionTitle,
+  isAnnounced,
+  isLive,
+  launchWeekPath,
+} from '~/utils/launch-week';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('launchWeek', ({id}) =>
+    id.startsWith(`${edition}/`),
+  );
+  return posts.map(post => ({
+    params: {edition: String(edition), day: post.id.split('/')[1]},
+    props: {post},
+  }));
+}
+
+const {post} = Astro.props;
+const {Content} = await render(post);
+const {title, description, publishDate, authors, image} = post.data;
+const day = days.find(({day}) => `day-${day}` === Astro.params.day)!;
+const previousDay = days.find(({day: n}) => n === day.day - 1);
+const nextDay = days.find(({day: n}) => n === day.day + 1);
+
+const formattedDate = new Intl.DateTimeFormat('en-US', {
+  weekday: 'long',
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+}).format(publishDate);
+
+const ogImage = await getImage({src: image, width: 1200, height: 630});
+const head: HeadConfig = [
+  {tag: 'meta', attrs: {name: 'robots', content: 'noindex'}},
+  {
+    tag: 'meta',
+    attrs: {
+      property: 'og:image',
+      content: new URL(ogImage.src, Astro.site).href,
+    },
+  },
+];
+---
+
+<Layout
+  title={`${editionTitle}, Day ${day.day}: ${title}`}
+  description={description}
+  head={head}
+  searchable={isAnnounced}>
+  <Banner>
+    <div class="mx-auto max-w-6xl px-6 py-8 sm:px-8 lg:px-10">
+      <div class="mb-6 flex flex-wrap items-baseline justify-between gap-2">
+        <a
+          href={launchWeekPath}
+          class="inline-flex items-center gap-1.5 text-lg font-semibold tracking-tight text-gray-900 no-underline hover:text-primary-600 dark:text-white dark:hover:text-primary-500">
+          <Icon name="lucide:arrow-left" class="h-4 w-4" />
+          {editionTitle}
+        </a>
+        <span class="distr-text-muted text-sm">
+          Day {day.day} of {days.length}
+        </span>
+      </div>
+      <DayTimeline current={day.day} />
+    </div>
+  </Banner>
+
+  <article class="mx-auto max-w-3xl px-6 py-12 sm:px-8 sm:py-16">
+    <header class="not-content mb-12 text-center">
+      <p class="text-sm font-semibold tracking-wider text-primary-600 uppercase dark:text-primary-500">
+        <time datetime={publishDate.toISOString()}>{formattedDate}</time>
+      </p>
+      <h1 class="mt-4 text-3xl leading-tight font-bold tracking-tight text-gray-900 sm:text-4xl lg:text-5xl dark:text-white">
+        {title}
+      </h1>
+      <p class="distr-text-muted mx-auto mt-6 max-w-2xl text-lg leading-relaxed sm:text-xl">
+        {description}
+      </p>
+      <ul class="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-3">
+        {authors.map(author => (
+          <li class="flex items-center gap-2 text-sm">
+            <Image
+              src={author.image}
+              alt=""
+              width={28}
+              height={28}
+              class="h-7 w-7 rounded-full object-cover"
+            />
+            <span class="font-medium text-gray-900 dark:text-gray-100">
+              {author.name}
+            </span>
+            <span class="distr-text-muted">{author.role}</span>
+          </li>
+        ))}
+      </ul>
+      <div class="mt-10 -mx-6 sm:-mx-8 lg:-mx-16">
+        <Image
+          src={image}
+          alt={title}
+          widths={[400, 800, 1200]}
+          sizes="(max-width: 640px) 400px, (max-width: 1024px) 800px, 1200px"
+          width={1200}
+          height={630}
+          loading="eager"
+          decoding="sync"
+          class="w-full rounded-xl border border-gray-200 dark:border-gray-700"
+        />
+      </div>
+    </header>
+
+    <div
+      class="prose dark:prose-invert max-w-none text-[1.0625rem]
+             prose-headings:text-balance prose-h2:mt-12 prose-h2:mb-5 prose-h2:text-3xl prose-h3:text-2xl prose-h4:text-xl
+             prose-p:text-justify prose-p:hyphens-auto
+             prose-a:font-normal prose-a:text-primary-600 prose-a:no-underline prose-a:hover:text-gray-900
+             dark:prose-a:text-primary-200 dark:prose-a:hover:text-white
+             prose-code:font-normal prose-code:before:content-none prose-code:after:content-none
+             prose-img:mx-auto prose-img:rounded-lg prose-img:border prose-img:border-gray-200 dark:prose-img:border-gray-700
+             prose-table:text-[1em] prose-th:align-top
+             [&>:is(iframe,div:has(>iframe))]:my-8 [&_iframe]:rounded-lg
+             [&_.callout]:my-5 [&_.callout]:px-4 [&_.callout]:py-3 [&_.callout]:text-[0.9375rem] [&_.callout]:leading-relaxed [&_.callout-body]:space-y-1">
+      <Content />
+    </div>
+  </article>
+
+  <nav
+    class="not-content mx-auto grid max-w-3xl gap-4 px-6 pb-12 sm:grid-cols-2 sm:px-8"
+    aria-label="Launch Week days">
+    {[
+      {label: 'Previous day', target: previousDay},
+      {label: 'Next day', target: nextDay},
+    ].map(({label, target}, i) =>
+      target && isLive(target.date) ? (
+        <a
+          href={dayPath(target.day)}
+          class:list={[
+            'distr-card distr-card-clickable p-5 no-underline',
+            i === 1 && 'sm:col-start-2 sm:text-right',
+          ]}>
+          <span class="distr-text-muted text-xs font-semibold tracking-wider uppercase">
+            {label}: Day {target.day}
+          </span>
+          <span class="mt-1 font-semibold text-gray-900 dark:text-white">
+            {target.title}
+          </span>
+        </a>
+      ) : target ? (
+        <div
+          class:list={[
+            'distr-card p-5',
+            i === 1 && 'sm:col-start-2 sm:text-right',
+          ]}>
+          <span class="distr-text-muted text-xs font-semibold tracking-wider uppercase">
+            {label}: Day {target.day}
+          </span>
+          <span class="distr-text-muted mt-1 inline-flex items-center gap-1.5 font-medium sm:justify-end">
+            <Icon name="lucide:lock" class="h-4 w-4" />
+            Unlocks {target.weekday}, {target.dateLabel}
+          </span>
+        </div>
+      ) : (
+        <a
+          href={launchWeekPath}
+          class:list={[
+            'distr-card distr-card-clickable p-5 no-underline',
+            i === 1 && 'sm:col-start-2 sm:text-right',
+          ]}>
+          <span class="distr-text-muted text-xs font-semibold tracking-wider uppercase">
+            {editionTitle}
+          </span>
+          <span class="mt-1 font-semibold text-gray-900 dark:text-white">
+            All five launches
+          </span>
+        </a>
+      ),
+    )}
+  </nav>
+
+  <SignUpCta bgClass="bg-white dark:bg-gray-900" />
+  <TestimonialsSection />
+</Layout>

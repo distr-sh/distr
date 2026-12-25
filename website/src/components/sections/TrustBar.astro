@@ -1,0 +1,38 @@
+---
+import {images} from '~/assets/index';
+import LogoSlider from '~/components/sections/LogoSlider.astro';
+import ThemedImage from '~/components/util/ThemedImage.astro';
+
+interface Props {
+  class?: string;
+}
+
+const {class: className} = Astro.props;
+---
+
+<div
+  class:list={[
+    'flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8',
+    className,
+  ]}>
+  <a
+    href="https://www.ycombinator.com/companies/glasskube"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="flex flex-none items-center gap-3 no-underline transition-opacity hover:opacity-80">
+    <span class="distr-text-muted text-sm font-medium">Backed by</span>
+    <ThemedImage
+      lightSrc={images.yc.badgeLight}
+      darkSrc={images.yc.badge}
+      alt="Y Combinator"
+      class="w-32"
+      dropShadow={false}
+    />
+  </a>
+  <span
+    class="hidden h-8 w-px flex-none bg-gray-200 sm:block dark:bg-gray-700"
+    aria-hidden="true"></span>
+  <div class="min-w-0 flex-1">
+    <LogoSlider compact />
+  </div>
+</div>

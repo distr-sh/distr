@@ -1,0 +1,118 @@
+---
+import {Icon} from 'astro-icon/components';
+import LinkButton from '~/components/common/LinkButton.astro';
+import Image from '~/components/common/Image.astro';
+import type {LaunchDay} from '~/utils/launch-week';
+
+interface Props {
+  day: LaunchDay;
+  isLive: boolean;
+  href?: string;
+  thumbnail?: ImageMetadata;
+}
+
+const {day, isLive, href, thumbnail} = Astro.props;
+---
+
+{isLive ? (
+  <article
+    id={`day-${day.day}`}
+    class:list={[
+      'distr-card scroll-mt-28 lg:flex-row',
+      day.day % 2 === 0 && 'lg:flex-row-reverse',
+    ]}>
+    {thumbnail && (
+      <div class="flex items-center justify-center border-b border-gray-200 bg-gray-50 p-4 sm:p-6 lg:w-[56%] lg:shrink-0 lg:border-b-0 dark:border-gray-700 dark:bg-gray-900">
+        <a
+          href={href}
+          aria-hidden="true"
+          tabindex="-1"
+          class="block w-full overflow-hidden rounded-lg border border-gray-200 shadow-md transition-shadow hover:shadow-lg dark:border-gray-700">
+          <Image
+            src={thumbnail}
+            alt=""
+            widths={[400, 800, 1200]}
+            sizes="(max-width: 1024px) 100vw, 640px"
+            width={1200}
+            height={630}
+            class="block h-auto w-full"
+          />
+        </a>
+      </div>
+    )}
+    <div class="flex flex-1 flex-col justify-center p-6 sm:p-8">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+        <span class="font-semibold text-gray-900 dark:text-white">
+          Day {day.day}
+        </span>
+        <span class="distr-text-muted">
+          {day.weekday}, {day.dateLabel}
+        </span>
+        <span class="distr-badge distr-badge-success">Live</span>
+      </div>
+      <h2 class="mt-4 text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl dark:text-white">
+        {href ? (
+          <a
+            href={href}
+            class="no-underline hover:text-primary-600 dark:hover:text-primary-500">
+            {day.title}
+          </a>
+        ) : (
+          day.title
+        )}
+      </h2>
+      <p class="distr-text-muted mt-3 text-base sm:text-lg">{day.promise}</p>
+      <div class="mt-6">
+        {href ? (
+          <LinkButton href={href} icon="lucide:arrow-right" iconPlacement="end">
+            Read the post
+          </LinkButton>
+        ) : (
+          <p class="distr-text-muted text-sm">The post is on its way.</p>
+        )}
+      </div>
+    </div>
+  </article>
+) : (
+  <article
+    id={`day-${day.day}`}
+    class="distr-card locked scroll-mt-28 gap-4 p-5 sm:flex-row sm:items-center sm:gap-6 sm:p-6">
+    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 shadow-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+      <Icon name="lucide:lock" class="h-5 w-5" />
+    </span>
+    <div class="min-w-0 flex-1">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+        <span class="font-semibold text-gray-900 dark:text-white">
+          Day {day.day}
+        </span>
+        <span class="distr-text-muted">
+          Unlocks {day.weekday}, {day.dateLabel}
+        </span>
+      </div>
+      <h2 class="mt-1 text-lg font-semibold tracking-tight text-gray-900 sm:text-xl dark:text-white">
+        {day.teaser}
+      </h2>
+    </div>
+    <LinkButton
+      href="#newsletter"
+      variant="secondary"
+      icon="lucide:mail"
+      class="self-start sm:self-center">
+      Get notified
+    </LinkButton>
+  </article>
+)}
+
+<style>
+  @reference '../../styles/global.css';
+
+  .locked {
+    --dot: color-mix(in oklab, var(--color-gray-300) 70%, transparent);
+    background-image: radial-gradient(var(--dot) 1px, transparent 1.5px);
+    background-size: 16px 16px;
+
+    @variant dark {
+      --dot: color-mix(in oklab, var(--color-gray-700) 70%, transparent);
+    }
+  }
+</style>

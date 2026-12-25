@@ -8,6 +8,7 @@ import DocsSidebar from '~/components/docs/layout/DocsSidebar.astro';
 import TableOfContents from '~/components/docs/layout/TableOfContents.astro';
 import SiteHead from '~/components/site/SiteHead.astro';
 import SiteHeader from '~/components/site/SiteHeader.astro';
+import AnnouncementBar from '~/components/launch-week/AnnouncementBar.astro';
 import {lastUpdated} from '~/docs/git';
 import {
   getDocsNavigation,
@@ -55,6 +56,7 @@ const updated = lastUpdated(filePath);
       Skip to content
     </a>
     <header class="fixed inset-x-0 top-0 z-10 h-(--header-height) border-b border-gray-200 bg-white/90 backdrop-blur dark:border-gray-800 dark:bg-gray-900/90">
+      <AnnouncementBar />
       <SiteHeader />
     </header>
     <div class="pt-(--header-height)">
