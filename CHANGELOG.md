@@ -1,5 +1,25 @@
 # Changelog
 
+## [4.15.0](https://github.com/distr-sh/distr/compare/4.14.0...4.15.0) (2026-12-25)
+
+
+### Features
+
+* allow configuration of access token scopes ([#4282](https://github.com/distr-sh/distr/issues/4282)) ([79a7ca9](https://github.com/distr-sh/distr/commit/79a7ca982fd2aa69784430802feb1769ef490877))
+* **backend:** introduce and enforce scopes on access tokens ([#4279](https://github.com/distr-sh/distr/issues/4279)) ([457c260](https://github.com/distr-sh/distr/commit/457c260e61627d200f3e957a96ea879db04be8cc))
+
+
+### Bug Fixes
+
+* **frontend:** keep Helm options when force restarting a deployment ([#4324](https://github.com/distr-sh/distr/issues/4324)) ([7d8b0cb](https://github.com/distr-sh/distr/commit/7d8b0cbd6195413d428e924f1b69b82ed00c7f1b))
+* track application version creator also in tutorial ([#4310](https://github.com/distr-sh/distr/issues/4310)) ([42d2b51](https://github.com/distr-sh/distr/commit/42d2b51f1c1e404e6d336cb719d8ad57c208de02))
+
+
+### Other
+
+* **deps:** ignore not applicable vulnerabilities ([#4313](https://github.com/distr-sh/distr/issues/4313)) ([b946805](https://github.com/distr-sh/distr/commit/b9468051bfca1f48793c55f84f257363773ebdb2))
+* **frontend:** Allow de-selecting archived versions in application entitlements ([#4309](https://github.com/distr-sh/distr/issues/4309)) ([c5d2d1a](https://github.com/distr-sh/distr/commit/c5d2d1a86d97c6840c6b5afdf72943d9bd717aba))
+
 ## [4.14.0](https://github.com/distr-sh/distr/compare/4.13.3...4.14.0) (2026-12-22)
 
 
