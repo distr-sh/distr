@@ -1,4 +1,4 @@
-import {BaseModel} from './base';
+import {BaseModel} from './base.js';
 
 export interface OrganizationBranding extends BaseModel {
   title?: string;

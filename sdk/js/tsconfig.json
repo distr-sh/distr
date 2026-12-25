@@ -5,7 +5,9 @@
   "compilerOptions": {
     "outDir": "./dist",
     "rootDir": "./src",
-    "declaration": true
+    "declaration": true,
+    "module": "nodenext",
+    "moduleResolution": "nodenext"
   },
   "exclude": [
     "src/examples"

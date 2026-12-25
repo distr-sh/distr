@@ -1,5 +1,5 @@
-import {BaseModel, Named} from './base';
-import {DeploymentType, HelmChartType} from './deployment';
+import {BaseModel, Named} from './base.js';
+import {DeploymentType, HelmChartType} from './deployment.js';
 
 /**
  * How the latest version of an application is determined.

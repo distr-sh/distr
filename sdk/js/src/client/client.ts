@@ -14,8 +14,8 @@ import {
   DeploymentTarget,
   DeploymentTargetAccessResponse,
   PatchAdvisoryRequest,
-} from '../types';
-import {ConditionalPartial, defaultClientConfig} from './config';
+} from '../types/index.js';
+import {ConditionalPartial, defaultClientConfig} from './config.js';
 
 export type ClientConfig = {
   /** The base URL of the Distr API ending with /api/v1, e.g. https://app.distr.sh/api/v1. */
