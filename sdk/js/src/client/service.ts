@@ -238,6 +238,7 @@ export class DistrService {
 
   /**
    * Updates the deployment of an existing deployment target to the specified application version.
+   * The existing env file and Helm options are always kept. The existing values YAML is kept unless a new one is given.
    * @param params
    */
   public async updateDeployment(params: UpdateDeploymentParams): Promise<void> {
@@ -248,11 +249,14 @@ export class DistrService {
     if (!existingDeployment) {
       throw new Error(`cannot update deployment, no deployment found for application ${applicationId}`);
     }
+    const valuesYaml = kubernetesDeployment?.valuesYaml;
     await this.client.createOrUpdateDeployment({
       deploymentTargetId,
       deploymentId: existingDeployment.id,
       applicationVersionId,
-      valuesYaml: kubernetesDeployment?.valuesYaml ? toBase64(kubernetesDeployment.valuesYaml) : undefined,
+      valuesYaml: valuesYaml !== undefined ? toBase64(valuesYaml) : existingDeployment.valuesYaml,
+      envFileData: existingDeployment.envFileData,
+      helmOptions: existingDeployment.helmOptions,
     });
   }
 
