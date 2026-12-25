@@ -238,7 +238,7 @@ export class DistrService {
 
   /**
    * Updates the deployment of an existing deployment target to the specified application version.
-   * The env file, Helm options and values YAML of the deployment are kept, unless a new values YAML is given.
+   * The existing env file and Helm options are always kept. The existing values YAML is kept unless a new one is given.
    * @param params
    */
   public async updateDeployment(params: UpdateDeploymentParams): Promise<void> {
