@@ -23,7 +23,13 @@ import {
   Validators,
 } from '@angular/forms';
 import {RouterLink} from '@angular/router';
-import {ApplicationVersionResource, DeploymentRequest, DeploymentType, HelmOptions} from '@distr-sh/distr-sdk';
+import {
+  ApplicationVersionResource,
+  DeploymentRequest,
+  DeploymentType,
+  DeploymentWithLatestRevision,
+  HelmOptions,
+} from '@distr-sh/distr-sdk';
 import {
   BehaviorSubject,
   catchError,
@@ -41,7 +47,7 @@ import {
   takeUntil,
 } from 'rxjs';
 import {isArchived, isExpired} from '../../../util/dates';
-import {toBase64} from '../../../util/encoding';
+import {fromBase64, toBase64} from '../../../util/encoding';
 import {DURATION_REGEX, HELM_RELEASE_NAME_MAX_LENGTH, HELM_RELEASE_NAME_REGEX} from '../../../util/validation';
 import {
   allowsAutomaticUpdates,
@@ -76,6 +82,24 @@ export type DeploymentFormValue = Partial<{
   automaticApplicationUpdatesEnabled: boolean;
   helmOptions: Partial<HelmOptions>;
 }>;
+
+/**
+ * Leaves out automaticApplicationUpdatesEnabled, which belongs to the deployment rather than to its revision: a request
+ * that repeats it is rejected once the application no longer allows automatic updates.
+ */
+export function mapToDeploymentFormValue(deployment: DeploymentWithLatestRevision): DeploymentFormValue {
+  return {
+    deploymentId: deployment.id,
+    applicationId: deployment.applicationId,
+    applicationVersionId: deployment.applicationVersionId,
+    applicationEntitlementId: deployment.applicationEntitlementId,
+    releaseName: deployment.releaseName,
+    valuesYaml: deployment.valuesYaml ? fromBase64(deployment.valuesYaml) : undefined,
+    swarmMode: deployment.dockerType === 'swarm',
+    envFileData: deployment.envFileData ? fromBase64(deployment.envFileData) : undefined,
+    helmOptions: deployment.helmOptions,
+  };
+}
 
 export function mapToDeploymentRequest(value: DeploymentFormValue, deploymentTargetId: string): DeploymentRequest {
   return {

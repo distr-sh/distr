@@ -4,7 +4,6 @@ import {DeploymentTarget, DeploymentWithLatestRevision} from '@distr-sh/distr-sd
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
 import {faShip} from '@fortawesome/free-solid-svg-icons';
 import {firstValueFrom} from 'rxjs';
-import {fromBase64} from '../../util/encoding';
 import {getFormDisplayedError} from '../../util/errors';
 import {AlertComponent} from '../components/alert/alert.component';
 import {ModalComponent} from '../components/modal/modal.component';
@@ -20,6 +19,7 @@ import {ToastService} from '../services/toast.service';
 import {
   DeploymentFormComponent,
   DeploymentFormValue,
+  mapToDeploymentFormValue,
   mapToDeploymentRequest,
 } from './deployment-form/deployment-form.component';
 
@@ -71,16 +71,9 @@ export class DeploymentModalComponent {
     effect(() => {
       const deployment = this.deployment();
       this.deployForm.reset({
-        deploymentId: deployment?.id,
-        applicationId: deployment?.applicationId,
+        ...(deployment && mapToDeploymentFormValue(deployment)),
         applicationVersionId: this.versionId() ?? deployment?.applicationVersionId,
-        applicationEntitlementId: deployment?.applicationEntitlementId,
-        releaseName: deployment?.releaseName,
-        valuesYaml: deployment?.valuesYaml ? fromBase64(deployment.valuesYaml) : undefined,
-        swarmMode: deployment?.dockerType === 'swarm',
-        envFileData: deployment?.envFileData ? fromBase64(deployment.envFileData) : undefined,
         automaticApplicationUpdatesEnabled: deployment?.automaticApplicationUpdatesEnabled ?? false,
-        helmOptions: deployment?.helmOptions,
       });
     });
   }
