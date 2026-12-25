@@ -141,9 +141,9 @@ published by their authors and verified against the checksums in [`go.sum`](go.s
 | github.com/fsnotify/fsnotify | v1.10.1 | [BSD-3-Clause](https://pkg.go.dev/github.com/fsnotify/fsnotify@v1.10.1?tab=licenses) |
 | github.com/fvbommel/sortorder | v1.2.0 | [MIT](https://pkg.go.dev/github.com/fvbommel/sortorder@v1.2.0?tab=licenses) |
 | github.com/fxamacker/cbor/v2 | v2.9.4 | [MIT](https://pkg.go.dev/github.com/fxamacker/cbor/v2@v2.9.4?tab=licenses) |
-| github.com/getsentry/sentry-go | v0.50.0 | [MIT](https://pkg.go.dev/github.com/getsentry/sentry-go@v0.50.0?tab=licenses) |
-| github.com/getsentry/sentry-go/otel | v0.50.0 | [MIT](https://pkg.go.dev/github.com/getsentry/sentry-go/otel@v0.50.0?tab=licenses) |
-| github.com/getsentry/sentry-go/otel/otlp | v0.50.0 | [MIT](https://pkg.go.dev/github.com/getsentry/sentry-go/otel/otlp@v0.50.0?tab=licenses) |
+| github.com/getsentry/sentry-go | v0.50.1 | [MIT](https://pkg.go.dev/github.com/getsentry/sentry-go@v0.50.1?tab=licenses) |
+| github.com/getsentry/sentry-go/otel | v0.50.1 | [MIT](https://pkg.go.dev/github.com/getsentry/sentry-go/otel@v0.50.1?tab=licenses) |
+| github.com/getsentry/sentry-go/otel/otlp | v0.50.1 | [MIT](https://pkg.go.dev/github.com/getsentry/sentry-go/otel/otlp@v0.50.1?tab=licenses) |
 | github.com/glasskube/pkg/crypto | v0.2.1 | [Apache-2.0](https://pkg.go.dev/github.com/glasskube/pkg/crypto@v0.2.1?tab=licenses) |
 | github.com/glasskube/pkg/seekbuf | v0.1.2 | [Apache-2.0](https://pkg.go.dev/github.com/glasskube/pkg/seekbuf@v0.1.2?tab=licenses) |
 | github.com/go-chi/chi/v5 | v5.5.0 | [MIT](https://pkg.go.dev/github.com/go-chi/chi/v5@v5.5.0?tab=licenses) |
