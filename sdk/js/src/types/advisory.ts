@@ -1,5 +1,5 @@
-import {ApplicationVersion, VersioningStrategy} from './application';
-import {DeploymentType} from './deployment';
+import {ApplicationVersion, VersioningStrategy} from './application.js';
+import {DeploymentType} from './deployment.js';
 
 export type AdvisoryStatus = 'triage' | 'draft' | 'published' | 'resolved' | 'canceled';
 

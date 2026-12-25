@@ -1,5 +1,5 @@
-import {Application} from './application';
-import {BaseModel} from './base';
+import {Application} from './application.js';
+import {BaseModel} from './base.js';
 
 export interface Deployment extends BaseModel {
   deploymentTargetId: string;

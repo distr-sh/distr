@@ -1,4 +1,4 @@
-import {DeploymentType} from './deployment';
+import {DeploymentType} from './deployment.js';
 
 export type SupportBundleStatus = 'open' | 'resolved';
 

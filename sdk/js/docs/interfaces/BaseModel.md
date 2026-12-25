@@ -10,8 +10,8 @@
 
 - [`Application`](Application.md)
 - [`ControllerVersion`](ControllerVersion.md)
-- [`Deployment`](Deployment.md)
 - [`DeploymentTarget`](DeploymentTarget.md)
+- [`Deployment`](Deployment.md)
 - [`OrganizationBranding`](OrganizationBranding.md)
 - [`UserAccount`](UserAccount.md)
 

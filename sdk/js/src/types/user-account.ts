@@ -1,4 +1,4 @@
-import {BaseModel} from './base';
+import {BaseModel} from './base.js';
 
 export type UserRole = 'read_only' | 'read_write' | 'admin';
 
