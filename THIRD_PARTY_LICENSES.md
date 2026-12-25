@@ -238,8 +238,8 @@ published by their authors and verified against the checksums in [`go.sum`](go.s
 | github.com/moby/extensions | v0.0.0-20261020100352-d2819d88bcbe | [Apache-2.0](https://pkg.go.dev/github.com/moby/extensions@v0.0.0-20261020100352-d2819d88bcbe?tab=licenses) |
 | github.com/moby/go-archive | v0.3.3 | [Apache-2.0](https://pkg.go.dev/github.com/moby/go-archive@v0.3.3?tab=licenses) |
 | github.com/moby/locker | v1.0.1 | [Apache-2.0](https://pkg.go.dev/github.com/moby/locker@v1.0.1?tab=licenses) |
-| github.com/moby/moby/api | v1.57.0 | [Apache-2.0](https://pkg.go.dev/github.com/moby/moby/api@v1.57.0?tab=licenses) |
-| github.com/moby/moby/client | v0.6.3 | [Apache-2.0](https://pkg.go.dev/github.com/moby/moby/client@v0.6.3?tab=licenses) |
+| github.com/moby/moby/api | v1.57.1 | [Apache-2.0](https://pkg.go.dev/github.com/moby/moby/api@v1.57.1?tab=licenses) |
+| github.com/moby/moby/client | v0.6.4 | [Apache-2.0](https://pkg.go.dev/github.com/moby/moby/client@v0.6.4?tab=licenses) |
 | github.com/moby/patternmatcher | v0.6.1 | [Apache-2.0](https://pkg.go.dev/github.com/moby/patternmatcher@v0.6.1?tab=licenses) |
 | github.com/moby/swarmkit/v2 | v2.0.0-20250103191802-8c1959736554 | [Apache-2.0](https://pkg.go.dev/github.com/moby/swarmkit/v2@v2.0.0-20250103191802-8c1959736554?tab=licenses) |
 | github.com/moby/sys/atomicwriter | v0.1.0 | [Apache-2.0](https://pkg.go.dev/github.com/moby/sys/atomicwriter@v0.1.0?tab=licenses) |
