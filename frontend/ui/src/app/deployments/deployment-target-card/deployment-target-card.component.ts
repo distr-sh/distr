@@ -472,6 +472,7 @@ export class DeploymentTargetCardComponent {
               dockerType: deployment.dockerType,
               valuesYaml: deployment.valuesYaml,
               envFileData: deployment.envFileData,
+              helmOptions: deployment.helmOptions,
               forceRestart: true,
             })
           )
