@@ -22,9 +22,9 @@ require (
 	github.com/docker/compose/v5 v5.8.1
 	github.com/exaring/otelpgx v0.14.0
 	github.com/fsnotify/fsnotify v1.10.1
-	github.com/getsentry/sentry-go v0.50.0
-	github.com/getsentry/sentry-go/otel v0.50.0
-	github.com/getsentry/sentry-go/otel/otlp v0.50.0
+	github.com/getsentry/sentry-go v0.50.1
+	github.com/getsentry/sentry-go/otel v0.50.1
+	github.com/getsentry/sentry-go/otel/otlp v0.50.1
 	github.com/glasskube/pkg/crypto v0.2.1
 	github.com/glasskube/pkg/seekbuf v0.1.2
 	github.com/go-chi/chi/v5 v5.5.0
