@@ -6,16 +6,10 @@ import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/
 import {Router} from '@angular/router';
 import {UserRole} from '@distr-sh/distr-sdk';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
-import {
-  faCircleExclamation,
-  faClipboard,
-  faPlus,
-  faTrash,
-  faTriangleExclamation,
-} from '@fortawesome/free-solid-svg-icons';
+import {faClipboard, faPlus, faTrash, faTriangleExclamation} from '@fortawesome/free-solid-svg-icons';
 import dayjs from 'dayjs';
 import {firstValueFrom} from 'rxjs';
-import {isExpired, RelativeDatePipe} from '../../util/dates';
+import {RelativeDatePipe} from '../../util/dates';
 import {getFormDisplayedError} from '../../util/errors';
 import {UserRoleLabelPipe} from '../../util/user-role';
 import {DrawerComponent} from '../components/drawer/drawer.component';
@@ -30,15 +24,12 @@ import {CreatedAccessTokenStore} from '../services/created-access-token.service'
 import {DialogRef, OverlayService} from '../services/overlay.service';
 import {ToastService} from '../services/toast.service';
 import {AccessToken, AccessTokenScope, CreateAccessTokenRequest} from '../types/access-token';
+import {accessTokenCredentials} from './access-token-credentials';
+import {AccessTokenExpirationsComponent} from './access-token-expirations.component';
 import {accessTokenName} from './access-token-name';
-import {
-  ACCESS_TOKEN_SCOPES_DOCS_URL,
-  accessTokenRole,
-  accessTokenScopeOptions,
-  effectiveAccessTokenScopes,
-  hasFullAccess,
-} from './access-token-scopes';
+import {ACCESS_TOKEN_SCOPES_DOCS_URL} from './access-token-scopes';
 import {AccessTokenScopesInputComponent} from './access-token-scopes-input.component';
+import {AccessTokenScopesSummaryComponent} from './access-token-scopes-summary.component';
 
 interface AccessTokenRow {
   token: AccessToken;
@@ -50,12 +41,7 @@ interface AccessTokenRow {
   expired: boolean;
   // Whether the key still authenticates on its own, which is the format that predates secrets.
   legacy: boolean;
-  credentials: {expiresAt?: string; expired: boolean}[];
-  scopes: AccessTokenScope[];
-  // The role of a token created while a role could still be picked for it, capped at its owner's.
-  fixedRole: UserRole | undefined;
-  fullAccess: boolean;
-  scopesTitle: string;
+  credentialCount: number;
 }
 
 @Component({
@@ -73,7 +59,9 @@ interface AccessTokenRow {
     UserRoleLabelPipe,
     PageComponent,
     DrawerComponent,
+    AccessTokenExpirationsComponent,
     AccessTokenScopesInputComponent,
+    AccessTokenScopesSummaryComponent,
   ],
   templateUrl: './access-tokens.component.html',
 })
@@ -82,7 +70,6 @@ export class AccessTokensComponent {
   protected readonly faPlus = faPlus;
   protected readonly faClipboard = faClipboard;
   protected readonly faTriangleExclamation = faTriangleExclamation;
-  protected readonly faCircleExclamation = faCircleExclamation;
   protected readonly scopesDocsUrl = ACCESS_TOKEN_SCOPES_DOCS_URL;
 
   private readonly accessTokensService = inject(AccessTokensService);
@@ -99,24 +86,14 @@ export class AccessTokensComponent {
 
   private readonly rows = computed<AccessTokenRow[]>(() =>
     (this.accessTokens.value() ?? []).map((token) => {
-      const credentials = [...(token.legacyKey ? [token.legacyKey] : []), ...token.secrets].map((credential) => ({
-        expiresAt: credential.expiresAt,
-        expired: isExpired(credential),
-      }));
-      const role = accessTokenRole(token.userRole, this.currentUserRole());
-      const options = accessTokenScopeOptions(this.organizationKind, role);
-      const scopes = effectiveAccessTokenScopes(options, token.scopes);
+      const credentials = accessTokenCredentials(token);
       return {
         token,
         name: accessTokenName(token),
         search: `${token.label ?? ''} ${token.keyId} ${token.legacyKey?.keyId ?? ''} ${token.id}`.toLowerCase(),
         expired: credentials.every((credential) => credential.expired),
         legacy: token.legacyKey !== undefined,
-        credentials,
-        scopes,
-        fixedRole: token.userRole ? role : undefined,
-        fullAccess: hasFullAccess(options, scopes),
-        scopesTitle: scopes.join(', '),
+        credentialCount: credentials.length,
       };
     })
   );

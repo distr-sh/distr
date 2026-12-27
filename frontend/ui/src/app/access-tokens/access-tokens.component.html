@@ -33,38 +33,17 @@
               <td class="distr-table-cell max-w-48 truncate xl:max-w-64 2xl:max-w-96" [title]="row.token.label">
                 {{ row.token.label }}
               </td>
-              <td class="truncate px-4 py-3" [title]="row.scopesTitle">
-                @if (row.fullAccess) {
-                  Full access
-                  @if (row.fixedRole; as fixedRole) {
-                    ({{ fixedRole | userRoleLabel }})
-                  }
-                } @else if (row.scopes.length > 2) {
-                  {{ row.scopes.length }} scopes
-                } @else {
-                  {{ row.scopesTitle }}
-                }
+              <td class="truncate px-4 py-3">
+                <app-access-token-scopes-summary
+                  [token]="row.token"
+                  [organizationKind]="organizationKind"
+                  [role]="currentUserRole()" />
               </td>
               <td class="px-4 py-3" [title]="row.token.createdAt | date: 'medium'">
                 {{ row.token.createdAt | date: 'shortDate' }}
               </td>
               <td class="truncate px-4 py-3">
-                @for (credential of row.credentials; track $index) {
-                  @if (credential.expiresAt; as d) {
-                    <span [title]="d | date: 'medium'">{{ d | date: 'shortDate' }}</span>
-                    @if (credential.expired) {
-                      <span class="distr-badge distr-badge-error ml-1">
-                        <fa-icon [icon]="faCircleExclamation" />
-                        Expired
-                      </span>
-                    }
-                  } @else {
-                    never
-                  }
-                  @if (!$last) {
-                    <span>,&nbsp;</span>
-                  }
-                }
+                <app-access-token-expirations [token]="row.token" />
               </td>
               <td class="truncate px-4 py-3">
                 @if (row.token.lastUsedAt; as d) {
@@ -74,7 +53,7 @@
                 }
               </td>
               <td class="truncate px-4 py-3">
-                {{ row.credentials.length }}
+                {{ row.credentialCount }}
                 @if (row.legacy) {
                   <span class="distr-badge distr-badge-warning ml-1">
                     <fa-icon [icon]="faTriangleExclamation" />

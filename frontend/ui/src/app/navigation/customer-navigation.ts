@@ -9,6 +9,7 @@ import {
   faKey,
   faLifeRing,
   faShieldHalved,
+  faUserGear,
   faUsers,
 } from '@fortawesome/free-solid-svg-icons';
 import {NavigationDefinition} from './navigation';
@@ -82,6 +83,15 @@ export const customerNavigation: NavigationDefinition = [
         route: '/team',
         shortcut: 't',
         visible: (c) => c.user.isAdmin,
+      },
+      {
+        id: 'service-accounts',
+        label: 'Service Accounts',
+        icon: faUserGear,
+        route: '/service-accounts',
+        shortcut: 'c',
+        visible: (c) =>
+          c.user.isAdmin && c.features.has('service_accounts') && c.customer.features.has('service_accounts'),
       },
       {
         id: 'secrets',

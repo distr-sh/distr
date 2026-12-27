@@ -1,10 +1,17 @@
 import {defineRoutedTabs} from '../navigation/tabs';
 
-export type SettingsTabId = 'general' | 'team' | 'secrets' | 'domains-and-sign-in' | 'subscription' | 'billing';
+export type SettingsTabId =
+  'general' | 'team' | 'service-accounts' | 'secrets' | 'domains-and-sign-in' | 'subscription' | 'billing';
 
 export const organizationSettingsTabs = defineRoutedTabs<SettingsTabId>('Organization Settings', [
   {id: 'general', label: 'General', visible: (c) => c.user.isAdminOrSuperAdmin},
   {id: 'team', label: 'Team', visible: (c) => c.user.isAdminOrSuperAdmin},
+  {
+    id: 'service-accounts',
+    label: 'Service Accounts',
+    visible: (c) => c.user.isAdminOrSuperAdmin,
+    locked: {requiresAnyOf: ['service_accounts']},
+  },
   {id: 'secrets', label: 'Secrets'},
   {
     id: 'domains-and-sign-in',
