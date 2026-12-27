@@ -8,7 +8,8 @@ export type CustomerOrganizationFeature =
   | 'support_bundles'
   | 'settings'
   | 'oidc_providers'
-  | 'vulnerabilities';
+  | 'vulnerabilities'
+  | 'service_accounts';
 
 export interface CustomerOrganization extends Required<BaseModel> {
   name: string;

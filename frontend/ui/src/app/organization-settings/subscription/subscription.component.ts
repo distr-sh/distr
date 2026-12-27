@@ -79,6 +79,7 @@ export class SubscriptionComponent implements OnInit {
     'License Templates',
     'Custom Domains (Full White Label)',
     'Enterprise SSO (bring-your-own OIDC)',
+    'Service Accounts',
     '5TB container registry with FGAC',
     '30-day log retention',
     'Priority support',

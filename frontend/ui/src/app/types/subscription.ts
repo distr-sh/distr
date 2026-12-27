@@ -23,6 +23,7 @@ export const FEATURE_UPGRADE_PLANS = {
   custom_oidc_providers: 'business',
   auto_updates: 'business',
   customer_settings: 'business',
+  service_accounts: 'business',
 } as const satisfies Record<string, UpgradePlan>;
 
 export type PlanManagedFeature = keyof typeof FEATURE_UPGRADE_PLANS;
