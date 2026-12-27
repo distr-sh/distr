@@ -26,6 +26,7 @@ import {RouterLink} from '@angular/router';
 import {
   ApplicationVersionResource,
   DeploymentRequest,
+  DeploymentTarget,
   DeploymentType,
   DeploymentWithLatestRevision,
   HelmOptions,
@@ -101,15 +102,18 @@ export function mapToDeploymentFormValue(deployment: DeploymentWithLatestRevisio
   };
 }
 
-export function mapToDeploymentRequest(value: DeploymentFormValue, deploymentTargetId: string): DeploymentRequest {
+export function mapToDeploymentRequest(
+  value: DeploymentFormValue,
+  deploymentTarget: DeploymentTarget
+): DeploymentRequest {
   return {
-    deploymentTargetId: deploymentTargetId,
+    deploymentTargetId: deploymentTarget.id!,
     applicationVersionId: value.applicationVersionId!,
     applicationEntitlementId: value.applicationEntitlementId || undefined,
     deploymentId: value.deploymentId || undefined,
     releaseName: value.releaseName || undefined,
     valuesYaml: value.valuesYaml ? toBase64(value.valuesYaml) : undefined,
-    dockerType: value.swarmMode ? 'swarm' : 'compose',
+    dockerType: deploymentTarget.type === 'docker' ? (value.swarmMode ? 'swarm' : 'compose') : undefined,
     envFileData: value.envFileData ? toBase64(value.envFileData) : undefined,
     forceRestart: value.forceRestart ?? false,
     ignoreRevisionSkew: value.ignoreRevisionSkew ?? false,
@@ -435,7 +439,12 @@ export class DeploymentFormComponent implements OnInit, AfterViewInit, OnDestroy
         const raw = this.deployForm.getRawValue();
         const callbackArg =
           status === 'VALID'
-            ? {...value, applicationId: raw.applicationId, applicationVersionId: raw.applicationVersionId}
+            ? {
+                ...value,
+                applicationId: raw.applicationId,
+                applicationVersionId: raw.applicationVersionId,
+                swarmMode: raw.swarmMode,
+              }
             : undefined;
         this.onChange?.(callbackArg);
         this.onTouched?.(callbackArg);

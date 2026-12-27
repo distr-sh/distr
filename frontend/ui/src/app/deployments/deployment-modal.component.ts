@@ -102,7 +102,7 @@ export class DeploymentModalComponent {
     this.deployForm.markAllAsTouched();
     if (this.deployForm.valid) {
       this.loading.set(true);
-      const deployment = mapToDeploymentRequest(this.deployForm.value!, this.deploymentTarget().id!);
+      const deployment = mapToDeploymentRequest(this.deployForm.value!, this.deploymentTarget());
       try {
         await firstValueFrom(this.deploymentTargets.deploy(deployment));
         this.toast.success('Deployment saved successfully');

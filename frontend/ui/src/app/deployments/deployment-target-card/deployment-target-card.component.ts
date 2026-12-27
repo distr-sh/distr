@@ -467,7 +467,7 @@ export class DeploymentTargetCardComponent {
             this.deploymentTargets.deploy(
               mapToDeploymentRequest(
                 {...mapToDeploymentFormValue(deployment), forceRestart: true},
-                deployment.deploymentTargetId
+                this.deploymentTarget()
               )
             )
           )
