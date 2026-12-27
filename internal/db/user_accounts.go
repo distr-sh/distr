@@ -20,7 +20,7 @@ var (
 	userAccountOutputExpr = `
 		u.id,
 		u.created_at,
-		u.email,
+		coalesce(u.email, ''),
 		u.email_verified_at,
 		u.email_verified_at IS NOT NULL,
 		u.password_hash,
@@ -37,6 +37,11 @@ var (
 		", j.user_role, j.created_at, j.customer_organization_id, j.partner_organization_id "
 	userAccountWithRoleOutputExprWithAlias = userAccountWithRoleOutputExpr + " as joined_org_at "
 )
+
+// isHumanMemberExpr excludes service accounts from the memberships aliased as oua.
+const isHumanMemberExpr = `EXISTS (
+	SELECT 1 FROM UserAccount human WHERE human.id = oua.user_account_id AND human.email IS NOT NULL
+)`
 
 func CreateUserAccountWithOrganization(
 	ctx context.Context,
@@ -369,6 +374,7 @@ func GetUserAccountsByOrgID(ctx context.Context, orgID uuid.UUID) (
 		FROM UserAccount u
 		INNER JOIN Organization_UserAccount j ON u.id = j.user_account_id
 		WHERE j.organization_id = @orgId
+			AND u.email IS NOT NULL
 		ORDER BY u.name, u.email`,
 		pgx.NamedArgs{"orgId": orgID},
 	)
@@ -385,9 +391,11 @@ func CountBillableUserAccountsByOrgID(ctx context.Context, orgID uuid.UUID) (int
 	db := internalctx.GetDb(ctx)
 	rows, err := db.Query(ctx,
 		`SELECT count(*)
-		FROM Organization_UserAccount
-		WHERE organization_id = @orgId
-		  	AND customer_organization_id IS NULL`,
+		FROM Organization_UserAccount j
+		INNER JOIN UserAccount u ON u.id = j.user_account_id
+		WHERE j.organization_id = @orgId
+			AND j.customer_organization_id IS NULL
+			AND u.email IS NOT NULL`,
 		pgx.NamedArgs{"orgId": orgID},
 	)
 	if err != nil {
@@ -411,6 +419,7 @@ func GetUserAccountsByCustomerOrgID(ctx context.Context, customerOrganizationID 
 		FROM UserAccount u
 		INNER JOIN Organization_UserAccount j ON u.id = j.user_account_id
 		WHERE j.customer_organization_id = @customerOrgId
+			AND u.email IS NOT NULL
 		ORDER BY u.name, u.email`,
 		pgx.NamedArgs{"customerOrgId": customerOrganizationID},
 	)
@@ -433,8 +442,9 @@ func GetUserAccountsByPartnerOrgID(ctx context.Context, partnerOrganizationID uu
 		FROM UserAccount u
 		INNER JOIN Organization_UserAccount j ON u.id = j.user_account_id
 		LEFT JOIN CustomerOrganization co ON j.customer_organization_id = co.id
-		WHERE j.partner_organization_id = @partnerOrgId
-			OR co.partner_organization_id = @partnerOrgId
+		WHERE (j.partner_organization_id = @partnerOrgId
+			OR co.partner_organization_id = @partnerOrgId)
+			AND u.email IS NOT NULL
 		ORDER BY u.name, u.email`,
 		pgx.NamedArgs{"partnerOrgId": partnerOrganizationID},
 	)
@@ -501,6 +511,7 @@ func GetUserAccountWithRole(
 			ON u.id = j.user_account_id
 		LEFT JOIN CustomerOrganization co ON j.customer_organization_id = co.id
 		WHERE u.id = @id
+			AND u.email IS NOT NULL
 			AND j.organization_id = @orgId
 			AND (NOT @checkCustomerOrgId OR j.customer_organization_id = @customerOrganizationId)
 			AND (NOT @checkPartnerOrgId OR j.partner_organization_id = @partnerOrganizationId

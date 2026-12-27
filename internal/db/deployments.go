@@ -32,7 +32,7 @@ const (
 		CASE WHEN creator.id IS NOT NULL THEN (
 			creator.id,
 			creator.name,
-			creator.email,
+			coalesce(creator.email, ''),
 			creator.image_id,
 			creator_membership.customer_organization_id,
 			creator_membership.partner_organization_id,
