@@ -400,13 +400,15 @@ var RequireNonLensContext = guard(func(r *http.Request) (respond.Responder, erro
 })
 
 // RequireEmailVerified rejects requests with 403 when USER_EMAIL_VERIFICATION_REQUIRED is
-// enabled and the authenticated user's DB record has no EmailVerifiedAt. It must run after
-// auth.Authentication.Middleware so the DB-loaded user is available in the context; if
-// there is no authenticated user it panics, since that is a wiring bug.
+// enabled and the authenticated user's DB record has no EmailVerifiedAt. A service account has no
+// email to verify and passes. It must run after auth.Authentication.Middleware so the DB-loaded
+// user is available in the context; if there is no authenticated user it panics, since that is a
+// wiring bug.
 var RequireEmailVerified = guard(func(r *http.Request) (respond.Responder, error) {
 	if !env.UserEmailVerificationRequired() {
 		return nil, nil
-	} else if user := auth.Authentication.Require(r.Context()).CurrentUser(); user == nil || user.EmailVerifiedAt == nil {
+	} else if user := auth.Authentication.Require(r.Context()).CurrentUser(); user == nil ||
+		(user.EmailVerifiedAt == nil && !user.IsServiceAccount()) {
 		return respond.Forbidden("email not verified"), nil
 	}
 	return nil, nil

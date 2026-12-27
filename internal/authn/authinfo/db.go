@@ -104,6 +104,8 @@ func DbAuthenticator() authn.Authenticator[AuthInfo, AuthInfoWithUserAndOrganiza
 					return nil, authn.ErrBadAuthentication
 				} else if err != nil {
 					return nil, err
+				} else if !m.MayAuthenticate() {
+					return nil, authn.ErrBadAuthentication
 				} else if a.CurrentUserRole().GreaterThan(m.User.UserRole) {
 					// The role carried by the credential must never exceed the
 					// user's current role in the organization. Equal-or-below is
