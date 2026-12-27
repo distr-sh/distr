@@ -1,7 +1,7 @@
-import {Component, computed, forwardRef, inject, input, signal} from '@angular/core';
+import {Component, computed, forwardRef, input, signal} from '@angular/core';
 import {ControlValueAccessor, NG_VALUE_ACCESSOR} from '@angular/forms';
 import {UserRole} from '@distr-sh/distr-sdk';
-import {AuthService} from '../services/auth.service';
+import {OrganizationKind} from '../../util/organization-kind';
 import {AccessTokenPermission, AccessTokenResource, AccessTokenScope} from '../types/access-token';
 import {accessTokenPermission, accessTokenScopeOptions, effectiveAccessTokenScopes} from './access-token-scopes';
 
@@ -19,15 +19,14 @@ interface ScopeRow {
   ],
 })
 export class AccessTokenScopesInputComponent implements ControlValueAccessor {
-  private readonly organizationKind = inject(AuthService).getOrganizationKind();
-
+  public readonly organizationKind = input.required<OrganizationKind>();
   public readonly role = input.required<UserRole | undefined>();
 
   protected readonly scopes = signal<AccessTokenScope[]>([]);
   protected readonly disabled = signal(false);
 
   protected readonly rows = computed(() => {
-    const options = accessTokenScopeOptions(this.organizationKind, this.role());
+    const options = accessTokenScopeOptions(this.organizationKind(), this.role());
     const scopes = effectiveAccessTokenScopes(options, this.scopes());
     return options.map(({resource, writable}): ScopeRow => ({
       resource,

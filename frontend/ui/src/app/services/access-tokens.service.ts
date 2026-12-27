@@ -13,8 +13,17 @@ import {
 
 const baseUrl = '/api/v1/settings/tokens';
 
+/** What the components that manage an access token need, whoever owns the token. */
+export interface AccessTokenManagementService {
+  updateScopes(id: string, request: UpdateAccessTokenScopesRequest): Observable<AccessToken>;
+  createSecret(id: string, request: CreateAccessTokenSecretRequest): Observable<AccessTokenWithKey>;
+  deleteSecret(id: string, slot: AccessTokenSecretSlot): Observable<void>;
+  /** Required only where tokens can still have a legacy key. */
+  deleteLegacyKey?(id: string): Observable<void>;
+}
+
 @Injectable({providedIn: 'root'})
-export class AccessTokensService {
+export class AccessTokensService implements AccessTokenManagementService {
   private readonly httpClient = inject(HttpClient);
 
   public list(): Observable<AccessToken[]> {

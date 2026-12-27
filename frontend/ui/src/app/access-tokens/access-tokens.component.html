@@ -132,7 +132,10 @@
           it can only do what both its scopes and your role allow.
           <a [href]="scopesDocsUrl" class="distr-link" target="_blank">What each scope covers</a>
         </p>
-        <app-access-token-scopes-input formControlName="scopes" [role]="currentUserRole()" />
+        <app-access-token-scopes-input
+          formControlName="scopes"
+          [organizationKind]="organizationKind"
+          [role]="currentUserRole()" />
         @if (editForm.controls.scopes.invalid && editForm.controls.scopes.dirty) {
           <p class="distr-field-error">Select at least one scope.</p>
         }

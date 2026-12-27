@@ -94,7 +94,7 @@ export class AccessTokensComponent {
 
   private readonly accessTokens = rxResource({stream: () => this.accessTokensService.list()});
 
-  private readonly organizationKind = this.auth.getOrganizationKind();
+  protected readonly organizationKind = this.auth.getOrganizationKind();
   protected readonly currentUserRole = computed<UserRole | undefined>(() => this.auth.getClaims()?.role);
 
   private readonly rows = computed<AccessTokenRow[]>(() =>
