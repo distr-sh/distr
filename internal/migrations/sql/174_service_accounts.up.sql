@@ -6,7 +6,8 @@ ALTER TABLE UserAccount
   ADD CONSTRAINT UserAccount_email_not_empty CHECK (email <> ''),
   ADD CONSTRAINT UserAccount_service_account CHECK (
     email IS NOT NULL OR (
-      coalesce(name, '') <> ''
+      name IS NOT NULL
+      AND name <> ''
       AND password_hash IS NULL
       AND email_verified_at IS NULL
       AND NOT mfa_enabled

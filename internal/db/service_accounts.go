@@ -176,7 +176,7 @@ func reserveServiceAccountName(
 }
 
 // DeleteServiceAccount keeps the user account itself, so that what the service account did stays
-// attributed to its name.
+// attributed to its name until DeleteUserAccountsOlderThan removes it.
 func DeleteServiceAccount(ctx context.Context, id, orgID uuid.UUID) error {
 	return RunTx(ctx, func(ctx context.Context) error {
 		if err := DeleteAccessTokensOfUserInOrg(ctx, id, orgID); err != nil {
