@@ -478,6 +478,7 @@ var (
 	SupportBundlesCustomerFeatureMiddleware  = CustomerFeatureMiddleware(types.CustomerOrganizationFeatureSupportBundles)
 	VulnerabilitiesCustomerFeatureMiddleware = CustomerFeatureMiddleware(types.CustomerOrganizationFeatureVulnerabilities)
 	SettingsCustomerFeatureMiddleware        = CustomerFeatureMiddleware(types.CustomerOrganizationFeatureSettings)
+	ServiceAccountsCustomerFeatureMiddleware = CustomerFeatureMiddleware(types.CustomerOrganizationFeatureServiceAccounts)
 )
 
 var (
@@ -493,6 +494,7 @@ var (
 	SupportFeatureMiddleware             = FeatureFlagMiddleware(types.FeatureSupport)
 	NotificationsFeatureMiddleware       = FeatureFlagMiddleware(types.FeatureNotifications)
 	UserRolesFeatureMiddleware           = FeatureFlagMiddleware(types.FeatureUserRoles)
+	ServiceAccountsFeatureMiddleware      = FeatureFlagMiddleware(types.FeatureServiceAccounts)
 )
 
 // RequireCustomDomainsConfigured rejects requests unless the instance itself is set up for custom

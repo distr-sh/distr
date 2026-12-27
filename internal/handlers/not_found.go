@@ -28,6 +28,7 @@ var (
 	organizationNotFound                    = respond.NotFound("organization not found")
 	partnerOrganizationNotFound             = respond.NotFound("partner organization not found")
 	secretNotFound                          = respond.NotFound("secret not found")
+	serviceAccountNotFound                  = respond.NotFound("service account not found")
 	sidebarLinkNotFound                     = respond.NotFound("sidebar link not found")
 	supportBundleNotFound                   = respond.NotFound("support bundle not found")
 	supportBundleResourceNotFound           = respond.NotFound("support bundle resource not found")

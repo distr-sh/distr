@@ -210,6 +210,7 @@ func ApiRouter(
 						r.Route("/deployments", handlers.DeploymentsRouter)
 						r.Route("/notification-records", handlers.NotificationRecordsRouter)
 						r.Route("/secrets", handlers.SecretsRouter)
+						r.Route("/service-accounts", handlers.ServiceAccountsRouter)
 						r.Route("/support-bundles", handlers.SupportBundlesRouter)
 						r.Route("/tutorial-progress", handlers.TutorialsRouter)
 						r.Route("/license-keys", handlers.LicenseKeysRouter)
