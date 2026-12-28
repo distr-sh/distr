@@ -56,6 +56,8 @@ describe('ServiceAccountDetailComponent', () => {
   async function respond(serviceAccounts: ServiceAccount[]) {
     harness.detectChanges();
     httpTesting.expectOne('/api/v1/service-accounts').flush(serviceAccounts);
+    // whenStable() alone resolves before the promises chained to the response have settled.
+    await new Promise((resolve) => setTimeout(resolve));
     await harness.fixture.whenStable();
     harness.detectChanges();
   }

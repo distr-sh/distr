@@ -11,6 +11,7 @@ import {refreshInBackground} from '../../util/refresh';
 import {AccessTokenCredentialsComponent} from '../access-tokens/access-token-credentials.component';
 import {ACCESS_TOKEN_SCOPES_DOCS_URL} from '../access-tokens/access-token-scopes';
 import {AccessTokenScopesFormComponent} from '../access-tokens/access-token-scopes-form.component';
+import {CustomerFeatureDisabledAlertComponent} from '../components/customer-organizations/detail/customer-feature-disabled-alert.component';
 import {InlineEditComponent} from '../components/inline-edit.component';
 import {PageComponent} from '../components/page.component';
 import {SpinnerComponent} from '../components/spinner/spinner.component';
@@ -29,6 +30,7 @@ import {deleteServiceAccountConfirm} from './delete-service-account-confirm';
   imports: [
     AccessTokenCredentialsComponent,
     AccessTokenScopesFormComponent,
+    CustomerFeatureDisabledAlertComponent,
     DatePipe,
     FaIconComponent,
     InlineEditComponent,
@@ -73,6 +75,10 @@ export class ServiceAccountDetailComponent {
       )
     )
   );
+  protected readonly isCustomerFeatureDisabled = computed(() => {
+    const customer = this.managedCustomer();
+    return customer !== undefined && !customer.features.includes('service_accounts');
+  });
 
   private readonly serviceAccounts = toSignal(
     toObservable(this.customerOrganizationId).pipe(
@@ -90,7 +96,10 @@ export class ServiceAccountDetailComponent {
 
   constructor() {
     refreshInBackground(
-      this.serviceAccountsService.refresh(this.customerOrganizationId()).finally(() => this.loading.set(false))
+      Promise.all([
+        this.serviceAccountsService.refresh(this.customerOrganizationId()),
+        this.managedCustomerId() ? this.customerOrganizationsService.refresh() : undefined,
+      ]).finally(() => this.loading.set(false))
     );
     // Follows the id of the token instead of the service account, which changes with every refresh
     // while the key still has to stay on screen.
