@@ -83,6 +83,7 @@ export class ServiceAccountsComponent {
       )
     )
   );
+  protected readonly loaded = computed(() => this.serviceAccounts() !== undefined);
 
   protected readonly createBlockedReason = computed(() =>
     this.customerFeatureDisabled() ? customerFeatureRequiredMessage(['service_accounts']) : undefined
@@ -93,7 +94,7 @@ export class ServiceAccountsComponent {
   private readonly search = toSignal(this.searchControl.valueChanges, {initialValue: ''});
   protected readonly filteredServiceAccounts = computed(() => {
     const search = this.search().toLowerCase();
-    return this.serviceAccounts()?.filter((it) => it.name.toLowerCase().includes(search));
+    return this.serviceAccounts()?.filter((it) => `${it.name} ${it.accessToken.keyId}`.toLowerCase().includes(search));
   });
 
   private drawer?: DialogRef;

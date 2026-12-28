@@ -71,6 +71,20 @@
                 </button>
               </td>
             </tr>
+          } @empty {
+            @if (loaded()) {
+              <tr class="distr-table-empty">
+                <td colspan="7">No tokens found</td>
+              </tr>
+            } @else {
+              <tr class="border-t border-gray-200 dark:border-gray-600">
+                <td colspan="7">
+                  <div class="flex items-center justify-center py-12">
+                    <app-spinner class="size-8" />
+                  </div>
+                </td>
+              </tr>
+            }
           }
         </tbody>
       </table>

@@ -16,6 +16,7 @@ import {DrawerComponent} from '../components/drawer/drawer.component';
 import {ExpiresAtPickerComponent} from '../components/expires-at-picker/expires-at-picker.component';
 import {PageComponent} from '../components/page.component';
 import {SearchBarComponent} from '../components/search-bar.component';
+import {SpinnerComponent} from '../components/spinner/spinner.component';
 import {AutotrimDirective} from '../directives/autotrim.directive';
 import {ClickableRowDirective} from '../directives/clickable-row.directive';
 import {AccessTokensService} from '../services/access-tokens.service';
@@ -56,6 +57,7 @@ interface AccessTokenRow {
     RelativeDatePipe,
     ExpiresAtPickerComponent,
     SearchBarComponent,
+    SpinnerComponent,
     UserRoleLabelPipe,
     PageComponent,
     DrawerComponent,
@@ -80,6 +82,7 @@ export class AccessTokensComponent {
   private readonly createdTokens = inject(CreatedAccessTokenStore);
 
   private readonly accessTokens = rxResource({stream: () => this.accessTokensService.list()});
+  protected readonly loaded = computed(() => this.accessTokens.value() !== undefined);
 
   protected readonly organizationKind = this.auth.getOrganizationKind();
   protected readonly currentUserRole = computed<UserRole | undefined>(() => this.auth.getClaims()?.role);
