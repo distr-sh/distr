@@ -91,6 +91,7 @@ Binaries land in `dist/`. Go formatting is configured in `.golangci.yml` and the
 - Return a `Promise` from a service method that exists for its side effect, `refresh()` being the example, so a caller cannot forget to subscribe. Everything that is a stream (`list()`, the CRUD methods) stays an `Observable`, and a reactive consumer wraps the promise in `from(...)`.
 - Never start an HTTP request or other async work inside a `subscribe` callback. Compose it with `switchMap`, or write the handler as an `async` method with `await firstValueFrom(...)`, which is what most event handlers here do.
 - Pass a caught error through `getFormDisplayedError` before handing it to `ToastService`, never the raw object, and confirm a destructive action with `overlay.confirm(...)` first.
+- Parse the value of a date input with `dayjs(value)`, never with `new Date(value)`, which reads a date without a time as UTC midnight. Format a local day with `dayjs(...).format('YYYY-MM-DD')`, never with `toISOString()`.
 - Transform text with Tailwind utilities (`capitalize`, `uppercase`, `lowercase`) rather than in TypeScript.
 - Pluralize with [NgPlural](https://angular.dev/api/common/NgPlural) instead of a ternary like `count === 1 ? 'day' : 'days'`:
 
