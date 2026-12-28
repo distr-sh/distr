@@ -259,7 +259,13 @@ describe('toVendorHomeCustomers', () => {
     id: string,
     features: CustomerOrganizationFeature[] = ['deployment_targets', 'artifacts'],
     userCount = 0
-  ): CustomerOrganizationWithUsage => ({...customer(id), features, userCount, deploymentTargetCount: 0});
+  ): CustomerOrganizationWithUsage => ({
+    ...customer(id),
+    features,
+    userCount,
+    serviceAccountCount: 0,
+    deploymentTargetCount: 0,
+  });
 
   it('should collect the issues of each customer and order customers by severity, count and name', () => {
     const [zeta, alpha, errors, pulled, licensed, support] = [

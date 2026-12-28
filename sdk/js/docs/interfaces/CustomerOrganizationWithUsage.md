@@ -88,6 +88,12 @@
 
 ---
 
+### serviceAccountCount
+
+> **serviceAccountCount**: `number`
+
+---
+
 ### userCount
 
 > **userCount**: `number`

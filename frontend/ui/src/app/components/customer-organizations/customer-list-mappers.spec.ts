@@ -19,6 +19,7 @@ const customer: CustomerOrganizationWithUsage = {
   name: 'Acme Corp',
   features: [],
   userCount: 0,
+  serviceAccountCount: 0,
   deploymentTargetCount: 0,
 };
 

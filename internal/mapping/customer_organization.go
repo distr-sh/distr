@@ -23,6 +23,7 @@ func CustomerOrganizationWithUsageToAPI(
 	return api.CustomerOrganizationWithUsage{
 		CustomerOrganization:  CustomerOrganizationToAPI(customerOrganizationWithUsage.CustomerOrganization),
 		UserCount:             customerOrganizationWithUsage.UserCount,
+		ServiceAccountCount:   customerOrganizationWithUsage.ServiceAccountCount,
 		DeploymentTargetCount: customerOrganizationWithUsage.DeploymentTargetCount,
 	}
 }

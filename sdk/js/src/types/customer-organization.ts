@@ -21,6 +21,7 @@ export interface CustomerOrganization extends Required<BaseModel> {
 
 export interface CustomerOrganizationWithUsage extends CustomerOrganization {
   userCount: number;
+  serviceAccountCount: number;
   deploymentTargetCount: number;
 }
 

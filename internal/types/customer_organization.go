@@ -27,5 +27,6 @@ func (co *CustomerOrganization) HasFeature(feature CustomerOrganizationFeature) 
 type CustomerOrganizationWithUsage struct {
 	CustomerOrganization
 	UserCount             int64 `db:"user_count" json:"userCount"`
+	ServiceAccountCount   int64 `db:"service_account_count"`
 	DeploymentTargetCount int64 `db:"deployment_target_count" json:"deploymentTargetCount"`
 }

@@ -3,10 +3,13 @@ import {Component, computed, inject, input, signal} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
 import {faBox, faDownload, faEllipsis, faGlobe, faUserCircle} from '@fortawesome/free-solid-svg-icons';
+import {of, switchMap} from 'rxjs';
 import {shortDigest} from '../../util/digest';
 import {SecureImagePipe} from '../../util/secureImage';
 import {HasDownloads} from '../services/artifacts.service';
 import {CustomerOrganizationsService} from '../services/customer-organizations.service';
+import {FeatureFlagService} from '../services/feature-flag.service';
+import {ServiceAccountsService} from '../services/service-accounts.service';
 import {UsersService} from '../services/users.service';
 
 @Component({
@@ -105,14 +108,21 @@ export class ArtifactsDownloadedByComponent {
   public readonly maxShownAvatars = input(5);
 
   private readonly usersService = inject(UsersService);
+  private readonly serviceAccountsService = inject(ServiceAccountsService);
   private readonly customerOrganizationsService = inject(CustomerOrganizationsService);
 
   private readonly users = toSignal(this.usersService.getUsers());
+  private readonly serviceAccounts = toSignal(
+    inject(FeatureFlagService).isServiceAccountsEnabled$.pipe(
+      switchMap((enabled) => (enabled ? this.serviceAccountsService.list() : of([])))
+    )
+  );
   private readonly customerOrganizations = toSignal(this.customerOrganizationsService.getCustomerOrganizations());
 
   protected readonly shownDownloaders = computed<ShownDownloader[]>(() => {
     const source = this.source();
     const users = this.users() ?? [];
+    const serviceAccounts = this.serviceAccounts() ?? [];
     const orgs = this.customerOrganizations() ?? [];
     const maxShownAvatars = this.maxShownAvatars();
     const shown: ShownDownloader[] = [];
@@ -122,6 +132,11 @@ export class ArtifactsDownloadedByComponent {
       const user = users.find((u) => u.id === id);
       if (user) {
         shown.push({id, title: user.name ?? user.email, imageUrl: user.imageUrl});
+        continue;
+      }
+      const serviceAccount = serviceAccounts.find((it) => it.id === id);
+      if (serviceAccount) {
+        shown.push({id, title: serviceAccount.name});
       }
     }
     for (const id of source.downloadedByCustomerOrganizations ?? []) {
