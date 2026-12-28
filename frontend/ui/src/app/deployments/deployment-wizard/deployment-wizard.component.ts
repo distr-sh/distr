@@ -542,7 +542,7 @@ export class DeploymentWizardComponent extends ClosableDialog implements OnInit 
         throw new Error('Missing deployment configuration');
       }
 
-      const deployment = mapToDeploymentRequest(deploymentFormData, createdDeploymentTarget.id!);
+      const deployment = mapToDeploymentRequest(deploymentFormData, createdDeploymentTarget);
 
       try {
         await firstValueFrom(this.deploymentTargets.deploy(deployment));

@@ -23,7 +23,14 @@ import {
   Validators,
 } from '@angular/forms';
 import {RouterLink} from '@angular/router';
-import {ApplicationVersionResource, DeploymentRequest, DeploymentType, HelmOptions} from '@distr-sh/distr-sdk';
+import {
+  ApplicationVersionResource,
+  DeploymentRequest,
+  DeploymentTarget,
+  DeploymentType,
+  DeploymentWithLatestRevision,
+  HelmOptions,
+} from '@distr-sh/distr-sdk';
 import {
   BehaviorSubject,
   catchError,
@@ -41,7 +48,7 @@ import {
   takeUntil,
 } from 'rxjs';
 import {isArchived} from '../../../util/dates';
-import {toBase64} from '../../../util/encoding';
+import {fromBase64, toBase64} from '../../../util/encoding';
 import {DURATION_REGEX, HELM_RELEASE_NAME_MAX_LENGTH, HELM_RELEASE_NAME_REGEX} from '../../../util/validation';
 import {
   allowsAutomaticUpdates,
@@ -78,15 +85,36 @@ export type DeploymentFormValue = Partial<{
   helmOptions: Partial<HelmOptions>;
 }>;
 
-export function mapToDeploymentRequest(value: DeploymentFormValue, deploymentTargetId: string): DeploymentRequest {
+/**
+ * Leaves out automaticApplicationUpdatesEnabled, which belongs to the deployment rather than to its revision: a request
+ * that repeats it is rejected once the application no longer allows automatic updates.
+ */
+export function mapToDeploymentFormValue(deployment: DeploymentWithLatestRevision): DeploymentFormValue {
   return {
-    deploymentTargetId: deploymentTargetId,
+    deploymentId: deployment.id,
+    applicationId: deployment.application.id,
+    applicationVersionId: deployment.applicationVersionId,
+    applicationEntitlementId: deployment.applicationEntitlementId,
+    releaseName: deployment.releaseName,
+    valuesYaml: deployment.valuesYaml ? fromBase64(deployment.valuesYaml) : undefined,
+    swarmMode: deployment.dockerType === 'swarm',
+    envFileData: deployment.envFileData ? fromBase64(deployment.envFileData) : undefined,
+    helmOptions: deployment.helmOptions,
+  };
+}
+
+export function mapToDeploymentRequest(
+  value: DeploymentFormValue,
+  deploymentTarget: DeploymentTarget
+): DeploymentRequest {
+  return {
+    deploymentTargetId: deploymentTarget.id!,
     applicationVersionId: value.applicationVersionId!,
     applicationEntitlementId: value.applicationEntitlementId || undefined,
     deploymentId: value.deploymentId || undefined,
     releaseName: value.releaseName || undefined,
     valuesYaml: value.valuesYaml ? toBase64(value.valuesYaml) : undefined,
-    dockerType: value.swarmMode ? 'swarm' : 'compose',
+    dockerType: deploymentTarget.type === 'docker' ? (value.swarmMode ? 'swarm' : 'compose') : undefined,
     envFileData: value.envFileData ? toBase64(value.envFileData) : undefined,
     forceRestart: value.forceRestart ?? false,
     ignoreRevisionSkew: value.ignoreRevisionSkew ?? false,
@@ -402,7 +430,12 @@ export class DeploymentFormComponent implements OnInit, AfterViewInit, OnDestroy
         const raw = this.deployForm.getRawValue();
         const callbackArg =
           status === 'VALID'
-            ? {...value, applicationId: raw.applicationId, applicationVersionId: raw.applicationVersionId}
+            ? {
+                ...value,
+                applicationId: raw.applicationId,
+                applicationVersionId: raw.applicationVersionId,
+                swarmMode: raw.swarmMode,
+              }
             : undefined;
         this.onChange?.(callbackArg);
         this.onTouched?.(callbackArg);
