@@ -22,12 +22,14 @@ export interface VendorHomeLicenses {
   issueByCustomer: Map<string, VendorHomeLicenseIssueType>;
 }
 
-export interface VendorHomeAdvisoryCounts {
+export interface VendorHomeAdvisorySummary {
   total: number;
   open: number;
   triage: number;
   draft: number;
   published: number;
+  /** Whether an open advisory still affects a customer. */
+  anyCustomerAffected: boolean;
 }
 
 export type VendorHomeCustomerIssueType = 'error' | 'stale' | 'outdated' | VendorHomeLicenseIssueType | 'support';

@@ -13,6 +13,7 @@ import {
 import {toObservable, toSignal} from '@angular/core/rxjs-interop';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
 import {faArrowDown, faThumbtack, faThumbtackSlash} from '@fortawesome/free-solid-svg-icons';
+import dayjs from 'dayjs';
 import {
   catchError,
   combineLatest,
@@ -237,8 +238,7 @@ export class TimeseriesTableComponent {
       return;
     }
 
-    const today = new Date().toISOString().split('T')[0];
-    const filename = `${today}_${exporter.getFileName()}`;
+    const filename = `${dayjs().format('YYYY-MM-DD')}_${exporter.getFileName()}`;
     const toastRef = this.toastService.info('Download started...', false);
 
     exporter.export().subscribe({

@@ -163,8 +163,6 @@ export class AccessTokensComponent {
       request.label = this.editForm.value.label;
     }
     if (this.editForm.value.expiresAt) {
-      // The picker works in local dates, and new Date() would read one as UTC midnight, which
-      // moves the day for everyone west of it.
       request.expiresAt = dayjs(this.editForm.value.expiresAt).toDate();
     }
     try {

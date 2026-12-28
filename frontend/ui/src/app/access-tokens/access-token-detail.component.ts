@@ -226,8 +226,6 @@ export class AccessTokenDetailComponent {
     try {
       const created = await firstValueFrom(
         this.accessTokensService.createSecret(this.tokenId()!, {
-          // The picker works in local dates, and new Date() would read one as UTC midnight, which
-          // moves the day for everyone west of it.
           expiresAt: expiresAt ? dayjs(expiresAt).toDate() : undefined,
         })
       );

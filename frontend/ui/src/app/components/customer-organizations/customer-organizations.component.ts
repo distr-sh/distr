@@ -167,9 +167,9 @@ export class CustomerOrganizationsComponent {
     return rows.filter(
       (row) =>
         (search.length === 0 || row.name.toLowerCase().includes(search)) &&
-        (licenses.length === 0 || (row.license !== undefined && licenses.includes(row.license))) &&
+        (licenses.length === 0 || (row.license !== undefined && licenses.includes(row.license.status))) &&
         (updates.length === 0 ||
-          (row.isOutdated !== undefined && updates.includes(row.isOutdated ? 'outdated' : 'up_to_date')))
+          (row.updates !== undefined && updates.includes(row.updates.outdated > 0 ? 'outdated' : 'up_to_date')))
     );
   });
 

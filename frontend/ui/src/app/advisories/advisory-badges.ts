@@ -39,7 +39,7 @@ export class AdvisoryStatusBadgeComponent {
   template: `{{ label() }}`,
 })
 export class AdvisoryAffectedBadgeComponent {
-  public readonly affected = input.required<boolean | undefined>();
+  public readonly affected = input.required<boolean>();
   protected readonly label = computed(() => affectedLabel(this.affected()));
   protected readonly variantClass = computed(() => `distr-badge-${affectedVariant(this.affected())}`);
 }

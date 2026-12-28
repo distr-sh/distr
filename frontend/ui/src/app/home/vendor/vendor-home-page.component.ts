@@ -36,13 +36,19 @@ import {SupportBundlesService} from '../../services/support-bundles.service';
 import {TutorialsService} from '../../services/tutorials.service';
 import {QuickNavigationCardComponent, QuickNavigationCardType} from '../quick-navigation-card.component';
 import {CustomerIssuesBadgeComponent} from './customer-issues-badge.component';
-import {DeploymentHealth, VendorHomeLicenseIssueType, VendorHomeLicenses, VendorHomeUpdates} from './vendor-home';
+import {
+  DeploymentHealth,
+  VendorHomeAdvisorySummary,
+  VendorHomeLicenseIssueType,
+  VendorHomeLicenses,
+  VendorHomeUpdates,
+} from './vendor-home';
 import {
   filterOpenSupportBundles,
   licenseExpiryWindowDays,
   toAffectedCustomerNames,
   toDeploymentHealth,
-  toVendorHomeAdvisoryCounts,
+  toVendorHomeAdvisorySummary,
   toVendorHomeCustomers,
   toVendorHomeLicenses,
   toVendorHomeUpdates,
@@ -100,6 +106,16 @@ function supportCardType(open: number, isConfigured: boolean): QuickNavigationCa
   if (open > 0) {
     return 'warning';
   } else if (isConfigured) {
+    return 'success';
+  } else {
+    return 'neutral';
+  }
+}
+
+function advisoriesCardType(advisories: VendorHomeAdvisorySummary): QuickNavigationCardType {
+  if (advisories.anyCustomerAffected) {
+    return 'error';
+  } else if (advisories.total > 0 && advisories.open === 0) {
     return 'success';
   } else {
     return 'neutral';
@@ -313,11 +329,16 @@ export class VendorHomePageComponent {
   });
 
   /** `null` while the organization's plan has no vulnerabilities. */
-  protected readonly advisoryCounts = toSignal(
+  protected readonly advisorySummary = toSignal(
     this.isVendor
       ? this.featureFlags.isVulnerabilitiesEnabled$.pipe(
           switchMap((enabled) =>
-            enabled ? this.advisoriesService.list().pipe(map(toVendorHomeAdvisoryCounts)) : of(null)
+            enabled
+              ? this.advisoriesService.list().pipe(
+                  map(toVendorHomeAdvisorySummary),
+                  map((summary) => ({...summary, type: advisoriesCardType(summary)}))
+                )
+              : of(null)
           )
         )
       : of(null)

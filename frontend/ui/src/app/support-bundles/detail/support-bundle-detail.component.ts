@@ -106,14 +106,14 @@ export class SupportBundleDetailComponent {
 
   private readonly authorContext = toSignal(inject(AuthorService).getContext(), {initialValue: {}});
 
-  protected readonly createdByName = computed(() => {
+  protected readonly createdByAuthor = computed(() => {
     const bundle = this.bundle();
-    return bundle && this.author(createdBy(bundle))?.name;
+    return bundle && this.author(createdBy(bundle));
   });
 
-  protected readonly statusChangedByName = computed(() => {
+  protected readonly statusChangedByAuthor = computed(() => {
     const bundle = this.bundle();
-    return bundle?.statusChangedAt ? this.author(statusChangedBy(bundle))?.name : undefined;
+    return bundle?.statusChangedAt ? this.author(statusChangedBy(bundle)) : undefined;
   });
 
   protected readonly timelineEntries = computed<ActivityTimelineEntry[]>(() =>
@@ -124,6 +124,7 @@ export class SupportBundleDetailComponent {
         createdAt: comment.createdAt,
         userName: commentAuthor?.name,
         userImageUrl: commentAuthor?.imageUrl,
+        isUserDeleted: commentAuthor?.isDeleted,
         action: 'commented',
         body: comment.content,
       };
