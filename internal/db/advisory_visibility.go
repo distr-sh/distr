@@ -41,8 +41,8 @@ func GetCustomerView(
 	return view, nil
 }
 
-// getCurrentApplicationVersionIDs returns the application versions the deployments in scope run
-// right now, one per deployment. getDeployedApplicationVersionIDs answers whether they were
+// getCurrentApplicationVersionIDs returns which of the given application versions the deployments
+// in scope run right now, by customer. getDeployedApplicationVersionIDs answers whether they were
 // ever exposed, which decides visibility, while this answers whether they still are, which is
 // what advisory.IsStillAffected reports.
 //
@@ -52,34 +52,50 @@ func GetCustomerView(
 // status arrives and for deployments whose last one has aged out, which falls back to the
 // latest revision.
 //
-// Vendors are not scoped and never ask for this, so an unscoped call returns nothing rather
-// than every deployment in the organization.
+// Deployments without a customer are the vendor's own and are left out.
 func getCurrentApplicationVersionIDs(
-	ctx context.Context, orgID uuid.UUID, scope AdvisoryScope,
-) ([]uuid.UUID, error) {
-	if scope.CustomerOrgID == nil && scope.PartnerOrgID == nil {
+	ctx context.Context, orgID uuid.UUID, scope AdvisoryScope, versionIDs []uuid.UUID,
+) (map[uuid.UUID][]uuid.UUID, error) {
+	if len(versionIDs) == 0 {
 		return nil, nil
 	}
 	db := internalctx.GetDb(ctx)
 	rows, err := db.Query(
 		ctx,
-		`SELECT dr.application_version_id
+		`SELECT DISTINCT dt.customer_organization_id, dr.application_version_id AS version_id
 		FROM Deployment d
 			JOIN DeploymentRevision dr
 				ON dr.id = coalesce(d.current_deployment_revision_id, d.latest_deployment_revision_id)
 			JOIN DeploymentTarget dt ON dt.id = d.deployment_target_id
-			LEFT JOIN CustomerOrganization co ON co.id = dt.customer_organization_id
+			JOIN CustomerOrganization co ON co.id = dt.customer_organization_id
 		WHERE dt.organization_id = @orgId
+			AND dr.application_version_id = any(@versionIds)
 			AND (@partnerOrgId::uuid IS NULL OR co.partner_organization_id = @partnerOrgId)
 			AND (@customerOrgId::uuid IS NULL OR dt.customer_organization_id = @customerOrgId)`,
-		scope.bind(pgx.NamedArgs{"orgId": orgID}),
+		scope.bind(pgx.NamedArgs{"orgId": orgID, "versionIds": versionIDs}),
 	)
 	if err != nil {
 		return nil, fmt.Errorf("could not query current application versions: %w", err)
 	}
-	result, err := pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
+	result, err := collectVersionIDsByCustomer(rows)
 	if err != nil {
 		return nil, fmt.Errorf("could not get current application versions: %w", err)
+	}
+	return result, nil
+}
+
+func collectVersionIDsByCustomer(rows pgx.Rows) (map[uuid.UUID][]uuid.UUID, error) {
+	type customerVersionRow struct {
+		CustomerOrganizationID uuid.UUID `db:"customer_organization_id"`
+		VersionID              uuid.UUID `db:"version_id"`
+	}
+	collected, err := pgx.CollectRows(rows, pgx.RowToStructByName[customerVersionRow])
+	if err != nil {
+		return nil, err
+	}
+	result := make(map[uuid.UUID][]uuid.UUID)
+	for _, row := range collected {
+		result[row.CustomerOrganizationID] = append(result[row.CustomerOrganizationID], row.VersionID)
 	}
 	return result, nil
 }
@@ -187,7 +203,7 @@ func artifactVersionVisibility(
 	if err != nil {
 		return advisory.VersionVisibility{}, err
 	}
-	artifact.KnownVersionIDs = markedEquivalentTo(siblings, pulled)
+	artifact.KnownVersionIDs = markedEquivalentTo(siblings, pulled[customerOrgID])
 
 	return artifact, nil
 }
@@ -451,21 +467,22 @@ func GetMarkedVersions(
 // keeps it proportional to the advisories on screen instead of the organization's pull history.
 // It costs nothing in accuracy: a pull of an unmarked version can never change the answer.
 //
-// Attribution matches GetAdvisoryImpactedPulls.
+// Attribution matches GetAdvisoryImpactedPulls, except that pulls without a customer are the
+// vendor's own and are left out.
 func getPulledArtifactVersionIDs(
 	ctx context.Context, orgID uuid.UUID, scope AdvisoryScope, versionIDs []uuid.UUID,
-) ([]uuid.UUID, error) {
-	if len(versionIDs) == 0 || (scope.CustomerOrgID == nil && scope.PartnerOrgID == nil) {
+) (map[uuid.UUID][]uuid.UUID, error) {
+	if len(versionIDs) == 0 {
 		return nil, nil
 	}
 	db := internalctx.GetDb(ctx)
 	rows, err := db.Query(
 		ctx,
-		`SELECT DISTINCT avpl.artifact_version_id
+		`SELECT DISTINCT avpl.customer_organization_id, avpl.artifact_version_id AS version_id
 		FROM ArtifactVersionPull avpl
 			JOIN ArtifactVersion av ON av.id = avpl.artifact_version_id
 			JOIN Artifact a ON a.id = av.artifact_id
-			LEFT JOIN CustomerOrganization co ON co.id = avpl.customer_organization_id
+			JOIN CustomerOrganization co ON co.id = avpl.customer_organization_id
 		WHERE avpl.artifact_version_id = any(@versionIds)
 			AND a.organization_id = @orgId
 			AND (@partnerOrgId::uuid IS NULL OR co.partner_organization_id = @partnerOrgId)
@@ -475,7 +492,7 @@ func getPulledArtifactVersionIDs(
 	if err != nil {
 		return nil, fmt.Errorf("could not query pulled artifact versions: %w", err)
 	}
-	result, err := pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
+	result, err := collectVersionIDsByCustomer(rows)
 	if err != nil {
 		return nil, fmt.Errorf("could not get pulled artifact versions: %w", err)
 	}
