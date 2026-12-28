@@ -111,8 +111,11 @@ export class AccessTokenCredentialsComponent {
         credential.slot ? this.service().deleteSecret(id, credential.slot) : this.service().deleteLegacyKey!(id)
       );
       this.toast.success('token deleted');
-      // The token on screen may be the one that was deleted, and it no longer works.
-      this.createdToken.set(null);
+      // createdToken doesn't say which slot its key is for, but it is always the credential added last.
+      // Deleting an older one must not hide the key, since it can't be shown again.
+      if (this.credentials().every((it) => it.createdAt <= credential.createdAt)) {
+        this.createdToken.set(null);
+      }
       this.changed.emit();
     } catch (e) {
       this.showError(e);

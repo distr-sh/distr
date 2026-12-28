@@ -144,6 +144,33 @@ describe('AccessTokenDetailComponent', () => {
     httpTesting.expectOne({method: 'DELETE', url: `/api/v1/settings/tokens/${rotatingToken.id}/secrets/1`}).flush(null);
   });
 
+  it.each([
+    {deleted: 'old', slot: 1, isKeyShown: true},
+    {deleted: 'new', slot: 2, isKeyShown: false},
+  ])('shows a new key only while its token exists when the $deleted token is deleted', async ({slot, isKeyShown}) => {
+    const token: AccessToken = {
+      ...rotatingToken,
+      secrets: [
+        {slot: 1, createdAt: '2026-01-01T00:00:00Z'},
+        {slot: 2, createdAt: '2026-06-01T00:00:00Z'},
+      ],
+    };
+    vi.spyOn(TestBed.inject(OverlayService), 'confirm').mockReturnValue(of(true));
+    TestBed.inject(CreatedAccessTokenStore).put({...token, key: created.key});
+    expect(await open(token, [token])).toContain(created.key);
+
+    await clickDeleteCredential(slot - 1);
+    httpTesting.expectOne({method: 'DELETE', url: `/api/v1/settings/tokens/${token.id}/secrets/${slot}`}).flush(null);
+    await new Promise((resolve) => setTimeout(resolve));
+    harness.detectChanges();
+    httpTesting
+      .expectOne('/api/v1/settings/tokens')
+      .flush([{...token, secrets: token.secrets.filter((secret) => secret.slot !== slot)}]);
+    await harness.fixture.whenStable();
+
+    expect(rendered().includes(created.key)).toBe(isKeyShown);
+  });
+
   it('does not delete a token that still works when the confirmation is declined', async () => {
     await open(rotatingToken, [rotatingToken]);
 
