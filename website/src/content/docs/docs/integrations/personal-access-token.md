@@ -12,6 +12,8 @@ This applies for any kind of integration, no matter whether you are using the Di
 
 A Personal Access Token is a unique string that you generate in the Distr web interface. It is directly associated with the user who created it, and with the organization it was created in. It cannot be used to access data of other organizations of the same user.
 
+For a pipeline or a script that should keep working when a team member leaves, use a [service account](/docs/integrations/service-accounts/) instead. It belongs to the organization, and its tokens work in the same way.
+
 A token consists of a prefix and a second part, separated by an underscore: `distr-<prefix>_<second-part>`. The prefix identifies the token and stays the same for its whole life, while the second part is what proves that you are allowed to use it. Distr only stores a hash of that second part, which is why a token is shown to you exactly once and cannot be recovered afterwards.
 
 Both parts use digits and letters only, and the token ends in a six character checksum of everything before it. That checksum lets Distr reject a token that was mistyped or truncated on the way, and lets a secret scanner recognize one of our tokens in a repository. Tokens issued before this format existed consist of the prefix alone and have no checksum.
@@ -67,7 +69,7 @@ A token without the `registry` scope can still pull public artifacts, like a cli
 
 Tokens created before Distr introduced scopes were given `write` on every resource, so they keep working as before. To narrow one down, change its scopes on [its page](#a-tokens-page).
 
-Some things cannot be done with a token at all, whatever its scopes: managing access tokens, changing your own user settings and multi-factor authentication, listing and switching organizations, deleting the organization and managing the subscription. Sign in to the web interface for those.
+Some things cannot be done with a token at all, whatever its scopes: managing access tokens and service accounts, changing your own user settings and multi-factor authentication, listing and switching organizations, deleting the organization and managing the subscription. Sign in to the web interface for those.
 
 ## A token's role
 

@@ -184,6 +184,10 @@ export const topics: Topic[] = [
             link: '/docs/integrations/personal-access-token/',
           },
           {
+            label: 'Service Accounts',
+            link: '/docs/integrations/service-accounts/',
+          },
+          {
             label: 'API Reference',
             link: 'https://app.distr.sh/docs',
             attrs: {target: '_blank'},

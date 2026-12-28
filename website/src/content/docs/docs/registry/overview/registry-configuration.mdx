@@ -36,17 +36,17 @@ Set it in **Settings** under **General**.
 
 ---
 
-## 2. Authenticate with a Personal Access Token
+## 2. Authenticate with an access token
 
-Generate a [Personal Access Token (PAT)](/docs/integrations/personal-access-token/) in your Distr account with the scope `registry:write`, or `registry:read` if you only pull. Use this token to log in to the registry:
+Create a [Personal Access Token (PAT)](/docs/integrations/personal-access-token/), or a [service account](/docs/integrations/service-accounts/) for a pipeline, with the scope `registry:write`, or `registry:read` if you only pull. Use this token to log in to the registry:
 
 ```shell
 echo "YOUR-ACCESS-TOKEN" | docker login registry.distr.sh:8585 --password-stdin -u -
 ```
 
 <Aside type="tip">
-  No username is required because the PAT is linked directly to your user
-  account.
+  No username is required because the token is linked directly to your user
+  account or service account.
 </Aside>
 
 ---
@@ -86,7 +86,7 @@ Replace slug with your configured registry slug, and 1.0.0 with your desired ver
 
 ## 5. Customer Access
 
-- Customers should authenticate with their own [PAT](/docs/integrations/personal-access-token/) and can only pull artifacts they are licensed for.
+- Customers should authenticate with their own [PAT](/docs/integrations/personal-access-token/) or [service account](/docs/integrations/service-accounts/#service-accounts-of-a-customer) and can only pull artifacts they are licensed for.
 - The [customer portal](/docs/platform/customer-portal/registry/#registry-quickstart-from-the-customer-portal) provides a simplified view: the registry UI only shows the artifacts and versions that are accessible to the user.
 
 <ThemedImage

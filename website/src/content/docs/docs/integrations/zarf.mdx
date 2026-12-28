@@ -33,7 +33,7 @@ This guide follows the setup of the [hello-distr](https://github.com/distr-sh/he
 Before starting, ensure you have:
 
 1. A Distr account with a [registry slug configured](/docs/registry/configuration/)
-2. A [Personal Access Token](/docs/integrations/personal-access-token/) for pushing to the registry
+2. A [Personal Access Token](/docs/integrations/personal-access-token/) or a [service account](/docs/integrations/service-accounts/) for pushing to the registry
 3. A Helm chart for your application, with all container images published to a registry
 4. The [Zarf CLI](https://docs.zarf.dev/getting-started/install/) installed locally for testing
 
@@ -110,7 +110,7 @@ Zarf pushes the bundled images into the cluster's internal registry, rewrites th
 
 ## Step 3: Publish to the Distr Registry
 
-Log in to the Distr registry with your Personal Access Token. Distr only validates the token, so the username can be any value; `-` is used as a placeholder here:
+Log in to the Distr registry with your access token. Distr only validates the token, so the username can be any value; `-` is used as a placeholder here:
 
 ```shell
 zarf tools registry login registry.distr.sh -u - -p "YOUR-ACCESS-TOKEN"
@@ -188,13 +188,13 @@ build-zarf:
 Notes on this job:
 
 - `needs: build` ensures the container images exist in the source registry before Zarf tries to pull them into the package.
-- `DISTR_TOKEN` is a repository secret containing your Distr [Personal Access Token](/docs/integrations/personal-access-token/).
+- `DISTR_TOKEN` is a repository secret containing your Distr access token.
 - The job builds one package per CPU architecture (`-a amd64` and `-a arm64`). Publishing both to the same OCI reference creates a multi-arch index, so `zarf package deploy` automatically selects the right package for the target cluster. Note that publishing the second architecture updates the already existing tag, which requires mutable tags. By default, the Distr registry uses [immutable tags](/docs/registry/), so enable **Artifact versions are mutable** in **Settings** under **General** for this to work.
 - `--set VERSION="${{ github.ref_name }}"` wires the release tag into the `###ZARF_PKG_TMPL_VERSION###` template.
 
 ## Step 5: Customer Deployment
 
-Customers authenticate with their own [Personal Access Token](/docs/integrations/personal-access-token/) and can only access packages they are licensed for.
+Customers authenticate with their own [Personal Access Token](/docs/integrations/personal-access-token/) or [service account](/docs/integrations/service-accounts/#service-accounts-of-a-customer) and can only access packages they are licensed for.
 
 ### Connected Clusters
 

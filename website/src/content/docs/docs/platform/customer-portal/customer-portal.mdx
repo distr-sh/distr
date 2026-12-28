@@ -34,10 +34,11 @@ The sidebar shows the sections that are enabled for your organization. A fully c
 | **[Support](/docs/platform/customer-portal/support/)**         | Create and manage support requests and bundles for troubleshooting                                                                      | Off by default                              |
 | **Security**                                                   | Read the [security advisories](/docs/platform/vulnerability-management/) your vendor publishes                                          | On by default with Vulnerability Management |
 | **Team**                                                       | Manage users in your organization                                                                                                       | Admins only                                 |
+| **[Service Accounts](/docs/integrations/service-accounts/)**   | Give your pipelines and scripts access to Distr                                                                                         | Admins only, off by default                 |
 | **[Secrets](/docs/platform/customer-portal/secrets/)**         | Store and manage deployment secrets                                                                                                     | With Deployments                            |
 | **Settings**                                                   | Choose the controller image repository and connect your own identity provider                                                           | Admins only, off by default                 |
 
-**Deployments** and **Artifacts** are enabled by default for new customers. **Alerts**, **Update Notifications**, **Support** and **Advanced Settings** must be explicitly enabled by the vendor. Disabled sections are hidden entirely from the Customer Portal, so customers only see what has been enabled for them.
+**Deployments** and **Artifacts** are enabled by default for new customers. **Alerts**, **Update Notifications**, **Support**, **Service Accounts** and **Advanced Settings** must be explicitly enabled by the vendor. Disabled sections are hidden entirely from the Customer Portal, so customers only see what has been enabled for them.
 
 In addition to these sections, vendors can configure [links](/docs/platform/customer-management/#managing-links-per-customer) per customer, for example to documentation or a support page. They are shown at the bottom of the sidebar and open in a new tab.
 
@@ -50,4 +51,4 @@ Vendors manage these settings under **Customers** in the Vendor Portal. See [Ena
 
 ## Access Tokens
 
-In the top-right user menu, open **Personal Access Tokens** to generate [Personal Access Tokens (PATs)](/docs/integrations/personal-access-token/). PATs are required for authenticating with the artifact registry.
+In the top-right user menu, open **Personal Access Tokens** to generate [Personal Access Tokens (PATs)](/docs/integrations/personal-access-token/). You need one to authenticate with the artifact registry. For a pipeline, administrators can create a [service account](/docs/integrations/service-accounts/) instead if your vendor has enabled them.
