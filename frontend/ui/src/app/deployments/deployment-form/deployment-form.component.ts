@@ -91,7 +91,7 @@ export type DeploymentFormValue = Partial<{
 export function mapToDeploymentFormValue(deployment: DeploymentWithLatestRevision): DeploymentFormValue {
   return {
     deploymentId: deployment.id,
-    applicationId: deployment.applicationId,
+    applicationId: deployment.application.id,
     applicationVersionId: deployment.applicationVersionId,
     applicationEntitlementId: deployment.applicationEntitlementId,
     releaseName: deployment.releaseName,
