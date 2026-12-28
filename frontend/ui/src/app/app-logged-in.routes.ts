@@ -552,7 +552,7 @@ const shellRoutes: Routes = [
           },
           {
             path: 'access-tokens',
-            title: 'Access Tokens',
+            title: 'Personal Access Tokens',
             canActivate: [requireNonLensContext],
             children: [
               {
