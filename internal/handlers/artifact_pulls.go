@@ -30,6 +30,7 @@ func ArtifactPullsRouter(r chiopenapi.Router) {
 	r.Use(
 		middleware.RequireOrgAndRole,
 		middleware.RequireVendorOrPartner,
+		middleware.UseReadonlyDB,
 	)
 	r.Get("/", respond.Handler(getArtifactPullsHandler)).
 		With(option.Description("List artifact version pulls")).

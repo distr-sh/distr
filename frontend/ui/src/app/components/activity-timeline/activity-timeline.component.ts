@@ -16,6 +16,7 @@ export interface ActivityTimelineEntry {
   /** Omitted for entries recorded without a user, e.g. automated events. */
   userName?: string;
   userImageUrl?: string;
+  isUserDeleted?: boolean;
   /** What the user did, phrased to follow the name, e.g. "commented". */
   action: string;
   body?: string;
