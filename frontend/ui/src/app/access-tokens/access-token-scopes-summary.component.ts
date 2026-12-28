@@ -22,7 +22,7 @@ import {
     } @else if (scopes().length > 2) {
       {{ scopes().length }} scopes
     } @else {
-      {{ allScopes() }}
+      {{ allScopes() || 'No access' }}
     }
   `,
   host: {class: 'block', '[title]': 'allScopes()'},
