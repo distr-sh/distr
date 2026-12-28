@@ -18,7 +18,7 @@ import (
 func DeploymentTargetMetricsRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Controllers"))
 	requireAccessTokenScope(r, types.AccessTokenResourceDeployments)
-	r.Use(middleware.RequireOrgAndRole)
+	r.Use(middleware.RequireOrgAndRole, middleware.UseReadonlyDB)
 	r.Get("/", respond.Handler(getLatestDeploymentTargetMetrics)).
 		With(option.Description("Get latest deployment target metrics")).
 		With(option.Response(http.StatusOK, []api.DeploymentTargetMetrics{}))

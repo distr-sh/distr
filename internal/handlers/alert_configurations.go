@@ -20,7 +20,11 @@ func AlertConfigurationsRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Notifications"))
 	requireAccessTokenScope(r, types.AccessTokenResourceNotifications)
 
-	r.Use(middleware.NotificationsFeatureMiddleware, middleware.AlertsCustomerFeatureMiddleware)
+	r.Use(
+		middleware.RequireOrgAndRole,
+		middleware.NotificationsFeatureMiddleware,
+		middleware.AlertsCustomerFeatureMiddleware,
+	)
 
 	r.Get("/", respond.Handler(getAlertConfigurationsHandler)).
 		With(option.Description("list all alert configurations")).
