@@ -9,6 +9,7 @@
 @import './content-components.css';
 
 @plugin 'flowbite/plugin';
+@plugin '@tailwindcss/typography';
 
 /* ThemeScript sets the theme on <html> before the first paint */
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
@@ -106,10 +107,11 @@
     font-weight: 600;
   }
 
-  /* <Steps> renders an ol.steps that draws its own numbers */
+  /* <Steps> renders an ol.steps that draws its own numbers. The typography plugin styles the
+     lists inside .prose. */
   .markdown-content {
-    ul:not(:where(.not-content *)),
-    ol:not(.steps, :where(.not-content *)) {
+    ul:not(:where(.not-content *, .prose *)),
+    ol:not(.steps, :where(.not-content *, .prose *)) {
       @apply space-y-1;
 
       li {
@@ -118,11 +120,11 @@
       }
     }
 
-    ul:not(:where(.not-content *)) {
+    ul:not(:where(.not-content *, .prose *)) {
       @apply list-disc;
     }
 
-    ol:not(.steps, :where(.not-content *)) {
+    ol:not(.steps, :where(.not-content *, .prose *)) {
       @apply list-decimal;
     }
   }
@@ -130,27 +132,6 @@
   /* Remove default list styling for custom lists outside markdown content */
   ul.list-none li {
     list-style-type: none;
-  }
-
-  .prose {
-    ul,
-    ol {
-      @apply space-y-1;
-
-      li {
-        @apply ms-6;
-        @apply ps-1;
-        @apply list-outside;
-      }
-    }
-
-    ul {
-      @apply list-disc;
-    }
-
-    ol {
-      @apply list-decimal;
-    }
   }
 
   /* Blog post inline code styling */
@@ -185,6 +166,8 @@
   .architecture-diagram img {
     max-width: 100%;
     height: auto;
+    margin: 0;
+    border: 0;
   }
 
   @media (min-width: 768px) {

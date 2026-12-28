@@ -29,6 +29,7 @@
     "@fontsource/poppins": "^5.3.0",
     "@iconify-json/lucide": "^1.2.152",
     "@iconify-json/simple-icons": "^1.2.101",
+    "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "7.5.2",
     "astro-expressive-code": "0.44.4",
