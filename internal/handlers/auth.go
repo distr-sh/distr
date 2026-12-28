@@ -374,7 +374,7 @@ func authResetPasswordHandler(r *http.Request) (respond.Responder, error) {
 		} else {
 			return nil, fmt.Errorf("could not send reset mail: %w", err)
 		}
-	} else if orgs, err := db.GetOrganizationsForUser(ctx, user.ID); err != nil {
+	} else if onlyOrg, err := userauth.OnlyOrganization(ctx, *user); err != nil {
 		return nil, fmt.Errorf("could not send reset mail: %w", err)
 	} else if _, token, err := authjwt.GenerateResetToken(*user); err != nil {
 		return nil, fmt.Errorf("could not send reset mail: %w", err)
@@ -386,16 +386,16 @@ func authResetPasswordHandler(r *http.Request) (respond.Responder, error) {
 			mailx.To(user.Email),
 			mailx.Subject("Password reset"),
 		}
-		if len(orgs) > 0 {
-			customerOrgID = orgs[0].CustomerOrganizationID
-			if result, err := db.GetOrganizationWithBranding(ctx, orgs[0].ID); err != nil {
+		// An account is shared by all organizations of its user, so the mail server and the domain of an organization
+		// are only used if the user belongs to no other one.
+		if onlyOrg != nil {
+			customerOrgID = onlyOrg.CustomerOrganizationID
+			if result, err := db.GetOrganizationWithBranding(ctx, onlyOrg.ID); err != nil {
 				return nil, fmt.Errorf("failed to get org with branding: %w", err)
 			} else {
 				organization = result
 			}
 
-			// The mail is sent through the organization of the user's first membership: the reset
-			// request is unauthenticated, so there is no current organization to resolve.
 			if result, err := custommail.MailerForOrganization(ctx, organization.ID); err != nil {
 				return nil, fmt.Errorf("could not send reset mail: %w", err)
 			} else {

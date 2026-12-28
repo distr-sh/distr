@@ -9,6 +9,7 @@ import (
 	"github.com/distr-sh/distr/internal/auth"
 	"github.com/distr-sh/distr/internal/authjwt"
 	"github.com/distr-sh/distr/internal/blocklist"
+	"github.com/distr-sh/distr/internal/customdomains"
 	"github.com/distr-sh/distr/internal/custommail"
 	"github.com/distr-sh/distr/internal/db"
 	"github.com/distr-sh/distr/internal/distrerr"
@@ -25,6 +26,9 @@ import (
 )
 
 func SettingsRouter(r chiopenapi.Router) {
+	// This rejects the tokens from password reset, invitation and verification mails, which have no organization.
+	r.Use(middleware.RequireOrgAndRole)
+
 	r.Route("/user", func(r chiopenapi.Router) {
 		r.WithOptions(option.GroupTags("Settings"), option.GroupHidden(true))
 		r.Use(middleware.RequireNonAccessToken)
@@ -94,7 +98,7 @@ func SettingsRouter(r chiopenapi.Router) {
 		// holds one has no business minting another, so these endpoints are not part of the API.
 		r.WithOptions(option.GroupHidden())
 
-		r.Use(middleware.RequireOrgAndRole, middleware.RequireNonAccessToken, middleware.RequireNonLensContext)
+		r.Use(middleware.RequireNonAccessToken, middleware.RequireNonLensContext)
 
 		r.Get("/", respond.Handler(getAccessTokensHandler))
 
@@ -195,14 +199,19 @@ func userSettingsUpdateEmailHandler(r *http.Request) (respond.Responder, error) 
 		}
 		user.Email = oldEmail
 
-		if mailer, err := custommail.MailerForOrganization(ctx, *auth.CurrentOrgID()); err != nil {
-			return nil, fmt.Errorf("failed to resolve mailer for email change: %w", err)
+		if mailer, from, err := custommail.MailerAndFromAddressForUserAccount(
+			ctx, *user, *auth.CurrentOrgWithBranding(),
+		); err != nil {
+			return nil, fmt.Errorf("failed to resolve mailer and from address for email change: %w", err)
+		} else if host, err := customdomains.UserAccountDomainOrDefault(
+			ctx, *user, *auth.CurrentOrgWithBranding(), auth.CurrentCustomerOrgID(),
+		); err != nil {
+			return nil, fmt.Errorf("failed to resolve host for email change: %w", err)
 		} else if err := mailer.Send(ctx,
 			mailx.To(body.Email),
+			mailx.From(*from),
 			mailx.Subject("[Action required] Distr E-Mail address change"),
-			mailtemplates.UpdateEmail(
-				ctx, *user, *auth.CurrentOrgWithBranding(), auth.CurrentCustomerOrgID(), token,
-			),
+			mailtemplates.UpdateEmail(ctx, *user, *auth.CurrentOrgWithBranding(), host, token),
 		); err != nil {
 			return nil, fmt.Errorf("failed to send email verification: %w", err)
 		} else {
