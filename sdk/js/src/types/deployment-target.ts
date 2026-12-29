@@ -24,6 +24,8 @@ export interface DeploymentTarget extends BaseModel, Named {
   podAnnotations?: Record<string, string>;
   nodeSelector?: Record<string, string>;
   tolerations?: DeploymentTargetToleration[];
+  /** Whether vendors and partners ignore the issues, updates and activity of this target. Absent for customers. */
+  issuesIgnored?: boolean;
 }
 
 export interface DeploymentTargetResources {
@@ -64,4 +66,6 @@ export interface CreateDeploymentTargetRequest extends DeploymentTargetSettings 
 
 export interface UpdateDeploymentTargetRequest extends DeploymentTargetSettings {
   controllerVersionId?: string;
+  /** Keeps the current value when absent. Customers cannot set it. */
+  issuesIgnored?: boolean;
 }

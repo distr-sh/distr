@@ -22,12 +22,16 @@ func CreateDeploymentTargetToInternal(request api.CreateDeploymentTargetRequest)
 //
 //nolint:staticcheck // clients written against the response model send only the deprecated field
 func UpdateDeploymentTargetToInternal(
-	id uuid.UUID,
+	existing types.DeploymentTarget,
 	request api.UpdateDeploymentTargetRequest,
 ) types.DeploymentTargetFull {
 	dt := deploymentTargetSettingsToInternal(request.DeploymentTargetSettings)
-	dt.ID = id
+	dt.ID = existing.ID
 	dt.ControllerVersionID = referencedID(request.ControllerVersionID, request.ControllerVersion)
+	dt.IssuesIgnored = existing.IssuesIgnored
+	if request.IssuesIgnored != nil {
+		dt.IssuesIgnored = *request.IssuesIgnored
+	}
 	return types.DeploymentTargetFull{DeploymentTarget: dt}
 }
 
@@ -57,13 +61,18 @@ func deploymentTargetSettingsToInternal(settings api.DeploymentTargetSettings) t
 	}
 }
 
-// DeploymentTargetToAPI returns a mapper that shows the deployments of a target as DeploymentToAPI does.
+// DeploymentTargetToAPI returns a mapper that shows the deployments of a target as DeploymentToAPI does and leaves
+// IssuesIgnored out for a customer viewer.
 func DeploymentTargetToAPI(
 	viewerCustomerOrgID *uuid.UUID,
 	viewerPartnerOrgID *uuid.UUID,
 ) func(types.DeploymentTargetFull) api.DeploymentTargetResponse {
 	deploymentToAPI := DeploymentToAPI(viewerCustomerOrgID, viewerPartnerOrgID)
 	return func(dt types.DeploymentTargetFull) api.DeploymentTargetResponse {
+		var issuesIgnored *bool
+		if viewerCustomerOrgID == nil {
+			issuesIgnored = &dt.IssuesIgnored
+		}
 		return api.DeploymentTargetResponse{
 			ID:                          dt.ID,
 			CreatedAt:                   dt.CreatedAt,
@@ -88,6 +97,7 @@ func DeploymentTargetToAPI(
 			CustomerOrganization:        PtrOrNil(dt.CustomerOrganization, CustomerOrganizationToAPI),
 			Deployments:                 List(dt.Deployments, deploymentToAPI),
 			ControllerVersion:           ControllerVersionToAPI(dt.ControllerVersion),
+			IssuesIgnored:               issuesIgnored,
 		}
 	}
 }

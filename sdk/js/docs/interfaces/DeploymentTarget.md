@@ -87,6 +87,14 @@
 
 ---
 
+### issuesIgnored?
+
+> `optional` **issuesIgnored?**: `boolean`
+
+Whether vendors and partners ignore the issues, updates and activity of this target. Absent for customers.
+
+---
+
 ### metricsEnabled
 
 > **metricsEnabled**: `boolean`

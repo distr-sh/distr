@@ -208,6 +208,7 @@ type UpdateDeploymentTargetRequest struct {
 	ControllerVersionID *uuid.UUID `json:"controllerVersionId,omitempty"`
 	// Deprecated: ControllerVersion is what clients sent before ControllerVersionID existed.
 	ControllerVersion *EntityReference `json:"controllerVersion,omitempty" deprecated:"true"`
+	IssuesIgnored     *bool            `json:"issuesIgnored,omitempty" description:"Leaves the deployment target out of the issues, updates and activity shown to vendors and partners. Absent keeps the current value. Customers cannot set it."` //nolint:lll
 }
 
 type ControllerVersion struct {
@@ -240,6 +241,7 @@ type DeploymentTargetResponse struct {
 	CustomerOrganization        *CustomerOrganization        `json:"customerOrganization,omitempty"`
 	Deployments                 []DeploymentResponse         `json:"deployments"`
 	ControllerVersion           ControllerVersion            `json:"controllerVersion"`
+	IssuesIgnored               *bool                        `json:"issuesIgnored,omitempty" description:"Absent for customers"` //nolint:lll
 }
 
 type DeploymentResponse struct {

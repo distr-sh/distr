@@ -28,6 +28,13 @@
                 Reconnect pending
               </span>
             }
+            @if (deploymentTarget().issuesIgnored) {
+              <span
+                class="distr-badge distr-badge-neutral shrink-0 whitespace-nowrap"
+                title="The home page and customer pages leave out the issues, updates and activity of this deployment.">
+                Issues ignored
+              </span>
+            }
           </div>
           <p class="truncate text-sm text-gray-500 dark:text-gray-400" [title]="deploymentTarget().name">
             {{ deploymentTarget().name }}
@@ -660,6 +667,25 @@
             <label for="image-cleanup-checkbox" class="ms-2 text-sm font-medium text-gray-900 dark:text-gray-300">
               Enable container image cleanup
             </label>
+          </div>
+        }
+
+        @if (!isCustomer) {
+          <div class="space-y-1">
+            <div class="flex items-center">
+              <input
+                id="issues-ignored-checkbox"
+                type="checkbox"
+                formControlName="issuesIgnored"
+                class="distr-checkbox" />
+              <label for="issues-ignored-checkbox" class="ms-2 text-sm font-medium text-gray-900 dark:text-gray-300">
+                Ignore issues
+              </label>
+            </div>
+            <p class="distr-hint">
+              Leaves this deployment out of the issues, updates and activity on the home page and customer pages. Alerts
+              are still sent.
+            </p>
           </div>
         }
 

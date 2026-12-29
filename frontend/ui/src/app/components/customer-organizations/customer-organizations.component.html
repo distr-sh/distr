@@ -132,6 +132,13 @@
                             {{ deployments.noStatus }} no status
                           </span>
                         }
+                        @if (deployments.ignored > 0) {
+                          <span
+                            class="distr-text-muted group-hover:underline"
+                            title="In error or stale, but their issues are ignored">
+                            {{ deployments.ignored }} ignored
+                          </span>
+                        }
                       </span>
                     </a>
                   }

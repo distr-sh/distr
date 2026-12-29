@@ -84,6 +84,11 @@
                   <span class="whitespace-nowrap">&middot; {{ health.affected.more }} more</span>
                 }
               </span>
+            } @else if (health.ignored > 0) {
+              <ng-container [ngPlural]="health.ignored">
+                <ng-template ngPluralCase="=1">Issues of 1 deployment ignored</ng-template>
+                <ng-template ngPluralCase="other">Issues of {{ health.ignored }} deployments ignored</ng-template>
+              </ng-container>
             } @else if (type === 'success') {
               All deployments up and running
             } @else {

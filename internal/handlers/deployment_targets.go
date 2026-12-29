@@ -196,8 +196,10 @@ func updateDeploymentTarget(r *http.Request) (respond.Responder, error) {
 		return resp, nil
 	} else if err := request.Validate(existing.Type); err != nil {
 		return respond.BadRequest(err.Error()), nil
+	} else if request.IssuesIgnored != nil && auth.CurrentCustomerOrgID() != nil {
+		return respond.Forbidden("customers cannot change whether the issues of a deployment are ignored"), nil
 	} else {
-		dt := mapping.UpdateDeploymentTargetToInternal(existing.ID, request)
+		dt := mapping.UpdateDeploymentTargetToInternal(existing.DeploymentTarget, request)
 		if dt.ControllerVersionID == nil && dt.AutomaticUpdatesEnabled {
 			// Without this, enabling automatic updates would only take effect on the next restart.
 			if controllerVersion, err := db.GetCurrentControllerVersion(ctx); err != nil {

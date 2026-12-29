@@ -7,6 +7,8 @@ export interface DeploymentHealth {
   error: number;
   stale: number;
   progressing: number;
+  /** The deployments in error or stale whose issues are ignored, which `error` and `stale` leave out. */
+  ignored: number;
 }
 
 export interface VendorHomeUpdates {

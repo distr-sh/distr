@@ -46,7 +46,9 @@ export function toCustomerOverviewUsers(users: UserAccountWithRole[], limit: num
 
 export function toAffectedTargetNames(targets: DeploymentTarget[], status: DeploymentDisplayStatus): string[] {
   return targets
-    .filter((target) => target.deployments.some((it) => deploymentDisplayStatus(it) === status))
+    .filter(
+      (target) => !target.issuesIgnored && target.deployments.some((it) => deploymentDisplayStatus(it) === status)
+    )
     .map((target) => target.name);
 }
 
@@ -57,9 +59,11 @@ export function toCustomerOverviewUpdates(
   entitlements: ApplicationEntitlement[],
   pulls: LatestArtifactPull[]
 ): CustomerOverviewUpdates {
-  const deployments = targets.flatMap((target) => target.deployments);
-  if (deployments.length > 0) {
-    const outdated = deployments.filter((it) => isDeploymentOutdated(it, applications, entitlements)).length;
+  if (targets.some((target) => target.deployments.length > 0)) {
+    const outdated = targets
+      .filter((target) => !target.issuesIgnored)
+      .flatMap((target) => target.deployments)
+      .filter((it) => isDeploymentOutdated(it, applications, entitlements)).length;
     return {source: 'deployments', outdated};
   } else if (pulls.length > 0) {
     return {source: 'downloads', outdated: pulls.filter((pull) => pull.availableUpdate !== undefined).length};

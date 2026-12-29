@@ -70,12 +70,20 @@ const deploymentStatusFilterLabels = new Map(
   deploymentStatusFilterSelectOptions.map((option) => [option.value, option.label])
 );
 
+/**
+ * With ignored issues, a deployment matches neither error, stale nor outdated, so that the list shows exactly the
+ * deployments the cards linking to these filters count.
+ */
 function deploymentStatusFilters(
   deployment: DeploymentWithLatestRevision,
+  areIssuesIgnored: boolean,
   applications: Application[],
   entitlements: ApplicationEntitlement[]
 ): DeploymentStatusFilter[] {
   const status = deploymentDisplayStatus(deployment);
+  if (areIssuesIgnored) {
+    return status === 'error' || status === 'stale' ? ['issues_ignored'] : [status, 'issues_ignored'];
+  }
   return isDeploymentOutdated(deployment, applications, entitlements) ? [status, 'outdated'] : [status];
 }
 
@@ -156,7 +164,9 @@ export class DeploymentTargetsComponent implements AfterViewInit {
     () => this.queryParams().getAll('status').filter(isDeploymentStatusFilter),
     {equal: arraysEqual}
   );
-  protected readonly statusSelectOptions = deploymentStatusFilterSelectOptions;
+  protected readonly statusSelectOptions = this.auth.isCustomer()
+    ? deploymentStatusFilterSelectOptions.filter((option) => option.value !== 'issues_ignored')
+    : deploymentStatusFilterSelectOptions;
 
   protected readonly customerSelectOptions = toSignal(
     this.isVendorOrPartner
@@ -251,7 +261,9 @@ export class DeploymentTargetsComponent implements AfterViewInit {
       return deploymentTargets.filter((dt) => {
         const deployments = dt.deployments.map((d) => ({
           deployment: d,
-          statuses: needsStatuses ? deploymentStatusFilters(d, applications, entitlements) : [],
+          statuses: needsStatuses
+            ? deploymentStatusFilters(d, dt.issuesIgnored ?? false, applications, entitlements)
+            : [],
         }));
         const isSearchMatch =
           !query ||
