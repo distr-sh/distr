@@ -32,7 +32,7 @@ type customDomainPathRequest struct {
 func CustomDomainsRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Custom Domains"))
 	requireAccessTokenScope(r, types.AccessTokenResourceSettings)
-	r.Use(middleware.RequireOrgAndRole, middleware.RequireAdmin)
+	r.Use(middleware.RequireOrgAndRole, middleware.RequireAdmin, middleware.CustomDomainsFeatureMiddleware)
 	r.Get("/", respond.Handler(getCustomDomainsHandler)).
 		With(option.Description("List the custom domains within the caller's scope: every domain for a " +
 			"vendor, one customer's own for a customer, or the domains of the customers assigned to a partner")).

@@ -7,6 +7,7 @@ import (
 
 	"github.com/distr-sh/distr/internal/authjwt"
 	internalctx "github.com/distr-sh/distr/internal/context"
+	"github.com/distr-sh/distr/internal/customdomains"
 	"github.com/distr-sh/distr/internal/custommail"
 	"github.com/distr-sh/distr/internal/db"
 	"github.com/distr-sh/distr/internal/distrerr"
@@ -26,17 +27,22 @@ func SendUserVerificationMail(
 ) error {
 	log := internalctx.GetLogger(ctx)
 
-	mailer, err := custommail.MailerForOrganization(ctx, org.ID)
-	if err != nil {
-		return fmt.Errorf("failed to resolve mailer for verification mail: %w", err)
-	}
-
 	branding, err := db.GetOrganizationBranding(ctx, org.ID)
 	if err != nil && !errors.Is(err, distrerr.ErrNotFound) {
 		return fmt.Errorf("failed to get organization branding for verification mail: %w", err)
 	}
 
 	owb := types.OrganizationWithBranding{Organization: org, Branding: branding}
+
+	mailer, from, err := custommail.MailerAndFromAddressForUserAccount(ctx, userAccount, owb)
+	if err != nil {
+		return fmt.Errorf("failed to resolve mailer and from address for verification mail: %w", err)
+	}
+
+	host, err := customdomains.UserAccountDomainOrDefault(ctx, userAccount, owb, customerOrgID)
+	if err != nil {
+		return fmt.Errorf("failed to resolve host for verification mail: %w", err)
+	}
 
 	// TODO: Should probably use a different mechanism for invite tokens but for now this should work OK
 	if _, token, err := authjwt.GenerateVerificationTokenValidFor(userAccount); err != nil {
@@ -45,8 +51,9 @@ func SendUserVerificationMail(
 	} else {
 		if err := mailer.Send(ctx,
 			mailx.To(userAccount.Email),
+			mailx.From(*from),
 			mailx.Subject("Verify your Distr account"),
-			mailtemplates.VerifyEmail(ctx, userAccount, owb, customerOrgID, token, greetWithOrgName),
+			mailtemplates.VerifyEmail(ctx, userAccount, owb, host, token, greetWithOrgName),
 		); err != nil {
 			log.Error(
 				"could not send verification mail",

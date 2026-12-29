@@ -4,7 +4,6 @@ import {DeploymentTarget} from '@distr-sh/distr-sdk';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
 import {faShip} from '@fortawesome/free-solid-svg-icons';
 import {firstValueFrom} from 'rxjs';
-import {fromBase64} from '../../util/encoding';
 import {getFormDisplayedError} from '../../util/errors';
 import {AlertComponent} from '../components/alert/alert.component';
 import {ModalComponent} from '../components/modal/modal.component';
@@ -21,6 +20,7 @@ import {DeploymentWithForm} from '../types/deployment-form';
 import {
   DeploymentFormComponent,
   DeploymentFormValue,
+  mapToDeploymentFormValue,
   mapToDeploymentRequest,
 } from './deployment-form/deployment-form.component';
 
@@ -72,16 +72,9 @@ export class DeploymentModalComponent {
     effect(() => {
       const deployment = this.deployment();
       this.deployForm.reset({
-        deploymentId: deployment?.id,
-        applicationId: deployment?.applicationId,
+        ...(deployment && mapToDeploymentFormValue(deployment)),
         applicationVersionId: this.versionId() ?? deployment?.applicationVersionId,
-        applicationEntitlementId: deployment?.applicationEntitlementId,
-        releaseName: deployment?.releaseName,
-        valuesYaml: deployment?.valuesYaml ? fromBase64(deployment.valuesYaml) : undefined,
-        swarmMode: deployment?.dockerType === 'swarm',
-        envFileData: deployment?.envFileData ? fromBase64(deployment.envFileData) : undefined,
         automaticApplicationUpdatesEnabled: deployment?.automaticApplicationUpdatesEnabled ?? false,
-        helmOptions: deployment?.helmOptions,
         configurationMode: deployment?.configurationMode,
       });
     });
@@ -111,7 +104,7 @@ export class DeploymentModalComponent {
     this.deployForm.markAllAsTouched();
     if (this.deployForm.valid) {
       this.loading.set(true);
-      const deployment = mapToDeploymentRequest(this.deployForm.value!, this.deploymentTarget().id!);
+      const deployment = mapToDeploymentRequest(this.deployForm.value!, this.deploymentTarget());
       try {
         await firstValueFrom(this.deploymentTargets.deploy(deployment));
         this.toast.success('Deployment saved successfully');

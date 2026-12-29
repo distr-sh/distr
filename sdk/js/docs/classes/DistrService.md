@@ -416,6 +416,7 @@ If true, the existing deployment configuration (values YAML, env file, helm opti
 > **updateDeployment**(`params`): `Promise`\<`void`\>
 
 Updates the deployment of an existing deployment target to the specified application version.
+The existing env file and Helm options are always kept. The existing values YAML is kept unless a new one is given.
 
 #### Parameters
 

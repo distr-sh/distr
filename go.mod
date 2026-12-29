@@ -22,9 +22,9 @@ require (
 	github.com/docker/compose/v5 v5.8.1
 	github.com/exaring/otelpgx v0.14.0
 	github.com/fsnotify/fsnotify v1.10.1
-	github.com/getsentry/sentry-go v0.50.0
-	github.com/getsentry/sentry-go/otel v0.50.0
-	github.com/getsentry/sentry-go/otel/otlp v0.50.0
+	github.com/getsentry/sentry-go v0.50.1
+	github.com/getsentry/sentry-go/otel v0.50.1
+	github.com/getsentry/sentry-go/otel/otlp v0.50.1
 	github.com/glasskube/pkg/crypto v0.2.1
 	github.com/glasskube/pkg/seekbuf v0.1.2
 	github.com/go-chi/chi/v5 v5.5.0
@@ -41,8 +41,8 @@ require (
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/joho/godotenv v1.5.1
 	github.com/lestrrat-go/jwx/v4 v4.7.1
-	github.com/moby/moby/api v1.57.0
-	github.com/moby/moby/client v0.6.3
+	github.com/moby/moby/api v1.57.1
+	github.com/moby/moby/client v0.6.4
 	github.com/oaswrap/spec v0.5.3
 	github.com/oaswrap/spec-ui v0.2.2
 	github.com/oaswrap/spec/adapter/chiopenapi v0.5.3

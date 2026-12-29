@@ -830,7 +830,6 @@
     class="w-120">
     @if (selectedDeployment(); as deployment) {
       <app-deployment-revisions-timeline
-        [deploymentTarget]="deploymentTarget()"
         [deploymentId]="deployment.id!"
         [currentRevisionId]="deployment.currentDeploymentRevisionId"
         [latestRevisionId]="deployment.deploymentRevisionId"

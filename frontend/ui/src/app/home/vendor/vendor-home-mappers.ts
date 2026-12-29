@@ -7,7 +7,8 @@ import {
   DeploymentTarget,
 } from '@distr-sh/distr-sdk';
 import dayjs, {Dayjs} from 'dayjs';
-import {isDeploymentOutdated} from '../../../util/versions';
+import {never} from '../../../util/exhaust';
+import {availableDeploymentUpdate} from '../../../util/versions';
 import {toCustomerLicenseStatus} from '../../components/customer-organizations/customer-list-mappers';
 import {
   DeploymentDisplayStatus,
@@ -19,9 +20,10 @@ import {License} from '../../types/license';
 import {SupportBundle} from '../../types/support-bundle';
 import {
   DeploymentHealth,
-  VendorHomeAdvisoryCounts,
+  VendorHomeAdvisorySummary,
   VendorHomeCustomer,
   VendorHomeCustomerIssue,
+  VendorHomeCustomerIssueType,
   VendorHomeLicenseIssueType,
   VendorHomeLicenses,
   VendorHomeUpdates,
@@ -58,14 +60,16 @@ export function filterOpenSupportBundles(bundles: SupportBundle[]): SupportBundl
 /** The advisory statuses the advisories card counts and links to. */
 export const vendorHomeOpenAdvisoryStatuses: AdvisoryStatus[] = ['triage', 'draft', 'published'];
 
-export function toVendorHomeAdvisoryCounts(advisories: Advisory[]): VendorHomeAdvisoryCounts {
+export function toVendorHomeAdvisorySummary(advisories: Advisory[]): VendorHomeAdvisorySummary {
   const count = (status: AdvisoryStatus) => advisories.reduce((c, it) => (it.status === status ? c + 1 : c), 0);
+  const open = advisories.filter((it) => vendorHomeOpenAdvisoryStatuses.includes(it.status));
   return {
     total: advisories.length,
-    open: advisories.filter((it) => vendorHomeOpenAdvisoryStatuses.includes(it.status)).length,
+    open: open.length,
     triage: count('triage'),
     draft: count('draft'),
     published: count('published'),
+    anyCustomerAffected: open.some((it) => it.affected),
   };
 }
 
@@ -98,10 +102,18 @@ function customerTargets(customer: CustomerOrganization, targets: DeploymentTarg
   return targets.filter((target) => target.customerOrganization?.id === customer.id);
 }
 
+export interface CustomerVersionUpdate {
+  from: string;
+  to: string;
+}
+
+/** `outdated` and `total` count the deployments, or the pulled artifacts of a customer without deployments. */
 export interface CustomerUpdates {
-  hasDeploymentsOrPulls: boolean;
-  isOutdated: boolean;
+  outdated: number;
+  total: number;
   outdatedDeployments: number;
+  /** Undefined unless every available update is between the same two versions of one application or artifact. */
+  versionUpdate?: CustomerVersionUpdate;
 }
 
 /**
@@ -117,10 +129,27 @@ export function toCustomerUpdates(
 ): CustomerUpdates {
   const deployments = customerTargets(customer, targets).flatMap((target) => target.deployments);
   const customerPulls = pulls.filter((pull) => pull.customerOrganizationId === customer.id);
-  const outdatedDeployments = deployments.filter((it) => isDeploymentOutdated(it, applications, entitlements)).length;
-  const isOutdated =
-    deployments.length > 0 ? outdatedDeployments > 0 : customerPulls.some((pull) => pull.availableUpdate !== undefined);
-  return {hasDeploymentsOrPulls: deployments.length + customerPulls.length > 0, isOutdated, outdatedDeployments};
+  const deploymentUpdates = deployments.flatMap((it) => {
+    const latest = availableDeploymentUpdate(it, applications, entitlements);
+    const from = it.currentApplicationVersionName ?? it.applicationVersionName;
+    return latest ? [{source: it.application.id, from, to: latest.name}] : [];
+  });
+  const updates =
+    deployments.length > 0
+      ? deploymentUpdates
+      : customerPulls.flatMap(({artifactId, versionName, availableUpdate}) =>
+          availableUpdate === undefined ? [] : [{source: artifactId, from: versionName, to: availableUpdate}]
+        );
+  const [first, ...others] = updates;
+  const isSingleUpdate =
+    first !== undefined &&
+    others.every((it) => it.source === first.source && it.from === first.from && it.to === first.to);
+  return {
+    outdated: updates.length,
+    total: deployments.length || customerPulls.length,
+    outdatedDeployments: deploymentUpdates.length,
+    versionUpdate: isSingleUpdate ? {from: first.from, to: first.to} : undefined,
+  };
 }
 
 export function toVendorHomeUpdates(
@@ -134,8 +163,8 @@ export function toVendorHomeUpdates(
   let outdatedCustomers = 0;
   for (const customer of customers) {
     const updates = toCustomerUpdates(customer, targets, applications, entitlements, pulls);
-    hasDeploymentsOrPulls ||= updates.hasDeploymentsOrPulls;
-    if (updates.isOutdated) {
+    hasDeploymentsOrPulls ||= updates.total > 0;
+    if (updates.outdated > 0) {
       outdatedCustomers++;
     }
   }
@@ -162,7 +191,8 @@ function toCustomerUsage(
 /**
  * Counts as issues of a customer every deployment in error or stale, every outdated deployment (or the outdated
  * artifact pulls of a customer without deployments, as one issue), a license that needs attention and every open
- * support request. Customers with issues come first, the most first, and the rest follow alphabetically.
+ * support request. Customers with an issue shown in red come first, then those with other issues, each the most
+ * issues first, and the rest follow alphabetically.
  * `licenses` and `openSupportBundles` are `null` while the organization lacks the feature.
  */
 export function toVendorHomeCustomers(
@@ -174,6 +204,7 @@ export function toVendorHomeCustomers(
   licenses: VendorHomeLicenses | null,
   openSupportBundles: SupportBundle[] | null
 ): VendorHomeCustomer[] {
+  const urgency = ({issues}: VendorHomeCustomer) => (customerIssuesVariant(issues) === 'error' ? 0 : 1);
   return customers
     .map((customer) => {
       const health = toDeploymentHealth(customerTargets(customer, targets));
@@ -182,7 +213,7 @@ export function toVendorHomeCustomers(
       const issues: VendorHomeCustomerIssue[] = [
         {type: 'error', count: health.error},
         {type: 'stale', count: health.stale},
-        {type: 'outdated', count: updates.outdatedDeployments || (updates.isOutdated ? 1 : 0)},
+        {type: 'outdated', count: updates.outdatedDeployments || (updates.outdated > 0 ? 1 : 0)},
         ...(licenseIssue ? [{type: licenseIssue, count: 1}] : []),
         {
           type: 'support',
@@ -197,9 +228,34 @@ export function toVendorHomeCustomers(
         issues: issues.filter((issue) => issue.count > 0),
       };
     })
-    .sort((a, b) => countCustomerIssues(b.issues) - countCustomerIssues(a.issues) || a.name.localeCompare(b.name));
+    .sort(
+      (a, b) =>
+        urgency(a) - urgency(b) ||
+        countCustomerIssues(b.issues) - countCustomerIssues(a.issues) ||
+        a.name.localeCompare(b.name)
+    );
 }
 
-export function countCustomerIssues(issues: VendorHomeCustomerIssue[]): number {
+function countCustomerIssues(issues: VendorHomeCustomerIssue[]): number {
   return issues.reduce((count, issue) => count + issue.count, 0);
+}
+
+export function customerIssuesVariant(issues: VendorHomeCustomerIssue[]): 'error' | 'warning' {
+  return issues.some((issue) => customerIssueVariant(issue.type) === 'error') ? 'error' : 'warning';
+}
+
+function customerIssueVariant(type: VendorHomeCustomerIssueType): 'error' | 'warning' {
+  switch (type) {
+    case 'error':
+    case 'expired':
+      return 'error';
+    case 'stale':
+    case 'outdated':
+    case 'expiring':
+    case 'no_license':
+    case 'support':
+      return 'warning';
+    default:
+      return never(type);
+  }
 }

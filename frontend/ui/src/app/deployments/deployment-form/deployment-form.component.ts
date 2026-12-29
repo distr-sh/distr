@@ -24,7 +24,13 @@ import {
   Validators,
 } from '@angular/forms';
 import {RouterLink} from '@angular/router';
-import {ApplicationVersionResource, DeploymentType, HelmOptions} from '@distr-sh/distr-sdk';
+import {
+  ApplicationVersionResource,
+  DeploymentTarget,
+  DeploymentType,
+  DeploymentWithLatestRevision,
+  HelmOptions,
+} from '@distr-sh/distr-sdk';
 import {
   BehaviorSubject,
   catchError,
@@ -49,7 +55,7 @@ import {
   takeUntil,
   tap,
 } from 'rxjs';
-import {isArchived, isExpired} from '../../../util/dates';
+import {isArchived} from '../../../util/dates';
 import {fromBase64, toBase64} from '../../../util/encoding';
 import {getFormDisplayedError} from '../../../util/errors';
 import {DURATION_REGEX, HELM_RELEASE_NAME_MAX_LENGTH, HELM_RELEASE_NAME_REGEX} from '../../../util/validation';
@@ -65,6 +71,7 @@ import {PillTabBarComponent} from '../../components/pill-tab-bar.component';
 import {TabBarComponent, TabItem} from '../../components/tab-bar.component';
 import {AutotrimDirective} from '../../directives/autotrim.directive';
 import {InnerMarkdownDirective} from '../../directives/inner-markdown.directive';
+import {mightMissArtifactEntitlements} from '../../licenses/artifact-entitlements/missing-artifact-entitlements';
 import {ApplicationEntitlementsService} from '../../services/application-entitlements.service';
 import {ApplicationsService} from '../../services/applications.service';
 import {ArtifactEntitlementsService} from '../../services/artifact-entitlements.service';
@@ -108,20 +115,38 @@ export type DeploymentFormValue = Partial<{
   formState: DeploymentFormState;
 }>;
 
+/**
+ * Leaves out automaticApplicationUpdatesEnabled, which belongs to the deployment rather than to its revision: a request
+ * that repeats it is rejected once the application no longer allows automatic updates.
+ */
+export function mapToDeploymentFormValue(deployment: DeploymentWithLatestRevision): DeploymentFormValue {
+  return {
+    deploymentId: deployment.id,
+    applicationId: deployment.application.id,
+    applicationVersionId: deployment.applicationVersionId,
+    applicationEntitlementId: deployment.applicationEntitlementId,
+    releaseName: deployment.releaseName,
+    valuesYaml: deployment.valuesYaml ? fromBase64(deployment.valuesYaml) : undefined,
+    swarmMode: deployment.dockerType === 'swarm',
+    envFileData: deployment.envFileData ? fromBase64(deployment.envFileData) : undefined,
+    helmOptions: deployment.helmOptions,
+  };
+}
+
 export function mapToDeploymentRequest(
   value: DeploymentFormValue,
-  deploymentTargetId: string
+  deploymentTarget: DeploymentTarget
 ): DeploymentRequestWithForm {
   return {
     configurationMode: value.configurationMode,
     formState: value.formState,
-    deploymentTargetId: deploymentTargetId,
+    deploymentTargetId: deploymentTarget.id!,
     applicationVersionId: value.applicationVersionId!,
     applicationEntitlementId: value.applicationEntitlementId || undefined,
     deploymentId: value.deploymentId || undefined,
     releaseName: value.releaseName || undefined,
     valuesYaml: value.valuesYaml ? toBase64(value.valuesYaml) : undefined,
-    dockerType: value.swarmMode ? 'swarm' : 'compose',
+    dockerType: deploymentTarget.type === 'docker' ? (value.swarmMode ? 'swarm' : 'compose') : undefined,
     envFileData: value.envFileData ? toBase64(value.envFileData) : undefined,
     forceRestart: value.forceRestart ?? false,
     ignoreRevisionSkew: value.ignoreRevisionSkew ?? false,
@@ -357,10 +382,6 @@ export class DeploymentFormComponent implements OnInit, AfterViewInit, OnDestroy
     shareReplay(1)
   );
 
-  /**
-   * Only a vendor sees every customer's artifact entitlements, which the warning needs to tell whether the
-   * registry restricts pulls at all.
-   */
   protected readonly artifactEntitlementsWarningVisible$ = combineLatest([
     this.featureFlags.isLicensingEnabled$,
     this.customerOrganizationId$,
@@ -368,14 +389,8 @@ export class DeploymentFormComponent implements OnInit, AfterViewInit, OnDestroy
     switchMap(([isLicensingEnabled, customerOrgId]) =>
       isLicensingEnabled && customerOrgId && this.auth.isVendor()
         ? combineLatest([this.organization.get(), this.artifacts.list(), this.artifactEntitlements.list()]).pipe(
-            map(
-              ([organization, artifacts, entitlements]) =>
-                !organization.controllerArtifactEntitlementBypassEnabled &&
-                artifacts.length > 0 &&
-                entitlements.length > 0 &&
-                entitlements.every(
-                  (entitlement) => entitlement.customerOrganizationId !== customerOrgId || isExpired(entitlement)
-                )
+            map(([organization, artifacts, entitlements]) =>
+              mightMissArtifactEntitlements(organization, artifacts, entitlements, customerOrgId)
             )
           )
         : of(false)
@@ -539,6 +554,7 @@ export class DeploymentFormComponent implements OnInit, AfterViewInit, OnDestroy
                 applicationVersionId: raw.applicationVersionId,
                 configurationMode: raw.configurationMode,
                 formState: controls ? deploymentFormAnswers(controls) : undefined,
+                swarmMode: raw.swarmMode,
               }
             : undefined;
         this.onChange?.(callbackArg);
