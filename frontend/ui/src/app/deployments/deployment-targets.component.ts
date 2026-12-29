@@ -160,13 +160,17 @@ export class DeploymentTargetsComponent implements AfterViewInit {
   protected readonly selectedApplicationIds = computed(() => this.queryParams().getAll('applicationId'), {
     equal: arraysEqual,
   });
-  protected readonly selectedStatuses = computed(
-    () => this.queryParams().getAll('status').filter(isDeploymentStatusFilter),
-    {equal: arraysEqual}
-  );
   protected readonly statusSelectOptions = this.auth.isCustomer()
     ? deploymentStatusFilterSelectOptions.filter((option) => option.value !== 'issues_ignored')
     : deploymentStatusFilterSelectOptions;
+  protected readonly selectedStatuses = computed(
+    () =>
+      this.queryParams()
+        .getAll('status')
+        .filter(isDeploymentStatusFilter)
+        .filter((status) => this.statusSelectOptions.some((option) => option.value === status)),
+    {equal: arraysEqual}
+  );
 
   protected readonly customerSelectOptions = toSignal(
     this.isVendorOrPartner

@@ -335,7 +335,13 @@ func CreateDeploymentTarget(
 	}
 }
 
-func UpdateDeploymentTarget(ctx context.Context, dt *types.DeploymentTargetFull, orgID uuid.UUID) error {
+// UpdateDeploymentTarget takes issuesIgnored apart from dt, since nil keeps the value in the database.
+func UpdateDeploymentTarget(
+	ctx context.Context,
+	dt *types.DeploymentTargetFull,
+	orgID uuid.UUID,
+	issuesIgnored *bool,
+) error {
 	controllerUpdateStr := ""
 	db := internalctx.GetDb(ctx)
 	args := pgx.NamedArgs{
@@ -351,7 +357,7 @@ func UpdateDeploymentTarget(ctx context.Context, dt *types.DeploymentTargetFull,
 		"podAnnotations":        dt.PodAnnotations,
 		"nodeSelector":          dt.NodeSelector,
 		"tolerations":           dt.Tolerations,
-		"issuesIgnored":         dt.IssuesIgnored,
+		"issuesIgnored":         issuesIgnored,
 	}
 	if dt.ControllerVersionID != nil {
 		args["controllerVersionId"] = dt.ControllerVersionID
@@ -380,7 +386,7 @@ func UpdateDeploymentTarget(ctx context.Context, dt *types.DeploymentTargetFull,
 				pod_annotations = @podAnnotations,
 				node_selector = @nodeSelector,
 				tolerations = @tolerations,
-				issues_ignored = @issuesIgnored `+controllerUpdateStr+`
+				issues_ignored = COALESCE(@issuesIgnored, dt.issues_ignored) `+controllerUpdateStr+`
 			WHERE id = @id AND organization_id = @orgId RETURNING *
 		)
 		SELECT `+deploymentTargetFullOutputExpr+` FROM updated dt`+deploymentTargetJoinExpr,

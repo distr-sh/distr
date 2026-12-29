@@ -22,16 +22,12 @@ func CreateDeploymentTargetToInternal(request api.CreateDeploymentTargetRequest)
 //
 //nolint:staticcheck // clients written against the response model send only the deprecated field
 func UpdateDeploymentTargetToInternal(
-	existing types.DeploymentTarget,
+	id uuid.UUID,
 	request api.UpdateDeploymentTargetRequest,
 ) types.DeploymentTargetFull {
 	dt := deploymentTargetSettingsToInternal(request.DeploymentTargetSettings)
-	dt.ID = existing.ID
+	dt.ID = id
 	dt.ControllerVersionID = referencedID(request.ControllerVersionID, request.ControllerVersion)
-	dt.IssuesIgnored = existing.IssuesIgnored
-	if request.IssuesIgnored != nil {
-		dt.IssuesIgnored = *request.IssuesIgnored
-	}
 	return types.DeploymentTargetFull{DeploymentTarget: dt}
 }
 
