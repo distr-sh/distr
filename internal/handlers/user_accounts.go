@@ -374,6 +374,8 @@ func resendUserInviteHandler(r *http.Request) (respond.Responder, error) {
 		return userAccountNotFound, nil
 	} else if err != nil {
 		return nil, fmt.Errorf("failed to get user account: %w", err)
+	} else if resp := checkUserAccountWritability(ctx, *userAccount); resp != nil {
+		return resp, nil
 	} else if userAccount.Activated {
 		return respond.BadRequest("this user has already accepted an invitation"), nil
 	} else if organization, err := db.GetOrganizationWithBranding(ctx, *auth.CurrentOrgID()); err != nil {
@@ -431,14 +433,18 @@ func deleteUserAccountHandler(r *http.Request) (respond.Responder, error) {
 }
 
 func patchImageUserAccount(r *http.Request) (respond.Responder, error) {
-	return patchImage(r, nil, func(ctx context.Context, body api.PatchImageRequest) (any, error) {
-		user := internalctx.GetUserAccount(ctx)
-		if err := db.UpdateUserAccountImage(ctx, user, body.ImageID); err != nil {
-			return nil, err
-		} else {
-			return mapping.UserAccountToAPI(*user), nil
-		}
-	})
+	user := internalctx.GetUserAccount(r.Context())
+	if resp := checkUserAccountWritability(r.Context(), *user); resp != nil {
+		return resp, nil
+	} else {
+		return patchImage(r, nil, func(ctx context.Context, body api.PatchImageRequest) (any, error) {
+			if err := db.UpdateUserAccountImage(ctx, user, body.ImageID); err != nil {
+				return nil, err
+			} else {
+				return mapping.UserAccountToAPI(*user), nil
+			}
+		})
+	}
 }
 
 func userAccountMiddleware(r *http.Request) (*http.Request, respond.Responder, error) {
@@ -467,7 +473,7 @@ func checkUserAccountWritability(ctx context.Context, userAccount types.UserAcco
 	if *auth.CurrentUserRole() != types.UserRoleAdmin && (auth.CurrentCustomerOrgID() != nil ||
 		(auth.CurrentPartnerOrgID() != nil && userAccount.CustomerOrganizationID == nil) ||
 		(userAccount.CustomerOrganizationID == nil && userAccount.PartnerOrganizationID == nil)) {
-		return respond.Forbidden("admin role needed to patch user in the given scope")
+		return respond.Forbidden("only administrators can manage this user")
 	}
 
 	return nil

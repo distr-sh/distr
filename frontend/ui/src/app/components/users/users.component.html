@@ -33,7 +33,11 @@
       @for (user of users$ | async; track user.id) {
         <tr class="distr-table-row">
           <td class="pl-4">
-            <button type="button" (click)="uploadImage(user)" aria-label="Upload user avatar" class="cursor-pointer">
+            <button
+              type="button"
+              (click)="uploadImage(user)"
+              [disabled]="!canUploadImage"
+              aria-label="Upload user avatar">
               <app-avatar [image]="user.imageUrl" [name]="user.name" [icon]="faUser" class="size-8 rounded-full" />
             </button>
           </td>
