@@ -494,7 +494,7 @@ var (
 	SupportFeatureMiddleware             = FeatureFlagMiddleware(types.FeatureSupport)
 	NotificationsFeatureMiddleware       = FeatureFlagMiddleware(types.FeatureNotifications)
 	UserRolesFeatureMiddleware           = FeatureFlagMiddleware(types.FeatureUserRoles)
-	ServiceAccountsFeatureMiddleware      = FeatureFlagMiddleware(types.FeatureServiceAccounts)
+	ServiceAccountsFeatureMiddleware     = FeatureFlagMiddleware(types.FeatureServiceAccounts)
 )
 
 // RequireCustomDomainsConfigured rejects requests unless the instance itself is set up for custom
