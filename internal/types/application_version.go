@@ -44,9 +44,12 @@ type ApplicationVersion struct {
 	ValuesFileData   []byte `db:"values_file_data" json:"-"`
 	TemplateFileData []byte `db:"template_file_data" json:"-"`
 	ComposeFileData  []byte `db:"compose_file_data" json:"-"`
-	// FormConfigurationData is the original YAML of the version's form configuration, whose answers the
-	// version's template file reads as .Form. It is nil for a version without a deployment form.
+	// FormConfigurationData is the original YAML of the version's form configuration. It is nil for a version
+	// without a deployment form.
 	FormConfigurationData []byte `db:"form_configuration_data" json:"-"`
+	// FormTemplateFileData reads the answers of the form as .Form and is set exactly when FormConfigurationData is.
+	// TemplateFileData is independent of it: a customer who edits the configuration by hand starts from that one.
+	FormTemplateFileData []byte `db:"form_template_file_data" json:"-"`
 
 	Resources []ApplicationVersionResource `db:"-" json:"resources,omitempty"`
 }

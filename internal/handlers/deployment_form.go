@@ -97,7 +97,7 @@ func renderDeploymentForm(r *http.Request) (respond.Responder, error) {
 		var renderErr error
 		if result.Valid() {
 			valuesYaml, envFileData, renderErr = deploymentform.Render(
-				app.Type, version.TemplateFileData, configuration, result.State, choices)
+				app.Type, version.FormTemplateFileData, configuration, result.State, choices)
 		}
 		return respond.JSON(mapping.DeploymentFormToAPI(result, choices, valuesYaml, envFileData, renderErr)), nil
 	}
@@ -214,7 +214,7 @@ func applyDeploymentForm(
 			}
 		}
 		valuesYaml, envFileData, err := deploymentform.Render(
-			deploymentType, version.TemplateFileData, configuration, result.State, choices)
+			deploymentType, version.FormTemplateFileData, configuration, result.State, choices)
 		if err != nil {
 			return err
 		}

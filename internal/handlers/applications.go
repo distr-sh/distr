@@ -155,6 +155,11 @@ func ApplicationsRouter(r chiopenapi.Router) {
 					With(option.Description("Get the form configuration file of an application version, empty for none")).
 					With(option.Request(ApplicationVersionRequest{})).
 					With(option.Response(http.StatusOK, map[string]any{}, option.ContentType("application/yaml")))
+				r.Get("/form-template-file", respond.Handler(getApplicationVersionFormTemplateFile)).
+					With(option.Description("Get the template file that reads the answers of the form of an application " +
+						"version, empty for none")).
+					With(option.Request(ApplicationVersionRequest{})).
+					With(option.Response(http.StatusOK, nil, option.ContentType("text/plain")))
 				r.Get("/values-file", respond.Handler(getApplicationVersionValuesFile)).
 					With(option.Description("Get application version values file")).
 					With(option.Request(ApplicationVersionRequest{})).
@@ -480,7 +485,7 @@ func createApplicationVersion(r *http.Request) (respond.Responder, error) {
 
 	if resp, err := readTemplateFile(r, &applicationVersion); resp != nil || err != nil {
 		return resp, err
-	} else if resp, err := readFormConfiguration(r, &applicationVersion); resp != nil || err != nil {
+	} else if resp, err := readForm(r, &applicationVersion); resp != nil || err != nil {
 		return resp, err
 	} else if resp, err := readDeploymentFile(r, application.Type, &applicationVersion); resp != nil || err != nil {
 		return resp, err
@@ -530,17 +535,17 @@ func readTemplateFile(r *http.Request, version *types.ApplicationVersion) (respo
 	return resp, err
 }
 
-// readFormConfiguration has to run after readTemplateFile, since a form is only answered for the
-// template to read.
-func readFormConfiguration(r *http.Request, version *types.ApplicationVersion) (respond.Responder, error) {
-	if data, resp, err := readMultipartFile(r, "formconfigurationfile"); resp != nil || err != nil {
+func readForm(r *http.Request, version *types.ApplicationVersion) (respond.Responder, error) {
+	if configuration, resp, err := readMultipartFile(r, "formconfigurationfile"); resp != nil || err != nil {
 		return resp, err
-	} else if data == nil {
+	} else if template, resp, err := readMultipartFile(r, "formtemplatefile"); resp != nil || err != nil {
+		return resp, err
+	} else if configuration == nil && template == nil {
 		return nil, nil
-	} else if err := deploymentform.ValidateConfiguration(data, version.TemplateFileData); err != nil {
+	} else if err := deploymentform.ValidateConfiguration(configuration, template); err != nil {
 		return respond.BadRequest(err.Error()), nil
 	} else {
-		version.FormConfigurationData = data
+		version.FormConfigurationData, version.FormTemplateFileData = configuration, template
 		return nil, nil
 	}
 }
@@ -692,6 +697,10 @@ func getApplicationVersionTemplateFile(r *http.Request) (respond.Responder, erro
 
 func getApplicationVersionFormConfigurationFile(r *http.Request) (respond.Responder, error) {
 	return applicationVersionFile(r, func(av types.ApplicationVersion) []byte { return av.FormConfigurationData })
+}
+
+func getApplicationVersionFormTemplateFile(r *http.Request) (respond.Responder, error) {
+	return applicationVersionFile(r, func(av types.ApplicationVersion) []byte { return av.FormTemplateFileData })
 }
 
 func getApplicationVersionFormConfiguration(r *http.Request) (respond.Responder, error) {

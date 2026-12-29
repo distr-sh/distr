@@ -18,8 +18,8 @@ type renderData struct {
 	LicenseKeys map[string]string
 }
 
-// Render is the form render: it renders the template of an application version with the form state
-// as .Form, into values for a Helm application or an env file for a Docker one. References to
+// Render is the form render: it renders the form template of an application version with the form
+// state as .Form, into values for a Helm application or an env file for a Docker one. References to
 // secrets and license keys, whether written by the vendor or produced by a secret or license key
 // field, stay references for the deploy render to resolve, so the result never contains their values.
 func Render(
@@ -62,8 +62,8 @@ func render(templateFileData []byte, configuration *Configuration, state State, 
 	return buf.Bytes(), nil
 }
 
-// validateTemplate checks that the template of a version with a form configuration parses as the
-// form render parses it and reads the answers.
+// validateTemplate checks that a form template parses as the form render parses it and reads the
+// answers.
 func validateTemplate(templateFileData []byte) error {
 	tpl, err := parseTemplate(templateFileData)
 	if err != nil {

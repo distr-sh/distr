@@ -21,8 +21,9 @@ func formDeploymentFixture(g Gomega) (
 ) {
 	version := &types.ApplicationVersion{
 		ID:                    uuid.New(),
-		TemplateFileData:      []byte("region: {{ .Form.region }}\nreplicas: {{ .Form.replicas }}\n"),
+		TemplateFileData:      []byte("region: eu\n"),
 		FormConfigurationData: []byte(testFormConfiguration),
+		FormTemplateFileData:  []byte("region: {{ .Form.region }}\nreplicas: {{ .Form.replicas }}\n"),
 	}
 	configuration, err := deploymentform.ParseConfiguration(version.FormConfigurationData)
 	g.Expect(err).NotTo(HaveOccurred())
@@ -43,7 +44,7 @@ func TestApplyDeploymentFormKeepsFormModeForUnchangedConfiguration(t *testing.T)
 	version, existing, previous := formDeploymentFixture(g)
 	next := *version
 	next.ID = uuid.New()
-	next.TemplateFileData = []byte("cluster:\n  region: {{ .Form.region }}\n")
+	next.FormTemplateFileData = []byte("cluster:\n  region: {{ .Form.region }}\n")
 
 	request := api.DeploymentRequest{ValuesYaml: existing.ValuesYaml}
 	err := applyDeploymentForm(&request, types.DeploymentTypeKubernetes, &next, existing, previous,
@@ -86,7 +87,7 @@ func TestApplyDeploymentFormRejectsFormModeWithoutForm(t *testing.T) {
 	g := NewWithT(t)
 	version, existing, previous := formDeploymentFixture(g)
 	next := *version
-	next.FormConfigurationData = nil
+	next.FormConfigurationData, next.FormTemplateFileData = nil, nil
 
 	request := api.DeploymentRequest{}
 	err := applyDeploymentForm(&request, types.DeploymentTypeKubernetes, &next, existing, previous,

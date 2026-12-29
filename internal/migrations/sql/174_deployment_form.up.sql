@@ -1,4 +1,8 @@
-ALTER TABLE ApplicationVersion ADD COLUMN form_configuration_data BYTEA;
+ALTER TABLE ApplicationVersion
+  ADD COLUMN form_configuration_data BYTEA,
+  ADD COLUMN form_template_file_data BYTEA,
+  ADD CONSTRAINT ApplicationVersion_form_template
+    CHECK ((form_configuration_data IS NULL) = (form_template_file_data IS NULL));
 
 CREATE TYPE DEPLOYMENT_CONFIGURATION_MODE AS ENUM ('manual', 'form');
 

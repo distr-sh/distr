@@ -102,7 +102,8 @@ type CreateApplicationVersionFormRequest struct {
 	ComposeFile           string `form:"composefile" format:"binary" description:"Docker Compose file (docker only)"`
 	ValuesFile            string `form:"valuesfile" format:"binary" description:"Helm values file (kubernetes only)"`
 	TemplateFile          string `form:"templatefile" format:"binary" description:"Template customers start from"`
-	FormConfigurationFile string `form:"formconfigurationfile" format:"binary" description:"Form configuration whose answers the template file reads as .Form, needs a template file"` //nolint:lll
+	FormConfigurationFile string `form:"formconfigurationfile" format:"binary" description:"Form configuration, needs a form template file"`                                   //nolint:lll
+	FormTemplateFile      string `form:"formtemplatefile" format:"binary" description:"Template that reads the answers of the form as .Form, needs a form configuration file"` //nolint:lll
 }
 
 type ApplicationVersionResourceRequest struct {

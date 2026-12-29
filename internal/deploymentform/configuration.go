@@ -1,7 +1,7 @@
 // Package deploymentform implements the deployment forms of application versions: the form
 // configuration a vendor publishes with a version and the form state a deployment revision stores as
 // the answers of the customer. The form configuration only describes the form; where an answer ends
-// up is decided by the version's template, which reads the state as .Form.
+// up is decided by the version's form template, which reads the state as .Form.
 package deploymentform
 
 import (
@@ -116,15 +116,17 @@ func ParseConfiguration(data []byte) (*Configuration, error) {
 	return configuration, nil
 }
 
-// ValidateConfiguration checks the form configuration of a version together with the template that
-// reads its answers. Its errors are meant for the vendor who uploads them.
+// ValidateConfiguration checks the form configuration of a version together with the form template
+// that reads its answers. Its errors are meant for the vendor who uploads them.
 func ValidateConfiguration(configurationData, templateData []byte) error {
-	if len(templateData) == 0 {
-		return errors.New("a form configuration needs a template file that reads its answers")
+	if len(configurationData) == 0 {
+		return errors.New("a form template needs a form configuration that defines its fields")
+	} else if len(templateData) == 0 {
+		return errors.New("a form configuration needs a form template that reads its answers")
 	} else if _, err := ParseConfiguration(configurationData); err != nil {
 		return fmt.Errorf("invalid form configuration: %w", err)
 	} else if err := validateTemplate(templateData); err != nil {
-		return fmt.Errorf("invalid template file: %w", err)
+		return fmt.Errorf("invalid form template: %w", err)
 	}
 	return nil
 }
