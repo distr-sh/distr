@@ -62,6 +62,7 @@ export class UsersComponent {
   private readonly subscriptionQuantityService = inject(SubscriptionQuantityService);
   private readonly imageUploadService = inject(ImageUploadService);
   protected readonly auth = inject(AuthService);
+  protected readonly canUploadImage = this.auth.hasAnyRole('read_write', 'admin');
   private readonly fb = inject(FormBuilder).nonNullable;
 
   protected readonly faBox = faBox;
@@ -270,7 +271,14 @@ export class UsersComponent {
     if (!fileId || data.imageUrl?.includes(fileId)) {
       return;
     }
-    await firstValueFrom(this.usersService.patchImage(data.id!, fileId));
+    try {
+      await firstValueFrom(this.usersService.patchImage(data.id!, fileId));
+    } catch (e) {
+      const msg = getFormDisplayedError(e);
+      if (msg) {
+        this.toast.error(msg);
+      }
+    }
   }
 
   protected async resendInvitation(user: UserAccountWithRole) {
