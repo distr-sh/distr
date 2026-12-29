@@ -1,5 +1,44 @@
 # Changelog
 
+## [4.15.0](https://github.com/distr-sh/distr/compare/4.14.0...4.15.0) (2026-12-29)
+
+
+### Features
+
+* allow configuration of access token scopes ([#4282](https://github.com/distr-sh/distr/issues/4282)) ([79a7ca9](https://github.com/distr-sh/distr/commit/79a7ca982fd2aa69784430802feb1769ef490877))
+* **backend:** introduce and enforce scopes on access tokens ([#4279](https://github.com/distr-sh/distr/issues/4279)) ([457c260](https://github.com/distr-sh/distr/commit/457c260e61627d200f3e957a96ea879db04be8cc))
+
+
+### Bug Fixes
+
+* **backend:** use default mailer for users in multiple organizations ([#4318](https://github.com/distr-sh/distr/issues/4318)) ([b80dd63](https://github.com/distr-sh/distr/commit/b80dd63ceeb6a6416e1565e874106eb8f439b5d8))
+* **frontend:** keep Helm options when force restarting a deployment ([#4324](https://github.com/distr-sh/distr/issues/4324)) ([7d8b0cb](https://github.com/distr-sh/distr/commit/7d8b0cbd6195413d428e924f1b69b82ed00c7f1b))
+* **frontend:** keep the expiry day of an artifact entitlement ([#4328](https://github.com/distr-sh/distr/issues/4328)) ([7562eda](https://github.com/distr-sh/distr/commit/7562eda73959b6e8eeb4bc32703dcd7f03c50b2d))
+* **frontend:** use the local date in log export filenames ([#4332](https://github.com/distr-sh/distr/issues/4332)) ([080197e](https://github.com/distr-sh/distr/commit/080197eb9194b758089fe8cbefa246bbf9a44f3e))
+* **sdk/js:** keep deployment configuration in updateDeployment ([#4322](https://github.com/distr-sh/distr/issues/4322)) ([10391d1](https://github.com/distr-sh/distr/commit/10391d131d03339f38e47f71ff7757904bb247ad))
+* track application version creator also in tutorial ([#4310](https://github.com/distr-sh/distr/issues/4310)) ([42d2b51](https://github.com/distr-sh/distr/commit/42d2b51f1c1e404e6d336cb719d8ad57c208de02))
+* **website:** style long-form content with @tailwindcss/typography ([#4312](https://github.com/distr-sh/distr/issues/4312)) ([8cb7c1e](https://github.com/distr-sh/distr/commit/8cb7c1eafbde267230e349f2b25e2fe10f2af45d))
+
+
+### Other
+
+* **backend:** apply router-specific middlewares inside their routers ([#4317](https://github.com/distr-sh/distr/issues/4317)) ([60ef2d1](https://github.com/distr-sh/distr/commit/60ef2d1096ef14caecdd190570a13f316fac3d8c))
+* **deps:** clean up vulnerability ignore entries ([#4337](https://github.com/distr-sh/distr/issues/4337)) ([1ea6c03](https://github.com/distr-sh/distr/commit/1ea6c031243d68c29415a3ff44737bd18997c1aa))
+* **deps:** ignore not applicable vulnerabilities ([#4313](https://github.com/distr-sh/distr/issues/4313)) ([b946805](https://github.com/distr-sh/distr/commit/b9468051bfca1f48793c55f84f257363773ebdb2))
+* **deps:** update dom-serializer to v3.2.0 [security] ([#4340](https://github.com/distr-sh/distr/issues/4340)) ([0d2bd06](https://github.com/distr-sh/distr/commit/0d2bd068996c2ca5fcf23e3d5f7f0b7133368498))
+* **deps:** update domutils to v4.1.2 [security] ([#4334](https://github.com/distr-sh/distr/issues/4334)) ([5353390](https://github.com/distr-sh/distr/commit/53533907958bfe19978cbc9afe9c07a88aff0094))
+* **deps:** update postcss-selector-parser to v7.2.1 [security] ([#4335](https://github.com/distr-sh/distr/issues/4335)) ([f6b7b9b](https://github.com/distr-sh/distr/commit/f6b7b9b03c95123eef564240263c26829932ceab))
+* **frontend:** Add warning about potentially missing artifact entitlements ([#4302](https://github.com/distr-sh/distr/issues/4302)) ([4c0405f](https://github.com/distr-sh/distr/commit/4c0405f688a77d9a0fbcec0f1123070fb20366f5))
+* **frontend:** Allow de-selecting archived versions in application entitlements ([#4309](https://github.com/distr-sh/distr/issues/4309)) ([c5d2d1a](https://github.com/distr-sh/distr/commit/c5d2d1a86d97c6840c6b5afdf72943d9bd717aba))
+* **frontend:** show license expiry days and version updates in customer list ([#4315](https://github.com/distr-sh/distr/issues/4315)) ([23bc583](https://github.com/distr-sh/distr/commit/23bc5839e7313c097ec27d7a22db2e35829161c6))
+* **frontend:** unify author display on deployment revisions and support bundles ([#4316](https://github.com/distr-sh/distr/issues/4316)) ([7d1fd84](https://github.com/distr-sh/distr/commit/7d1fd84babfcd54c11da0f605b6e6bb6291a3c97))
+* show security advisory card in red when customers are affected ([#4319](https://github.com/distr-sh/distr/issues/4319)) ([4cbd9d7](https://github.com/distr-sh/distr/commit/4cbd9d78baec6f235a3cd9512450cc80410f9721))
+
+
+### Refactoring
+
+* **frontend:** deployment mapping  between edit and force restart ([#4330](https://github.com/distr-sh/distr/issues/4330)) ([c717012](https://github.com/distr-sh/distr/commit/c717012b8b7025255847fb4184b5061cec763463))
+
 ## [4.14.0](https://github.com/distr-sh/distr/compare/4.13.3...4.14.0) (2026-12-22)
 
 
