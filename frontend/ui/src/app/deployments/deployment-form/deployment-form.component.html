@@ -72,11 +72,13 @@
   @if (deploymentFormControls(); as deploymentFormControls) {
     @let form = deploymentForm();
     <div class="col-span-2">
-      <app-pill-tab-bar
-        class="mb-4"
-        [tabs]="configurationModeTabs"
-        [(active)]="configurationModeTab"
-        (activeChange)="selectConfigurationMode($event)" />
+      @if (canEditManually()) {
+        <app-pill-tab-bar
+          class="mb-4"
+          [tabs]="configurationModeTabs"
+          [(active)]="configurationModeTab"
+          (activeChange)="selectConfigurationMode($event)" />
+      }
       @if (configurationMode() === 'form' && formConfiguration(); as configuration) {
         <app-deployment-form-fields
           [fields]="configuration.fields"
@@ -94,18 +96,34 @@
         }
       } @else {
         <p class="distr-hint">
-          The configuration below is edited by hand. Switching back to the form renders it from the form again.
+          Manual edits do not change your form answers. Switching back to the form replaces these edits.
         </p>
       }
     </div>
   }
   <!-- Automatic updates disable the version control, so its value decides here and not its validity. -->
-  @if (deployForm.controls.applicationVersionId.value && tabs().length > 0) {
+  @if (deployForm.controls.applicationVersionId.value && formConfiguration() !== undefined) {
     <div class="col-span-2">
       <app-tab-bar [tabs]="tabs()" [(active)]="activeTab" size="sm" />
 
       <div class="mt-4" role="tabpanel" [id]="'tabpanel-' + activeTab()" [attr.aria-labelledby]="'tab-' + activeTab()">
-        @if (activeTab() === 'environment') {
+        @if (configurationMode() === 'form' && (activeTab() === 'environment' || activeTab() === 'values')) {
+          @if (renderedConfiguration(); as rendered) {
+            <app-editor
+              class="distr-input"
+              [language]="activeTab() === 'values' ? 'yaml' : undefined"
+              [formControl]="rendered" />
+            <p class="distr-hint mt-1">This preview is read-only. Change the answers above to update it.</p>
+          } @else if (!isFormMissing() && !deploymentFormError() && !deploymentForm()?.renderError) {
+            <p class="distr-hint">
+              @if (deploymentForm()?.errors?.length) {
+                Complete the form to preview the configuration.
+              } @else {
+                Updating preview…
+              }
+            </p>
+          }
+        } @else if (activeTab() === 'environment') {
           <app-editor id="env-file" class="distr-input" formControlName="envFileData" />
           <div class="distr-hint mt-1">
             Set your environment variables here. Documentation:
@@ -136,7 +154,7 @@
             This Docker Compose file comes from the application version and is read-only.
           </div>
         }
-        @if (activeTab() === 'values') {
+        @if (activeTab() === 'values' && configurationMode() === 'manual') {
           <app-editor language="yaml" class="distr-input" formControlName="valuesYaml" />
           @if (auth.hasAnyRole('read_write', 'admin')) {
             <div class="distr-hint mt-1">

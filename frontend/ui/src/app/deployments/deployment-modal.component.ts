@@ -76,6 +76,7 @@ export class DeploymentModalComponent {
         applicationVersionId: this.versionId() ?? deployment?.applicationVersionId,
         automaticApplicationUpdatesEnabled: deployment?.automaticApplicationUpdatesEnabled ?? false,
         configurationMode: deployment?.configurationMode,
+        formState: deployment?.formState,
       });
     });
   }
