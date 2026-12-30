@@ -157,6 +157,8 @@ export class DeploymentTargetsComponent implements AfterViewInit {
     {equal: arraysEqual}
   );
   protected readonly statusSelectOptions = deploymentStatusFilterSelectOptions;
+  protected readonly canFilterByIgnored = !this.auth.isCustomer();
+  protected readonly shouldHideIgnored = computed(() => this.queryParams().get('hideIgnored') === 'true');
 
   protected readonly customerSelectOptions = toSignal(
     this.isVendorOrPartner
@@ -190,6 +192,7 @@ export class DeploymentTargetsComponent implements AfterViewInit {
   private readonly deploymentFilter = computed(() => ({
     applicationIds: this.selectedApplicationIds(),
     statuses: this.selectedStatuses(),
+    shouldHideIgnored: this.shouldHideIgnored(),
   }));
 
   readonly deploymentTargets$ = toObservable(this.selectedCustomerIds).pipe(
@@ -245,7 +248,7 @@ export class DeploymentTargetsComponent implements AfterViewInit {
     this.filterForm.controls.search.valueChanges.pipe(startWith(this.filterForm.controls.search.value)),
     toObservable(this.deploymentFilter),
   ]).pipe(
-    map(([deploymentTargets, applications, entitlements, search, {applicationIds, statuses}]) => {
+    map(([deploymentTargets, applications, entitlements, search, {applicationIds, statuses, shouldHideIgnored}]) => {
       const query = search?.toLowerCase();
       const needsStatuses = !!query || statuses.length > 0;
       return deploymentTargets.filter((dt) => {
@@ -258,6 +261,7 @@ export class DeploymentTargetsComponent implements AfterViewInit {
           matchesSearch(
             [
               ...deploymentTargetSearchTexts(dt, this.organization()?.name),
+              dt.issuesIgnored ? 'Issues ignored' : undefined,
               ...deployments.flatMap(({statuses}) =>
                 statuses.map((status) => deploymentStatusFilterLabels.get(status))
               ),
@@ -272,7 +276,7 @@ export class DeploymentTargetsComponent implements AfterViewInit {
                 (deployment.application.id !== undefined && applicationIds.includes(deployment.application.id))) &&
               (statuses.length === 0 || deploymentStatuses.some((status) => statuses.includes(status)))
           );
-        return isSearchMatch && matchesFilter;
+        return isSearchMatch && matchesFilter && !(shouldHideIgnored && dt.issuesIgnored);
       });
     }),
     combineLatestWith(this.deploymentTargetMetrics$),
@@ -309,6 +313,10 @@ export class DeploymentTargetsComponent implements AfterViewInit {
 
   protected selectStatuses(statuses: DeploymentStatusFilter[]) {
     this.setQueryParams({status: statuses.length > 0 ? statuses : null});
+  }
+
+  protected toggleHideIgnored() {
+    this.setQueryParams({hideIgnored: !this.shouldHideIgnored() || null});
   }
 
   private setQueryParams(queryParams: Params) {

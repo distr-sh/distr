@@ -57,13 +57,18 @@ func deploymentTargetSettingsToInternal(settings api.DeploymentTargetSettings) t
 	}
 }
 
-// DeploymentTargetToAPI returns a mapper that shows the deployments of a target as DeploymentToAPI does.
+// DeploymentTargetToAPI returns a mapper that shows the deployments of a target as DeploymentToAPI does and leaves
+// IssuesIgnored out for a customer viewer.
 func DeploymentTargetToAPI(
 	viewerCustomerOrgID *uuid.UUID,
 	viewerPartnerOrgID *uuid.UUID,
 ) func(types.DeploymentTargetFull) api.DeploymentTargetResponse {
 	deploymentToAPI := DeploymentToAPI(viewerCustomerOrgID, viewerPartnerOrgID)
 	return func(dt types.DeploymentTargetFull) api.DeploymentTargetResponse {
+		var issuesIgnored *bool
+		if viewerCustomerOrgID == nil {
+			issuesIgnored = &dt.IssuesIgnored
+		}
 		return api.DeploymentTargetResponse{
 			ID:                          dt.ID,
 			CreatedAt:                   dt.CreatedAt,
@@ -88,6 +93,7 @@ func DeploymentTargetToAPI(
 			CustomerOrganization:        PtrOrNil(dt.CustomerOrganization, CustomerOrganizationToAPI),
 			Deployments:                 List(dt.Deployments, deploymentToAPI),
 			ControllerVersion:           ControllerVersionToAPI(dt.ControllerVersion),
+			IssuesIgnored:               issuesIgnored,
 		}
 	}
 }

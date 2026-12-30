@@ -132,6 +132,13 @@
                             {{ deployments.noStatus }} no status
                           </span>
                         }
+                        @if (deployments.ignored > 0) {
+                          <span
+                            class="distr-text-muted group-hover:underline"
+                            title="In error or stale, but their issues are ignored">
+                            {{ deployments.ignored }} ignored
+                          </span>
+                        }
                       </span>
                     </a>
                   }
@@ -146,6 +153,7 @@
                   } @else if (updates.outdated > 0) {
                     <a
                       [routerLink]="['/', 'customers', customer.id, customer.updatesTab]"
+                      [queryParams]="customer.updatesTab === 'deployments' ? outdatedDeploymentsQueryParams : undefined"
                       [title]="tabTitles[customer.updatesTab]"
                       class="group block">
                       <span class="distr-badge distr-badge-warning group-hover:underline">Outdated</span>

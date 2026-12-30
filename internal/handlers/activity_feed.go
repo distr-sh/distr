@@ -63,6 +63,12 @@ func (s activityScope) isVendor() bool {
 	return s.customerOrg == nil && s.partnerOrgID == nil
 }
 
+// shouldSkipIgnored reports whether deployments with ignored issues are left out, which a customer organization
+// must not notice.
+func (s activityScope) shouldSkipIgnored() bool {
+	return s.customerOrg == nil
+}
+
 func (s activityScope) customerOrgIDsWith(feature types.CustomerOrganizationFeature) []uuid.UUID {
 	var result []uuid.UUID
 	for _, customerOrg := range s.customerOrgs {
@@ -258,7 +264,7 @@ func customerDeploymentRevisionActivity(ctx context.Context, scope activityScope
 	); len(customerOrgIDs) == 0 {
 		return nil, nil
 	} else if revisions, err := db.GetCustomerDeploymentRevisionEvents(
-		ctx, *auth.CurrentOrgID(), customerOrgIDs, activityfeed.Limit,
+		ctx, *auth.CurrentOrgID(), customerOrgIDs, scope.shouldSkipIgnored(), activityfeed.Limit,
 	); err != nil {
 		return nil, fmt.Errorf("failed to get customer deployment revisions: %w", err)
 	} else {
@@ -340,7 +346,7 @@ func customerDeploymentTargetActivity(ctx context.Context, scope activityScope) 
 		return nil, nil
 	} else if targets, err := db.GetNewestDeploymentTargets(
 		ctx, *auth.CurrentOrgID(), db.DeploymentTargetFilter{CustomerOrganizationIDs: customerOrgIDs},
-		activityfeed.Limit,
+		scope.shouldSkipIgnored(), activityfeed.Limit,
 	); err != nil {
 		return nil, fmt.Errorf("failed to get customer deployment targets: %w", err)
 	} else {
@@ -355,7 +361,8 @@ func internalDeploymentTargetActivity(ctx context.Context, scope activityScope) 
 	if !scope.isVendor() {
 		return nil, nil
 	} else if targets, err := db.GetNewestDeploymentTargets(
-		ctx, *auth.CurrentOrgID(), db.DeploymentTargetFilter{Internal: true}, activityfeed.Limit,
+		ctx, *auth.CurrentOrgID(), db.DeploymentTargetFilter{Internal: true}, scope.shouldSkipIgnored(),
+		activityfeed.Limit,
 	); err != nil {
 		return nil, fmt.Errorf("failed to get internal deployment targets: %w", err)
 	} else {

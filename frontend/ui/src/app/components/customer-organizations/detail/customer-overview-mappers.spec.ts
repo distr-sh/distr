@@ -96,6 +96,14 @@ describe('toCustomerOverviewUpdates', () => {
       outdated: 2,
     });
   });
+
+  it('should not fall back to the pulls when the issues of the only deployment are ignored', () => {
+    const ignored = {...target([deployment('1.0.0')]), issuesIgnored: true};
+    expect(toCustomerOverviewUpdates([ignored], [application], [], [pull('2.0.0')])).toEqual({
+      source: 'deployments',
+      outdated: 0,
+    });
+  });
 });
 
 describe('toCustomerOverviewUsers', () => {

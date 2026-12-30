@@ -68,6 +68,14 @@
 
 ---
 
+### issuesIgnored?
+
+> `optional` **issuesIgnored?**: `boolean`
+
+Keeps the current value when absent. Customers cannot set it.
+
+---
+
 ### metricsEnabled
 
 > **metricsEnabled**: `boolean`

@@ -548,14 +548,16 @@ func GetCustomerDeploymentRevisionEvents(
 	ctx context.Context,
 	orgID uuid.UUID,
 	customerOrgIDs []uuid.UUID,
+	shouldSkipIgnored bool,
 	limit int,
 ) ([]types.DeploymentRevisionEvent, error) {
 	return getDeploymentRevisionEvents(
-		ctx, "dt.customer_organization_id = any(@customerOrgIds)",
+		ctx, "dt.customer_organization_id = any(@customerOrgIds) AND NOT (@shouldSkipIgnored AND dt.issues_ignored)",
 		pgx.NamedArgs{
-			"orgId":          orgID,
-			"customerOrgIds": customerOrgIDs,
-			"limit":          limit,
+			"orgId":             orgID,
+			"customerOrgIds":    customerOrgIDs,
+			"shouldSkipIgnored": shouldSkipIgnored,
+			"limit":             limit,
 		},
 	)
 }
@@ -567,14 +569,14 @@ func GetInternalDeploymentRevisionEvents(
 	limit int,
 ) ([]types.DeploymentRevisionEvent, error) {
 	return getDeploymentRevisionEvents(
-		ctx, "dt.customer_organization_id IS NULL",
+		ctx, "dt.customer_organization_id IS NULL AND NOT dt.issues_ignored",
 		pgx.NamedArgs{"orgId": orgID, "limit": limit},
 	)
 }
 
 func getDeploymentRevisionEvents(
 	ctx context.Context,
-	customerOrgCondition string,
+	targetCondition string,
 	args pgx.NamedArgs,
 ) ([]types.DeploymentRevisionEvent, error) {
 	db := internalctx.GetDb(ctx)
@@ -595,7 +597,7 @@ func getDeploymentRevisionEvents(
 			JOIN Application a ON a.id = av.application_id
 			`+activityUserJoinExpr("dr.created_by_user_account_id", "dt.organization_id")+`
 		WHERE dt.organization_id = @orgId
-			AND `+customerOrgCondition+`
+			AND `+targetCondition+`
 		ORDER BY dr.created_at DESC
 		LIMIT @limit`,
 		args,

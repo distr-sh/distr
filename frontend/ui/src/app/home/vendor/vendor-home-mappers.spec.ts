@@ -88,6 +88,24 @@ describe('toDeploymentHealth', () => {
       error: 1,
       stale: 1,
       progressing: 1,
+      ignored: 0,
+    });
+  });
+
+  it('should count the errors and stale deployments of a target with ignored issues as ignored only', () => {
+    const deployments = [
+      deployment(status('error')),
+      deployment(status('healthy', old())),
+      deployment(status('healthy')),
+    ];
+    expect(toDeploymentHealth([{...target(deployments), issuesIgnored: true}])).toEqual({
+      total: 3,
+      healthy: 1,
+      running: 0,
+      error: 0,
+      stale: 0,
+      progressing: 0,
+      ignored: 2,
     });
   });
 
@@ -100,6 +118,7 @@ describe('toDeploymentHealth', () => {
       error: 0,
       stale: 0,
       progressing: 0,
+      ignored: 0,
     });
   });
 });
@@ -113,6 +132,7 @@ describe('toAffectedCustomerNames', () => {
       target([deployment(status('healthy', old()))], customer('Zoom')),
       target([deployment(status('healthy'))], customer('Figma')),
       {...target([deployment(status('error'))]), id: 'own', name: 'Staging'},
+      {...target([deployment(status('error'))], customer('Ignored')), issuesIgnored: true},
     ];
     expect(toAffectedCustomerNames(targets, 'error')).toEqual(['Slack', 'Staging']);
     expect(toAffectedCustomerNames(targets, 'stale')).toEqual(['Zoom']);
@@ -178,6 +198,16 @@ describe('toCustomerUpdates', () => {
       toCustomerUpdates(acme, [target(deployments, acme)], [application], [], pulls);
     expect(counts([deploymentOf('1.0.0'), deploymentOf('2.0.0')])).toMatchObject({outdated: 1, total: 2});
     expect(counts([])).toMatchObject({outdated: 2, total: 3});
+  });
+
+  it('should never count a deployment with ignored issues as outdated nor fall back to the artifact pulls', () => {
+    const acme = customer('acme');
+    const ignored = {...target([deploymentOf('1.0.0')], acme), issuesIgnored: true};
+    const pulls = [pull('acme', '2.0.0')];
+    expect(toCustomerUpdates(acme, [ignored], [application], [], pulls)).toMatchObject({outdated: 0, total: 1});
+    expect(
+      toCustomerUpdates(acme, [ignored, target([deploymentOf('1.0.0')], acme)], [application], [], pulls)
+    ).toMatchObject({outdated: 1, total: 2, outdatedDeployments: 1});
   });
 
   it('should start from the version that runs while a newer revision has not been applied', () => {

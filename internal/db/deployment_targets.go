@@ -47,7 +47,8 @@ const (
 		dt.docker_endpoint,
 		dt.pod_annotations,
 		dt.node_selector,
-		dt.tolerations
+		dt.tolerations,
+		dt.issues_ignored
 	`
 	deploymentTargetOutputExpr = deploymentTargetOutputExprBase +
 		", CASE WHEN co.id IS NOT NULL THEN (" + customerOrganizationOutputExpr + ") END AS customer_organization"
@@ -155,6 +156,7 @@ func GetNewestDeploymentTargets(
 	ctx context.Context,
 	orgID uuid.UUID,
 	filter DeploymentTargetFilter,
+	shouldSkipIgnored bool,
 	limit int,
 ) ([]types.DeploymentTarget, error) {
 	db := internalctx.GetDb(ctx)
@@ -164,9 +166,11 @@ func GetNewestDeploymentTargets(
 		WHERE dt.organization_id = @orgId
 			AND ((@filterInternal AND dt.customer_organization_id IS NULL)
 				OR dt.customer_organization_id = any(@filterCustomerOrgIds::uuid[]))
+			AND NOT (@shouldSkipIgnored AND dt.issues_ignored)
 		ORDER BY dt.created_at DESC
 		LIMIT @limit`,
 		pgx.NamedArgs{
+			"shouldSkipIgnored":    shouldSkipIgnored,
 			"orgId":                orgID,
 			"filterInternal":       filter.Internal,
 			"filterCustomerOrgIds": filter.CustomerOrganizationIDs,
@@ -331,7 +335,13 @@ func CreateDeploymentTarget(
 	}
 }
 
-func UpdateDeploymentTarget(ctx context.Context, dt *types.DeploymentTargetFull, orgID uuid.UUID) error {
+// UpdateDeploymentTarget takes issuesIgnored apart from dt, since nil keeps the value in the database.
+func UpdateDeploymentTarget(
+	ctx context.Context,
+	dt *types.DeploymentTargetFull,
+	orgID uuid.UUID,
+	issuesIgnored *bool,
+) error {
 	controllerUpdateStr := ""
 	db := internalctx.GetDb(ctx)
 	args := pgx.NamedArgs{
@@ -347,6 +357,7 @@ func UpdateDeploymentTarget(ctx context.Context, dt *types.DeploymentTargetFull,
 		"podAnnotations":        dt.PodAnnotations,
 		"nodeSelector":          dt.NodeSelector,
 		"tolerations":           dt.Tolerations,
+		"issuesIgnored":         issuesIgnored,
 	}
 	if dt.ControllerVersionID != nil {
 		args["controllerVersionId"] = dt.ControllerVersionID
@@ -374,7 +385,8 @@ func UpdateDeploymentTarget(ctx context.Context, dt *types.DeploymentTargetFull,
 				docker_endpoint = @dockerEndpoint,
 				pod_annotations = @podAnnotations,
 				node_selector = @nodeSelector,
-				tolerations = @tolerations `+controllerUpdateStr+`
+				tolerations = @tolerations,
+				issues_ignored = COALESCE(@issuesIgnored, dt.issues_ignored) `+controllerUpdateStr+`
 			WHERE id = @id AND organization_id = @orgId RETURNING *
 		)
 		SELECT `+deploymentTargetFullOutputExpr+` FROM updated dt`+deploymentTargetJoinExpr,

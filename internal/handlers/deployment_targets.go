@@ -196,6 +196,8 @@ func updateDeploymentTarget(r *http.Request) (respond.Responder, error) {
 		return resp, nil
 	} else if err := request.Validate(existing.Type); err != nil {
 		return respond.BadRequest(err.Error()), nil
+	} else if request.IssuesIgnored != nil && auth.CurrentCustomerOrgID() != nil {
+		return respond.Forbidden("customers cannot change whether the issues of a deployment are ignored"), nil
 	} else {
 		dt := mapping.UpdateDeploymentTargetToInternal(existing.ID, request)
 		if dt.ControllerVersionID == nil && dt.AutomaticUpdatesEnabled {
@@ -207,7 +209,9 @@ func updateDeploymentTarget(r *http.Request) (respond.Responder, error) {
 			}
 		}
 
-		if err := db.UpdateDeploymentTarget(ctx, &dt, *auth.CurrentOrgID()); errors.Is(err, distrerr.ErrBadRequest) {
+		if err := db.UpdateDeploymentTarget(
+			ctx, &dt, *auth.CurrentOrgID(), request.IssuesIgnored,
+		); errors.Is(err, distrerr.ErrBadRequest) {
 			return respond.BadRequest(err.Error()), nil
 		} else if err != nil {
 			return nil, fmt.Errorf("could not update DeploymentTarget: %w", err)

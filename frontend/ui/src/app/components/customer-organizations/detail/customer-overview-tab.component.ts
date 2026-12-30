@@ -6,7 +6,6 @@ import {faBoxesStacked, faCircleArrowUp, faKey, faLifeRing, faUsers} from '@fort
 import {EMPTY, firstValueFrom, map, of, switchMap} from 'rxjs';
 import {refreshInBackground} from '../../../../util/refresh';
 import {UserRoleLabelPipe} from '../../../../util/user-role';
-import {DeploymentStatusFilter} from '../../../deployments/deployment-target-card/deployment-status-text.component';
 import {QuickNavigationCardComponent, QuickNavigationCardType} from '../../../home/quick-navigation-card.component';
 import {DeploymentHealth} from '../../../home/vendor/vendor-home';
 import {
@@ -31,6 +30,7 @@ import {ActivityFeedComponent} from '../../activity-feed/activity-feed.component
 import {AvatarComponent} from '../../avatar.component';
 import {CardHeadingComponent} from '../../card-heading.component';
 import {LoadingCardComponent} from '../../loading-card/loading-card.component';
+import {outdatedDeploymentsQueryParams} from '../customer-list-display';
 import {CustomerDetailTabId} from './customer-detail-navigation';
 import {
   CustomerOverviewLicense,
@@ -125,8 +125,8 @@ export class CustomerOverviewTabComponent {
   protected readonly faKey = faKey;
   protected readonly faLifeRing = faLifeRing;
   protected readonly faUsers = faUsers;
-  protected readonly deploymentAttentionQueryParams = {status: vendorHomeAttentionStatuses};
-  protected readonly outdatedDeploymentsQueryParams = {status: ['outdated'] satisfies DeploymentStatusFilter[]};
+  protected readonly deploymentAttentionQueryParams = {status: vendorHomeAttentionStatuses, hideIgnored: true};
+  protected readonly outdatedDeploymentsQueryParams = outdatedDeploymentsQueryParams;
 
   private readonly customerOrganizationId$ = (inject(ActivatedRoute).parent?.params ?? EMPTY).pipe(
     map((params) => params['customerOrganizationId'] as string)

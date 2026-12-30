@@ -189,6 +189,8 @@ export class DeploymentTargetCardComponent {
   protected readonly showDeploymentDropdownForId = signal<string | undefined>(undefined);
   protected readonly metricsOpened = signal(false);
 
+  protected readonly isCustomer = this.auth.isCustomer();
+
   protected readonly editForm = new FormGroup({
     name: new FormControl('', Validators.required),
     type: new FormControl<DeploymentType | undefined>({value: undefined, disabled: true}, Validators.required),
@@ -199,6 +201,7 @@ export class DeploymentTargetCardComponent {
     deploymentLogsEnabled: new FormControl<boolean>(true, {nonNullable: true}),
     deploymentLogsAfter: new FormControl<string | null>(null),
     automaticUpdatesEnabled: new FormControl<boolean>(false, {nonNullable: true}),
+    issuesIgnored: new FormControl<boolean>(false, {nonNullable: true}),
     customDockerEndpoint: new FormControl<boolean>(false, {nonNullable: true}),
     dockerEndpoint: new FormControl<string>('', {
       nonNullable: true,
@@ -401,6 +404,7 @@ export class DeploymentTargetCardComponent {
         deploymentLogsEnabled: this.editForm.controls.deploymentLogsEnabled.value,
         deploymentLogsAfter: dateTimeLocalToISO(this.editForm.controls.deploymentLogsAfter.value) ?? undefined,
         automaticUpdatesEnabled: this.editForm.controls.automaticUpdatesEnabled.value,
+        issuesIgnored: this.isCustomer ? undefined : this.editForm.controls.issuesIgnored.value,
         resources: val.resources && {
           cpuRequest: val.resources.cpuRequest!,
           cpuLimit: val.resources.cpuLimit!,
@@ -765,6 +769,7 @@ export class DeploymentTargetCardComponent {
       deploymentLogsEnabled: dt.deploymentLogsEnabled,
       deploymentLogsAfter: isoToDateTimeLocal(dt.deploymentLogsAfter) || null,
       automaticUpdatesEnabled: dt.automaticUpdatesEnabled ?? false,
+      issuesIgnored: dt.issuesIgnored ?? false,
       customResources: !!dt.resources,
       customDockerEndpoint: !!dt.dockerEndpoint,
       dockerEndpoint: dt.dockerEndpoint ?? '',

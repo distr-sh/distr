@@ -176,7 +176,14 @@ export function toCustomerListRows(
         isLicensingInUse: licenses && isLicensingInUse,
         deployments: health && {
           ...health,
-          noStatus: health.total - health.healthy - health.running - health.error - health.stale - health.progressing,
+          noStatus:
+            health.total -
+            health.healthy -
+            health.running -
+            health.error -
+            health.stale -
+            health.progressing -
+            health.ignored,
         },
         updates,
         supportBundles:

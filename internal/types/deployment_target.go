@@ -42,6 +42,9 @@ type DeploymentTarget struct {
 	PodAnnotations          map[string]string            `db:"pod_annotations" json:"podAnnotations,omitempty"`
 	NodeSelector            map[string]string            `db:"node_selector" json:"nodeSelector,omitempty"`
 	Tolerations             []DeploymentTargetToleration `db:"tolerations" json:"tolerations,omitempty"`
+	// IssuesIgnored leaves the target out of the issues, updates and activity shown to the vendor and its partners.
+	// Customers must not see it.
+	IssuesIgnored bool `db:"issues_ignored" json:"-"`
 }
 
 type DeploymentTargetToleration struct {

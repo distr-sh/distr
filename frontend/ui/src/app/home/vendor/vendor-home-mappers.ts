@@ -29,7 +29,10 @@ import {
   VendorHomeUpdates,
 } from './vendor-home';
 
-/** The status filter the deployments card links to, which has to show exactly the error and stale deployments. */
+/**
+ * The status filter the deployments card links to, together with `hideIgnored`, which has to show exactly the error and
+ * stale deployments the card counts.
+ */
 export const vendorHomeAttentionStatuses: readonly DeploymentDisplayStatus[] = ['error', 'stale'];
 
 export const licenseExpiryWindowDays = 30;
@@ -74,8 +77,14 @@ export function toVendorHomeAdvisorySummary(advisories: Advisory[]): VendorHomeA
 }
 
 export function toDeploymentHealth(targets: DeploymentTarget[]): DeploymentHealth {
-  const statuses = targets.flatMap((target) => target.deployments.map(deploymentDisplayStatus));
-  const count = (status: DeploymentDisplayStatus) => statuses.reduce((c, it) => (it === status ? c + 1 : c), 0);
+  const statuses = targets.flatMap((target) =>
+    target.deployments.map((deployment) => {
+      const status = deploymentDisplayStatus(deployment);
+      return target.issuesIgnored && vendorHomeAttentionStatuses.includes(status) ? 'ignored' : status;
+    })
+  );
+  const count = (status: DeploymentDisplayStatus | 'ignored') =>
+    statuses.reduce((c, it) => (it === status ? c + 1 : c), 0);
   return {
     total: statuses.length,
     healthy: count('healthy'),
@@ -83,14 +92,18 @@ export function toDeploymentHealth(targets: DeploymentTarget[]): DeploymentHealt
     error: count('error'),
     stale: count('stale'),
     progressing: count('progressing'),
+    ignored: count('ignored'),
   };
 }
 
-/** The customers with a deployment in `status`, each once, named by the target where it belongs to no customer. */
+/**
+ * The customers with a deployment in `status` whose issues are not ignored, each once, named by the target where it
+ * belongs to no customer.
+ */
 export function toAffectedCustomerNames(targets: DeploymentTarget[], status: DeploymentDisplayStatus): string[] {
   const names = new Map<string | undefined, string>();
   for (const target of targets) {
-    if (target.deployments.some((it) => deploymentDisplayStatus(it) === status)) {
+    if (!target.issuesIgnored && target.deployments.some((it) => deploymentDisplayStatus(it) === status)) {
       const key = target.customerOrganization?.id ?? target.id;
       names.set(key, target.customerOrganization?.name ?? target.name);
     }
@@ -118,7 +131,8 @@ export interface CustomerUpdates {
 
 /**
  * A customer is outdated when one of its deployments is. A customer without deployments is outdated when it
- * pulled an artifact it may pull a newer tag of.
+ * pulled an artifact it may pull a newer tag of. A deployment whose issues are ignored is never outdated but still
+ * counts as one.
  */
 export function toCustomerUpdates(
   customer: CustomerOrganization,
@@ -127,13 +141,17 @@ export function toCustomerUpdates(
   entitlements: ApplicationEntitlement[],
   pulls: LatestArtifactPull[]
 ): CustomerUpdates {
-  const deployments = customerTargets(customer, targets).flatMap((target) => target.deployments);
+  const ownTargets = customerTargets(customer, targets);
+  const deployments = ownTargets.flatMap((target) => target.deployments);
   const customerPulls = pulls.filter((pull) => pull.customerOrganizationId === customer.id);
-  const deploymentUpdates = deployments.flatMap((it) => {
-    const latest = availableDeploymentUpdate(it, applications, entitlements);
-    const from = it.currentApplicationVersionName ?? it.applicationVersionName;
-    return latest ? [{source: it.application.id, from, to: latest.name}] : [];
-  });
+  const deploymentUpdates = ownTargets
+    .filter((target) => !target.issuesIgnored)
+    .flatMap((target) => target.deployments)
+    .flatMap((it) => {
+      const latest = availableDeploymentUpdate(it, applications, entitlements);
+      const from = it.currentApplicationVersionName ?? it.applicationVersionName;
+      return latest ? [{source: it.application.id, from, to: latest.name}] : [];
+    });
   const updates =
     deployments.length > 0
       ? deploymentUpdates
@@ -191,8 +209,8 @@ function toCustomerUsage(
 /**
  * Counts as issues of a customer every deployment in error or stale, every outdated deployment (or the outdated
  * artifact pulls of a customer without deployments, as one issue), a license that needs attention and every open
- * support request. Customers with an issue shown in red come first, then those with other issues, each the most
- * issues first, and the rest follow alphabetically.
+ * support request, leaving out the deployments whose issues are ignored. Customers with an issue shown in red come
+ * first, then those with other issues, each the most issues first, and the rest follow alphabetically.
  * `licenses` and `openSupportBundles` are `null` while the organization lacks the feature.
  */
 export function toVendorHomeCustomers(

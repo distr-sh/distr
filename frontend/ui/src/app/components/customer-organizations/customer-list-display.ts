@@ -1,4 +1,5 @@
 import {never} from '../../../util/exhaust';
+import {DeploymentStatusFilter} from '../../deployments/deployment-target-card/deployment-status-text.component';
 import {BadgeVariant} from '../badge';
 import {MultiSelectOption} from '../multi-select/multi-select.component';
 import {CustomerLicenseStatus} from './customer-list-mappers';
@@ -13,6 +14,12 @@ export const customerUpdateStatusSelectOptions: MultiSelectOption<CustomerUpdate
 export function isCustomerUpdateStatus(value: string): value is CustomerUpdateStatus {
   return customerUpdateStatusSelectOptions.some((option) => option.value === value);
 }
+
+/** Filters the deployments tab of a customer to exactly the deployments its outdated count includes. */
+export const outdatedDeploymentsQueryParams = {
+  status: ['outdated'] satisfies DeploymentStatusFilter[],
+  hideIgnored: true,
+};
 
 export function customerLicenseStatusVariant(status: CustomerLicenseStatus): BadgeVariant {
   switch (status) {
