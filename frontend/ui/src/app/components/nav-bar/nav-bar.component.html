@@ -17,7 +17,7 @@
       <div class="absolute top-1/2 left-1/2 mt-8 -translate-x-1/2 -translate-y-1/2 transform">
         <a [routerLink]="['tutorials', tutorial()]" class="distr-btn-primary flex-1 sm:flex-none">
           <fa-icon [icon]="faArrowLeft" />
-          Continue Tutorial</a
+          {{ labels().continueTutorial }}</a
         >
       </div>
     </div>
@@ -35,7 +35,7 @@
               type="button"
               (click)="sidebar.toggle()"
               class="inline-flex items-center rounded-lg p-2 text-sm text-gray-500 hover:bg-gray-100 focus:ring-2 focus:ring-gray-200 focus:outline-none sm:hidden dark:text-gray-400 dark:hover:bg-gray-700 dark:focus:ring-gray-600">
-              <span class="sr-only">Open sidebar</span>
+              <span class="sr-only">{{ labels().openSidebar }}</span>
               <fa-icon [icon]="faBarsStaggered" size="xl" class="h-6 w-6" />
             </button>
           }
@@ -50,9 +50,9 @@
                 @if (auth.isCustomer()) {
                   {{ customerSubtitle() }}
                 } @else if (auth.isPartner()) {
-                  Partner Portal
+                  {{ labels().partnerPortal }}
                 } @else {
-                  Vendor Portal
+                  {{ labels().vendorPortal }}
                 }
               </small>
             </h1>
@@ -70,13 +70,13 @@
                   type="button"
                   class="flex items-center text-sm disabled:cursor-default"
                   [disabled]="!canOpenSwitcher()"
-                  [attr.title]="canOpenSwitcher() ? 'Switch context' : null"
+                  [attr.title]="canOpenSwitcher() ? labels().switchContext : null"
                   [attr.aria-expanded]="canOpenSwitcher() ? organizationsOpened() : null"
                   cdkOverlayOrigin
                   #organizationsDropdownTrigger="cdkOverlayOrigin"
                   (click)="toggleOrganizations()">
                   @if (canOpenSwitcher()) {
-                    <span class="sr-only">Show context switcher</span>
+                    <span class="sr-only">{{ labels().showContextSwitcher }}</span>
                   }
                   <span class="flex flex-col text-end text-sm font-medium text-gray-900 dark:text-gray-300" role="none">
                     <span class="flex items-center justify-end gap-2" role="none">
@@ -92,14 +92,14 @@
                         {{ organization | membershipLabel }}
                         &bull;
                         @if (isSuperAdmin) {
-                          Super Admin (Read-Only)
+                          {{ labels().superAdminReadOnly }}
                         } @else {
                           {{ user.userRole | userRoleLabel }}
                         }
                       </span>
                     } @else if (isSuperAdmin) {
                       <span class="text-xs font-light text-amber-600 dark:text-amber-400" role="none">
-                        Super Admin (Read-Only)
+                        {{ labels().superAdminReadOnly }}
                       </span>
                     } @else {
                       <span class="text-xs font-light text-gray-500 dark:text-gray-400" role="none">
@@ -158,7 +158,7 @@
                             <button
                               type="button"
                               (click)="switchOrganization(entry.org)"
-                              [title]="'Switch to ' + entry.org.name"
+                              [title]="entry.switchTitle"
                               class="group distr-dropdown-item focus:bg-gray-100 dark:focus:bg-gray-600 dark:focus:text-white"
                               role="menuitem">
                               <ng-container
@@ -187,7 +187,7 @@
                             <button
                               type="button"
                               (click)="enterLens(lens)"
-                              [title]="'Enter customer lens for ' + lens.customerOrganizationName"
+                              [title]="lens.enterTitle"
                               class="group distr-dropdown-item focus:bg-gray-100 dark:focus:bg-gray-600 dark:focus:text-white"
                               role="menuitem">
                               <ng-container
@@ -220,7 +220,7 @@
                 cdkOverlayOrigin
                 #dropdownTrigger="cdkOverlayOrigin"
                 (click)="userOpened.set(!userOpened())">
-                <span class="sr-only">Open user menu</span>
+                <span class="sr-only">{{ labels().openUserMenu }}</span>
                 @if (user.imageUrl) {
                   <img class="size-8 rounded-full" [attr.src]="user.imageUrl | secureImage | async" alt="user photo" />
                 } @else {
@@ -255,7 +255,7 @@
                       routerLink="/settings/profile"
                       class="distr-dropdown-item"
                       role="menuitem">
-                      Edit Your Profile
+                      {{ labels().editProfile }}
                     </a>
                   </li>
                   @if (!isSuperAdmin && !isLens) {
@@ -265,14 +265,14 @@
                         routerLink="/settings/access-tokens"
                         class="distr-dropdown-item"
                         role="menuitem">
-                        Personal Access Tokens
+                        {{ labels().personalAccessTokens }}
                       </a>
                     </li>
                   }
                   <li class="distr-dropdown-divider"></li>
                   <li>
                     <button type="button" (click)="logout()" class="distr-dropdown-item" role="menuitem">
-                      Sign Out
+                      {{ labels().signOut }}
                     </button>
                   </li>
                 </ul>

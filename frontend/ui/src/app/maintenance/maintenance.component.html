@@ -1,14 +1,13 @@
-<app-auth-page heading="We'll be right back" [linkToWebsite]="true" class="text-center">
+<app-auth-page [heading]="labels().heading" [linkToWebsite]="true" class="text-center">
   <fa-icon authPageIcon [icon]="faScrewdriverWrench" class="block text-6xl text-gray-900 dark:text-white" />
   <p class="text-sm font-light text-gray-500 dark:text-gray-400">
-    Distr is temporarily unavailable while we perform maintenance. This page will reconnect automatically as soon as the
-    service is back.
+    {{ labels().message }}
   </p>
   <p class="text-sm font-light text-gray-500 dark:text-gray-400">
-    For live updates, check our
-    <a href="https://distrstatus.com/" target="_blank" rel="noopener" class="distr-link">status page</a>.
+    {{ labels().liveUpdates }}
+    <a href="https://distrstatus.com/" target="_blank" rel="noopener" class="distr-link">{{ labels().statusPage }}</a>.
   </p>
   <button type="button" (click)="check()" [disabled]="checking()" class="distr-btn-primary w-full">
-    {{ checking() ? 'Checking…' : 'Reload' }}
+    {{ checking() ? labels().checking : labels().reload }}
   </button>
 </app-auth-page>

@@ -1,7 +1,9 @@
 <div class="space-y-10">
   <form [formGroup]="generalForm" (ngSubmit)="saveGeneral()">
     <div class="space-y-4">
-      <h2 class="text-xl font-bold dark:text-white">General</h2>
+      <h2 class="text-xl font-bold dark:text-white">{{ labels().general }}</h2>
+
+      <app-language-selector class="max-w-sm" />
 
       <div>
         <div class="flex items-start gap-4">
@@ -18,13 +20,13 @@
               type="button"
               class="distr-btn-secondary absolute right-0.5 bottom-0.5 size-6 rounded-full p-0 text-xs dark:text-white"
               (click)="showProfilePictureDialog()">
-              <span class="sr-only">Edit profile picture</span>
+              <span class="sr-only">{{ labels().editProfilePicture }}</span>
               <fa-icon [icon]="faPen" />
             </button>
           </div>
 
           <div class="grow space-y-2">
-            <label for="name" class="distr-label">Name</label>
+            <label for="name" class="distr-label">{{ labels().name }}</label>
             <input
               formControlName="name"
               autotrim
@@ -32,9 +34,9 @@
               name="name"
               id="name"
               class="distr-input"
-              placeholder="Name" />
+              [placeholder]="labels().name" />
             <div class="text-sm text-gray-500">
-              This name and picture are used to address you in E-Mail communications and are shown to other users.
+              {{ labels().nameHint }}
             </div>
           </div>
         </div>
@@ -45,7 +47,7 @@
           type="submit"
           [disabled]="formLoading() || generalForm.invalid || generalForm.pristine"
           class="distr-btn-primary w-full">
-          Save
+          {{ labels().save }}
         </button>
       </div>
     </div>
@@ -53,26 +55,25 @@
 
   <form [formGroup]="emailForm" (ngSubmit)="saveEmail()">
     <div class="space-y-4">
-      <h2 class="text-xl font-bold dark:text-white">E-Mail Address</h2>
+      <h2 class="text-xl font-bold dark:text-white">{{ labels().emailHeading }}</h2>
 
       <div class="text-sm text-gray-500">
-        Your E-Mail address is used for notifications and transactional communications. Additionally, it is used as your
-        login handle.
+        {{ labels().emailHint }}
       </div>
 
       <div class="space-y-2">
-        <div class="distr-label">Current E-Mail address</div>
+        <div class="distr-label">{{ labels().currentEmail }}</div>
 
         <div
           class="flex items-baseline gap-2 rounded-lg border border-gray-300 p-4 text-sm text-gray-900 dark:border-gray-600 dark:text-white">
           {{ user()?.email }}
-          <span class="distr-badge distr-badge-success me-2">Verified</span>
+          <span class="distr-badge distr-badge-success me-2">{{ labels().verified }}</span>
         </div>
       </div>
 
       @if (!customOidcSession) {
         <div class="space-y-2">
-          <label for="email" class="distr-label">New E-Mail Address</label>
+          <label for="email" class="distr-label">{{ labels().newEmail }}</label>
           <div class="flex gap-2">
             <input
               formControlName="email"
@@ -81,18 +82,18 @@
               name="email"
               id="email"
               class="distr-input"
-              placeholder="E-Mail Address" />
+              [placeholder]="labels().emailPlaceholder" />
             <button
               type="submit"
               [disabled]="formLoading() || emailForm.invalid || emailForm.pristine"
               class="distr-btn-secondary w-full flex-0">
-              Verify
+              {{ labels().verify }}
             </button>
           </div>
           @if (emailForm.controls.email.errors?.['email'] && emailForm.controls.email.touched) {
-            <div class="distr-field-error">Invalid E-Mail Address</div>
+            <div class="distr-field-error">{{ labels().emailInvalid }}</div>
           }
-          <div class="text-sm text-gray-500">Your e-mail address will be updated after successful verification.</div>
+          <div class="text-sm text-gray-500">{{ labels().emailUpdatedHint }}</div>
         </div>
       }
     </div>

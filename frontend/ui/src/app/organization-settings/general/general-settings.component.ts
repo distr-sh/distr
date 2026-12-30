@@ -13,6 +13,8 @@ import {EditorComponent} from '../../components/editor.component';
 import {PillTabBarComponent} from '../../components/pill-tab-bar.component';
 import {TabItem} from '../../components/tab-bar.component';
 import {AutotrimDirective} from '../../directives/autotrim.directive';
+import {I18nService} from '../../i18n/i18n.service';
+import {LanguageSelectorComponent} from '../../i18n/language-selector.component';
 import {AuthService} from '../../services/auth.service';
 import {FeatureFlagService} from '../../services/feature-flag.service';
 import {OrganizationService} from '../../services/organization.service';
@@ -54,6 +56,7 @@ function deploymentTypesUsingConnectScript(settings: ConnectScriptSettings): Dep
   templateUrl: './general-settings.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
+    LanguageSelectorComponent,
     FaIconComponent,
     ReactiveFormsModule,
     AutotrimDirective,
@@ -63,6 +66,10 @@ function deploymentTypesUsingConnectScript(settings: ConnectScriptSettings): Dep
   ],
 })
 export class GeneralSettingsComponent implements OnInit {
+  protected readonly labels = inject(I18nService).labels({
+    general: 'General',
+    localPreference: 'This language preference applies only to this browser.',
+  });
   protected readonly faFloppyDisk = faFloppyDisk;
 
   private readonly organizationService = inject(OrganizationService);

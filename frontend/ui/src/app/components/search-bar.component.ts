@@ -32,7 +32,7 @@ function isBehindOverlay(element: Element): boolean {
       <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
         <fa-icon [icon]="faMagnifyingGlass" class="text-gray-500 dark:text-gray-400" />
       </div>
-      <label [for]="id" class="sr-only">Search</label>
+      <label [for]="id" class="sr-only">{{ searchLabel() }}</label>
       <input
         #input
         [id]="id"
@@ -61,6 +61,7 @@ function isBehindOverlay(element: Element): boolean {
 export class SearchBarComponent {
   public readonly control = input.required<FormControl>();
   public readonly placeholder = input.required<string>();
+  public readonly searchLabel = input('Search');
   public readonly autofocus = input(false);
   public readonly hotkey = input(true);
   /** Makes the input a combobox for the listbox with this id, whose options the user moves through from the input. */

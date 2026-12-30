@@ -20,7 +20,8 @@ import {getFormDisplayedError} from '../../../util/errors';
 import {MembershipLabelPipe, organizationKind} from '../../../util/organization-kind';
 import {SecureImagePipe} from '../../../util/secureImage';
 import {UserRoleLabelPipe} from '../../../util/user-role';
-import {ContextSwitcherService, SwitcherLens, SwitcherOrganization} from '../../navigation/context-switcher.service';
+import {I18nService} from '../../i18n/i18n.service';
+import {ContextSwitcherService, SwitcherLens} from '../../navigation/context-switcher.service';
 import {AuthService} from '../../services/auth.service';
 import {ContextService} from '../../services/context.service';
 import {OrganizationBrandingService} from '../../services/organization-branding.service';
@@ -72,6 +73,21 @@ export class NavBarComponent implements OnInit {
   private readonly organizationBranding = inject(OrganizationBrandingService);
   private readonly ctx = inject(ContextService);
   private readonly switcher = inject(ContextSwitcherService);
+  private readonly i18n = inject(I18nService);
+
+  protected readonly labels = this.i18n.labels({
+    continueTutorial: 'Continue Tutorial',
+    openSidebar: 'Open sidebar',
+    partnerPortal: 'Partner Portal',
+    vendorPortal: 'Vendor Portal',
+    switchContext: 'Switch context',
+    showContextSwitcher: 'Show context switcher',
+    superAdminReadOnly: 'Super Admin (Read-Only)',
+    openUserMenu: 'Open user menu',
+    editProfile: 'Edit Your Profile',
+    personalAccessTokens: 'Personal Access Tokens',
+    signOut: 'Sign Out',
+  });
   protected readonly user$ = this.usersService.get().pipe(
     catchError(() => {
       const claims = this.auth.getClaims();
@@ -117,8 +133,14 @@ export class NavBarComponent implements OnInit {
   );
   protected readonly switcherFilterLabels = computed(() =>
     this.isSingleOrganization()
-      ? {placeholder: 'Filter customers', empty: 'No customer matches your filter.'}
-      : {placeholder: 'Filter organizations', empty: 'No organization matches your filter.'}
+      ? {
+          placeholder: this.i18n.translate('Filter customers'),
+          empty: this.i18n.translate('No customer matches your filter.'),
+        }
+      : {
+          placeholder: this.i18n.translate('Filter organizations'),
+          empty: this.i18n.translate('No organization matches your filter.'),
+        }
   );
 
   protected readonly userOpened = signal(false);
@@ -134,24 +156,33 @@ export class NavBarComponent implements OnInit {
     () => this.switchEntryCount() > ORGANIZATION_SEARCH_THRESHOLD
   );
   // A filter keeps the matching lenses and an organization that matches by name without its lenses.
-  protected readonly switcherEntries = computed<SwitcherOrganization[]>(() => {
+  protected readonly switcherEntries = computed(() => {
     const tree = this.switcherTree();
     const term = this.organizationSearchTerm();
-    if (!term) {
-      return tree;
-    }
-    return tree.flatMap((entry) => {
-      const lenses = entry.lenses.filter((lens) => lens.customerOrganizationName.toLowerCase().includes(term));
-      const orgMatches = this.isOrganizationListed() && entry.org.name.toLowerCase().includes(term);
-      return lenses.length > 0 || orgMatches ? [{...entry, lenses}] : [];
-    });
+    const entries = !term
+      ? tree
+      : tree.flatMap((entry) => {
+          const lenses = entry.lenses.filter((lens) => lens.customerOrganizationName.toLowerCase().includes(term));
+          const orgMatches = this.isOrganizationListed() && entry.org.name.toLowerCase().includes(term);
+          return lenses.length > 0 || orgMatches ? [{...entry, lenses}] : [];
+        });
+    return entries.map((entry) => ({
+      ...entry,
+      switchTitle: this.i18n.translate('Switch to {name}', {name: entry.org.name}),
+      lenses: entry.lenses.map((lens) => ({
+        ...lens,
+        enterTitle: this.i18n.translate('Enter customer lens for {name}', {name: lens.customerOrganizationName}),
+      })),
+    }));
   });
 
   // Derived from the branding service's reactive stream so the navbar updates live when the logo/title is saved.
   private readonly branding = toSignal(this.organizationBranding.branding$);
   protected readonly logoUrl = computed(() => this.branding()?.logoImageId ?? '/distr-logo.svg');
   protected readonly hasCustomLogo = computed(() => !!this.branding()?.logoImageId);
-  protected readonly customerSubtitle = computed(() => this.branding()?.title || 'Customer Portal');
+  protected readonly customerSubtitle = computed(
+    () => this.branding()?.title || this.i18n.translate('Customer Portal')
+  );
 
   protected readonly faBarsStaggered = faBarsStaggered;
   protected readonly tutorial = toSignal(this.route.queryParams.pipe(map((params) => params['tutorial'])));

@@ -6,6 +6,7 @@ import {getFormDisplayedError} from '../../util/errors';
 import {AuthPageComponent} from '../components/auth-page/auth-page.component';
 import {AutotrimDirective} from '../directives/autotrim.directive';
 import {PlaceholderDirective} from '../directives/placeholder.directive';
+import {I18nService} from '../i18n/i18n.service';
 import {AuthService} from '../services/auth.service';
 
 @Component({
@@ -24,6 +25,16 @@ export class ForgotComponent implements OnInit, OnDestroy {
   private readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyed$ = new Subject<void>();
+  private readonly i18n = inject(I18nService);
+
+  protected readonly labels = this.i18n.labels({
+    inboxHeading: 'Check your inbox…',
+    resetHeading: 'Request password reset',
+    email: 'Your email',
+    emailInvalid: 'Please enter a valid email address',
+    sendEmail: 'Send E-Mail',
+    backToLogin: 'Back to login',
+  });
 
   public ngOnInit(): void {
     this.route.queryParams

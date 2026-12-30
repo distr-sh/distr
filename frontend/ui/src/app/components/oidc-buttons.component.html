@@ -14,7 +14,7 @@
           {{ button.label }}
         </span>
         @if (lastUsed() === button.method) {
-          <span class="distr-badge col-start-3 justify-self-end">Last used</span>
+          <span class="distr-badge col-start-3 justify-self-end">{{ labels().lastUsed }}</span>
         }
       </a>
     }

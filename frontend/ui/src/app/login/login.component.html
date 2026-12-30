@@ -1,9 +1,10 @@
 @if (!isJWTLogin()) {
-  <app-auth-page heading="Sign in to your account" [linkToWebsite]="true">
+  <app-auth-page [heading]="labels().heading" [linkToWebsite]="true">
+    <app-language-selector class="mb-4" />
     @if (!mfaRequired()) {
       <form class="space-y-4 md:space-y-6" [formGroup]="emailPasswordForm" (ngSubmit)="submit()">
         <div>
-          <label for="email" class="distr-label mb-2">Your email</label>
+          <label for="email" class="distr-label mb-2">{{ labels().email }}</label>
           <input
             type="email"
             formControlName="email"
@@ -14,22 +15,22 @@
             appPlaceholder="email"
             required />
           @if (emailPasswordForm.controls.email.touched && emailPasswordForm.controls.email.errors) {
-            <div class="distr-field-error">Please enter a valid email address</div>
+            <div class="distr-field-error">{{ labels().emailInvalid }}</div>
           }
         </div>
         <div>
-          <label for="password" class="distr-label mb-2">Password</label>
+          <label for="password" class="distr-label mb-2">{{ labels().password }}</label>
           <input
             type="password"
             formControlName="password"
             id="password"
             autocomplete="current-password"
-            placeholder="Your password"
+            [placeholder]="labels().passwordPlaceholder"
             autotrim
             class="distr-input"
             required />
           @if (emailPasswordForm.controls.password.touched && emailPasswordForm.controls.password.errors) {
-            <div class="distr-field-error">Please enter your password</div>
+            <div class="distr-field-error">{{ labels().passwordRequired }}</div>
           }
         </div>
         @if (errorMessage(); as errorMessage) {
@@ -42,22 +43,22 @@
               email: emailPasswordForm.controls.email.valid ? emailPasswordForm.value.email : undefined,
             }"
             class="distr-link text-sm">
-            Forgot password?
+            {{ labels().forgotPassword }}
           </a>
         </div>
-        <button type="submit" [disabled]="loading()" class="distr-btn-primary w-full">Sign in</button>
-        <app-oidc-buttons class="block space-y-4 empty:hidden md:space-y-6" label="Or use one of these to sign in:" />
+        <button type="submit" [disabled]="loading()" class="distr-btn-primary w-full">{{ labels().signIn }}</button>
+        <app-oidc-buttons class="block space-y-4 empty:hidden md:space-y-6" [label]="labels().oidc" />
         @if (loginConfig().registration === 'enabled') {
           <p class="text-center text-sm font-light text-gray-500 dark:text-gray-400">
-            Don’t have an account yet?<br />
-            <a routerLink="/register" class="distr-link">Sign up</a>
+            {{ labels().noAccount }}<br />
+            <a routerLink="/register" class="distr-link">{{ labels().signUp }}</a>
           </p>
         }
       </form>
     } @else {
       <form class="space-y-4 md:space-y-6" [formGroup]="mfaCodeForm" (ngSubmit)="submit()">
         <div>
-          <label for="email" class="distr-label mb-2">Your email</label>
+          <label for="email" class="distr-label mb-2">{{ labels().email }}</label>
           <input type="email" id="email" [value]="emailPasswordForm.value.email" disabled class="distr-input" />
         </div>
         <div>
@@ -67,9 +68,9 @@
           <div class="text-sm text-red-500">{{ errorMessage }}</div>
         }
         <div class="flex items-center justify-between">
-          <button type="button" (click)="reset()" class="distr-link text-sm">Back to login</button>
+          <button type="button" (click)="reset()" class="distr-link text-sm">{{ labels().backToLogin }}</button>
         </div>
-        <button type="submit" [disabled]="loading()" class="distr-btn-primary w-full">Continue</button>
+        <button type="submit" [disabled]="loading()" class="distr-btn-primary w-full">{{ labels().continue }}</button>
       </form>
     }
   </app-auth-page>
