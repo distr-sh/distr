@@ -58,7 +58,27 @@
     </div>
   }
   @if (deploymentFormError(); as deploymentFormError) {
-    <app-alert type="error" class="col-span-2">{{ deploymentFormError }}</app-alert>
+    <app-alert type="error" class="col-span-2">
+      {{ deploymentFormError }}
+      <div alertActions class="flex gap-2">
+        @if (deployForm.controls.deploymentId.value && !deploymentFormControls() && !isEditingWithoutForm()) {
+          <button
+            type="button"
+            class="distr-btn-secondary"
+            [disabled]="deploymentFormPending()"
+            (click)="editWithoutForm()">
+            Edit manually
+          </button>
+        }
+        <button
+          type="button"
+          class="distr-btn-secondary"
+          [disabled]="deploymentFormPending()"
+          (click)="retryLoadingForm()">
+          Retry
+        </button>
+      </div>
+    </app-alert>
   }
   @if (isFormMissing()) {
     <app-alert type="warning" class="col-span-2" heading="This version has no configuration form">
@@ -102,7 +122,9 @@
     </div>
   }
   <!-- Automatic updates disable the version control, so its value decides here and not its validity. -->
-  @if (deployForm.controls.applicationVersionId.value && formConfiguration() !== undefined) {
+  @if (
+    deployForm.controls.applicationVersionId.value && (formConfiguration() !== undefined || isEditingWithoutForm())
+  ) {
     <div class="col-span-2">
       <app-tab-bar [tabs]="tabs()" [(active)]="activeTab" size="sm" />
 

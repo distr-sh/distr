@@ -2,7 +2,7 @@ import {Component, signal} from '@angular/core';
 import {TestBed} from '@angular/core/testing';
 import {FormControl, NgControl, ReactiveFormsModule} from '@angular/forms';
 import {By} from '@angular/platform-browser';
-import {of, Subject} from 'rxjs';
+import {of, Subject, throwError} from 'rxjs';
 import {vi} from 'vitest';
 import {EditorComponent} from '../../components/editor.component';
 import {ApplicationEntitlementsService} from '../../services/application-entitlements.service';
@@ -30,7 +30,7 @@ describe('Deployment configuration modes', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
-  async function setup(initial?: DeploymentFormValue) {
+  async function setup(initial?: DeploymentFormValue, failingLoads = 0) {
     const confirmation = new Subject<boolean>();
     const confirm = vi.fn(() => confirmation);
     const versions = ['both', 'form', 'manual'].map((id) => ({id, name: id}));
@@ -41,7 +41,8 @@ describe('Deployment configuration modes', () => {
     const applications = {
       list: () => of([{id: 'app', type: 'docker', versions}]),
       getTemplateFile: (_: string, id: string) => of(id === 'form' ? '' : 'REGION=plain'),
-      getFormConfiguration: (_: string, id: string) => of(id === 'manual' ? null : configuration),
+      getFormConfiguration: (_: string, id: string) =>
+        failingLoads-- > 0 ? throwError(() => new Error('offline')) : of(id === 'manual' ? null : configuration),
       getComposeFile: () => of(''),
       getResources: () => of([]),
     };
@@ -84,6 +85,13 @@ describe('Deployment configuration modes', () => {
       editor: () => fixture.debugElement.query(By.directive(EditorComponent)).injector.get(NgControl).control!,
       click: async (id: string) => {
         root.querySelector<HTMLButtonElement>(`#tab-${id}`)!.click();
+        await flush();
+      },
+      alertButtons: () => [...root.querySelectorAll<HTMLButtonElement>('app-alert button')],
+      clickAlertButton: async (label: string) => {
+        [...root.querySelectorAll<HTMLButtonElement>('app-alert button')]
+          .find((button) => button.textContent?.trim() === label)!
+          .click();
         await flush();
       },
       selectVersion: async (id: string) => {
@@ -158,5 +166,39 @@ describe('Deployment configuration modes', () => {
     await click('form');
     await click('manual');
     expect(deployment.value?.envFileData).toBe('REGION=deployed');
+  });
+
+  it('blocks a new deployment while the form cannot be loaded and keeps its answers for the retry', async () => {
+    const {deployment, alertButtons, clickAlertButton} = await setup(
+      {applicationId: 'app', applicationVersionId: 'both', configurationMode: 'form', formState: {region: 'us'}},
+      1
+    );
+    expect(deployment.value).toBeUndefined();
+    expect(alertButtons().map((button) => button.textContent?.trim())).toEqual(['Retry']);
+    await clickAlertButton('Retry');
+    expect(alertButtons()).toEqual([]);
+    expect(deployment.value?.formState).toEqual({region: 'us'});
+  });
+
+  it('edits the deployed configuration without the form and keeps the edits when a retry succeeds', async () => {
+    const {root, deployment, editor, clickAlertButton} = await setup(
+      {
+        applicationId: 'app',
+        applicationVersionId: 'form',
+        deploymentId: 'existing',
+        configurationMode: 'form',
+        envFileData: 'REGION=deployed',
+      },
+      1
+    );
+    expect(deployment.value).toBeUndefined();
+    await clickAlertButton('Edit manually');
+    expect(deployment.value?.configurationMode).toBe('manual');
+    expect(deployment.value?.envFileData).toBe('REGION=deployed');
+    editor().setValue('REGION=custom');
+    await clickAlertButton('Retry');
+    expect(root.querySelector('app-pill-tab-bar')).not.toBeNull();
+    expect(deployment.value?.configurationMode).toBe('manual');
+    expect(deployment.value?.envFileData).toBe('REGION=custom');
   });
 });
