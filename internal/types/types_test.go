@@ -94,6 +94,7 @@ func TestFeaturesForSubscriptionType(t *testing.T) {
 		FeatureCustomOidcProviders,
 		FeatureAutoUpdates,
 		FeatureCustomerSettings,
+		FeatureServiceAccounts,
 	}
 	cases := []struct {
 		subscriptionType SubscriptionType
@@ -132,6 +133,7 @@ func TestPlanManagedFeatures(t *testing.T) {
 		FeatureCustomOidcProviders,
 		FeatureAutoUpdates,
 		FeatureCustomerSettings,
+		FeatureServiceAccounts,
 	))
 
 	for _, st := range AllSubscriptionTypes() {

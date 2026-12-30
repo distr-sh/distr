@@ -223,6 +223,8 @@ func customerOrganizationFeatureUnavailable(feature types.CustomerOrganizationFe
 		return respond.Forbidden("the custom identity provider feature is not available on your plan")
 	case types.CustomerOrganizationFeatureSettings:
 		return respond.Forbidden("customer settings are not available on your plan")
+	case types.CustomerOrganizationFeatureServiceAccounts:
+		return respond.Forbidden("service accounts are not available on your plan")
 	default:
 		return respond.Forbidden("security advisories are not available on your plan")
 	}

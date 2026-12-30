@@ -17,12 +17,17 @@ import (
 	"github.com/google/uuid"
 )
 
-const (
-	accessTokenCredentialsExhaustedMessage = "This access token already has two tokens. " +
-		"Delete the one you want to replace before adding another."
-	accessTokenLastCredentialMessage = "This access token must keep at least one token. " +
-		"Add the replacement first, or delete the access token itself."
-)
+const accessTokenEntityName = "access token"
+
+func accessTokenCredentialsExhausted(entityName string) respond.Responder {
+	return respond.BadRequest(fmt.Sprintf(
+		"This %v already has two tokens. Delete the one you want to replace before adding another.", entityName))
+}
+
+func accessTokenLastCredential(entityName string) respond.Responder {
+	return respond.BadRequest(fmt.Sprintf(
+		"This %[1]v must keep at least one token. Add the replacement first, or delete the %[1]v itself.", entityName))
+}
 
 func getAccessTokensHandler(r *http.Request) (respond.Responder, error) {
 	ctx := r.Context()
@@ -114,31 +119,58 @@ func deleteAccessTokenHandler(r *http.Request) (respond.Responder, error) {
 	}
 }
 
-func createAccessTokenSecretHandler(r *http.Request) (respond.Responder, error) {
+func requireAccessToken(r *http.Request) (*types.AccessToken, respond.Responder, error) {
 	ctx := r.Context()
 	auth := auth.Authentication.Require(ctx)
 	if tokenID, err := uuid.Parse(r.PathValue("accessTokenId")); err != nil {
-		return accessTokenNotFound, nil
-	} else if request, resp := decodeJSON[api.CreateAccessTokenSecretRequest](r); resp != nil {
-		return resp, nil
-	} else if err := request.Validate(); err != nil {
-		return respond.BadRequest(err.Error()), nil
+		return nil, accessTokenNotFound, nil
 	} else if token, err := db.GetAccessToken(
 		ctx, tokenID, auth.CurrentUserID(), *auth.CurrentOrgID(),
 	); errors.Is(err, distrerr.ErrNotFound) {
-		return accessTokenNotFound, nil
+		return nil, accessTokenNotFound, nil
 	} else if err != nil {
-		return nil, fmt.Errorf("error getting token: %w", err)
+		return nil, nil, fmt.Errorf("error getting token: %w", err)
+	} else {
+		return token, nil, nil
+	}
+}
+
+func createAccessTokenSecretHandler(r *http.Request) (respond.Responder, error) {
+	if token, resp, err := requireAccessToken(r); resp != nil || err != nil {
+		return resp, err
+	} else {
+		return createAccessTokenSecret(r, *token, accessTokenEntityName)
+	}
+}
+
+func deleteAccessTokenSecretHandler(r *http.Request) (respond.Responder, error) {
+	if token, resp, err := requireAccessToken(r); resp != nil || err != nil {
+		return resp, err
+	} else {
+		return deleteAccessTokenSecret(r, *token, accessTokenEntityName)
+	}
+}
+
+// createAccessTokenSecret leaves it to the caller to check that the request may manage the token.
+// The entity name is what the user knows the owner of the secrets as.
+func createAccessTokenSecret(
+	r *http.Request, token types.AccessToken, entityName string,
+) (respond.Responder, error) {
+	ctx := r.Context()
+	if request, resp := decodeJSON[api.CreateAccessTokenSecretRequest](r); resp != nil {
+		return resp, nil
+	} else if err := request.Validate(); err != nil {
+		return respond.BadRequest(err.Error()), nil
 	} else if slot := token.FreeSecretSlot(); slot == nil || token.CredentialCount() >= 2 {
-		return respond.BadRequest(accessTokenCredentialsExhaustedMessage), nil
+		return accessTokenCredentialsExhausted(entityName), nil
 	} else if newSecret, err := authkey.NewSecret(); err != nil {
 		return nil, fmt.Errorf("error creating token secret: %w", err)
 	} else {
 		secret := types.AccessTokenSecret{Hash: newSecret.Hash(), ExpiresAt: request.ExpiresAt}
 		if updated, err := db.CreateAccessTokenSecret(
-			ctx, tokenID, auth.CurrentUserID(), *auth.CurrentOrgID(), *slot, secret,
+			ctx, token.ID, token.UserAccountID, token.OrganizationID, *slot, secret,
 		); errors.Is(err, distrerr.ErrConflict) {
-			return respond.BadRequest(accessTokenCredentialsExhaustedMessage), nil
+			return accessTokenCredentialsExhausted(entityName), nil
 		} else if err != nil {
 			return nil, fmt.Errorf("error creating token secret: %w", err)
 		} else {
@@ -149,29 +181,22 @@ func createAccessTokenSecretHandler(r *http.Request) (respond.Responder, error) 
 	}
 }
 
-func deleteAccessTokenSecretHandler(r *http.Request) (respond.Responder, error) {
-	ctx := r.Context()
-	auth := auth.Authentication.Require(ctx)
-	if tokenID, err := uuid.Parse(r.PathValue("accessTokenId")); err != nil {
-		return accessTokenNotFound, nil
-	} else if slotValue, err := strconv.Atoi(r.PathValue("slot")); err != nil {
+// deleteAccessTokenSecret leaves it to the caller to check that the request may manage the token.
+func deleteAccessTokenSecret(
+	r *http.Request, token types.AccessToken, entityName string,
+) (respond.Responder, error) {
+	if slotValue, err := strconv.Atoi(r.PathValue("slot")); err != nil {
 		return accessTokenSecretNotFound, nil
 	} else if slot := types.AccessTokenSecretSlot(slotValue); !slot.Valid() {
 		return accessTokenSecretNotFound, nil
-	} else if token, err := db.GetAccessToken(
-		ctx, tokenID, auth.CurrentUserID(), *auth.CurrentOrgID(),
-	); errors.Is(err, distrerr.ErrNotFound) {
-		return accessTokenNotFound, nil
-	} else if err != nil {
-		return nil, fmt.Errorf("error getting token: %w", err)
 	} else if token.Secret(slot) == nil {
 		return accessTokenSecretNotFound, nil
 	} else if token.CredentialCount() < 2 {
-		return respond.BadRequest(accessTokenLastCredentialMessage), nil
+		return accessTokenLastCredential(entityName), nil
 	} else if err := db.DeleteAccessTokenSecret(
-		ctx, tokenID, auth.CurrentUserID(), *auth.CurrentOrgID(), slot,
+		r.Context(), token.ID, token.UserAccountID, token.OrganizationID, slot,
 	); errors.Is(err, distrerr.ErrConflict) {
-		return respond.BadRequest(accessTokenLastCredentialMessage), nil
+		return accessTokenLastCredential(entityName), nil
 	} else if err != nil {
 		return nil, fmt.Errorf("error deleting token secret: %w", err)
 	} else {
@@ -193,11 +218,11 @@ func deleteAccessTokenKeyHandler(r *http.Request) (respond.Responder, error) {
 	} else if err != nil {
 		return nil, fmt.Errorf("error getting token: %w", err)
 	} else if !token.HasSecrets() {
-		return respond.BadRequest(accessTokenLastCredentialMessage), nil
+		return accessTokenLastCredential(accessTokenEntityName), nil
 	} else if err := db.RetireAccessTokenKeyCredential(
 		ctx, tokenID, auth.CurrentUserID(), *auth.CurrentOrgID(),
 	); errors.Is(err, distrerr.ErrConflict) {
-		return respond.BadRequest(accessTokenLastCredentialMessage), nil
+		return accessTokenLastCredential(accessTokenEntityName), nil
 	} else if err != nil {
 		return nil, fmt.Errorf("error retiring token key: %w", err)
 	} else {

@@ -26,7 +26,7 @@ const (
 		co.controller_image_repository
 	`
 	customerOrganizationWithUsageOutputExpr = customerOrganizationOutputExpr + `,
-		count(distinct(oua.user_account_id)) as user_count,
+		count(distinct(oua.user_account_id)) FILTER (WHERE ` + isHumanMemberExpr + `) as user_count,
     	count(distinct(dt.id)) as deployment_target_count
 	`
 )

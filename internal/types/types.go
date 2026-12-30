@@ -150,6 +150,7 @@ const (
 	FeatureSupport             Feature = "support"
 	FeatureNotifications       Feature = "notifications"
 	FeatureUserRoles           Feature = "user_roles"
+	FeatureServiceAccounts     Feature = "service_accounts"
 )
 
 // ProFeatures is the set of features granted to organizations with a paid (pro) subscription.
@@ -171,6 +172,7 @@ var BusinessFeatures = []Feature{
 	FeatureCustomOidcProviders,
 	FeatureAutoUpdates,
 	FeatureCustomerSettings,
+	FeatureServiceAccounts,
 }
 
 // FeaturesForSubscriptionType returns the features granted by a subscription type.

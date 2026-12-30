@@ -70,7 +70,7 @@ func replaceNotificationLinks(
 }
 
 // replaceNotificationRecipients makes the recipients of a configuration match the given user
-// accounts exactly. Only members of the configuration's organization can be linked, and a
+// accounts exactly. Only human members of the configuration's organization can be linked, and a
 // configuration owned by a customer can only reach that customer's own members.
 func replaceNotificationRecipients(
 	ctx context.Context,
@@ -80,9 +80,9 @@ func replaceNotificationRecipients(
 	userAccountIDs []uuid.UUID,
 ) error {
 	db := internalctx.GetDb(ctx)
-	condition := ""
+	condition := " AND " + isHumanMemberExpr
 	if customerOrganizationID != nil {
-		condition = " AND oua.customer_organization_id = @customerOrganizationID"
+		condition += " AND oua.customer_organization_id = @customerOrganizationID"
 	}
 	if _, err := db.Exec(
 		ctx,

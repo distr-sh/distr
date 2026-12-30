@@ -31,6 +31,9 @@ const (
 	// CustomerOrganizationFeatureVulnerabilities shares its name with FeatureVulnerabilities, whose
 	// customer side it gates.
 	CustomerOrganizationFeatureVulnerabilities CustomerOrganizationFeature = "vulnerabilities"
+	// CustomerOrganizationFeatureServiceAccounts lets the customer organization have service accounts
+	// of its own. Without it, the tokens of existing ones do not authenticate.
+	CustomerOrganizationFeatureServiceAccounts CustomerOrganizationFeature = "service_accounts"
 )
 
 func (CustomerOrganizationFeature) OpenAPISchema() *openapi.Schema {
@@ -43,6 +46,7 @@ func (CustomerOrganizationFeature) OpenAPISchema() *openapi.Schema {
 		CustomerOrganizationFeatureSettings,
 		CustomerOrganizationFeatureOidcProviders,
 		CustomerOrganizationFeatureVulnerabilities,
+		CustomerOrganizationFeatureServiceAccounts,
 	)
 }
 
@@ -57,6 +61,7 @@ var CustomerOrganizationFeatureRequirements = map[CustomerOrganizationFeature]Fe
 	CustomerOrganizationFeatureVulnerabilities:     FeatureVulnerabilities,
 	CustomerOrganizationFeatureOidcProviders:       FeatureCustomOidcProviders,
 	CustomerOrganizationFeatureSettings:            FeatureCustomerSettings,
+	CustomerOrganizationFeatureServiceAccounts:     FeatureServiceAccounts,
 }
 
 type GrantedCustomerOrganizationFeature struct {
@@ -116,6 +121,8 @@ func ParseCustomerOrganizationFeature(value string) (CustomerOrganizationFeature
 		return CustomerOrganizationFeatureOidcProviders, nil
 	case string(CustomerOrganizationFeatureVulnerabilities):
 		return CustomerOrganizationFeatureVulnerabilities, nil
+	case string(CustomerOrganizationFeatureServiceAccounts):
+		return CustomerOrganizationFeatureServiceAccounts, nil
 	default:
 		return "", fmt.Errorf("%w: %v", ErrInvalidCustomerOrganizationFeature, value)
 	}

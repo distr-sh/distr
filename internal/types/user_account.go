@@ -10,8 +10,9 @@ import (
 )
 
 type UserAccount struct {
-	ID                     uuid.UUID        `db:"id" json:"id"`
-	CreatedAt              time.Time        `db:"created_at" json:"createdAt"`
+	ID        uuid.UUID `db:"id" json:"id"`
+	CreatedAt time.Time `db:"created_at" json:"createdAt"`
+	// Email is empty for a service account, for which the column is NULL.
 	Email                  string           `db:"email" json:"email"`
 	EmailVerifiedAt        *time.Time       `db:"email_verified_at" json:"-"`
 	EmailVerified          bool             `db:"email_verified" json:"emailVerified"`
@@ -28,6 +29,12 @@ type UserAccount struct {
 	Password               string           `db:"-" json:"-"`
 
 	// Remember to update AsUserAccountWithRole when adding fields!
+}
+
+// IsServiceAccount reports whether the account belongs to an organization instead of a person. It
+// authenticates with its access token only and never logs in.
+func (u *UserAccount) IsServiceAccount() bool {
+	return u.Email == ""
 }
 
 func (u *UserAccount) AsUserAccountWithRole(
@@ -97,6 +104,18 @@ type OrganizationMembership struct {
 	Organization                  OrganizationWithBranding
 	CustomerOrganization          *CustomerOrganization
 	RequestedCustomerOrganization *CustomerOrganization
+}
+
+// MayAuthenticate reports whether the features the membership depends on are available. Only a
+// service account depends on any: the one of its organization and, if it belongs to a customer
+// organization, the one the vendor switches on for that customer.
+func (m *OrganizationMembership) MayAuthenticate() bool {
+	if user := m.User.AsUserAccount(); !user.IsServiceAccount() {
+		return true
+	}
+	return m.Organization.HasFeature(FeatureServiceAccounts) &&
+		(m.CustomerOrganization == nil ||
+			m.CustomerOrganization.HasFeature(CustomerOrganizationFeatureServiceAccounts))
 }
 
 func (u *UserAccountWithUserRole) AsUserAccount() UserAccount {
