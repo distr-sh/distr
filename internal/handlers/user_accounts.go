@@ -158,7 +158,9 @@ func createUserAccountHandler(r *http.Request) (respond.Responder, error) {
 		created := false
 		if existingUA, err := db.GetUserAccountByEmail(ctx, body.Email); errors.Is(err, distrerr.ErrNotFound) {
 			created = true
-			if err := db.CreateUserAccount(ctx, &userAccount); err != nil {
+			if err := db.CreateUserAccount(ctx, &userAccount); errors.Is(err, distrerr.ErrAlreadyExists) {
+				return respond.BadRequest("a user with this email address was just created, please try again"), nil
+			} else if err != nil {
 				return nil, fmt.Errorf("failed to create user account: %w", err)
 			}
 		} else if err != nil {
