@@ -499,14 +499,18 @@ func decodeWithout(node *yaml.Node, out any, nested ...string) error {
 }
 
 // checkKeys rejects keys a form configuration does not know, which would otherwise be ignored silently, so that a
-// misspelled showIf or constraint does not go unnoticed.
+// misspelled showIf or constraint does not go unnoticed. A null would be ignored the same way, except as a
+// defaultValue, where it means none.
 func checkKeys(node *yaml.Node, where string, allowed ...string) error {
 	if node.Kind != yaml.MappingNode {
 		return nodeError(node, "%s must be a mapping", where)
 	}
-	for key := range mappingPairs(node) {
+	for key, value := range mappingPairs(node) {
 		if !slices.Contains(allowed, key.Value) {
 			return nodeError(key, "%s: unknown key %q, expected one of %s", where, key.Value, strings.Join(allowed, ", "))
+		}
+		if key.Value != "defaultValue" && value.ShortTag() == "!!null" {
+			return nodeError(key, "%s: %s must not be empty", where, key.Value)
 		}
 	}
 	return nil

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 
@@ -60,10 +61,10 @@ func (r Result) Valid() bool {
 
 // Prepare resolves the form state a revision with the form configuration gets.
 //
-// Without answers, the state is carried over from previous: fields with the same path and the same
-// type keep their value, and all others start with their default. With answers, they replace the
-// carried values, except for the immutable fields previous already answered, which keep their value.
-// Either way, only visible fields end up in the state, and each of them is validated.
+// The state is carried over from previous: fields with the same path and the same type keep their
+// value, and all others start with their default. Answers replace these values field by field, except
+// for the immutable fields previous already answered, which keep their value. Only visible fields end
+// up in the state, and each of them is validated.
 func Prepare(configuration *Configuration, answers State, previous *Previous, choices Choices) Result {
 	var previousFields map[string]Field
 	if previous != nil && previous.Configuration != nil {
@@ -87,10 +88,8 @@ func Prepare(configuration *Configuration, answers State, previous *Previous, ch
 			if previousValue, ok := carried(path, field); ok && field.Immutable {
 				value, present = previousValue, true
 				result.Locked = append(result.Locked, path)
-			} else if answers != nil {
-				value, present = lookup(answers, path)
-			} else {
-				value, present = carried(path, field)
+			} else if value, present = lookup(answers, path); !present {
+				value, present = previousValue, ok
 			}
 			if !present {
 				value = field.initialValue()
@@ -115,6 +114,13 @@ func Prepare(configuration *Configuration, answers State, previous *Previous, ch
 	return result
 }
 
+// templateNumber keeps a template from printing a large float64 with an exponent, such as 1e+06.
+type templateNumber float64
+
+func (n templateNumber) String() string {
+	return strconv.FormatFloat(float64(n), 'f', -1, 64)
+}
+
 // templateData is the state as a template reads it in .Form: a secret or license key field holds the
 // reference that the deploy render resolves, rather than the key or name.
 func templateData(configuration *Configuration, state State) map[string]any {
@@ -133,6 +139,8 @@ func templateData(configuration *Configuration, state State) map[string]any {
 				case FieldTypeLicenseKey:
 					value = deploymentvalues.LicenseKeyReference(name)
 				}
+			} else if number, isNumber := value.(float64); isNumber {
+				value = templateNumber(number)
 			}
 			data[field.Name] = value
 		}
@@ -262,6 +270,11 @@ func validateValue(field Field, value any, choices *Choices) string {
 		case FieldTypeLicenseKey:
 			if choices != nil && !slices.Contains(choices.LicenseKeyNames, text) {
 				return fmt.Sprintf("The license key %s does not exist", text)
+			}
+			// The reference to such a name breaks once the form template quotes it.
+			if strings.ContainsAny(text, "\"\\`") {
+				return fmt.Sprintf("The license key %s cannot be used in a form, "+
+					"because its name contains a double quote, a backslash or a backtick", text)
 			}
 		}
 	}

@@ -121,6 +121,7 @@ groups: [{ id: x, fields: { y: { type: text } } }]`, false},
 	"default violating a constraint": {`fields: { a: { type: number, defaultValue: 0, constraints: { min: 1 } } }`, false},
 	"default of another type":        {`fields: { a: { type: number, defaultValue: "one" } }`, true},
 	"constraint of another type":     {`fields: { a: { type: number, constraints: { pattern: "x" } } }`, true},
+	"null constraint":                {`fields: { a: { type: text, constraints: { required: null } } }`, true},
 	"required boolean":               {`fields: { a: { type: boolean, constraints: { required: true } } }`, true},
 	"default for a secret":           {`fields: { a: { type: secret, defaultValue: KEY } }`, true},
 	"options without options type":   {`fields: { a: { type: text, options: [{ value: b }] } }`, true},
@@ -238,6 +239,19 @@ groups:
 		"licenseKey":    "",
 		"aws":           State{"region": "us-east-1", "replicas": float64(3), "bucket": "backups"},
 	}))
+}
+
+func TestPrepareCarriesAFormerlyLockedFieldMissingFromTheAnswers(t *testing.T) {
+	g := NewWithT(t)
+	previous := &Previous{
+		Configuration: mustParseConfiguration(g, `fields: { region: { type: text, immutable: true }, zone: { type: text } }`),
+		State:         State{"region": "us-east-1", "zone": "a"},
+	}
+	next := mustParseConfiguration(g, `fields: { region: { type: text, defaultValue: eu }, zone: { type: text } }`)
+
+	result := Prepare(next, State{"zone": ""}, previous, Choices{})
+	g.Expect(result.Locked).To(BeEmpty())
+	g.Expect(result.State).To(Equal(State{"region": "us-east-1", "zone": ""}))
 }
 
 func TestPrepareKeepsAHiddenImmutableGroupHidden(t *testing.T) {

@@ -63,6 +63,17 @@ func TestRenderFailsOnAFieldOfAHiddenGroup(t *testing.T) {
 	g.Expect(err).To(HaveOccurred())
 }
 
+func TestRenderPrintsNumbersWithoutExponent(t *testing.T) {
+	g := NewWithT(t)
+	configuration := mustParseConfiguration(g, `fields: { size: { type: number }, ratio: { type: number } }`)
+
+	rendered, err := render(
+		[]byte(`{{ .Form.size }} {{ printf "%v" .Form.size }} {{ .Form.ratio }} {{ gt .Form.size 1.5 }}`),
+		configuration, State{"size": 25000000.0, "ratio": 0.00001}, Choices{})
+	g.Expect(err).NotTo(HaveOccurred())
+	g.Expect(string(rendered)).To(Equal("25000000 25000000 0.00001 true"))
+}
+
 func TestQuotedLicenseKeyReferenceResolvesAtDeploy(t *testing.T) {
 	g := NewWithT(t)
 	configuration := mustParseConfiguration(g, `fields: { licenseKey: { type: licenseKey } }`)
