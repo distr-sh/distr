@@ -79,7 +79,7 @@ published by their authors and verified against the checksums in [`go.sum`](go.s
 | github.com/aws/aws-sdk-go-v2/service/internal/s3shared | v1.21.2 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/internal/s3shared@v1.21.2?tab=licenses) |
 | github.com/aws/aws-sdk-go-v2/service/kms | v1.66.0 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/kms@v1.66.0?tab=licenses) |
 | github.com/aws/aws-sdk-go-v2/service/s3 | v1.119.3 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/s3@v1.119.3?tab=licenses) |
-| github.com/aws/aws-sdk-go-v2/service/sesv2 | v1.82.0 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/sesv2@v1.82.0?tab=licenses) |
+| github.com/aws/aws-sdk-go-v2/service/sesv2 | v1.83.1 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/sesv2@v1.83.1?tab=licenses) |
 | github.com/aws/aws-sdk-go-v2/service/signin | v1.16.3 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/signin@v1.16.3?tab=licenses) |
 | github.com/aws/aws-sdk-go-v2/service/sns | v1.48.3 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/sns@v1.48.3?tab=licenses) |
 | github.com/aws/aws-sdk-go-v2/service/sqs | v1.53.3 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/sqs@v1.53.3?tab=licenses) |
@@ -157,7 +157,7 @@ published by their authors and verified against the checksums in [`go.sum`](go.s
 | github.com/go-logr/stdr | v1.2.2 | [Apache-2.0](https://pkg.go.dev/github.com/go-logr/stdr@v1.2.2?tab=licenses) |
 | github.com/go-logr/zapr | v1.3.0 | [Apache-2.0](https://pkg.go.dev/github.com/go-logr/zapr@v1.3.0?tab=licenses) |
 | github.com/go-mailx/mailx | v1.1.0 | [MIT](https://pkg.go.dev/github.com/go-mailx/mailx@v1.1.0?tab=licenses) |
-| github.com/go-mailx/mailx-ses | v1.1.14 | [MIT](https://pkg.go.dev/github.com/go-mailx/mailx-ses@v1.1.14?tab=licenses) |
+| github.com/go-mailx/mailx-ses | v1.1.17 | [MIT](https://pkg.go.dev/github.com/go-mailx/mailx-ses@v1.1.17?tab=licenses) |
 | github.com/go-mailx/mailx-smtp | v1.1.1 | [MIT](https://pkg.go.dev/github.com/go-mailx/mailx-smtp@v1.1.1?tab=licenses) |
 | github.com/go-openapi/jsonpointer | v1.0.0 | [Apache-2.0](https://pkg.go.dev/github.com/go-openapi/jsonpointer@v1.0.0?tab=licenses) |
 | github.com/go-openapi/jsonreference | v1.0.0 | [Apache-2.0](https://pkg.go.dev/github.com/go-openapi/jsonreference@v1.0.0?tab=licenses) |
