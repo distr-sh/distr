@@ -21,6 +21,7 @@ import {CustomerNotificationsTabComponent} from './components/customer-organizat
 import {CustomerOverviewTabComponent} from './components/customer-organizations/detail/customer-overview-tab.component';
 import {CustomerRegistryTabComponent} from './components/customer-organizations/detail/customer-registry-tab.component';
 import {CustomerSecretsTabComponent} from './components/customer-organizations/detail/customer-secrets-tab.component';
+import {CustomerServiceAccountsTabComponent} from './components/customer-organizations/detail/customer-service-accounts-tab.component';
 import {CustomerSettingsTabComponent} from './components/customer-organizations/detail/customer-settings-tab.component';
 import {CustomerSupportTabComponent} from './components/customer-organizations/detail/customer-support-tab.component';
 import {CustomerUsersTabComponent} from './components/customer-organizations/detail/customer-users-tab.component';
@@ -47,11 +48,14 @@ import {GeneralSettingsComponent} from './organization-settings/general/general-
 import {organizationSettingsTabs} from './organization-settings/organization-settings-navigation';
 import {OrganizationSettingsComponent} from './organization-settings/organization-settings.component';
 import {SecretsSettingsComponent} from './organization-settings/secrets/secrets-settings.component';
+import {ServiceAccountsSettingsComponent} from './organization-settings/service-accounts/service-accounts-settings.component';
 import {SubscriptionCallbackComponent} from './organization-settings/subscription/subscription-callback.component';
 import {SubscriptionComponent} from './organization-settings/subscription/subscription.component';
 import {canOpenSubscription, subscriptionGuard} from './organization-settings/subscription/subscription.guard';
 import {TeamSettingsComponent} from './organization-settings/team/team-settings.component';
 import {SecretsPage} from './secrets/secrets-page.component';
+import {ServiceAccountDetailComponent} from './service-accounts/service-account-detail.component';
+import {ServiceAccountsPageComponent} from './service-accounts/service-accounts-page.component';
 import {AuthService} from './services/auth.service';
 import {ContextService} from './services/context.service';
 import {FeatureFlagService} from './services/feature-flag.service';
@@ -162,6 +166,13 @@ function supportBundlesEnabledGuard(): CanActivateFn {
   return async () => {
     const featureFlags = inject(FeatureFlagService);
     return await firstValueFrom(featureFlags.isSupportBundlesEnabled$);
+  };
+}
+
+function serviceAccountsEnabledGuard(): CanActivateFn {
+  return async () => {
+    const featureFlags = inject(FeatureFlagService);
+    return await firstValueFrom(featureFlags.isServiceAccountsEnabled$);
   };
 }
 
@@ -287,6 +298,12 @@ const shellRoutes: Routes = [
         canActivate: [requireVendorOrPartner],
         children: [
           {
+            path: 'service-accounts/:serviceAccountId',
+            title: 'Service Accounts',
+            component: ServiceAccountDetailComponent,
+            canActivate: [requiredRoleGuard('admin'), customerDetailTabs.guard('service-accounts')],
+          },
+          {
             path: '',
             component: CustomerDetailPageComponent,
             children: [
@@ -319,6 +336,12 @@ const shellRoutes: Routes = [
                 title: customerDetailTabs.title('users'),
                 component: CustomerUsersTabComponent,
                 canActivate: [customerDetailTabs.guard('users')],
+              },
+              {
+                path: 'service-accounts',
+                title: customerDetailTabs.title('service-accounts'),
+                component: CustomerServiceAccountsTabComponent,
+                canActivate: [customerDetailTabs.guard('service-accounts')],
               },
               {
                 path: 'secrets',
@@ -371,6 +394,20 @@ const shellRoutes: Routes = [
         canActivate: [requirePartnerOrCustomer, requiredRoleGuard('admin')],
       },
       {
+        path: 'service-accounts',
+        title: 'Service Accounts',
+        canActivate: [
+          requireCustomer,
+          requiredRoleGuard('admin'),
+          serviceAccountsEnabledGuard(),
+          requireCustomerFeature('service_accounts'),
+        ],
+        children: [
+          {path: '', pathMatch: 'full', component: ServiceAccountsPageComponent},
+          {path: ':serviceAccountId', component: ServiceAccountDetailComponent},
+        ],
+      },
+      {
         path: 'secrets',
         title: 'Secrets',
         component: SecretsPage,
@@ -418,6 +455,12 @@ const shellRoutes: Routes = [
             canActivate: [requireCustomer, requiredRoleGuard('admin'), customerSettingsEnabledGuard()],
           },
           {
+            path: 'organization/service-accounts/:serviceAccountId',
+            title: 'Service Accounts',
+            component: ServiceAccountDetailComponent,
+            canActivate: [requireVendor, organizationSettingsTabs.guard('service-accounts')],
+          },
+          {
             path: 'organization',
             title: 'Organization Settings',
             component: OrganizationSettingsComponent,
@@ -440,6 +483,12 @@ const shellRoutes: Routes = [
                 title: organizationSettingsTabs.title('team'),
                 component: TeamSettingsComponent,
                 canActivate: [organizationSettingsTabs.guard('team')],
+              },
+              {
+                path: 'service-accounts',
+                title: organizationSettingsTabs.title('service-accounts'),
+                component: ServiceAccountsSettingsComponent,
+                canActivate: [organizationSettingsTabs.guard('service-accounts')],
               },
               {
                 path: 'secrets',
@@ -503,7 +552,7 @@ const shellRoutes: Routes = [
           },
           {
             path: 'access-tokens',
-            title: 'Access Tokens',
+            title: 'Personal Access Tokens',
             canActivate: [requireNonLensContext],
             children: [
               {

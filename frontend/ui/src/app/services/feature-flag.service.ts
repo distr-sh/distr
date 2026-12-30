@@ -43,6 +43,8 @@ export class FeatureFlagService {
 
   public readonly isSupportBundlesEnabled$ = this.hasFeature('support');
 
+  public readonly isServiceAccountsEnabled$ = this.hasFeature('service_accounts');
+
   public readonly isUserRolesEnabled = toSignal(this.hasFeature('user_roles'), {initialValue: false});
 
   // distinctUntilChanged because the organization is re-emitted on every context reload: without it,

@@ -16,6 +16,7 @@ export const CUSTOMER_FEATURE_REQUIREMENTS = {
   vulnerabilities: 'vulnerabilities',
   oidc_providers: 'custom_oidc_providers',
   settings: 'customer_settings',
+  service_accounts: 'service_accounts',
 } as const satisfies Record<CustomerOrganizationFeature, PlanManagedFeature | null>;
 
 export interface CustomerFeatureDefinition {
@@ -38,6 +39,7 @@ export const customerFeatures: CustomerFeatureDefinition[] = [
   },
   {feature: 'support_bundles', label: 'Support'},
   {feature: 'vulnerabilities', label: 'Security'},
+  {feature: 'service_accounts', label: 'Service Accounts'},
   {feature: 'settings', label: 'Advanced Settings'},
   {feature: 'oidc_providers', label: 'Identity Provider', requires: 'settings'},
 ];

@@ -33,7 +33,7 @@ export class CustomerOrganizationsService {
   ): Observable<CustomerOrganization> {
     return this.httpClient.post<CustomerOrganization>(baseUrl, request).pipe(
       tap((it) => {
-        this.cache.save({userCount: 0, deploymentTargetCount: 0, ...it});
+        this.cache.save({userCount: 0, serviceAccountCount: 0, deploymentTargetCount: 0, ...it});
         this.contextService.reload();
       })
     );
@@ -73,6 +73,7 @@ export class CustomerOrganizationsService {
     this.cache.save({
       ...updated,
       userCount: cached?.userCount ?? 0,
+      serviceAccountCount: cached?.serviceAccountCount ?? 0,
       deploymentTargetCount: cached?.deploymentTargetCount ?? 0,
     });
   }

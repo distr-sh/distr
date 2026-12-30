@@ -1,0 +1,13 @@
+<app-access-token-scopes-input [formControl]="scopesControl" [organizationKind]="organizationKind()" [role]="role()" />
+@if (scopesControl.invalid && scopesControl.dirty) {
+  <p class="distr-field-error">Select at least one scope.</p>
+}
+<div class="mt-4 flex justify-end">
+  <button
+    type="button"
+    (click)="save()"
+    [disabled]="saving() || scopesControl.pristine || scopesControl.invalid"
+    class="distr-btn-primary distr-btn-sm">
+    Save scopes
+  </button>
+</div>

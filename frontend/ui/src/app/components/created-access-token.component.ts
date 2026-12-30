@@ -8,7 +8,7 @@ import {ClipComponent} from './clip.component';
   template: `
     <app-alert type="success" [dismissible]="dismissible()" (dismissed)="dismissed.emit()">
       <p>
-        Your Personal Access Token:
+        {{ label() }}:
         <code class="select-all" data-ph-mask-text="true">{{ tokenKey() }}</code>
         <app-clip class="mx-2" [clip]="tokenKey()" />
       </p>
@@ -22,6 +22,7 @@ import {ClipComponent} from './clip.component';
 })
 export class CreatedAccessTokenComponent {
   public readonly tokenKey = input.required<string>();
+  public readonly label = input('Your Personal Access Token');
   public readonly dismissible = input(false);
   public readonly dismissed = output<void>();
 }

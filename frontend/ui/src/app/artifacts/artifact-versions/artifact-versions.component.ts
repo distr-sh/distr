@@ -69,9 +69,11 @@ import {
 import {AuthService} from '../../services/auth.service';
 import {ContextService} from '../../services/context.service';
 import {CustomerOrganizationsService} from '../../services/customer-organizations.service';
+import {FeatureFlagService} from '../../services/feature-flag.service';
 import {ImageUploadService} from '../../services/image-upload.service';
 import {OrganizationService} from '../../services/organization.service';
 import {DialogRef, OverlayService} from '../../services/overlay.service';
+import {ServiceAccountsService} from '../../services/service-accounts.service';
 import {ToastService} from '../../services/toast.service';
 import {UsersService} from '../../services/users.service';
 import {
@@ -119,6 +121,8 @@ export class ArtifactVersionsComponent {
   private readonly artifacts = inject(ArtifactsService);
   private readonly usersService = inject(UsersService);
   private readonly customerOrganizationsService = inject(CustomerOrganizationsService);
+  private readonly serviceAccountsService = inject(ServiceAccountsService);
+  private readonly featureFlags = inject(FeatureFlagService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly organization = inject(OrganizationService);
@@ -174,7 +178,13 @@ export class ArtifactVersionsComponent {
 
   constructor() {
     if (this.auth.isVendor()) {
-      refreshInBackground(this.usersService.refresh(), this.customerOrganizationsService.refresh());
+      refreshInBackground(
+        this.usersService.refresh(),
+        this.customerOrganizationsService.refresh(),
+        firstValueFrom(this.featureFlags.isServiceAccountsEnabled$).then((enabled) =>
+          enabled ? this.serviceAccountsService.refresh() : undefined
+        )
+      );
     }
     this.upstreamAuthForm.controls.upstreamAuthType.valueChanges
       .pipe(startWith(this.upstreamAuthForm.controls.upstreamAuthType.value), takeUntilDestroyed())

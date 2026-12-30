@@ -44,5 +44,6 @@ type CustomerOrganization struct {
 type CustomerOrganizationWithUsage struct {
 	CustomerOrganization
 	UserCount             int64 `json:"userCount"`
+	ServiceAccountCount   int64 `json:"serviceAccountCount"`
 	DeploymentTargetCount int64 `json:"deploymentTargetCount"`
 }

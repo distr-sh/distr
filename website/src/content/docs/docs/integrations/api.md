@@ -24,17 +24,17 @@ For Distr Cloud these are [app.distr.sh/docs](https://app.distr.sh/docs) and [ap
 
 ## Authentication
 
-To authenticate with the Distr API, you need to use a Personal Access Token.
-To create a Personal Access Token, follow the steps outlined in the [Creating a Personal Access Token](/docs/integrations/personal-access-token/) guide.
+To authenticate with the Distr API, you need an access token.
+Create a [Personal Access Token](/docs/integrations/personal-access-token/) for your own work or a [service account](/docs/integrations/service-accounts/) for a pipeline or a script.
 
-For each HTTP request to the API, you need to include the Personal Access Token in the `Authorization` header, as shown here:
+For each HTTP request to the API, you need to include the token in the `Authorization` header, as shown here:
 
 ```shell
 curl 'https://app.distr.sh/api/v1/applications' \
   -H "Authorization: AccessToken <your-access-token-here>"
 ```
 
-This will authenticate you as the user who created the Personal Access Token for the lifetime of this request.
+This will authenticate you as the user who created the Personal Access Token, or as the service account, for the lifetime of this request.
 The token needs to be sent with every request to the API.
 
 ## Request Limits

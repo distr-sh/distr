@@ -21,7 +21,7 @@
         </div>
 
         <dl class="mt-4 grid grid-cols-3 gap-6 text-sm">
-          @if (!legacy()) {
+          @if (!token.legacyKey) {
             <div>
               <dt class="distr-label mb-2">Token prefix</dt>
               <dd>
@@ -50,113 +50,14 @@
     }
 
     @if (token(); as token) {
-      <div class="distr-table-panel">
-        <div class="distr-toolbar distr-toolbar-heading">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Tokens</h2>
-          <div class="distr-toolbar-actions">
-            @if (canCreateSecret()) {
-              <button
-                type="button"
-                (click)="openSecretModal(secretModalTemplate)"
-                class="distr-btn-secondary distr-btn-sm flex w-full md:w-auto">
-                <fa-icon [icon]="faPlus" class="text-gray-500 dark:text-gray-400" />
-                Add token
-              </button>
-            }
-          </div>
-        </div>
-
-        @if (createdToken(); as created) {
-          <app-created-access-token
-            class="mx-4 mb-4 block"
-            [tokenKey]="created.key"
-            [dismissible]="true"
-            (dismissed)="createdToken.set(null)" />
-        }
-
-        @if (legacy()) {
-          <app-alert type="warning" class="mx-4 mb-4">
-            Please migrate this access token to the new, more secure format. Add a token, roll it out everywhere the
-            legacy one is in use, then delete the legacy one. It keeps working until you do.
-          </app-alert>
-        }
-
-        <div class="overflow-x-auto">
-          <table class="distr-table">
-            <thead class="distr-table-head">
-              <tr>
-                <th scope="col" class="p-4">Token</th>
-                @if (legacy()) {
-                  <th scope="col" class="p-4">Prefix</th>
-                }
-                <th scope="col" class="p-4">Created</th>
-                <th scope="col" class="p-4">Expires</th>
-                <th scope="col" class="p-4">Last used</th>
-                <th scope="col" class="p-4"></th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (credential of credentials(); track credential.label) {
-                <tr class="distr-table-row">
-                  <td class="px-4 py-3">
-                    @if (credential.slot) {
-                      <span class="distr-badge distr-badge-neutral">{{ credential.label }}</span>
-                    } @else {
-                      <span class="distr-badge distr-badge-warning">
-                        <fa-icon [icon]="faTriangleExclamation" />
-                        {{ credential.label }}
-                      </span>
-                    }
-                  </td>
-                  @if (legacy()) {
-                    <td class="px-4 py-3">
-                      <code
-                        data-ph-mask-text="true"
-                        class="rounded border border-gray-300 bg-gray-100 px-1 py-0.5 text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
-                        {{ credential.keyId }}…
-                      </code>
-                    </td>
-                  }
-                  <td class="px-4 py-3" [title]="credential.createdAt | date: 'medium'">
-                    {{ credential.createdAt | date: 'shortDate' }}
-                  </td>
-                  <td class="px-4 py-3">
-                    @if (credential.expiresAt; as expiresAt) {
-                      <span [title]="expiresAt | date: 'medium'">{{ expiresAt | date: 'shortDate' }}</span>
-                      @if (credential.expired) {
-                        <span class="distr-badge distr-badge-error ml-1">
-                          <fa-icon [icon]="faCircleExclamation" />
-                          Expired
-                        </span>
-                      }
-                    } @else {
-                      never
-                    }
-                  </td>
-                  <td class="px-4 py-3">
-                    @if (credential.lastUsedAt; as lastUsedAt) {
-                      {{ lastUsedAt | relativeDate }}
-                    } @else {
-                      never
-                    }
-                  </td>
-                  <td class="flex justify-end px-4 py-3">
-                    @if (canDeleteCredential()) {
-                      <button
-                        type="button"
-                        aria-label="Delete token"
-                        (click)="deleteCredential(credential)"
-                        class="distr-btn-danger distr-btn-sm">
-                        <fa-icon [icon]="faTrash" />
-                      </button>
-                    }
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <app-access-token-credentials
+        class="distr-table-panel"
+        [service]="accessTokensService"
+        [resourceId]="token.id!"
+        [token]="token"
+        [name]="name()"
+        [(createdToken)]="createdToken"
+        (changed)="reload()" />
 
       <div class="distr-panel">
         <h2 class="mb-1 text-lg font-semibold text-gray-900 dark:text-white">Scopes</h2>
@@ -172,47 +73,14 @@
             scopes you select.
           </app-alert>
         }
-        <app-access-token-scopes-input [formControl]="scopesControl" [role]="currentUserRole()" />
-        @if (scopesControl.invalid && scopesControl.dirty) {
-          <p class="distr-field-error">Select at least one scope.</p>
-        }
-        <div class="mt-4 flex justify-end">
-          <button
-            type="button"
-            (click)="saveScopes()"
-            [disabled]="savingScopes() || scopesControl.pristine || scopesControl.invalid"
-            class="distr-btn-primary distr-btn-sm">
-            Save scopes
-          </button>
-        </div>
+        <app-access-token-scopes-form
+          [service]="accessTokensService"
+          [resourceId]="token.id!"
+          [token]="token"
+          [organizationKind]="organizationKind"
+          [role]="currentUserRole()"
+          (updated)="onScopesUpdated($event)" />
       </div>
     }
   </div>
 </app-page>
-
-<ng-template #secretModalTemplate>
-  <form
-    [formGroup]="secretForm"
-    (ngSubmit)="createSecret()"
-    class="max-h-full w-lg overflow-y-auto"
-    animate.enter="animate-fly-in-top"
-    animate.leave="animate-fly-out-top">
-    <app-modal heading="Add token" (closed)="closeSecretModal()">
-      <p class="text-sm text-gray-500 dark:text-gray-400">
-        The new token authenticates alongside the existing one, so the one in use keeps working until you delete it.
-      </p>
-
-      <div>
-        <label for="secretExpiresAt" class="distr-label mb-2">Expires At</label>
-        <app-expires-at-picker formControlName="expiresAt" inputId="secretExpiresAt" />
-      </div>
-
-      <ng-container modalFooter>
-        <button type="button" (click)="closeSecretModal()" class="distr-btn-secondary">Cancel</button>
-        <button type="submit" [disabled]="secretFormLoading() || secretForm.invalid" class="distr-btn-primary">
-          Add token
-        </button>
-      </ng-container>
-    </app-modal>
-  </form>
-</ng-template>

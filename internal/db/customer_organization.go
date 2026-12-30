@@ -27,6 +27,7 @@ const (
 	`
 	customerOrganizationWithUsageOutputExpr = customerOrganizationOutputExpr + `,
 		count(distinct(oua.user_account_id)) FILTER (WHERE ` + isHumanMemberExpr + `) as user_count,
+		count(distinct(oua.user_account_id)) FILTER (WHERE NOT ` + isHumanMemberExpr + `) as service_account_count,
     	count(distinct(dt.id)) as deployment_target_count
 	`
 )

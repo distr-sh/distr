@@ -26,10 +26,11 @@ The registry also provides detailed download analytics that let you monitor whic
 Use it to publish versioned artifacts, enforce entitlement rules and track consumption across your customer base.
 
 <Aside type="note">
-  The Distr Artifact registry is private by default: only users
-  [authenticated](/docs/registry/configuration/#2-authenticate-with-a-personal-access-token)
-  with a PAT can push and pull artifacts. Unauthenticated users cannot access
-  your artifacts unless you mark an artifact as [public](#public-artifacts).
+  The Distr Artifact registry is private by default: only clients
+  [authenticated](/docs/registry/configuration/#2-authenticate-with-an-access-token)
+  with an access token can push and pull artifacts. Unauthenticated users cannot
+  access your artifacts unless you mark an artifact as
+  [public](#public-artifacts).
 </Aside>
 
 <ThemedImage
@@ -148,12 +149,12 @@ curl -sSL https://registry.example.com/v2/acme/my-image/manifests/1.0.0 \
 ```
 
 Private artifacts still need credentials: log in with `docker login`, `podman login` or
-`helm registry login`, using a PAT as the password.
+`helm registry login`, using an access token as the password.
 
 Anonymous pulls are rate limited per client IP address, considerably more strictly than the pull
 limits of the large public registries. A client that exceeds them gets `401 Unauthorized` with a
 request to authenticate and a `Retry-After` header. Authenticated pulls are never rate limited, so
-a client that holds a PAT authenticates with it and pulls on, and a customer who runs into
+a client that holds an access token authenticates with it and pulls on, and a customer who runs into
 the limit only has to log in. The answer is a 401 rather than `429 Too Many Requests` because
 OCI clients send their credentials only once they have seen a 401, so a 429 would lock out a
 customer whose credentials are sitting unused in the client's config file. Self-hosted instances can

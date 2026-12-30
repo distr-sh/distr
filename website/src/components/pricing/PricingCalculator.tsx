@@ -517,6 +517,9 @@ export default function PricingCalculator() {
                 Enterprise SSO (bring-your-own OIDC)
               </li>
               <li class="pl-6 relative mb-3 before:content-['✓'] before:absolute before:left-0 before:text-green-600">
+                Service Accounts
+              </li>
+              <li class="pl-6 relative mb-3 before:content-['✓'] before:absolute before:left-0 before:text-green-600">
                 5TB container registry with FGAC
               </li>
               <li class="pl-6 relative mb-3 before:content-['✓'] before:absolute before:left-0 before:text-green-600">

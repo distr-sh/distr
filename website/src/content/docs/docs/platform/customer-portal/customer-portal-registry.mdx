@@ -43,9 +43,9 @@ Click on the artifact to see its versions with their tags, age, size and digest,
   alt="Artifact details view"
 />
 
-### 3. Authenticate with a Personal Access Token
+### 3. Authenticate with an access token
 
-Generate a [Personal Access Token (PAT)](/docs/integrations/personal-access-token/) in your Distr account with only **Read** checked for **Registry**, which grants the scope `registry:read`, and use it to log in:
+Create a [Personal Access Token (PAT)](/docs/integrations/personal-access-token/) with only **Read** checked for **Registry**, which grants the scope `registry:read`. For a pipeline, an administrator can create a [service account](/docs/integrations/service-accounts/) with the same scope instead if your vendor has enabled them. Then use the token to log in:
 
 ```shell
 echo "YOUR-ACCESS-TOKEN" | docker login registry.distr.sh:8585 --password-stdin -u -

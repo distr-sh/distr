@@ -91,9 +91,11 @@ func NewRouter(
 			handlers.AccessTokenSecurityScheme,
 			option.SecurityAPIKey("Authorization", openapi.SecuritySchemeAPIKeyInHeader),
 			option.SecurityDescription(
-				"Provide a PAT using the Authorization header and adding the AccessToken prefix.\n\n"+
+				"Provide a personal access token or the token of a "+
+					"[service account](https://distr.sh/docs/integrations/service-accounts/) using the Authorization header "+
+					"and adding the AccessToken prefix.\n\n"+
 					"Example: `Authorization: AccessToken distr-xxxxxx_yyyyyy`\n\n"+
-					"The description of every operation names the scope a PAT needs for it. A scope has the form "+
+					"The description of every operation names the scope a token needs for it. A scope has the form "+
 					"`<resource>:<permission>`: `read` allows `GET` requests and `write` allows every request. "+
 					"Read more about the resources and what they cover in the "+
 					"[personal access token documentation](https://distr.sh/docs/integrations/personal-access-token/).",

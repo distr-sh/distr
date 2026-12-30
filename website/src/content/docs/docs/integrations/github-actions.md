@@ -55,9 +55,11 @@ After creating the application, you'll see the application details page. At the 
 
 **Copy this ID.** You'll need it later for the GitHub Action configuration.
 
-## Step 2: Create a Personal Access Token
+## Step 2: Create an Access Token
 
-The GitHub Action needs to authenticate with Distr to create new versions and update deployments. You'll use a Personal Access Token (PAT) for this.
+The GitHub Action needs an access token to create new versions and update deployments in Distr.
+
+On the Business and Enterprise plans, we recommend [creating a service account](/docs/integrations/service-accounts/#creating-a-service-account) with the scopes from step 6 below, so the workflow keeps running when a team member leaves. Otherwise, create a Personal Access Token (PAT):
 
 1. In the Distr web interface, click on your user icon in the top right corner
 2. Select **Personal Access Tokens** from the dropdown menu
@@ -72,9 +74,9 @@ For detailed instructions with screenshots, see the [Creating a Personal Access 
 
 ## Step 3: Configure GitHub Secrets and Variables
 
-Now you'll store the PAT and Application ID securely in your GitHub repository.
+Now you'll store the access token and Application ID securely in your GitHub repository.
 
-### Add the Personal Access Token as a Secret
+### Add the Access Token as a Secret
 
 GitHub Secrets are encrypted and suited for storing sensitive information like API tokens.
 
@@ -83,7 +85,7 @@ GitHub Secrets are encrypted and suited for storing sensitive information like A
 3. In the left sidebar, navigate to **Secrets and variables** → **Actions**
 4. Click **New repository secret**
 5. Name: `DISTR_API_TOKEN`
-6. Value: Paste the Personal Access Token you copied earlier
+6. Value: Paste the access token you copied earlier
 7. Click **Add secret**
 
 ### Add the Application ID as a Variable
@@ -386,7 +388,7 @@ jobs:
 
 ### Key Configuration Options
 
-- **`api-token`** - Your Personal Access Token (from GitHub Secrets)
+- **`api-token`** - Your access token (from GitHub Secrets)
 - **`application-id`** - Your Application ID (from GitHub Variables)
 - **`version-name`** - The version name (here we use the git tag name)
 - **`link-template`** - Template for generating links to deployments (e.g., `http://{{ .Env.APP_HOST }}`). See [Application Links](/docs/controllers/application-links/) for details

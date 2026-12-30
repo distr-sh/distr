@@ -70,7 +70,7 @@ With `visibleToCustomers` (defaults to `true`) you control whether a resource is
 The [Automatic Deployments from GitHub](/docs/integrations/github-actions/) guide covers these topics step by step:
 
 - Creating your application in Distr
-- Setting up Personal Access Tokens
+- Creating an access token
 - Configuring GitHub secrets and variables
 - Setting up automatic deployment updates
 - Troubleshooting and advanced scenarios
@@ -80,3 +80,4 @@ The [Automatic Deployments from GitHub](/docs/integrations/github-actions/) guid
 - [GitHub Action README](https://github.com/distr-sh/distr-create-version-action/blob/main/README.md) - Complete action documentation
 - [hello-distr Example](https://github.com/distr-sh/hello-distr) - Real-world implementation example
 - [Personal Access Tokens](/docs/integrations/personal-access-token/) - How to create API tokens
+- [Service Accounts](/docs/integrations/service-accounts/) - How to create API tokens that do not depend on a team member

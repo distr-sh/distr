@@ -12,7 +12,7 @@ import awsEcsLight from '~/assets/docs/integrations/aws-ecs/aws-ecs-light.webp';
 import awsEcsDark from '~/assets/docs/integrations/aws-ecs/aws-ecs-dark.webp';
 
 Many enterprise customers standardize on [Amazon Elastic Container Service (ECS)](https://aws.amazon.com/ecs/) and want to run your application on the clusters they already operate.
-Distr supports this through its [artifact registry](/docs/registry/): you publish your container images to Distr and decide per customer which images and tags they are entitled to, and the customer's ECS tasks pull those images directly from Distr with a Personal Access Token.
+Distr supports this through its [artifact registry](/docs/registry/): you publish your container images to Distr and decide per customer which images and tags they are entitled to, and the customer's ECS tasks pull those images directly from Distr with an access token.
 
 This follows the [fully self-managed](/docs/use-cases/fully-self-managed/) distribution model.
 Your customer runs the ECS cluster, the task definitions and the services in their own AWS account, the same way they would install a Helm chart on a Kubernetes cluster they operate themselves.
@@ -22,7 +22,7 @@ You stay in control of what they can pull, and you see which versions they pull.
 
 You, the vendor, push your images to the Distr registry, grant them to a customer with an [artifact entitlement](/docs/platform/artifact-entitlements/), optionally issue a [license key](/docs/platform/license-keys/) and publish the installation instructions on the welcome page of the [Customer Portal](/docs/platform/customer-portal/).
 
-Your customer creates a Personal Access Token in the Customer Portal, stores it in AWS Secrets Manager and references it from the ECS task definition.
+Your customer creates an access token in the Customer Portal, stores it in AWS Secrets Manager and references it from the ECS task definition.
 ECS then authenticates against the Distr registry whenever it pulls the image to start a task.
 
 <ThemedImage
@@ -45,7 +45,7 @@ ECS then authenticates against the Distr registry whenever it pulls the image to
 
 ### 1. Push your images to the Distr registry
 
-[Configure your registry slug](/docs/registry/configuration/), authenticate with a Personal Access Token and push your images:
+[Configure your registry slug](/docs/registry/configuration/), [authenticate with an access token](/docs/registry/configuration/#2-authenticate-with-an-access-token) and push your images:
 
 ```shell
 docker push registry.distr.sh/acme/acme-app:1.4.0
@@ -123,12 +123,13 @@ Before you start, make sure that:
   `registry.distr.sh`.
 </Aside>
 
-### 1. Create a Personal Access Token for the registry
+### 1. Create an access token for the registry
 
 In the Customer Portal, click your user icon in the top right corner and select **Personal Access Tokens**.
 [Create a token](/docs/integrations/personal-access-token/) with only **Read** checked for **Registry**, which grants the scope `registry:read`, a label such as `ecs-production` and an expiry date, and copy it.
 
-The token acts on behalf of the user who created it, so consider creating it with a dedicated user of your organization: the cluster then keeps pulling when a team member leaves.
+The token acts on behalf of the user who created it and stops working when that user leaves.
+If the sidebar of your Customer Portal shows **Service Accounts**, create a [service account](/docs/integrations/service-accounts/) with the same scope instead, so the cluster keeps pulling. Otherwise, consider creating the token with a dedicated user of your organization.
 
 Check that the token can pull the image before you hand it to ECS:
 
@@ -304,13 +305,13 @@ aws ecs update-service \
 ## Rotating the registry token without downtime
 
 ECS uses the registry credentials whenever it pulls the image, which includes scaling out and replacing unhealthy tasks, so renew the token before it expires.
-A Personal Access Token can hold two valid tokens at once, which lets you [rotate it](/docs/integrations/personal-access-token/#rotating-a-token) without an interruption:
+A Personal Access Token and a service account can each hold two valid tokens at once, which lets you [rotate them](/docs/integrations/personal-access-token/#rotating-a-token) without an interruption:
 
 <Steps>
 
 {/* steps can't be indented due to prettier */}
 
-1. Click **Add token** on the token's page in the Customer Portal and copy the new token.
+1. Click **Add token** on the page of the Personal Access Token or service account in the Customer Portal and copy the new token.
 2. Store it in the existing secret:
 
    ```shell
