@@ -200,7 +200,7 @@ importers:
         version: 4.3.0(prettier@3.10.3)(typescript@6.0.3)
       rimraf:
         specifier: ^6.0.1
-        version: 6.1.6
+        version: 6.1.7
       typedoc:
         specifier: ^0.28.0
         version: 0.28.20(typescript@6.0.3)
@@ -309,8 +309,8 @@ packages:
     resolution: {integrity: sha512-uxFIHU0YlHYhDQtV4R9J6a52SLx28BCjT+4ieh7IGbgwVJWO+km431c4yRlREUAsAmt/uMjQUyQHNEPf0M39CA==}
     engines: {node: '>=6'}
 
-  rimraf@6.1.6:
-    resolution: {integrity: sha512-pM3zwgzD1R0teSBwc/fPtyCmfdrU/xz6eS/3zK0obbTmDV1Pg50ep2qnSiXO4On71AMBgsSSrnET5U12OtYdlw==}
+  rimraf@6.1.7:
+    resolution: {integrity: sha512-8teZyUZp1sTo/leSqn0t5ok9SxRS7Lxrdsu5J0fwu5jw4kOyzYV1LOAkO+CqmEuwvVxJPBwYsq2FCM3SiehO3w==}
     engines: {node: 20 || >=22}
     hasBin: true
 
@@ -439,7 +439,7 @@ snapshots:
 
   punycode.js@2.3.1: {}
 
-  rimraf@6.1.6:
+  rimraf@6.1.7:
     dependencies:
       glob: 15.0.19
       package-json-from-dist: 1.0.1
