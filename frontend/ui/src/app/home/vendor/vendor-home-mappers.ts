@@ -7,6 +7,7 @@ import {
   DeploymentTarget,
 } from '@distr-sh/distr-sdk';
 import dayjs, {Dayjs} from 'dayjs';
+import {never} from '../../../util/exhaust';
 import {availableDeploymentUpdate} from '../../../util/versions';
 import {toCustomerLicenseStatus} from '../../components/customer-organizations/customer-list-mappers';
 import {
@@ -22,6 +23,7 @@ import {
   VendorHomeAdvisorySummary,
   VendorHomeCustomer,
   VendorHomeCustomerIssue,
+  VendorHomeCustomerIssueType,
   VendorHomeLicenseIssueType,
   VendorHomeLicenses,
   VendorHomeUpdates,
@@ -207,7 +209,8 @@ function toCustomerUsage(
 /**
  * Counts as issues of a customer every deployment in error or stale, every outdated deployment (or the outdated
  * artifact pulls of a customer without deployments, as one issue), a license that needs attention and every open
- * support request, leaving out the deployments whose issues are ignored. Customers with issues come first, the most first, and the rest follow alphabetically.
+ * support request, leaving out the deployments whose issues are ignored. Customers with an issue shown in red come
+ * first, then those with other issues, each the most issues first, and the rest follow alphabetically.
  * `licenses` and `openSupportBundles` are `null` while the organization lacks the feature.
  */
 export function toVendorHomeCustomers(
@@ -219,6 +222,7 @@ export function toVendorHomeCustomers(
   licenses: VendorHomeLicenses | null,
   openSupportBundles: SupportBundle[] | null
 ): VendorHomeCustomer[] {
+  const urgency = ({issues}: VendorHomeCustomer) => (customerIssuesVariant(issues) === 'error' ? 0 : 1);
   return customers
     .map((customer) => {
       const health = toDeploymentHealth(customerTargets(customer, targets));
@@ -242,9 +246,34 @@ export function toVendorHomeCustomers(
         issues: issues.filter((issue) => issue.count > 0),
       };
     })
-    .sort((a, b) => countCustomerIssues(b.issues) - countCustomerIssues(a.issues) || a.name.localeCompare(b.name));
+    .sort(
+      (a, b) =>
+        urgency(a) - urgency(b) ||
+        countCustomerIssues(b.issues) - countCustomerIssues(a.issues) ||
+        a.name.localeCompare(b.name)
+    );
 }
 
-export function countCustomerIssues(issues: VendorHomeCustomerIssue[]): number {
+function countCustomerIssues(issues: VendorHomeCustomerIssue[]): number {
   return issues.reduce((count, issue) => count + issue.count, 0);
+}
+
+export function customerIssuesVariant(issues: VendorHomeCustomerIssue[]): 'error' | 'warning' {
+  return issues.some((issue) => customerIssueVariant(issue.type) === 'error') ? 'error' : 'warning';
+}
+
+function customerIssueVariant(type: VendorHomeCustomerIssueType): 'error' | 'warning' {
+  switch (type) {
+    case 'error':
+    case 'expired':
+      return 'error';
+    case 'stale':
+    case 'outdated':
+    case 'expiring':
+    case 'no_license':
+    case 'support':
+      return 'warning';
+    default:
+      return never(type);
+  }
 }

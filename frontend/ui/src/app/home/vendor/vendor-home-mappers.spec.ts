@@ -291,7 +291,7 @@ describe('toVendorHomeCustomers', () => {
     userCount = 0
   ): CustomerOrganizationWithUsage => ({...customer(id), features, userCount, deploymentTargetCount: 0});
 
-  it('should collect the issues of each customer and order customers by their count, then by name', () => {
+  it('should collect the issues of each customer and order customers by severity, count and name', () => {
     const [zeta, alpha, errors, pulled, licensed, support] = [
       'zeta',
       'alpha',
@@ -331,6 +331,7 @@ describe('toVendorHomeCustomers', () => {
           {type: 'outdated', count: 1},
         ],
       ],
+      ['licensed', [{type: 'expired', count: 1}]],
       [
         'support',
         [
@@ -338,7 +339,6 @@ describe('toVendorHomeCustomers', () => {
           {type: 'support', count: 2},
         ],
       ],
-      ['licensed', [{type: 'expired', count: 1}]],
       ['pulled', [{type: 'outdated', count: 1}]],
       ['alpha', []],
       ['zeta', []],
