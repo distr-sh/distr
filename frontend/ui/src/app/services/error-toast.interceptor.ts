@@ -78,7 +78,7 @@ export const errorToastInterceptor: HttpInterceptorFn = (req, next) => {
           return;
         }
 
-        if (err.status && (err.status === 400 || err.status >= 500)) {
+        if (err.status >= 500) {
           captureException(err);
         }
 
