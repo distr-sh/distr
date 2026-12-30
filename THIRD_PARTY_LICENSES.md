@@ -93,7 +93,6 @@ published by their authors and verified against the checksums in [`go.sum`](go.s
 | github.com/blang/semver/v4 | v4.0.0 | [MIT](https://pkg.go.dev/github.com/blang/semver/v4@v4.0.0?tab=licenses) |
 | github.com/boombuler/barcode | v1.0.1-0.20190219062509-6c824513bacc | [MIT](https://pkg.go.dev/github.com/boombuler/barcode@v1.0.1-0.20190219062509-6c824513bacc?tab=licenses) |
 | github.com/BurntSushi/toml | v1.6.0 | [MIT](https://pkg.go.dev/github.com/BurntSushi/toml@v1.6.0?tab=licenses) |
-| github.com/cenkalti/backoff/v5 | v5.0.3 | [MIT](https://pkg.go.dev/github.com/cenkalti/backoff/v5@v5.0.3?tab=licenses) |
 | github.com/cenkalti/backoff/v7 | v7.0.3 | [MIT](https://pkg.go.dev/github.com/cenkalti/backoff/v7@v7.0.3?tab=licenses) |
 | github.com/cespare/xxhash/v2 | v2.3.0 | [MIT](https://pkg.go.dev/github.com/cespare/xxhash/v2@v2.3.0?tab=licenses) |
 | github.com/chai2010/gettext-go | v1.0.3 | [BSD-3-Clause](https://pkg.go.dev/github.com/chai2010/gettext-go@v1.0.3?tab=licenses) |
