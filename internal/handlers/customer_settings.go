@@ -21,6 +21,7 @@ import (
 
 func CustomerSettingsRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Customers"))
+	requireAccessTokenScope(r, types.AccessTokenResourceCustomers)
 	r.Use(
 		middleware.RequireOrgAndRole,
 		middleware.RequireAdmin,

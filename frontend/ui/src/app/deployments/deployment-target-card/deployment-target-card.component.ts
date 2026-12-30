@@ -74,6 +74,7 @@ import {OrganizationService} from '../../services/organization.service';
 import {DialogRef, OverlayService} from '../../services/overlay.service';
 import {ToastService} from '../../services/toast.service';
 import {DeploymentTargetLatestMetrics} from '../../types/deployment-target-metrics';
+import {mapToDeploymentFormValue, mapToDeploymentRequest} from '../deployment-form/deployment-form.component';
 import {DeploymentModalComponent} from '../deployment-modal.component';
 import {DeploymentRevisionDetailsComponent} from '../deployment-revisions/deployment-revision-details.component';
 import {DeploymentRevisionsTimelineComponent} from '../deployment-revisions/deployment-revisions-timeline.component';
@@ -463,17 +464,12 @@ export class DeploymentTargetCardComponent {
         .pipe(
           filter((result) => result === true),
           switchMap(() =>
-            this.deploymentTargets.deploy({
-              deploymentId: deployment.id,
-              deploymentTargetId: deployment.deploymentTargetId,
-              applicationVersionId: deployment.applicationVersionId,
-              applicationEntitlementId: deployment.applicationEntitlementId,
-              releaseName: deployment.releaseName,
-              dockerType: deployment.dockerType,
-              valuesYaml: deployment.valuesYaml,
-              envFileData: deployment.envFileData,
-              forceRestart: true,
-            })
+            this.deploymentTargets.deploy(
+              mapToDeploymentRequest(
+                {...mapToDeploymentFormValue(deployment), forceRestart: true},
+                this.deploymentTarget()
+              )
+            )
           )
         )
         .subscribe({

@@ -27,6 +27,7 @@ import (
 
 func DeploymentTargetsRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Controllers"))
+	requireAccessTokenScope(r, types.AccessTokenResourceDeployments)
 	r.Use(middleware.RequireOrgAndRole)
 	r.Get("/", respond.Handler(getDeploymentTargets)).
 		With(option.Description("List all deployment targets")).

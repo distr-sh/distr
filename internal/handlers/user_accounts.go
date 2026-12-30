@@ -32,55 +32,56 @@ import (
 
 func UserAccountsRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Users"))
-	r.With(middleware.RequireOrgAndRole).Group(func(r chiopenapi.Router) {
-		r.Get("/", respond.Handler(getUserAccountsHandler)).
-			With(option.Description("List all user accounts")).
-			With(option.Response(http.StatusOK, []api.UserAccountResponse{}))
-		r.With(middleware.RequireReadWriteOrAdmin, middleware.BlockSuperAdmin).
-			Post("/", respond.Handler(createUserAccountHandler)).
-			With(option.Description("Create a new user account")).
-			With(option.Request(api.CreateUserAccountRequest{})).
+	requireAccessTokenScope(r, types.AccessTokenResourceUsers)
+	r.Use(middleware.RequireOrgAndRole)
+
+	r.Get("/", respond.Handler(getUserAccountsHandler)).
+		With(option.Description("List all user accounts")).
+		With(option.Response(http.StatusOK, []api.UserAccountResponse{}))
+	r.With(middleware.RequireReadWriteOrAdmin, middleware.BlockSuperAdmin).
+		Post("/", respond.Handler(createUserAccountHandler)).
+		With(option.Description("Create a new user account")).
+		With(option.Request(api.CreateUserAccountRequest{})).
+		With(option.Response(http.StatusOK, api.CreateUserAccountResponse{})).
+		With(option.Response(http.StatusFailedDependency, api.CreateUserAccountResponse{},
+			option.ContentDescription("The user account was created but the invitation email could not be sent")))
+	r.With(middleware.RequireReadWriteOrAdmin, middleware.BlockSuperAdmin).Route("/{userId}", func(r chiopenapi.Router) {
+		type UserAccountRequest struct {
+			UserId string `json:"-" path:"userId"`
+		}
+
+		inviteUserRateLimiter := httprate.LimitBy(
+			3,
+			10*time.Minute,
+			httprate.JoinKeys(middleware.RateLimitUserIDKey, middleware.RateLimitPathValueKey("userId")),
+		)
+
+		r.Use(respond.Middleware(userAccountMiddleware))
+		r.With(middleware.UserRolesFeatureMiddleware).
+			Patch("/", respond.Handler(patchUserAccountHandler)).
+			With(option.Description("Partially update a user account")).
+			With(option.Request(struct {
+				UserAccountRequest
+				api.PatchUserAccountRequest
+			}{})).
+			With(option.Response(http.StatusOK, api.UserAccountResponse{}))
+		r.Delete("/", respond.Handler(deleteUserAccountHandler)).
+			With(option.Description("Delete a user account")).
+			With(option.Request(UserAccountRequest{}))
+		r.Patch("/image", respond.Handler(patchImageUserAccount)).
+			With(option.Description("Update user account image")).
+			With(option.Request(struct {
+				UserAccountRequest
+				api.PatchImageRequest
+			}{})).
+			With(option.Response(http.StatusOK, api.UserAccountResponse{}))
+		r.With(inviteUserRateLimiter).
+			Post("/invite", respond.Handler(resendUserInviteHandler)).
+			With(option.Description("Resend user invite")).
+			With(option.Request(UserAccountRequest{})).
 			With(option.Response(http.StatusOK, api.CreateUserAccountResponse{})).
-			With(option.Response(http.StatusFailedDependency, api.CreateUserAccountResponse{},
-				option.ContentDescription("The user account was created but the invitation email could not be sent")))
-		r.With(middleware.RequireReadWriteOrAdmin, middleware.BlockSuperAdmin).Route("/{userId}", func(r chiopenapi.Router) {
-			type UserAccountRequest struct {
-				UserId string `json:"-" path:"userId"`
-			}
-
-			inviteUserRateLimiter := httprate.LimitBy(
-				3,
-				10*time.Minute,
-				httprate.JoinKeys(middleware.RateLimitUserIDKey, middleware.RateLimitPathValueKey("userId")),
-			)
-
-			r.Use(respond.Middleware(userAccountMiddleware))
-			r.With(middleware.UserRolesFeatureMiddleware).
-				Patch("/", respond.Handler(patchUserAccountHandler)).
-				With(option.Description("Partially update a user account")).
-				With(option.Request(struct {
-					UserAccountRequest
-					api.PatchUserAccountRequest
-				}{})).
-				With(option.Response(http.StatusOK, api.UserAccountResponse{}))
-			r.Delete("/", respond.Handler(deleteUserAccountHandler)).
-				With(option.Description("Delete a user account")).
-				With(option.Request(UserAccountRequest{}))
-			r.Patch("/image", respond.Handler(patchImageUserAccount)).
-				With(option.Description("Update user account image")).
-				With(option.Request(struct {
-					UserAccountRequest
-					api.PatchImageRequest
-				}{})).
-				With(option.Response(http.StatusOK, api.UserAccountResponse{}))
-			r.With(inviteUserRateLimiter).
-				Post("/invite", respond.Handler(resendUserInviteHandler)).
-				With(option.Description("Resend user invite")).
-				With(option.Request(UserAccountRequest{})).
-				With(option.Response(http.StatusOK, api.CreateUserAccountResponse{})).
-				With(option.Response(http.StatusFailedDependency, "", option.ContentType("text/plain"),
-					option.ContentDescription("The invitation email could not be sent")))
-		})
+			With(option.Response(http.StatusFailedDependency, "", option.ContentType("text/plain"),
+				option.ContentDescription("The invitation email could not be sent")))
 	})
 }
 
@@ -157,7 +158,9 @@ func createUserAccountHandler(r *http.Request) (respond.Responder, error) {
 		created := false
 		if existingUA, err := db.GetUserAccountByEmail(ctx, body.Email); errors.Is(err, distrerr.ErrNotFound) {
 			created = true
-			if err := db.CreateUserAccount(ctx, &userAccount); err != nil {
+			if err := db.CreateUserAccount(ctx, &userAccount); errors.Is(err, distrerr.ErrAlreadyExists) {
+				return respond.BadRequest("a user with this email address was just created, please try again"), nil
+			} else if err != nil {
 				return nil, fmt.Errorf("failed to create user account: %w", err)
 			}
 		} else if err != nil {
@@ -373,6 +376,8 @@ func resendUserInviteHandler(r *http.Request) (respond.Responder, error) {
 		return userAccountNotFound, nil
 	} else if err != nil {
 		return nil, fmt.Errorf("failed to get user account: %w", err)
+	} else if resp := checkUserAccountWritability(ctx, *userAccount); resp != nil {
+		return resp, nil
 	} else if userAccount.Activated {
 		return respond.BadRequest("this user has already accepted an invitation"), nil
 	} else if organization, err := db.GetOrganizationWithBranding(ctx, *auth.CurrentOrgID()); err != nil {
@@ -430,14 +435,18 @@ func deleteUserAccountHandler(r *http.Request) (respond.Responder, error) {
 }
 
 func patchImageUserAccount(r *http.Request) (respond.Responder, error) {
-	return patchImage(r, nil, func(ctx context.Context, body api.PatchImageRequest) (any, error) {
-		user := internalctx.GetUserAccount(ctx)
-		if err := db.UpdateUserAccountImage(ctx, user, body.ImageID); err != nil {
-			return nil, err
-		} else {
-			return mapping.UserAccountToAPI(*user), nil
-		}
-	})
+	user := internalctx.GetUserAccount(r.Context())
+	if resp := checkUserAccountWritability(r.Context(), *user); resp != nil {
+		return resp, nil
+	} else {
+		return patchImage(r, nil, func(ctx context.Context, body api.PatchImageRequest) (any, error) {
+			if err := db.UpdateUserAccountImage(ctx, user, body.ImageID); err != nil {
+				return nil, err
+			} else {
+				return mapping.UserAccountToAPI(*user), nil
+			}
+		})
+	}
 }
 
 func userAccountMiddleware(r *http.Request) (*http.Request, respond.Responder, error) {
@@ -466,7 +475,7 @@ func checkUserAccountWritability(ctx context.Context, userAccount types.UserAcco
 	if *auth.CurrentUserRole() != types.UserRoleAdmin && (auth.CurrentCustomerOrgID() != nil ||
 		(auth.CurrentPartnerOrgID() != nil && userAccount.CustomerOrganizationID == nil) ||
 		(userAccount.CustomerOrganizationID == nil && userAccount.PartnerOrganizationID == nil)) {
-		return respond.Forbidden("admin role needed to patch user in the given scope")
+		return respond.Forbidden("only administrators can manage this user")
 	}
 
 	return nil
@@ -481,11 +490,11 @@ func generateUserInviteUrl(
 ) (string, error) {
 	if _, token, err := authjwt.GenerateInviteToken(userAccount, emailVerified); err != nil {
 		return "", fmt.Errorf("failed to generate invite URL: %w", err)
+	} else if host, err := customdomains.UserAccountDomainOrDefault(
+		ctx, userAccount, organization, customerOrgID,
+	); err != nil {
+		return "", fmt.Errorf("failed to generate invite URL: %w", err)
 	} else {
-		return fmt.Sprintf(
-			"%v/join?jwt=%v",
-			customdomains.CustomerPortalDomainOrDefault(ctx, organization.ID, customerOrgID, organization.Branding),
-			url.QueryEscape(token),
-		), nil
+		return fmt.Sprintf("%v/join?jwt=%v", host, url.QueryEscape(token)), nil
 	}
 }

@@ -24,6 +24,7 @@ import (
 
 func SecretsRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Secrets"))
+	requireAccessTokenScope(r, types.AccessTokenResourceSecrets)
 
 	r.Use(middleware.RequireOrgAndRole)
 

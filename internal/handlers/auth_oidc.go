@@ -109,7 +109,10 @@ func authLoginOidcCallbackHandler(r *http.Request) (respond.Responder, error) {
 		return resp, nil
 	} else if identity, err := internalctx.GetOIDCer(ctx).GetIdentityForCode(
 		ctx, provider, code, state.PKCECodeVerifier, state.Nonce, r,
-	); err != nil {
+	); oidc.IsLoginRejected(err) {
+		log.Warn("OIDC provider rejected the login", zap.Error(err))
+		return oidcFailed, nil
+	} else if err != nil {
 		return nil, fmt.Errorf("OIDC identity extraction failed: %w", err)
 	} else if blocklist.EmailBlocked(identity.Email) {
 		log.Info("rejecting OIDC login for a blocked email domain")

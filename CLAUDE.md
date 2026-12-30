@@ -91,6 +91,7 @@ Binaries land in `dist/`. Go formatting is configured in `.golangci.yml` and the
 - Return a `Promise` from a service method that exists for its side effect, `refresh()` being the example, so a caller cannot forget to subscribe. Everything that is a stream (`list()`, the CRUD methods) stays an `Observable`, and a reactive consumer wraps the promise in `from(...)`.
 - Never start an HTTP request or other async work inside a `subscribe` callback. Compose it with `switchMap`, or write the handler as an `async` method with `await firstValueFrom(...)`, which is what most event handlers here do.
 - Pass a caught error through `getFormDisplayedError` before handing it to `ToastService`, never the raw object, and confirm a destructive action with `overlay.confirm(...)` first.
+- Parse the value of a date input with `dayjs(value)`, never with `new Date(value)`, which reads a date without a time as UTC midnight. Format a local day with `dayjs(...).format('YYYY-MM-DD')`, never with `toISOString()`.
 - Transform text with Tailwind utilities (`capitalize`, `uppercase`, `lowercase`) rather than in TypeScript.
 - Pluralize with [NgPlural](https://angular.dev/api/common/NgPlural) instead of a ternary like `count === 1 ? 'day' : 'days'`:
 
@@ -181,7 +182,7 @@ Read the doc comments of `internal/dbcrypto` and `internal/db/encryption.go` bef
 
 - Apply it only to routes that run read-only queries exclusively.
 - Prefer logs, analytics, dashboards, metrics and status timeseries. Keep it away from anything the frontend refetches after an update, and from read-after-write workloads, since the replica may lag. The OCI registry always uses the primary: container clients rely on immediate consistency for push then pull, multi-arch index push and signing.
-- Place it after the authentication and authorization middleware so those lookups keep hitting the primary. Applying it at the router mount (`r.With(middleware.UseReadonlyDB).Route(...)`) is fine when the whole router is read-only; otherwise wrap only the read routes in a group.
+- Place it after the authentication and authorization middleware so those lookups keep hitting the primary. Add it last to the router's `r.Use(...)` when the whole router is read-only; otherwise wrap only the read routes in a group.
 
 ## Scheduled Jobs
 
@@ -205,6 +206,8 @@ Keep the two sources of organization features (`types.Feature`) apart. Only the 
 
 Never take the mailer straight from the context. An organization can configure its own SMTP server (`CustomEmailConfiguration`), which overrides the instance mailer built from the `MAILER_*` env vars, so resolve the transport with `custommail.MailerForOrganization(ctx, orgID)` and the sender address with `custommail.FromAddressOrDefault(ctx, orgID, branding)`. Both fall back to the instance defaults when the organization has no enabled configuration. Neither falls back when sending through a configured server fails, because the instance mailer would then send from a domain that server's sender address does not belong to, which fails SPF, DKIM and DMARC and hides the misconfiguration.
 
+Send a mail about the user's account, an invitation or an email verification being the example, with `custommail.MailerAndFromAddressForUserAccount` instead, and take the host of a link that carries a token from `customdomains.UserAccountDomainOrDefault`. An account is shared by all organizations of its user, so an organization may send such a mail through its own server or link to its own domain only if it is the user's only organization. A password reset has no organization to pass and checks `userauth.OnlyOrganization` itself.
+
 Pass the organization explicitly rather than reading it from the authentication. Background jobs carry no authentication (`internal/jobs/runner.go`), and notification mail is sent from exactly there.
 
 ## Input Trimming
@@ -215,7 +218,11 @@ Never trim a single request field by hand. `validation.TrimStrings` in `decodeJS
 
 Define routes in `internal/routing/`, grouped by what they authenticate with: public, user (JWT), admin, controller token and the OCI registry's own scheme.
 
+Apply a middleware that only one router needs, a feature middleware being the example, inside that router, never at its mount in `routing.go`. Only what a whole group of routers shares belongs there.
+
 Guard every user-authenticated route that writes with a role middleware (`RequireReadWriteOrAdmin`, `RequireAdmin`) and with `middleware.BlockSuperAdmin`, since super admins pass every role check but must stay read-only. Creating an organization is the exception, which super admins may do (see `mayCreateOrganization`).
+
+Start every user-authenticated router with `requireAccessTokenScope` and a resource, or reject access tokens with `middleware.RequireNonAccessToken` and hide the route with `option.Hidden` or `option.GroupHidden`; `TestEveryUserRouteDecidesOnAccessTokens` fails otherwise. The method decides whether a token needs the read or the write permission, so never give a GET a side effect. Name a new resource in the plural for a collection (`applications`), in the singular for an area (`licensing`) and in snake_case for two words. Add it with both permissions to the `ACCESS_TOKEN_SCOPE` enum, to `types.AllAccessTokenResources`, to `AccessTokenResource`, `ACCESS_TOKEN_RESOURCES` and `WRITABLE_RESOURCES` in the frontend and to the table on the personal access token docs page, and when it takes over routes from an existing resource, grant it in the same migration to every token that holds the old one.
 
 Keep the OpenAPI spec valid, which the `chiopenapi` router generates from the route definitions. Declare path parameters, query parameters and request bodies with `option.Request()` and a struct using `path:`, `query:` and `json:` tags, composing path param structs with body request structs by embedding as the existing routes do. An endpoint with neither parameters nor a body needs no `option.Request()`.
 

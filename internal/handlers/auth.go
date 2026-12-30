@@ -65,7 +65,7 @@ func AuthRouter(r chiopenapi.Router) {
 		r.Post("/enter-lens", respond.Handler(authEnterLensHandler))
 	})
 	r.Group(func(r chiopenapi.Router) {
-		r.Use(auth.Authentication.Middleware, middleware.SetSentryUserFromUserAuth)
+		r.Use(auth.Authentication.Middleware, middleware.SetSentryUserFromUserAuth, middleware.RequireNonAccessToken)
 
 		// Accepting an invitation and confirming a password reset must not be behind RequireEmailVerified:
 		// the user's DB record may not be verified yet at this point. Both handlers set the password, verify
@@ -374,7 +374,7 @@ func authResetPasswordHandler(r *http.Request) (respond.Responder, error) {
 		} else {
 			return nil, fmt.Errorf("could not send reset mail: %w", err)
 		}
-	} else if orgs, err := db.GetOrganizationsForUser(ctx, user.ID); err != nil {
+	} else if onlyOrg, err := userauth.OnlyOrganization(ctx, *user); err != nil {
 		return nil, fmt.Errorf("could not send reset mail: %w", err)
 	} else if _, token, err := authjwt.GenerateResetToken(*user); err != nil {
 		return nil, fmt.Errorf("could not send reset mail: %w", err)
@@ -386,16 +386,16 @@ func authResetPasswordHandler(r *http.Request) (respond.Responder, error) {
 			mailx.To(user.Email),
 			mailx.Subject("Password reset"),
 		}
-		if len(orgs) > 0 {
-			customerOrgID = orgs[0].CustomerOrganizationID
-			if result, err := db.GetOrganizationWithBranding(ctx, orgs[0].ID); err != nil {
+		// An account is shared by all organizations of its user, so the mail server and the domain of an organization
+		// are only used if the user belongs to no other one.
+		if onlyOrg != nil {
+			customerOrgID = onlyOrg.CustomerOrganizationID
+			if result, err := db.GetOrganizationWithBranding(ctx, onlyOrg.ID); err != nil {
 				return nil, fmt.Errorf("failed to get org with branding: %w", err)
 			} else {
 				organization = result
 			}
 
-			// The mail is sent through the organization of the user's first membership: the reset
-			// request is unauthenticated, so there is no current organization to resolve.
 			if result, err := custommail.MailerForOrganization(ctx, organization.ID); err != nil {
 				return nil, fmt.Errorf("could not send reset mail: %w", err)
 			} else {

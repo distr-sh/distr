@@ -20,6 +20,7 @@ import (
 )
 
 func OrganizationBrandingRouter(r chiopenapi.Router) {
+	requireAccessTokenScope(r, types.AccessTokenResourceBranding)
 	r.Use(middleware.RequireOrgAndRole)
 	r.Get("/", respond.Handler(getOrganizationBranding)).
 		With(option.Description("Get organization branding")).

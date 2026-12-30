@@ -33,22 +33,23 @@ var imageDoesNotExist = respond.BadRequest("image does not exist")
 
 func FileRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Files"))
-	r.With(middleware.RequireOrgAndRole).Group(func(r chiopenapi.Router) {
-		r.Post("/", respond.Handler(createFileHandler)).
-			With(option.Description("Upload a new file")).
-			With(option.Request(nil, option.ContentType("multipart/formdata"))).
-			With(option.Response(http.StatusOK, uuid.Nil))
-		r.Route("/{fileId}", func(r chiopenapi.Router) {
-			type FileIDRequest struct {
-				FileID uuid.UUID `path:"fileId"`
-			}
+	requireAccessTokenScope(r, types.AccessTokenResourceFiles)
+	r.Use(middleware.RequireOrgAndRole)
 
-			r.Use(respond.Middleware(fileMiddleware))
-			r.Get("/", respond.Handler(getFileHandler)).
-				With(option.Description("Get a file by ID")).
-				With(option.Request(FileIDRequest{})).
-				With(option.Response(http.StatusOK, nil))
-		})
+	r.Post("/", respond.Handler(createFileHandler)).
+		With(option.Description("Upload a new file")).
+		With(option.Request(nil, option.ContentType("multipart/formdata"))).
+		With(option.Response(http.StatusOK, uuid.Nil))
+	r.Route("/{fileId}", func(r chiopenapi.Router) {
+		type FileIDRequest struct {
+			FileID uuid.UUID `path:"fileId"`
+		}
+
+		r.Use(respond.Middleware(fileMiddleware))
+		r.Get("/", respond.Handler(getFileHandler)).
+			With(option.Description("Get a file by ID")).
+			With(option.Request(FileIDRequest{})).
+			With(option.Response(http.StatusOK, nil))
 	})
 }
 

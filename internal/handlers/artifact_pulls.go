@@ -26,9 +26,11 @@ import (
 
 func ArtifactPullsRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Artifacts"))
+	requireAccessTokenScope(r, types.AccessTokenResourceRegistry)
 	r.Use(
 		middleware.RequireOrgAndRole,
 		middleware.RequireVendorOrPartner,
+		middleware.UseReadonlyDB,
 	)
 	r.Get("/", respond.Handler(getArtifactPullsHandler)).
 		With(option.Description("List artifact version pulls")).

@@ -4,6 +4,7 @@ import {LoginResponse, TokenResponse, UserRole} from '@distr-sh/distr-sdk';
 import dayjs from 'dayjs';
 import {jwtDecode} from 'jwt-decode';
 import {firstValueFrom, map, Observable, of, tap, throwError} from 'rxjs';
+import {OrganizationKind} from '../../util/organization-kind';
 const tokenStorageKey = 'cloud_token';
 const actionTokenStorageKey = 'distr_action_token';
 const authBaseUrl = '/api/v1/auth';
@@ -81,6 +82,10 @@ export class AuthService {
 
   public isPartner(): boolean {
     return this.getClaims()?.p_org !== undefined;
+  }
+
+  public getOrganizationKind(): OrganizationKind {
+    return this.isCustomer() ? 'customer' : this.isPartner() ? 'partner' : 'vendor';
   }
 
   public getPartnerOrganizationId(): string | undefined {

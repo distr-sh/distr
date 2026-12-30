@@ -1,6 +1,10 @@
 package types
 
 import (
+	"encoding/json"
+	"fmt"
+	"slices"
+	"strings"
 	"time"
 
 	"github.com/distr-sh/distr/internal/authkey"
@@ -25,6 +29,102 @@ func (slot AccessTokenSecretSlot) Other() AccessTokenSecretSlot {
 		return AccessTokenSecretSlot2
 	}
 	return AccessTokenSecretSlot1
+}
+
+// AccessTokenResource is the part of Distr an access token scope covers. It is mirrored by the
+// AccessTokenResource type in frontend/ui/src/app/types/access-token.ts. Change both together.
+type AccessTokenResource string
+
+const (
+	AccessTokenResourceApplications  AccessTokenResource = "applications"
+	AccessTokenResourceDeployments   AccessTokenResource = "deployments"
+	AccessTokenResourceRegistry      AccessTokenResource = "registry"
+	AccessTokenResourceCustomers     AccessTokenResource = "customers"
+	AccessTokenResourcePartners      AccessTokenResource = "partners"
+	AccessTokenResourceLicensing     AccessTokenResource = "licensing"
+	AccessTokenResourceUsers         AccessTokenResource = "users"
+	AccessTokenResourceNotifications AccessTokenResource = "notifications"
+	AccessTokenResourceSupport       AccessTokenResource = "support"
+	AccessTokenResourceSecurity      AccessTokenResource = "security"
+	AccessTokenResourceSecrets       AccessTokenResource = "secrets"
+	AccessTokenResourceSettings      AccessTokenResource = "settings"
+	AccessTokenResourceBranding      AccessTokenResource = "branding"
+	AccessTokenResourceFiles         AccessTokenResource = "files"
+)
+
+// AllAccessTokenResources has to list exactly the resources of the ACCESS_TOKEN_SCOPE enum.
+var AllAccessTokenResources = []AccessTokenResource{
+	AccessTokenResourceApplications,
+	AccessTokenResourceDeployments,
+	AccessTokenResourceRegistry,
+	AccessTokenResourceCustomers,
+	AccessTokenResourcePartners,
+	AccessTokenResourceLicensing,
+	AccessTokenResourceUsers,
+	AccessTokenResourceNotifications,
+	AccessTokenResourceSupport,
+	AccessTokenResourceSecurity,
+	AccessTokenResourceSecrets,
+	AccessTokenResourceSettings,
+	AccessTokenResourceBranding,
+	AccessTokenResourceFiles,
+}
+
+type AccessTokenPermission string
+
+const (
+	AccessTokenPermissionRead AccessTokenPermission = "read"
+	// AccessTokenPermissionWrite includes AccessTokenPermissionRead.
+	AccessTokenPermissionWrite AccessTokenPermission = "write"
+)
+
+// AccessTokenScope is a value of the ACCESS_TOKEN_SCOPE enum such as "applications:read".
+type AccessTokenScope string
+
+func NewAccessTokenScope(resource AccessTokenResource, permission AccessTokenPermission) AccessTokenScope {
+	return AccessTokenScope(string(resource) + ":" + string(permission))
+}
+
+func (scope AccessTokenScope) Resource() AccessTokenResource {
+	resource, _, _ := strings.Cut(string(scope), ":")
+	return AccessTokenResource(resource)
+}
+
+func ParseAccessTokenScope(value string) (AccessTokenScope, error) {
+	resource, permission, _ := strings.Cut(value, ":")
+	if slices.Contains(AllAccessTokenResources, AccessTokenResource(resource)) &&
+		(permission == string(AccessTokenPermissionRead) || permission == string(AccessTokenPermissionWrite)) {
+		return AccessTokenScope(value), nil
+	}
+	return "", fmt.Errorf("%v is not a scope", value)
+}
+
+func (ref *AccessTokenScope) UnmarshalJSON(data []byte) error {
+	var value string
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	} else if scope, err := ParseAccessTokenScope(value); err != nil {
+		return err
+	} else {
+		*ref = scope
+		return nil
+	}
+}
+
+type AccessTokenScopes []AccessTokenScope
+
+// Allows reports whether the scopes grant the permission on the resource. A resource the scopes do
+// not name grants nothing, so a token is never allowed more than it was given explicitly.
+func (scopes AccessTokenScopes) Allows(resource AccessTokenResource, permission AccessTokenPermission) bool {
+	switch permission {
+	case AccessTokenPermissionRead:
+		return slices.Contains(scopes, NewAccessTokenScope(resource, AccessTokenPermissionRead)) ||
+			slices.Contains(scopes, NewAccessTokenScope(resource, AccessTokenPermissionWrite))
+	case AccessTokenPermissionWrite:
+		return slices.Contains(scopes, NewAccessTokenScope(resource, AccessTokenPermissionWrite))
+	default:
+		return false
+	}
 }
 
 type AccessTokenSecret struct {
@@ -52,6 +152,7 @@ type AccessToken struct {
 	UserAccountID   uuid.UUID          `db:"user_account_id"`
 	OrganizationID  uuid.UUID          `db:"organization_id"`
 	UserRole        *UserRole          `db:"token_user_role"`
+	Scopes          AccessTokenScopes  `db:"scopes"`
 }
 
 func (tok AccessToken) Secret(slot AccessTokenSecretSlot) *AccessTokenSecret {
@@ -88,21 +189,6 @@ func (tok AccessToken) FreeSecretSlot() *AccessTokenSecretSlot {
 		}
 	}
 	return nil
-}
-
-// AccessTokenRoleAllowed compares the role a token would act under, which for a token without an
-// explicit role is the role its owner has in the organization, against the role of the caller
-// creating or changing it, so that a credential restricted below its owner cannot hand out more
-// than it has.
-func AccessTokenRoleAllowed(tokenRole, callerRole *UserRole, membershipRole UserRole) bool {
-	if callerRole == nil {
-		return false
-	}
-	effective := membershipRole
-	if tokenRole != nil {
-		effective = *tokenRole
-	}
-	return !effective.GreaterThan(*callerRole)
 }
 
 type AccessTokenWithUserAccount struct {

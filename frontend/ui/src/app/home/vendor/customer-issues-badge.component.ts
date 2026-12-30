@@ -1,79 +1,46 @@
-import {NgPlural, NgPluralCase} from '@angular/common';
 import {Component, computed, input} from '@angular/core';
 import {never} from '../../../util/exhaust';
-import {BadgeVariant} from '../../components/badge';
-import {VendorHomeCustomerIssue, VendorHomeCustomerIssueType} from './vendor-home';
-import {countCustomerIssues} from './vendor-home-mappers';
+import {VendorHomeCustomerIssue} from './vendor-home';
+import {customerIssuesVariant} from './vendor-home-mappers';
 
 @Component({
   selector: 'app-customer-issues-badge',
-  imports: [NgPlural, NgPluralCase],
   host: {
     class: 'distr-badge shrink-0',
     '[class]': 'variantClass()',
+    '[attr.title]': 'title()',
   },
-  template: `
-    @if (issues().length > 1) {
-      {{ count() }} issues
-    } @else {
-      @let issue = issues()[0];
-      @switch (issue.type) {
-        @case ('error') {
-          <ng-container [ngPlural]="issue.count">
-            <ng-template ngPluralCase="=1">Deployment error</ng-template>
-            <ng-template ngPluralCase="other">{{ issue.count }} deployment errors</ng-template>
-          </ng-container>
-        }
-        @case ('stale') {
-          <ng-container [ngPlural]="issue.count">
-            <ng-template ngPluralCase="=1">Stale deployment</ng-template>
-            <ng-template ngPluralCase="other">{{ issue.count }} stale deployments</ng-template>
-          </ng-container>
-        }
-        @case ('outdated') {
-          Outdated
-        }
-        @case ('expired') {
-          License expired
-        }
-        @case ('expiring') {
-          License expiring
-        }
-        @case ('no_license') {
-          No license
-        }
-        @case ('support') {
-          <ng-container [ngPlural]="issue.count">
-            <ng-template ngPluralCase="=1">Support request</ng-template>
-            <ng-template ngPluralCase="other">{{ issue.count }} support requests</ng-template>
-          </ng-container>
-        }
-      }
-    }
-  `,
+  template: `{{ label() }}`,
 })
 export class CustomerIssuesBadgeComponent {
   /** Has at least one entry. */
   public readonly issues = input.required<VendorHomeCustomerIssue[]>();
-  protected readonly count = computed(() => countCustomerIssues(this.issues()));
+  private readonly issueLabels = computed(() => this.issues().map(customerIssueLabel));
+  protected readonly label = computed(() =>
+    this.issueLabels().length > 1 ? 'Multiple issues' : this.issueLabels()[0]
+  );
+  protected readonly title = computed(() => (this.issueLabels().length > 1 ? this.issueLabels().join('\n') : null));
   protected readonly variantClass = computed(() =>
-    this.issues().some((issue) => customerIssueVariant(issue.type) === 'error')
-      ? 'distr-badge-error'
-      : 'distr-badge-warning'
+    customerIssuesVariant(this.issues()) === 'error' ? 'distr-badge-error' : 'distr-badge-warning'
   );
 }
 
-function customerIssueVariant(type: VendorHomeCustomerIssueType): BadgeVariant {
+function customerIssueLabel({type, count}: VendorHomeCustomerIssue): string {
   switch (type) {
     case 'error':
-    case 'expired':
-      return 'error';
+      return count === 1 ? 'Deployment error' : `${count} deployment errors`;
     case 'stale':
+      return count === 1 ? 'Stale deployment' : `${count} stale deployments`;
     case 'outdated':
+      return 'Outdated';
+    case 'expired':
+      return 'License expired';
     case 'expiring':
+      return 'License expiring';
     case 'no_license':
+      return 'No license';
     case 'support':
-      return 'warning';
+      return count === 1 ? 'Support request' : `${count} support requests`;
     default:
       return never(type);
   }

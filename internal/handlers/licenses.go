@@ -24,10 +24,11 @@ type licenseResponse struct {
 
 func LicensesRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Licensing"))
+	requireAccessTokenScope(r, types.AccessTokenResourceLicensing)
 	r.Use(
 		middleware.RequireOrgAndRole,
 		middleware.RequireVendorOrPartner,
-		middleware.LicensingFeatureFlagEnabledMiddleware,
+		middleware.LicensingFeatureMiddleware,
 	)
 	r.Get("/", respond.Handler(getLicenses)).
 		With(option.Description("List all licenses grouped by customer")).

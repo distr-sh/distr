@@ -3,7 +3,12 @@ import dayjs from 'dayjs';
 import {LatestArtifactPull} from '../../types/artifact-version-pull';
 import {License} from '../../types/license';
 import {LicenseKey} from '../../types/license-key';
-import {CustomerListDeploymentSources, toCustomerLicenseStatus, toCustomerListRows} from './customer-list-mappers';
+import {
+  CustomerListDeploymentSources,
+  toCustomerLicenseStatus,
+  toCustomerLicenseSummary,
+  toCustomerListRows,
+} from './customer-list-mappers';
 
 const now = dayjs('2026-06-01T00:00:00Z');
 const inDays = (days: number) => now.add(days, 'day').toISOString();
@@ -49,6 +54,25 @@ describe('toCustomerLicenseStatus', () => {
   it('should count an expiration within 30 days as expiring', () => {
     expect(toCustomerLicenseStatus(license({entitlements: [inDays(25)]}), now)).toBe('expiring');
     expect(toCustomerLicenseStatus(license({entitlements: [inDays(35)]}), now)).toBe('valid');
+  });
+});
+
+describe('toCustomerLicenseSummary', () => {
+  it('should count the days for the grant that expires first', () => {
+    expect(
+      toCustomerLicenseSummary(license({keys: [{expiresAt: inDays(-2)}], entitlements: [inDays(-5), inDays(1)]}), now)
+    ).toEqual({status: 'expired', days: 5});
+    expect(
+      toCustomerLicenseSummary(license({keys: [{expiresAt: undefined}], entitlements: [inDays(20), inDays(10)]}), now)
+    ).toEqual({status: 'expiring', days: 10});
+  });
+
+  it('should count calendar days rather than periods of 24 hours', () => {
+    const evening = dayjs('2026-06-01T20:00:00');
+    const expiringAt = (expiresAt: string) => toCustomerLicenseSummary(license({entitlements: [expiresAt]}), evening);
+    expect(expiringAt('2026-06-01T08:00:00')).toEqual({status: 'expired', days: 0});
+    expect(expiringAt('2026-05-31T23:00:00')).toEqual({status: 'expired', days: 1});
+    expect(expiringAt('2026-06-02T08:00:00')).toEqual({status: 'expiring', days: 1});
   });
 });
 

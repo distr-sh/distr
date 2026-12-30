@@ -13,6 +13,7 @@ func AccessTokenToAPI(model types.AccessToken) api.AccessToken {
 		LastUsedAt: model.LastUsedAt,
 		Label:      model.Label,
 		UserRole:   model.UserRole,
+		Scopes:     model.Scopes,
 		LegacyKey:  AccessTokenLegacyKeyToAPI(model),
 		Secrets:    AccessTokenSecretsToAPI(model),
 	}

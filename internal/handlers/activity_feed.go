@@ -27,7 +27,7 @@ import (
 
 func ActivityFeedRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupHidden(true))
-	r.With(middleware.RequireOrgAndRole, middleware.UseReadonlyDB).
+	r.With(middleware.RequireOrgAndRole, middleware.RequireNonAccessToken, middleware.UseReadonlyDB).
 		Get("/", respond.Handler(getActivityFeed)).
 		With(option.Description(
 			"List the recent activity of the current customer organization, or else of the vendor and every " +

@@ -27,7 +27,8 @@ import (
 
 func LicenseKeysRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Licensing"))
-	r.Use(middleware.RequireOrgAndRole, middleware.LicensingFeatureFlagEnabledMiddleware)
+	requireAccessTokenScope(r, types.AccessTokenResourceLicensing)
+	r.Use(middleware.RequireOrgAndRole, middleware.LicensingFeatureMiddleware)
 
 	r.Get("/", respond.Handler(getLicenseKeys)).
 		With(option.Description("List all license keys")).

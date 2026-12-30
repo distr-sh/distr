@@ -27,7 +27,7 @@ import (
 
 func ContextRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupHidden(true))
-	r.With(middleware.RequireOrgAndRole).Get("/", respond.Handler(getContextHandler))
+	r.With(middleware.RequireOrgAndRole, middleware.RequireNonAccessToken).Get("/", respond.Handler(getContextHandler))
 }
 
 func getContextHandler(r *http.Request) (respond.Responder, error) {

@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/subtle"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"slices"
@@ -272,6 +273,21 @@ func (o *OIDCer) GetIdentityForCode(
 		return Identity{}, err
 	}
 	return validatedIdentity(identity)
+}
+
+// loginRejectionCodes are the errors a token endpoint answers an invalid code or redirect URI with. An
+// error such as invalid_client is left out on purpose: it means that the provider is misconfigured on
+// this instance, which fails every login.
+var loginRejectionCodes = []string{
+	"invalid_grant",
+	"invalid_request",
+	"redirect_uri_mismatch",
+	"bad_verification_code", // GitHub's invalid_grant
+}
+
+func IsLoginRejected(err error) bool {
+	retrieveErr, ok := errors.AsType[*oauth2.RetrieveError](err)
+	return ok && slices.Contains(loginRejectionCodes, retrieveErr.ErrorCode)
 }
 
 func validatedIdentity(identity Identity) (Identity, error) {

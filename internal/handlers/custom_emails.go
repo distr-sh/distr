@@ -27,7 +27,13 @@ import (
 
 func CustomEmailsRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Custom Email"))
-	r.Use(middleware.RequireVendor, middleware.RequireOrgAndRole, middleware.RequireAdmin)
+	requireAccessTokenScope(r, types.AccessTokenResourceSettings)
+	r.Use(
+		middleware.RequireVendor,
+		middleware.RequireOrgAndRole,
+		middleware.RequireAdmin,
+		middleware.CustomEmailsFeatureMiddleware,
+	)
 	r.Get("/", respond.Handler(getCustomEmailConfigurationHandler)).
 		With(option.Description("Get the email configuration of the current organization")).
 		With(option.Response(http.StatusOK, api.CustomEmailConfiguration{}))

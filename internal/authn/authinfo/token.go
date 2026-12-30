@@ -28,6 +28,7 @@ func FromAuthKey(ctx context.Context, token authkey.Token) (AuthInfo, error) {
 		organizationID:         &at.OrganizationID,
 		customerOrganizationID: at.CustomerOrganizationID,
 		isAccessToken:          true,
+		accessTokenScopes:      at.Scopes,
 		userRole:               &role,
 		rawToken:               token,
 	}, nil

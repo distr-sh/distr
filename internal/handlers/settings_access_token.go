@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"context"
 	"errors"
 	"fmt"
 	"net/http"
@@ -23,7 +22,6 @@ const (
 		"Delete the one you want to replace before adding another."
 	accessTokenLastCredentialMessage = "This access token must keep at least one token. " +
 		"Add the replacement first, or delete the access token itself."
-	accessTokenRoleExceedsCallerMessage = "token role cannot exceed your own role"
 )
 
 func getAccessTokensHandler(r *http.Request) (respond.Responder, error) {
@@ -43,8 +41,6 @@ func createAccessTokenHandler(r *http.Request) (respond.Responder, error) {
 		return resp, nil
 	} else if err := request.Validate(); err != nil {
 		return respond.BadRequest(err.Error()), nil
-	} else if resp, err := checkAccessTokenRole(ctx, request.UserRole); resp != nil || err != nil {
-		return resp, err
 	} else if newToken, err := authkey.NewToken(); err != nil {
 		return nil, fmt.Errorf("error creating token: %w", err)
 	} else {
@@ -57,7 +53,7 @@ func createAccessTokenHandler(r *http.Request) (respond.Responder, error) {
 				ExpiresAt: request.ExpiresAt,
 			},
 			OrganizationID: *auth.CurrentOrgID(),
-			UserRole:       request.UserRole,
+			Scopes:         request.Scopes,
 		}
 		if err := db.CreateAccessToken(ctx, &token); err != nil {
 			return nil, fmt.Errorf("error creating token: %w", err)
@@ -81,6 +77,26 @@ func patchAccessTokenHandler(r *http.Request) (respond.Responder, error) {
 		return accessTokenNotFound, nil
 	} else if err != nil {
 		return nil, fmt.Errorf("error updating token: %w", err)
+	} else {
+		return respond.JSON(mapping.AccessTokenToAPI(*updated)), nil
+	}
+}
+
+func updateAccessTokenScopesHandler(r *http.Request) (respond.Responder, error) {
+	ctx := r.Context()
+	auth := auth.Authentication.Require(ctx)
+	if tokenID, err := uuid.Parse(r.PathValue("accessTokenId")); err != nil {
+		return accessTokenNotFound, nil
+	} else if request, resp := decodeJSON[api.UpdateAccessTokenScopesRequest](r); resp != nil {
+		return resp, nil
+	} else if err := request.Validate(); err != nil {
+		return respond.BadRequest(err.Error()), nil
+	} else if updated, err := db.UpdateAccessTokenScopes(
+		ctx, tokenID, auth.CurrentUserID(), *auth.CurrentOrgID(), request.Scopes,
+	); errors.Is(err, distrerr.ErrNotFound) {
+		return accessTokenNotFound, nil
+	} else if err != nil {
+		return nil, fmt.Errorf("error updating token scopes: %w", err)
 	} else {
 		return respond.JSON(mapping.AccessTokenToAPI(*updated)), nil
 	}
@@ -186,18 +202,5 @@ func deleteAccessTokenKeyHandler(r *http.Request) (respond.Responder, error) {
 		return nil, fmt.Errorf("error retiring token key: %w", err)
 	} else {
 		return respond.NoContent(), nil
-	}
-}
-
-func checkAccessTokenRole(ctx context.Context, requested *types.UserRole) (respond.Responder, error) {
-	auth := auth.Authentication.Require(ctx)
-	if membershipRole, err := db.GetUserRoleInOrganization(
-		ctx, auth.CurrentUserID(), *auth.CurrentOrgID(),
-	); err != nil {
-		return nil, fmt.Errorf("error getting user role: %w", err)
-	} else if !types.AccessTokenRoleAllowed(requested, auth.CurrentUserRole(), membershipRole) {
-		return respond.BadRequest(accessTokenRoleExceedsCallerMessage), nil
-	} else {
-		return nil, nil
 	}
 }

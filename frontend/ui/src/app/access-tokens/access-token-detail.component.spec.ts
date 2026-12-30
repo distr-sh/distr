@@ -15,6 +15,7 @@ const legacyToken: AccessToken = {
   keyId: 'distr-2LTMfjV5xU8',
   createdAt: '2026-01-01T00:00:00Z',
   label: 'legacy',
+  scopes: ['registry:read'],
   legacyKey: {keyId: 'distr-4f3ab1c2d3e4f506', createdAt: '2026-01-01T00:00:00Z'},
   secrets: [],
 };
@@ -30,6 +31,7 @@ const rotatingToken: AccessToken = {
   keyId: 'distr-2LTMfjV5xU8',
   createdAt: '2026-01-01T00:00:00Z',
   label: 'rotating',
+  scopes: ['registry:read'],
   secrets: [
     {slot: 1, createdAt: '2026-01-01T00:00:00Z', expiresAt: '2026-02-01T00:00:00Z'},
     {slot: 2, createdAt: '2026-01-01T00:00:00Z'},
@@ -48,7 +50,10 @@ describe('AccessTokenDetailComponent', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([{path: 'settings/access-tokens/:accessTokenId', component: AccessTokenDetailComponent}]),
-        {provide: AuthService, useValue: {getClaims: () => ({role: 'admin'})}},
+        {
+          provide: AuthService,
+          useValue: {getClaims: () => ({role: 'admin'}), getOrganizationKind: () => 'vendor'},
+        },
         {provide: OverlayService, useValue: {confirm: () => of(false)}},
       ],
     });
@@ -96,6 +101,39 @@ describe('AccessTokenDetailComponent', () => {
     await harness.fixture.whenStable();
 
     expect(rendered()).not.toContain(created.key);
+  });
+
+  it('saves only what a token could do under the role it was created with', async () => {
+    const viewerToken: AccessToken = {
+      ...rotatingToken,
+      userRole: 'read_only',
+      scopes: ['applications:write', 'registry:write'],
+    };
+    await open(viewerToken, [viewerToken]);
+    const checkbox = (label: string) =>
+      harness.routeNativeElement!.querySelector<HTMLInputElement>(`input[aria-label="${label}"]`)!;
+    expect(checkbox('Read applications').checked).toBe(true);
+    expect(checkbox('Write applications').checked).toBe(false);
+
+    checkbox('Read registry').click();
+    harness.detectChanges();
+    [...harness.routeNativeElement!.querySelectorAll('button')]
+      .find((button) => button.textContent?.trim() === 'Save scopes')!
+      .click();
+
+    const request = httpTesting.expectOne({
+      method: 'PUT',
+      url: `/api/v1/settings/tokens/${viewerToken.id}/scopes`,
+    });
+    expect(request.request.body).toEqual({scopes: ['applications:read']});
+    harness.detectChanges();
+    expect(checkbox('Read registry').disabled).toBe(true);
+
+    request.flush({...viewerToken, userRole: undefined, scopes: ['applications:read']});
+    await harness.fixture.whenStable();
+    expect(rendered()).not.toContain('This token was created with the role');
+    expect(checkbox('Read registry').disabled).toBe(false);
+    expect(checkbox('Read registry').checked).toBe(false);
   });
 
   it('deletes an expired token without confirmation', async () => {

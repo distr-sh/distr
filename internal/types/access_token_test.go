@@ -35,19 +35,23 @@ func TestEffectiveUserRole(t *testing.T) {
 		To(Equal(UserRoleReadWrite))
 }
 
-func TestAccessTokenRoleAllowed(t *testing.T) {
+func TestAccessTokenScopesAllows(t *testing.T) {
 	g := NewWithT(t)
 
-	// A caller may issue a token up to their own role, but not beyond it.
-	g.Expect(AccessTokenRoleAllowed(new(UserRoleAdmin), new(UserRoleAdmin), UserRoleAdmin)).To(BeTrue())
-	g.Expect(AccessTokenRoleAllowed(new(UserRoleReadOnly), new(UserRoleReadWrite), UserRoleAdmin)).To(BeTrue())
-	g.Expect(AccessTokenRoleAllowed(new(UserRoleAdmin), new(UserRoleReadWrite), UserRoleAdmin)).To(BeFalse())
+	scopes := AccessTokenScopes{"registry:read", "applications:write"}
 
-	// A token without an explicit role acts under the role its owner has in the organization, so a
-	// caller below that role cannot create one.
-	g.Expect(AccessTokenRoleAllowed(nil, new(UserRoleReadOnly), UserRoleAdmin)).To(BeFalse())
-	g.Expect(AccessTokenRoleAllowed(nil, new(UserRoleAdmin), UserRoleAdmin)).To(BeTrue())
+	g.Expect(scopes.Allows(AccessTokenResourceRegistry, AccessTokenPermissionRead)).To(BeTrue())
+	g.Expect(scopes.Allows(AccessTokenResourceRegistry, AccessTokenPermissionWrite)).To(BeFalse())
 
-	// A caller whose own role is unknown gets nothing.
-	g.Expect(AccessTokenRoleAllowed(new(UserRoleReadOnly), nil, UserRoleReadOnly)).To(BeFalse())
+	// Write includes read.
+	g.Expect(scopes.Allows(AccessTokenResourceApplications, AccessTokenPermissionRead)).To(BeTrue())
+	g.Expect(scopes.Allows(AccessTokenResourceApplications, AccessTokenPermissionWrite)).To(BeTrue())
+
+	// A resource the token was not given grants nothing, and neither does a token without any scope.
+	g.Expect(scopes.Allows(AccessTokenResourceDeployments, AccessTokenPermissionRead)).To(BeFalse())
+	g.Expect(AccessTokenScopes{}.Allows(AccessTokenResourceRegistry, AccessTokenPermissionRead)).To(BeFalse())
+	g.Expect(AccessTokenScopes(nil).Allows(AccessTokenResourceRegistry, AccessTokenPermissionRead)).To(BeFalse())
+
+	// A permission outside the known ones is never granted, even if the token holds a scope named like it.
+	g.Expect(AccessTokenScopes{"applications:admin"}.Allows(AccessTokenResourceApplications, "admin")).To(BeFalse())
 }

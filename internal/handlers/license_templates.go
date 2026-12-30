@@ -21,6 +21,7 @@ import (
 
 func LicenseTemplatesRouter(r chiopenapi.Router) {
 	r.WithOptions(option.GroupTags("Billing"))
+	requireAccessTokenScope(r, types.AccessTokenResourceLicensing)
 	r.Use(middleware.RequireOrgAndRole, middleware.RequireVendor, middleware.VendorBillingFeatureMiddleware)
 
 	r.Get("/", respond.Handler(getLicenseTemplates)).

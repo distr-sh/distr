@@ -88,11 +88,15 @@ func NewRouter(
 		option.WithVersion(buildconfig.Version()),
 		option.WithSecurity("bearer", option.SecurityHTTPBearer("Bearer")),
 		option.WithSecurity(
-			"accessToken",
+			handlers.AccessTokenSecurityScheme,
 			option.SecurityAPIKey("Authorization", openapi.SecuritySchemeAPIKeyInHeader),
 			option.SecurityDescription(
 				"Provide a PAT using the Authorization header and adding the AccessToken prefix.\n\n"+
-					"Example: `Authorization: AccessToken distr-xxxxxx_yyyyyy`",
+					"Example: `Authorization: AccessToken distr-xxxxxx_yyyyyy`\n\n"+
+					"The description of every operation names the scope a PAT needs for it. A scope has the form "+
+					"`<resource>:<permission>`: `read` allows `GET` requests and `write` allows every request. "+
+					"Read more about the resources and what they cover in the "+
+					"[personal access token documentation](https://distr.sh/docs/integrations/personal-access-token/).",
 			),
 		),
 		option.WithStoplightElements(config.StoplightElements{
@@ -100,6 +104,7 @@ func NewRouter(
 			Logo:        "/distr-logo.svg",
 			Layout:      "responsive",
 		}),
+		option.WithDocument(declareAccessTokenScopesPerMethod),
 	)
 	openapiRouter.Route("/api", ApiRouter(logger, db, dbReadonly, mailer, tracers, oidcer, prometheusCollector, logStore))
 
@@ -157,10 +162,8 @@ func ApiRouter(
 
 				// authenticated routes go here
 				r.Group(func(r chiopenapi.Router) {
-					r.WithOptions(
-						option.GroupSecurity("accessToken"),
-						option.GroupSecurity("bearer"),
-					)
+					// Each router declares access tokens itself, together with the scope they need.
+					r.WithOptions(option.GroupSecurity("bearer"))
 
 					r.Use(
 						auth.Authentication.Middleware,
@@ -192,38 +195,28 @@ func ApiRouter(
 						r.Route("/activity-feed", handlers.ActivityFeedRouter)
 						r.Route("/applications", handlers.ApplicationsRouter)
 						r.Route("/artifact-entitlements", handlers.ArtifactEntitlementsRouter)
-						r.With(middleware.UseReadonlyDB).Route("/artifact-pulls", handlers.ArtifactPullsRouter)
+						r.Route("/artifact-pulls", handlers.ArtifactPullsRouter)
 						r.Route("/artifacts", handlers.ArtifactsRouter)
 						r.Route("/customer-organizations", handlers.CustomerOrganizationsRouter)
 						r.Route("/customer-settings", handlers.CustomerSettingsRouter)
-						r.With(middleware.CustomDomainsFeatureMiddleware).
-							Route("/custom-domains", handlers.CustomDomainsRouter)
-						r.With(middleware.CustomEmailsFeatureMiddleware).
-							Route("/custom-email", handlers.CustomEmailsRouter)
-						r.With(middleware.CustomOidcProvidersFeatureMiddleware).
-							Route("/custom-oidc", handlers.CustomOIDCConfigurationsRouter)
-						r.With(middleware.PartnerManagementFeatureMiddleware).
-							Route("/partner-organizations", handlers.PartnerOrganizationsRouter)
+						r.Route("/custom-domains", handlers.CustomDomainsRouter)
+						r.Route("/custom-email", handlers.CustomEmailsRouter)
+						r.Route("/custom-oidc", handlers.CustomOIDCConfigurationsRouter)
+						r.Route("/partner-organizations", handlers.PartnerOrganizationsRouter)
 						r.Route("/alert-configurations", handlers.AlertConfigurationsRouter)
-						r.Route("/update-notification-configurations",
-							handlers.UpdateNotificationConfigurationsRouter)
-						r.With(middleware.UseReadonlyDB).
-							Route("/deployment-target-metrics", handlers.DeploymentTargetMetricsRouter)
+						r.Route("/update-notification-configurations", handlers.UpdateNotificationConfigurationsRouter)
+						r.Route("/deployment-target-metrics", handlers.DeploymentTargetMetricsRouter)
 						r.Route("/deployment-targets", handlers.DeploymentTargetsRouter)
 						r.Route("/deployments", handlers.DeploymentsRouter)
-						r.With(middleware.UseReadonlyDB).
-							Route("/notification-records", handlers.NotificationRecordsRouter)
+						r.Route("/notification-records", handlers.NotificationRecordsRouter)
 						r.Route("/secrets", handlers.SecretsRouter)
-						r.With(middleware.SupportFeatureMiddleware).Route("/support-bundles", handlers.SupportBundlesRouter)
+						r.Route("/support-bundles", handlers.SupportBundlesRouter)
 						r.Route("/tutorial-progress", handlers.TutorialsRouter)
 						r.Route("/license-keys", handlers.LicenseKeysRouter)
 						r.Route("/license-templates", handlers.LicenseTemplatesRouter)
 						r.Route("/licenses", handlers.LicensesRouter)
 						r.Route("/user-accounts", handlers.UserAccountsRouter)
-						r.With(
-							middleware.VulnerabilitiesFeatureMiddleware,
-							middleware.VulnerabilitiesCustomerFeatureMiddleware,
-						).Route("/advisories", handlers.AdvisoriesRouter)
+						r.Route("/advisories", handlers.AdvisoriesRouter)
 					})
 				})
 			})

@@ -14,6 +14,23 @@ export default defineEcConfig({
   themeCssSelector: theme => `[data-theme='${theme.type}']`,
   useDarkModeMediaQuery: false,
   cascadeLayer: 'components',
+  plugins: [
+    {
+      // The typography plugin styles every pre inside .prose, which Expressive Code draws itself
+      name: 'not-prose',
+      hooks: {
+        postprocessRenderedBlockGroup: ({renderData}) => {
+          const {properties} = renderData.groupAst;
+          properties.className = [
+            ...(Array.isArray(properties.className)
+              ? properties.className
+              : []),
+            'not-prose',
+          ];
+        },
+      },
+    },
+  ],
   styleOverrides: {
     borderRadius: '0.5rem',
     borderWidth: '1px',
