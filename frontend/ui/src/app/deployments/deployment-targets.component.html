@@ -1,6 +1,9 @@
 <div class="distr-toolbar mb-4">
-  <div class="flex grow flex-col items-stretch gap-3 md:flex-row md:items-center">
-    <app-search-bar [control]="filterForm.controls.search" placeholder="Filter deployments" />
+  <div class="flex grow flex-col items-stretch gap-3 md:flex-row md:flex-wrap md:items-center">
+    <app-search-bar
+      class="md:grow md:basis-48"
+      [control]="filterForm.controls.search"
+      placeholder="Filter deployments" />
 
     @if (canFilterByCustomer()) {
       <app-multi-select
@@ -32,6 +35,20 @@
       [options]="statusSelectOptions"
       [selected]="selectedStatuses()"
       (selectedChange)="selectStatuses($event)" />
+
+    @if (canFilterByIgnored) {
+      <div class="flex shrink-0 items-center">
+        <input
+          id="hide-ignored-checkbox"
+          type="checkbox"
+          class="distr-checkbox"
+          [checked]="shouldHideIgnored()"
+          (change)="toggleHideIgnored()" />
+        <label for="hide-ignored-checkbox" class="ms-2 text-sm whitespace-nowrap text-gray-500 dark:text-gray-300">
+          Hide ignored deployments
+        </label>
+      </div>
+    }
   </div>
 
   <div class="distr-toolbar-actions">

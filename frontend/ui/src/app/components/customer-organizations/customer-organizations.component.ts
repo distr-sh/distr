@@ -32,7 +32,12 @@ import {PageComponent} from '../page.component';
 import {QuotaLimitComponent} from '../quota-limit.component';
 import {SearchBarComponent} from '../search-bar.component';
 import {CustomerLicenseBadgeComponent} from './customer-license-badge.component';
-import {CustomerUpdateStatus, customerUpdateStatusSelectOptions, isCustomerUpdateStatus} from './customer-list-display';
+import {
+  CustomerUpdateStatus,
+  customerUpdateStatusSelectOptions,
+  isCustomerUpdateStatus,
+  outdatedDeploymentsQueryParams,
+} from './customer-list-display';
 import {CustomerLicenseStatus, toCustomerListRows} from './customer-list-mappers';
 import {CustomerDetailTabId, customerDetailTabs} from './detail/customer-detail-navigation';
 
@@ -68,6 +73,7 @@ export class CustomerOrganizationsComponent {
   protected readonly tabTitles = Object.fromEntries(
     customerDetailTabs.ids.map((id) => [id, `Open ${customerDetailTabs.label(id)}`])
   );
+  protected readonly outdatedDeploymentsQueryParams = outdatedDeploymentsQueryParams;
 
   private readonly router = inject(Router);
   private readonly customerOrganizationsService = inject(CustomerOrganizationsService);

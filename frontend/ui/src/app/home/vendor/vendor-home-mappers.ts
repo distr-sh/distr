@@ -27,7 +27,10 @@ import {
   VendorHomeUpdates,
 } from './vendor-home';
 
-/** The status filter the deployments card links to, which has to show exactly the error and stale deployments. */
+/**
+ * The status filter the deployments card links to, together with `hideIgnored`, which has to show exactly the error and
+ * stale deployments the card counts.
+ */
 export const vendorHomeAttentionStatuses: readonly DeploymentDisplayStatus[] = ['error', 'stale'];
 
 export const licenseExpiryWindowDays = 30;

@@ -16,7 +16,7 @@ function currentStatus(deployment: DeploymentStatusSource): DeploymentRevisionSt
 
 export type DeploymentDisplayStatus = DeploymentStatusType | 'stale' | 'none';
 
-export type DeploymentStatusFilter = DeploymentDisplayStatus | 'outdated' | 'issues_ignored';
+export type DeploymentStatusFilter = DeploymentDisplayStatus | 'outdated';
 
 export const deploymentStatusFilterSelectOptions: MultiSelectOption<DeploymentStatusFilter>[] = [
   {value: 'healthy', label: 'Healthy'},
@@ -26,7 +26,6 @@ export const deploymentStatusFilterSelectOptions: MultiSelectOption<DeploymentSt
   {value: 'error', label: 'Error'},
   {value: 'none', label: 'No status'},
   {value: 'outdated', label: 'Outdated'},
-  {value: 'issues_ignored', label: 'Issues ignored'},
 ];
 
 export function isDeploymentStatusFilter(value: string): value is DeploymentStatusFilter {

@@ -153,6 +153,7 @@
                   } @else if (updates.outdated > 0) {
                     <a
                       [routerLink]="['/', 'customers', customer.id, customer.updatesTab]"
+                      [queryParams]="customer.updatesTab === 'deployments' ? outdatedDeploymentsQueryParams : undefined"
                       [title]="tabTitles[customer.updatesTab]"
                       class="group block">
                       <span class="distr-badge distr-badge-warning group-hover:underline">Outdated</span>

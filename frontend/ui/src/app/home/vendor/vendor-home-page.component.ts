@@ -199,7 +199,7 @@ export class VendorHomePageComponent {
     return {...health, type, affected: toAffectedSummary(affected)};
   });
   private readonly deploymentCount = computed(() => this.deploymentHealth()?.total);
-  protected readonly deploymentAttentionQueryParams = {status: vendorHomeAttentionStatuses};
+  protected readonly deploymentAttentionQueryParams = {status: vendorHomeAttentionStatuses, hideIgnored: true};
   protected readonly outdatedCustomersQueryParams = {updates: ['outdated'] satisfies CustomerUpdateStatus[]};
   private readonly applications = toSignal(this.applicationsService.list());
   private readonly applicationCount = computed(() => {
