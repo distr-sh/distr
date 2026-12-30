@@ -2,14 +2,18 @@ import {HttpClient, HttpParams} from '@angular/common/http';
 import {inject, Injectable} from '@angular/core';
 import {
   CreateDeploymentTargetRequest,
-  DeploymentRequest,
-  DeploymentRevisionResponse,
   DeploymentTarget,
   DeploymentTargetAccessResponse,
   PatchDeploymentRequest,
   UpdateDeploymentTargetRequest,
 } from '@distr-sh/distr-sdk';
 import {merge, Observable, shareReplay, Subject, switchMap, tap, timer} from 'rxjs';
+import {
+  DeploymentForm,
+  DeploymentFormRenderRequest,
+  DeploymentRequestWithForm,
+  DeploymentRevisionWithForm,
+} from '../types/deployment-form';
 import {ReactiveList} from './cache';
 import {trackPolling} from './error-toast.interceptor';
 
@@ -118,8 +122,12 @@ export class DeploymentTargetsService {
       .pipe(tap(() => this.pollRefresh$.next()));
   }
 
-  deploy(request: DeploymentRequest): Observable<void> {
+  deploy(request: DeploymentRequestWithForm): Observable<void> {
     return this.httpClient.put<void>(this.deploymentsBaseUrl, request).pipe(tap(() => this.pollRefresh$.next()));
+  }
+
+  renderDeploymentForm(request: DeploymentFormRenderRequest): Observable<DeploymentForm> {
+    return this.httpClient.post<DeploymentForm>(`${this.deploymentsBaseUrl}/form-render`, request);
   }
 
   undeploy(id: string): Observable<void> {
@@ -132,8 +140,8 @@ export class DeploymentTargetsService {
       .pipe(tap(() => this.pollRefresh$.next()));
   }
 
-  public getRevisions(deploymentId: string): Observable<DeploymentRevisionResponse[]> {
-    return this.httpClient.get<DeploymentRevisionResponse[]>(`${this.deploymentsBaseUrl}/${deploymentId}/revisions`);
+  public getRevisions(deploymentId: string): Observable<DeploymentRevisionWithForm[]> {
+    return this.httpClient.get<DeploymentRevisionWithForm[]>(`${this.deploymentsBaseUrl}/${deploymentId}/revisions`);
   }
 
   public getNotes(deploymentTargetId: string) {

@@ -15,6 +15,7 @@
         [formControl]="deployForm"
         [deploymentType]="deploymentTarget().type"
         [customerOrganizationId]="deploymentTarget().customerOrganization?.id"
+        [deploymentTargetId]="deploymentTarget().id"
         [deploymentTargetName]="deploymentTarget().name" />
     } @else {
       <div class="flex items-center justify-center py-12">

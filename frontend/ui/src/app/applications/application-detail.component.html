@@ -398,25 +398,6 @@
                       class="distr-input"
                       [formControl]="newVersionForm.controls.kubernetes.controls.baseValues" />
                   </div>
-
-                  <div class="w-full">
-                    <div class="mb-2">
-                      <label #templateLabel class="distr-label" aria-describedby="values-template-description"
-                        >Template for Customer Values</label
-                      >
-                      <div
-                        id="values-template-description"
-                        class="text-xs text-gray-400 xl:max-w-1/2 dark:text-gray-500">
-                        Shown to your customers as a hint to supply their own values.yaml.
-                        <br />
-                        These customer values can override your base values.
-                      </div>
-                    </div>
-                    <app-editor
-                      [label]="templateLabel"
-                      class="distr-input"
-                      [formControl]="newVersionForm.controls.kubernetes.controls.template" />
-                  </div>
                 </div>
               } @else {
                 <div class="mt-4 space-y-4">
@@ -435,22 +416,80 @@
                       <p class="distr-field-error mt-1">Field is required.</p>
                     }
                   </div>
-
-                  <div class="w-full">
-                    <label #composeTemplateLabel class="distr-label mb-2">Template for Environment File</label>
-                    <app-editor
-                      [label]="composeTemplateLabel"
-                      class="distr-input"
-                      [formControl]="newVersionForm.controls.docker.controls.template" />
-                    <div class="distr-hint mt-1">
-                      This template will be shown when somebody deploys this application.
+                </div>
+              }
+              <div class="mt-6">
+                <h4 class="text-sm font-medium text-gray-900 dark:text-white">Customer Configuration</h4>
+                <p class="distr-hint mt-1">
+                  Decides how customers configure this version when they deploy it: by editing a template or by filling
+                  in a form. Provide both to let them choose.
+                </p>
+                <div class="mt-4 grid gap-4 lg:grid-cols-2">
+                  <div class="min-w-0">
+                    @if (application.type === 'kubernetes') {
+                      <label #valuesTemplateLabel class="distr-label mb-2">Template for Customer Values</label>
+                      <app-editor
+                        [label]="valuesTemplateLabel"
+                        class="distr-input"
+                        [formControl]="newVersionForm.controls.kubernetes.controls.template" />
+                      <p class="distr-hint mt-1">
+                        Customers start from this template and edit it by hand. Their values can override your base
+                        values.
+                      </p>
+                    } @else {
+                      <label #envTemplateLabel class="distr-label mb-2">Template for Environment File</label>
+                      <app-editor
+                        [label]="envTemplateLabel"
+                        class="distr-input"
+                        [formControl]="newVersionForm.controls.docker.controls.template" />
+                      <p class="distr-hint mt-1">Customers start from this template and edit it by hand.</p>
+                    }
+                  </div>
+                  <div class="min-w-0 space-y-4">
+                    <div>
+                      <label #formConfigurationLabel class="distr-label mb-2">Form Configuration</label>
+                      <app-editor
+                        [label]="formConfigurationLabel"
+                        language="yaml"
+                        class="distr-input"
+                        [formControl]="newVersionForm.controls.formConfiguration" />
+                      <p class="distr-hint mt-1">
+                        Defines the fields of the form that customers fill in.
+                        <a class="distr-link" [href]="configurationFormsDocsUrl" target="_blank" rel="noopener"
+                          >Learn more</a
+                        >
+                      </p>
+                      @if (
+                        newVersionForm.errors?.['formConfigurationMissing'] &&
+                        newVersionForm.controls.formConfiguration.touched
+                      ) {
+                        <p class="distr-field-error mt-1">Add the form whose answers the form template reads.</p>
+                      }
+                    </div>
+                    <div>
+                      <label #formTemplateLabel class="distr-label mb-2">Form Template</label>
+                      <app-editor
+                        [label]="formTemplateLabel"
+                        class="distr-input"
+                        [formControl]="newVersionForm.controls.formTemplate" />
+                      <p class="distr-hint mt-1">
+                        Turns the answers into the
+                        @if (application.type === 'kubernetes') {
+                          Helm values.
+                        } @else {
+                          environment file.
+                        }
+                        Read them as <code>.Form</code>, e.g. <code>{{ '{{ .Form.replicas }}' }}</code>.
+                      </p>
+                      @if (
+                        newVersionForm.errors?.['formTemplateMissing'] && newVersionForm.controls.formTemplate.touched
+                      ) {
+                        <p class="distr-field-error mt-1">Add a template that reads the answers of the form.</p>
+                      }
                     </div>
                   </div>
                 </div>
-                <div class="mt-4 space-y-4">
-                  <div class="w-full"></div>
-                </div>
-              }
+              </div>
               <div class="mt-4 space-y-4">
                 <label class="distr-label">Additional Resources</label>
                 @for (resource of newVersionForm.controls.resources.controls; track $index) {

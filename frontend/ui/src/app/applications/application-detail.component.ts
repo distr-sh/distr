@@ -41,6 +41,7 @@ import {
   takeUntil,
   tap,
 } from 'rxjs';
+import {WEBSITE_URL} from '../../constants';
 import {isArchived} from '../../util/dates';
 import {getFormDisplayedError} from '../../util/errors';
 import {disableControlsWithoutEvent, enableControlsWithoutEvent} from '../../util/forms';
@@ -141,44 +142,57 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
 
   protected selectedVersionIds = signal(new Set<string>());
 
-  newVersionForm = new FormGroup({
-    versionName: new FormControl('', Validators.required),
-    linkTemplate: new FormControl(''),
-    kubernetes: new FormGroup(
-      {
-        chartType: new FormControl<HelmChartType>('repository', {
-          nonNullable: true,
-          validators: Validators.required,
-        }),
-        chartName: new FormControl('', Validators.required),
-        chartUrl: new FormControl('', Validators.required),
-        chartVersion: new FormControl('', Validators.required),
-        baseValues: new FormControl(''),
+  newVersionForm = new FormGroup(
+    {
+      versionName: new FormControl('', Validators.required),
+      linkTemplate: new FormControl(''),
+      kubernetes: new FormGroup(
+        {
+          chartType: new FormControl<HelmChartType>('repository', {
+            nonNullable: true,
+            validators: Validators.required,
+          }),
+          chartName: new FormControl('', Validators.required),
+          chartUrl: new FormControl('', Validators.required),
+          chartVersion: new FormControl('', Validators.required),
+          baseValues: new FormControl(''),
+          template: new FormControl(''),
+        },
+        (v) => {
+          if (v.value.chartType === 'oci' && v.value.chartUrl && !/^oci:\/\/.+/.test(v.value.chartUrl)) {
+            return {chartUrlOci: true};
+          }
+          if (v.value.chartType === 'repository' && v.value.chartUrl && !/^https:\/\/.+/.test(v.value.chartUrl)) {
+            return {chartUrlHttps: true};
+          }
+          return null;
+        }
+      ),
+      docker: new FormGroup({
+        compose: new FormControl(''),
         template: new FormControl(''),
-      },
-      (v) => {
-        if (v.value.chartType === 'oci' && v.value.chartUrl && !/^oci:\/\/.+/.test(v.value.chartUrl)) {
-          return {chartUrlOci: true};
-        }
-        if (v.value.chartType === 'repository' && v.value.chartUrl && !/^https:\/\/.+/.test(v.value.chartUrl)) {
-          return {chartUrlHttps: true};
-        }
+      }),
+      formConfiguration: new FormControl(''),
+      formTemplate: new FormControl(''),
+      resources: new FormArray<
+        FormGroup<{
+          name: FormControl<string>;
+          content: FormControl<string>;
+          visibleToCustomers: FormControl<boolean>;
+        }>
+      >([]),
+    },
+    (v) => {
+      const hasConfiguration = !!v.value.formConfiguration?.trim();
+      const hasTemplate = !!v.value.formTemplate?.trim();
+      if (hasConfiguration === hasTemplate) {
         return null;
       }
-    ),
-    docker: new FormGroup({
-      compose: new FormControl(''),
-      template: new FormControl(''),
-    }),
-    resources: new FormArray<
-      FormGroup<{
-        name: FormControl<string>;
-        content: FormControl<string>;
-        visibleToCustomers: FormControl<boolean>;
-      }>
-    >([]),
-  });
+      return hasConfiguration ? {formTemplateMissing: true} : {formConfigurationMissing: true};
+    }
+  );
   newVersionFormLoading = signal(false);
+  protected readonly configurationFormsDocsUrl = `${WEBSITE_URL}/docs/controllers/configuration-forms/`;
 
   protected readonly versionDetail = signal<ApplicationVersionDetail | undefined>(undefined);
   protected readonly versionDetailsModal = viewChild.required<TemplateRef<unknown>>('versionDetailsModal');
@@ -190,7 +204,6 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
   protected readonly faBox = faBox;
   protected readonly faPlus = faPlus;
   protected readonly resourcePreviewIndices = signal(new Set<number>());
-
   protected readonly isArchived = isArchived;
   readonly isVersionFormExpanded = signal(false);
 
@@ -334,7 +347,11 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
             resources,
           },
           this.newVersionForm.controls.docker.controls.compose.value!,
-          this.newVersionForm.controls.docker.controls.template.value
+          {
+            template: this.newVersionForm.controls.docker.controls.template.value,
+            formConfiguration: this.newVersionForm.controls.formConfiguration.value,
+            formTemplate: this.newVersionForm.controls.formTemplate.value,
+          }
         );
       } else {
         const versionFormVal = this.newVersionForm.controls.kubernetes.value;
@@ -350,7 +367,11 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
             resources,
           },
           versionFormVal.baseValues,
-          versionFormVal.template
+          {
+            template: versionFormVal.template,
+            formConfiguration: this.newVersionForm.controls.formConfiguration.value,
+            formTemplate: this.newVersionForm.controls.formTemplate.value,
+          }
         );
       }
 
@@ -385,11 +406,19 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
   async loadVersionDetails(application: Application, version: ApplicationVersion) {
     try {
       const resources = await firstValueFrom(this.applicationService.getResources(application.id!, version.id!));
+      const formConfiguration = await firstValueFrom(
+        this.applicationService.getFormConfigurationFile(application.id!, version.id!)
+      );
+      const formTemplate = await firstValueFrom(
+        this.applicationService.getFormTemplateFile(application.id!, version.id!)
+      );
       if (application.type === 'kubernetes') {
         const template = await firstValueFrom(this.applicationService.getTemplateFile(application.id!, version.id!));
         const baseValues = await firstValueFrom(this.applicationService.getValuesFile(application.id!, version.id!));
         return {
           linkTemplate: version.linkTemplate,
+          formConfiguration,
+          formTemplate,
           kubernetes: {
             chartType: version.chartType,
             chartName: version.chartName,
@@ -405,6 +434,8 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
         const compose = await firstValueFrom(this.applicationService.getComposeFile(application.id!, version.id!));
         return {
           linkTemplate: version.linkTemplate,
+          formConfiguration,
+          formTemplate,
           docker: {
             compose,
             template,
@@ -580,6 +611,8 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
         application,
         version,
         linkTemplate: val.linkTemplate ?? '',
+        formConfiguration: val.formConfiguration,
+        formTemplate: val.formTemplate,
         kubernetes: val.kubernetes,
         docker: val.docker,
         resources: val.resources ?? [],

@@ -1,0 +1,13 @@
+{
+  "applicationVersionId": "7c0f4a52-3a55-4f0e-9d43-0f6a4d1f9b1e",
+  "formState": {
+    "cloudProvider": "aws",
+    "licenseKey": "production",
+    "replicas": 2,
+    "aws": {
+      "region": "eu-central-1",
+      "externalDatabase": true,
+      "database": {"url": "POSTGRES_URL"}
+    }
+  }
+}

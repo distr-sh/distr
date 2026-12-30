@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://distr.sh/schemas/form-configuration.json
+fields:
+  cloudProvider:
+    type: options
+    label: Cloud provider
+    immutable: true
+    options:
+      - {value: aws, label: AWS}
+      - {value: gcp, label: Google Cloud}
+    constraints: {required: true}
+  licenseKey:
+    type: licenseKey
+    label: License key
+    constraints: {required: true}
+  replicas:
+    type: number
+    label: Replicas
+    defaultValue: 2
+    constraints: {required: true, min: 1, max: 10}
+
+groups:
+  - id: aws
+    label: AWS
+    showIf: {field: cloudProvider, in: [aws]}
+    fields:
+      region:
+        type: text
+        label: Region
+        defaultValue: eu-central-1
+        immutable: true
+        constraints: {required: true}
+      externalDatabase:
+        type: boolean
+        label: Use an external database
+    groups:
+      - id: database
+        label: External database
+        showIf: {field: aws.externalDatabase, in: [true]}
+        fields:
+          url:
+            type: secret
+            label: PostgreSQL URL
+            description: The secret that holds the connection URL of the database.
+            constraints: {required: true}
+
+  - id: gcp
+    label: Google Cloud
+    showIf: {field: cloudProvider, in: [gcp]}
+    fields:
+      projectId:
+        type: text
+        label: Project ID
+        immutable: true
+        constraints: {required: true, pattern: '^[a-z][a-z0-9-]{4,28}[a-z0-9]$'}

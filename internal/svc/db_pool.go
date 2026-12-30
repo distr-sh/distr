@@ -118,6 +118,7 @@ func (reg *Registry) createDBPoolFor(ctx context.Context, url string, maxConns *
 			"HELM_CHART_TYPE",
 			"DEPLOYMENT_STATUS_TYPE",
 			"DEPLOYMENT_REVISION_TRIGGER",
+			"DEPLOYMENT_CONFIGURATION_MODE",
 			"FEATURE",
 			"_FEATURE",
 			"TUTORIAL",

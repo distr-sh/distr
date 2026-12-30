@@ -2,7 +2,9 @@ package db
 
 import (
 	"bytes"
+	"cmp"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"maps"
@@ -97,7 +99,10 @@ var deploymentWithLatestRevisionOutputExpr = deploymentOutputExpr + `,
 	) END AS current_status,
 	dr_current.application_version_id AS current_application_version_id,
 	av_current.name AS current_application_version_name,
-	` + deploymentRevisionCreatorOutputExpr + ` AS deployment_revision_created_by
+	` + deploymentRevisionCreatorOutputExpr + ` AS deployment_revision_created_by,
+	dr.configuration_mode AS configuration_mode,
+	` + deploymentFormState.Output("dr") + `,
+	dr.form_application_version_id AS form_application_version_id
 `
 
 func GetDeployment(
@@ -398,18 +403,30 @@ func CreateDeploymentRevision(
 	if err != nil {
 		return nil, fmt.Errorf("could not encrypt deployment env file: %w", err)
 	}
+	var formStateEnc []byte
+	if request.FormApplicationVersionID != nil {
+		if formState, err := json.Marshal(request.FormState); err != nil {
+			return nil, fmt.Errorf("could not marshal deployment form state: %w", err)
+		} else if formStateEnc, err = deploymentFormState.EncryptBytes(formState, deploymentID); err != nil {
+			return nil, fmt.Errorf("could not encrypt deployment form state: %w", err)
+		}
+	}
+	configurationMode := cmp.Or(util.PtrDerefOrDefault(request.ConfigurationMode), types.DeploymentConfigurationModeManual)
 	db := internalctx.GetDb(ctx)
 	args := pgx.NamedArgs{
-		"deploymentId":           request.DeploymentID,
-		"applicationVersionId":   request.ApplicationVersionID,
-		"valuesYamlEnc":          valuesYamlEnc,
-		"envFileDataEnc":         envFileDataEnc,
-		"valuesHash":             request.ValuesHash,
-		"forceRestart":           request.ForceRestart,
-		"ignoreRevisionSkew":     request.IgnoreRevisionSkew,
-		"createdByUserAccountId": request.CreatedByUserAccountID,
-		"trigger":                request.Trigger,
-		"chartDigest":            chartDigest,
+		"deploymentId":             request.DeploymentID,
+		"applicationVersionId":     request.ApplicationVersionID,
+		"valuesYamlEnc":            valuesYamlEnc,
+		"envFileDataEnc":           envFileDataEnc,
+		"configurationMode":        configurationMode,
+		"formStateEnc":             formStateEnc,
+		"formApplicationVersionId": request.FormApplicationVersionID,
+		"valuesHash":               request.ValuesHash,
+		"forceRestart":             request.ForceRestart,
+		"ignoreRevisionSkew":       request.IgnoreRevisionSkew,
+		"createdByUserAccountId":   request.CreatedByUserAccountID,
+		"trigger":                  request.Trigger,
+		"chartDigest":              chartDigest,
 	}
 
 	if request.HelmOptions != nil {
@@ -440,7 +457,10 @@ func CreateDeploymentRevision(
 				helm_options_force_conflicts,
 				created_by_user_account_id,
 				trigger,
-				chart_digest
+				chart_digest,
+				configuration_mode,
+				form_state_enc,
+				form_application_version_id
 			) VALUES (
 				@deploymentId,
 				@applicationVersionId,
@@ -456,7 +476,10 @@ func CreateDeploymentRevision(
 				@helmOptionsForceConflicts,
 				@createdByUserAccountId,
 				@trigger,
-				@chartDigest
+				@chartDigest,
+				@configurationMode,
+				@formStateEnc,
+				@formApplicationVersionId
 			) RETURNING
 				dr.id,
 				dr.created_at,
@@ -468,6 +491,8 @@ func CreateDeploymentRevision(
 				dr.created_by_user_account_id,
 				dr.trigger,
 				dr.chart_digest,
+				dr.configuration_mode,
+				dr.form_application_version_id,
 				CASE WHEN dr.helm_options_timeout IS NOT NULL THEN (
 					dr.helm_options_timeout,
 					dr.helm_options_wait_strategy,
@@ -636,6 +661,8 @@ func GetDeploymentRevisions(
 					dr.helm_options_force_conflicts
 				) END AS helm_options,
 				dr.trigger AS trigger,
+				dr.configuration_mode AS configuration_mode,
+				`+deploymentFormState.Output("dr")+`,
 				`+deploymentRevisionCreatorOutputExpr+` AS created_by,
 				CASE WHEN dr.status_type IS NOT NULL THEN (
 					dr.status_created_at,

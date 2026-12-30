@@ -20,6 +20,7 @@ var (
 	deploymentNotFound                      = respond.NotFound("deployment not found")
 	deploymentTargetNotFound                = respond.NotFound("deployment target not found")
 	fileNotFound                            = respond.NotFound("file not found")
+	formConfigurationNotFound               = respond.NotFound("form configuration not found")
 	licenseKeyNotFound                      = respond.NotFound("license key not found")
 	licenseKeyPublicKeyNotFound             = respond.NotFound("public key not found")
 	licenseTemplateNotFound                 = respond.NotFound("license template not found")

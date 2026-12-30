@@ -1,0 +1,213 @@
+---
+title: Configuration Forms
+description: Let customers configure a deployment through a form instead of editing Helm values or environment files, with validation, defaults and settings that cannot change after the first deployment.
+slug: docs/controllers/configuration-forms
+sidebar:
+  label: Configuration Forms
+  order: 9
+---
+
+import {Aside, Code, TabItem, Tabs} from '~/components/docs';
+import formConfiguration from './configuration-forms/form.yaml?raw';
+import valuesTemplate from './configuration-forms/values.yaml.tpl?raw';
+import renderedValues from './configuration-forms/rendered-values.yaml.tpl?raw';
+import envTemplate from './configuration-forms/.env?raw';
+import renderRequest from './configuration-forms/form-render.json?raw';
+
+With a configuration form, your customers answer a few questions when they deploy a version instead of editing Helm values
+or an environment file by hand. Distr validates every answer and renders the configuration from them before it saves the
+deployment, so a typo cannot break the configuration.
+
+A configuration form consists of two files of an application version, which always come together:
+
+1. The **form configuration**, a YAML file that lists the fields, their types, defaults and constraints.
+2. The **form template**, a Helm values or environment file template that reads the answers as `.Form`.
+
+The form is independent of the template your customers edit by hand. Which of the two a version provides decides what
+your customers see when they deploy it:
+
+| The version provides | Your customers                                      |
+| -------------------- | --------------------------------------------------- |
+| Only a template      | Edit the configuration by hand, as without a form.  |
+| Only a form          | Fill in the form.                                   |
+| Both                 | Choose between **Form** and **Manual**, form first. |
+
+## Define the form
+
+<Code code={formConfiguration} lang="yaml" title="form.yaml" />
+
+### Fields
+
+Every field has a name, which the template uses to read its answer, and a `type`:
+
+| Type         | Answer                                                                   |
+| ------------ | ------------------------------------------------------------------------ |
+| `text`       | A single line of text.                                                   |
+| `number`     | A number.                                                                |
+| `boolean`    | A checkbox.                                                              |
+| `options`    | One of the `options`, each with a `value` and an optional `label`.       |
+| `secret`     | One of the [secrets](/docs/controllers/secrets/) of the deployment.      |
+| `licenseKey` | One of the [license keys](/docs/platform/license-keys/) of the customer. |
+
+A field may also have a `label`, a `description` and a `defaultValue`, except for `secret` and `licenseKey` fields,
+whose values differ for every customer.
+
+The `constraints` of a field decide which answers Distr accepts:
+
+- `required` for every type except `boolean`.
+- `min` and `max` for a `number`.
+- `minLength`, `maxLength` and `pattern`, a regular expression, for `text`.
+
+### Groups
+
+A group collects related fields under an `id` and may contain groups of its own. With `showIf`, a group only appears
+when the field it names has one of the values in `in`. The field is given by its path from the root of the form, such as
+`aws.externalDatabase`, and has to come before the group in the form. Distr neither validates nor saves the answers of a
+hidden group.
+
+### Immutable fields
+
+Set `immutable: true` on a field whose answer must not change once the application runs, such as the cloud provider or
+a region. Distr locks the field after the first deployment, and every later revision keeps the first answer as long as
+the version keeps the field with the same path and type.
+
+### Validate the form in your editor
+
+The [JSON schema of the form](https://distr.sh/schemas/form-configuration.json) lets editors with YAML language support,
+such as VS Code with the YAML extension or JetBrains IDEs, validate and complete the form while you write it. Reference
+it in the first line of the form, as in the example above:
+
+```yaml
+# yaml-language-server: $schema=https://distr.sh/schemas/form-configuration.json
+```
+
+The schema checks the structure, the types and the constraints of every field. Distr checks the rest when you upload
+the form, such as whether the field a `showIf` names comes before the group.
+
+## Read the answers in the form template
+
+The form template reads the answers as `.Form`, the fields of a group nested under its `id`. It is a file of its own, so
+the template for manual editing stays as it is and does not read `.Form`.
+
+<Tabs>
+  <TabItem label="Helm">
+    <Code code={valuesTemplate} lang="yaml" title="values.yaml" />
+  </TabItem>
+  <TabItem label="Docker">
+    <Code code={envTemplate} lang="dotenv" title=".env" />
+  </TabItem>
+</Tabs>
+
+The form template uses the [Go template syntax](https://pkg.go.dev/text/template). Keep in mind that:
+
+- Reading a field of a hidden group fails, so guard it with the same condition that shows the group.
+- Text that YAML would otherwise interpret, such as a value starting with a special character, needs `quote`.
+- A number is compared with a decimal number, as in `{{ if gt .Form.replicas 1.0 }}`.
+- A `number` that is not required and was left empty renders as `<no value>`. Make it required or guard it with
+  `{{ if .Form.replicas }}`, which also skips `0`.
+
+A secret or license key field never puts the value into the configuration. Distr writes a reference instead, which it
+resolves at deploy time like a reference you write by hand. With AWS, an external database and the license key
+`production`, the form template for Helm above renders this configuration:
+
+<Code code={renderedValues} lang="yaml" title="Rendered values" />
+
+Distr does not accept a license key as an answer if its name contains a double quote, a backslash or a backtick.
+
+## Write a form for an existing application
+
+Start from the Helm values or the environment file that a working deployment uses:
+
+1. Pick the settings that differ between your customers, such as host names, regions, sizes, credentials and optional
+   components. Leave everything else in the base values, the chart defaults or the Docker Compose file, since every field
+   is one more question to answer.
+2. Turn each of these settings into a field with the narrowest type that fits: `options` for a fixed set of values,
+   `boolean` for a switch, `secret` for a credential and `licenseKey` for a license key. Use `text` with a `pattern` for the
+   rest.
+3. Set `required` where the application does not start without a value, and a `defaultValue` where one suits most
+   customers. Set `immutable` where a later change would lose data or break the installation.
+4. Move settings that only matter for one choice into a group with `showIf`.
+5. Copy the values or the environment file into the form template and replace each of these settings with its `.Form`
+   reference. Wrap what belongs to a group in the condition that shows the group.
+6. [Upload both files](#upload-the-form) and [check the result](#check-the-rendered-configuration), once for every choice
+   that shows or hides a group.
+
+## Upload the form
+
+In the Distr web interface, expand **New Version** on the application and fill in **Form Configuration** and
+**Form Template** under **Customer Configuration**. The template next to them is the one for manual editing. Leave it
+empty if your customers should only use the form.
+
+Open the version's details and click **Preview** on the **Form** tab to see the form the way your customers will.
+
+Through the API, upload the files as `formconfigurationfile` and `formtemplatefile` of the multipart request that creates
+the version, and the template for manual editing as `templatefile`. Distr rejects an invalid form configuration, a form
+template that never reads `.Form` and either of the two without the other.
+
+### Check the rendered configuration
+
+`POST /api/v1/deployments/form-render` renders the answers without deploying or saving anything. Send the
+`applicationVersionId` and the answers as `formState`, nested like `.Form`:
+
+<Code code={renderRequest} lang="json" title="Request body" />
+
+A `secret` or `licenseKey` field takes the key of the secret or the name of the license key. Add the
+`customerOrganizationId` to choose from those of a customer.
+
+The response holds the rendered configuration, Base64 encoded, in `valuesYaml` or `envFileData`. When it holds neither,
+`errors` lists the answers Distr does not accept with their paths, and `renderError` says why the form template failed.
+
+To test the rendered Helm values with `helm template`, first replace the references to secrets and license keys with
+sample values, since they are not valid YAML before Distr resolves them.
+
+## Deploy with the form
+
+The deployment dialog shows the form and, below it, a read-only preview of the configuration the answers render.
+
+### Edit the configuration manually
+
+When the version also provides a template, your customers can switch to **Manual** and edit the configuration by hand.
+Distr then deploys the configuration as they wrote it. What the editor starts with depends on the deployment:
+
+- A new deployment starts with the template of the version. Once an answer in the form was changed, it starts with the
+  configuration the answers render instead.
+- An existing deployment that was configured with the form starts with the configuration its answers render, or with its
+  deployed configuration if they do not render.
+- An existing deployment that never used the form starts with its deployed configuration.
+
+Manual edits do not change the answers. Switching back to the form replaces the edits with the configuration the answers
+render, so Distr asks for confirmation if the configuration was edited.
+
+An existing deployment in manual mode stays in manual mode when you update it to a version with a form, until you switch
+it to the form. It keeps both options even if the version only provides a form.
+
+<Aside type="caution">
+  A deployment that uses the form cannot be updated to a version without one.
+  Click **Edit manually** in the deployment dialog to update it with its
+  configuration edited by hand.
+</Aside>
+
+### Update to a new version
+
+When you update a deployment, the answers carry over to the new version:
+
+- A field with the same path and type keeps its answer.
+- A field that is new in this version starts with its default.
+- A field that was removed or whose type changed is dropped.
+- An immutable field keeps its first answer as long as its path and type stay the same.
+
+Distr renders the new version's form template from these answers.
+[Automatic updates](/docs/controllers/deployment/#automatic-updates) do the same, and skip a deployment whose answers
+the new version does not accept, for example because it adds a required field. Open the deployment and complete the
+form to update it.
+
+## Deploy through the API
+
+`GET /api/v1/applications/{applicationId}/versions/{applicationVersionId}/form-configuration` returns the fields and
+groups of a version's form.
+
+To deploy with the form, send `configurationMode: form` and the answers as `formState` to `PUT /api/v1/deployments`. Distr
+then ignores `valuesYaml` and `envFileData` and renders the configuration itself. When you update a deployment, an answer
+you leave out keeps its previous value, so send an empty string, or `null` for a number, to clear one.
+
+A request without `configurationMode` keeps a deployment in form mode as long as it does not change the configuration.
