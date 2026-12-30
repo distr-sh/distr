@@ -1,6 +1,11 @@
 @let current = preview();
 @if (current?.kind === 'form') {
+  <app-alert type="info" class="mb-4">
+    This is how customers see the form when they deploy this version. You can try it out, but nothing you enter here is
+    validated or saved.
+  </app-alert>
   <app-deployment-form-fields
+    [isPreview]="true"
     [fields]="current.configuration.fields"
     [groups]="current.configuration.groups"
     [group]="current.controls"

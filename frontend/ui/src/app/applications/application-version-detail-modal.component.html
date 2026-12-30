@@ -108,11 +108,23 @@
                 [applicationId]="detail.application.id!"
                 [applicationVersionId]="detail.version.id!" />
             } @else {
-              <app-editor
-                id="form-configuration-file"
-                language="yaml"
-                class="distr-input"
-                [formControl]="versionDetailsForm.controls.formConfiguration" />
+              <div class="space-y-4">
+                <div>
+                  <label #formConfigurationLabel class="distr-label mb-2">Form Configuration</label>
+                  <app-editor
+                    [label]="formConfigurationLabel"
+                    language="yaml"
+                    class="distr-input"
+                    [formControl]="versionDetailsForm.controls.formConfiguration" />
+                </div>
+                <div>
+                  <label #formTemplateLabel class="distr-label mb-2">Form Template</label>
+                  <app-editor
+                    [label]="formTemplateLabel"
+                    class="distr-input"
+                    [formControl]="versionDetailsForm.controls.formTemplate" />
+                </div>
+              </div>
             }
           }
 

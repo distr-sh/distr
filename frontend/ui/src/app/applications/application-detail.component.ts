@@ -41,6 +41,7 @@ import {
   takeUntil,
   tap,
 } from 'rxjs';
+import {WEBSITE_URL} from '../../constants';
 import {isArchived} from '../../util/dates';
 import {getFormDisplayedError} from '../../util/errors';
 import {disableControlsWithoutEvent, enableControlsWithoutEvent} from '../../util/forms';
@@ -172,6 +173,7 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
         template: new FormControl(''),
       }),
       formConfiguration: new FormControl(''),
+      formTemplate: new FormControl(''),
       resources: new FormArray<
         FormGroup<{
           name: FormControl<string>;
@@ -181,11 +183,16 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
       >([]),
     },
     (v) => {
-      const template = v.value.docker?.template ?? v.value.kubernetes?.template;
-      return v.value.formConfiguration?.trim() && !template?.trim() ? {formConfigurationWithoutTemplate: true} : null;
+      const hasConfiguration = !!v.value.formConfiguration?.trim();
+      const hasTemplate = !!v.value.formTemplate?.trim();
+      if (hasConfiguration === hasTemplate) {
+        return null;
+      }
+      return hasConfiguration ? {formTemplateMissing: true} : {formConfigurationMissing: true};
     }
   );
   newVersionFormLoading = signal(false);
+  protected readonly configurationFormsDocsUrl = `${WEBSITE_URL}/docs/controllers/configuration-forms/`;
 
   protected readonly versionDetail = signal<ApplicationVersionDetail | undefined>(undefined);
   protected readonly versionDetailsModal = viewChild.required<TemplateRef<unknown>>('versionDetailsModal');
@@ -340,8 +347,11 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
             resources,
           },
           this.newVersionForm.controls.docker.controls.compose.value!,
-          this.newVersionForm.controls.docker.controls.template.value,
-          this.newVersionForm.controls.formConfiguration.value
+          {
+            template: this.newVersionForm.controls.docker.controls.template.value,
+            formConfiguration: this.newVersionForm.controls.formConfiguration.value,
+            formTemplate: this.newVersionForm.controls.formTemplate.value,
+          }
         );
       } else {
         const versionFormVal = this.newVersionForm.controls.kubernetes.value;
@@ -357,8 +367,11 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
             resources,
           },
           versionFormVal.baseValues,
-          versionFormVal.template,
-          this.newVersionForm.controls.formConfiguration.value
+          {
+            template: versionFormVal.template,
+            formConfiguration: this.newVersionForm.controls.formConfiguration.value,
+            formTemplate: this.newVersionForm.controls.formTemplate.value,
+          }
         );
       }
 
@@ -396,12 +409,16 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
       const formConfiguration = await firstValueFrom(
         this.applicationService.getFormConfigurationFile(application.id!, version.id!)
       );
+      const formTemplate = await firstValueFrom(
+        this.applicationService.getFormTemplateFile(application.id!, version.id!)
+      );
       if (application.type === 'kubernetes') {
         const template = await firstValueFrom(this.applicationService.getTemplateFile(application.id!, version.id!));
         const baseValues = await firstValueFrom(this.applicationService.getValuesFile(application.id!, version.id!));
         return {
           linkTemplate: version.linkTemplate,
           formConfiguration,
+          formTemplate,
           kubernetes: {
             chartType: version.chartType,
             chartName: version.chartName,
@@ -418,6 +435,7 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
         return {
           linkTemplate: version.linkTemplate,
           formConfiguration,
+          formTemplate,
           docker: {
             compose,
             template,
@@ -594,6 +612,7 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
         version,
         linkTemplate: val.linkTemplate ?? '',
         formConfiguration: val.formConfiguration,
+        formTemplate: val.formTemplate,
         kubernetes: val.kubernetes,
         docker: val.docker,
         resources: val.resources ?? [],

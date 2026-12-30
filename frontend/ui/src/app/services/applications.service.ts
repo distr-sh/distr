@@ -11,6 +11,12 @@ import {DeploymentFormConfiguration} from '../types/deployment-form';
 import {DefaultReactiveList} from './cache';
 import {CrudService} from './interfaces';
 
+export interface ApplicationVersionTemplates {
+  template?: string | null;
+  formConfiguration?: string | null;
+  formTemplate?: string | null;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -70,6 +76,10 @@ export class ApplicationsService implements CrudService<Application> {
     return this.getFile(applicationId, versionId, 'form-configuration-file').pipe(map((file) => file || null));
   }
 
+  getFormTemplateFile(applicationId: string, versionId: string): Observable<string | null> {
+    return this.getFile(applicationId, versionId, 'form-template-file').pipe(map((file) => file || null));
+  }
+
   getFormConfiguration(applicationId: string, versionId: string): Observable<DeploymentFormConfiguration | null> {
     return this.httpClient
       .get<DeploymentFormConfiguration>(
@@ -110,40 +120,40 @@ export class ApplicationsService implements CrudService<Application> {
     application: Application,
     applicationVersion: ApplicationVersion,
     compose: string,
-    template?: string | null,
-    formConfiguration?: string | null
+    templates: ApplicationVersionTemplates
   ): Observable<ApplicationVersion> {
     const formData = new FormData();
     formData.append('composefile', new Blob([compose], {type: 'application/yaml'}));
-    return this.doCreateVersion(application, applicationVersion, formData, template, formConfiguration);
+    return this.doCreateVersion(application, applicationVersion, formData, templates);
   }
 
   createApplicationVersionForKubernetes(
     application: Application,
     applicationVersion: ApplicationVersion,
-    baseValues?: string | null,
-    template?: string | null,
-    formConfiguration?: string | null
+    baseValues: string | null | undefined,
+    templates: ApplicationVersionTemplates
   ): Observable<ApplicationVersion> {
     const formData = new FormData();
     if (baseValues) {
       formData.append('valuesfile', new Blob([baseValues], {type: 'application/yaml'}));
     }
-    return this.doCreateVersion(application, applicationVersion, formData, template, formConfiguration);
+    return this.doCreateVersion(application, applicationVersion, formData, templates);
   }
 
   private doCreateVersion(
     application: Application,
     applicationVersion: ApplicationVersion,
     formData: FormData,
-    template?: string | null,
-    formConfiguration?: string | null
+    {template, formConfiguration, formTemplate}: ApplicationVersionTemplates
   ) {
     if (template) {
       formData.append('templatefile', new Blob([template], {type: 'application/yaml'}));
     }
-    if (formConfiguration) {
+    if (formConfiguration?.trim()) {
       formData.append('formconfigurationfile', new Blob([formConfiguration], {type: 'application/yaml'}));
+    }
+    if (formTemplate?.trim()) {
+      formData.append('formtemplatefile', new Blob([formTemplate], {type: 'application/yaml'}));
     }
     formData.append('applicationversion', JSON.stringify(applicationVersion));
     return this.httpClient

@@ -34,46 +34,60 @@
             </select>
           }
           @case ('secret') {
-            <div class="flex items-center gap-2">
-              <select class="distr-input" [id]="view.id" [formControlName]="field.name">
-                <option value="">Select a secret</option>
-                @for (key of secretKeys(); track key) {
-                  <option [value]="key">{{ key }}</option>
-                }
+            @if (isPreview()) {
+              <select class="distr-input" disabled [id]="view.id">
+                <option>Select a secret</option>
               </select>
-              @if (canRefreshChoices() && !view.isLocked) {
-                <button
-                  type="button"
-                  title="Refresh secrets"
-                  class="distr-btn-icon"
-                  [disabled]="isRefreshingChoices()"
-                  (click)="refreshChoices.emit()">
-                  <fa-icon [icon]="faRotate" [class.animate-spin]="isRefreshingChoices()" />
-                  <span class="sr-only">Refresh secrets</span>
-                </button>
-              }
-            </div>
+              <p class="distr-hint mt-1">Customers choose one of the secrets of their deployment here.</p>
+            } @else {
+              <div class="flex items-center gap-2">
+                <select class="distr-input" [id]="view.id" [formControlName]="field.name">
+                  <option value="">Select a secret</option>
+                  @for (key of secretKeys(); track key) {
+                    <option [value]="key">{{ key }}</option>
+                  }
+                </select>
+                @if (canRefreshChoices() && !view.isLocked) {
+                  <button
+                    type="button"
+                    title="Refresh secrets"
+                    class="distr-btn-icon"
+                    [disabled]="isRefreshingChoices()"
+                    (click)="refreshChoices.emit()">
+                    <fa-icon [icon]="faRotate" [class.animate-spin]="isRefreshingChoices()" />
+                    <span class="sr-only">Refresh secrets</span>
+                  </button>
+                }
+              </div>
+            }
           }
           @case ('licenseKey') {
-            <div class="flex items-center gap-2">
-              <select class="distr-input" [id]="view.id" [formControlName]="field.name">
-                <option value="">Select a license key</option>
-                @for (name of licenseKeyNames(); track name) {
-                  <option [value]="name">{{ name }}</option>
-                }
+            @if (isPreview()) {
+              <select class="distr-input" disabled [id]="view.id">
+                <option>Select a license key</option>
               </select>
-              @if (canRefreshChoices() && !view.isLocked) {
-                <button
-                  type="button"
-                  title="Refresh license keys"
-                  class="distr-btn-icon"
-                  [disabled]="isRefreshingChoices()"
-                  (click)="refreshChoices.emit()">
-                  <fa-icon [icon]="faRotate" [class.animate-spin]="isRefreshingChoices()" />
-                  <span class="sr-only">Refresh license keys</span>
-                </button>
-              }
-            </div>
+              <p class="distr-hint mt-1">Customers choose one of their license keys here.</p>
+            } @else {
+              <div class="flex items-center gap-2">
+                <select class="distr-input" [id]="view.id" [formControlName]="field.name">
+                  <option value="">Select a license key</option>
+                  @for (name of licenseKeyNames(); track name) {
+                    <option [value]="name">{{ name }}</option>
+                  }
+                </select>
+                @if (canRefreshChoices() && !view.isLocked) {
+                  <button
+                    type="button"
+                    title="Refresh license keys"
+                    class="distr-btn-icon"
+                    [disabled]="isRefreshingChoices()"
+                    (click)="refreshChoices.emit()">
+                    <fa-icon [icon]="faRotate" [class.animate-spin]="isRefreshingChoices()" />
+                    <span class="sr-only">Refresh license keys</span>
+                  </button>
+                }
+              </div>
+            }
           }
           @default {
             <input type="text" class="distr-input" autotrim [id]="view.id" [formControlName]="field.name" />
@@ -109,6 +123,7 @@
           [lockedFields]="lockedFields()"
           [secretKeys]="secretKeys()"
           [licenseKeyNames]="licenseKeyNames()"
+          [isPreview]="isPreview()"
           [canRefreshChoices]="canRefreshChoices()"
           [isRefreshingChoices]="isRefreshingChoices()"
           (refreshChoices)="refreshChoices.emit()" />

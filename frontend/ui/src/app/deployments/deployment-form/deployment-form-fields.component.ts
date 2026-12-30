@@ -23,6 +23,8 @@ export class DeploymentFormFieldsComponent {
   public readonly lockedFields = input.required<ReadonlySet<string>>();
   public readonly secretKeys = input.required<string[]>();
   public readonly licenseKeyNames = input.required<string[]>();
+  /** A preview belongs to no deployment, so there are no secrets or license keys to choose from. */
+  public readonly isPreview = input(false);
   public readonly canRefreshChoices = input(false);
   public readonly isRefreshingChoices = input(false);
   public readonly refreshChoices = output<void>();

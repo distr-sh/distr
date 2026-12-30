@@ -15,6 +15,7 @@ export interface ApplicationVersionDetail {
   version: ApplicationVersion;
   linkTemplate: string;
   formConfiguration: string | null;
+  formTemplate: string | null;
   kubernetes?: {
     baseValues: string | null;
     template: string | null;
@@ -45,7 +46,7 @@ export class ApplicationVersionDetailModalComponent {
   activeTab = linkedSignal<VersionDetailTab>(() =>
     this.versionDetail().application.type === 'docker' ? 'compose' : 'link'
   );
-  protected readonly formConfigurationPreview = signal(true);
+  protected readonly formConfigurationPreview = signal(false);
   protected readonly tabs = computed<TabItem<VersionDetailTab>[]>(() => {
     const {application, resources, formConfiguration} = this.versionDetail();
     return [
@@ -61,7 +62,7 @@ export class ApplicationVersionDetailModalComponent {
               {id: 'customervalues' as const, label: 'Template for Customer Values'},
             ]
           : []),
-      ...(formConfiguration ? [{id: 'form' as const, label: 'Form Configuration'}] : []),
+      ...(formConfiguration ? [{id: 'form' as const, label: 'Form'}] : []),
       ...resources.map((resource, index) => ({id: `resource-${index}` as const, label: resource.name})),
     ];
   });
@@ -70,6 +71,7 @@ export class ApplicationVersionDetailModalComponent {
     name: new FormControl(''),
     linkTemplate: new FormControl(''),
     formConfiguration: new FormControl(''),
+    formTemplate: new FormControl(''),
     kubernetes: new FormGroup({
       chartUrl: new FormControl(''),
       chartName: new FormControl(''),
@@ -91,6 +93,7 @@ export class ApplicationVersionDetailModalComponent {
       this.versionDetailsForm.patchValue({
         linkTemplate: detail.linkTemplate,
         formConfiguration: detail.formConfiguration,
+        formTemplate: detail.formTemplate,
         kubernetes: {
           ...detail.kubernetes,
           chartUrl: detail.version.chartUrl,
