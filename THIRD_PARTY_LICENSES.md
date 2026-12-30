@@ -338,7 +338,7 @@ published by their authors and verified against the checksums in [`go.sum`](go.s
 | go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp | v0.73.0 | [Apache-2.0 AND BSD-3-Clause](https://pkg.go.dev/go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp@v0.73.0?tab=licenses) |
 | go.opentelemetry.io/otel | v1.48.0 | [Apache-2.0 AND BSD-3-Clause](https://pkg.go.dev/go.opentelemetry.io/otel@v1.48.0?tab=licenses) |
 | go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc | v1.46.0 | [Apache-2.0 AND BSD-3-Clause](https://pkg.go.dev/go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc@v1.46.0?tab=licenses) |
-| go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp | v1.46.0 | [Apache-2.0 AND BSD-3-Clause](https://pkg.go.dev/go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp@v1.46.0?tab=licenses) |
+| go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp | v1.48.0 | [Apache-2.0 AND BSD-3-Clause](https://pkg.go.dev/go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp@v1.48.0?tab=licenses) |
 | go.opentelemetry.io/otel/exporters/otlp/otlptrace | v1.48.0 | [Apache-2.0 AND BSD-3-Clause](https://pkg.go.dev/go.opentelemetry.io/otel/exporters/otlp/otlptrace@v1.48.0?tab=licenses) |
 | go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc | v1.48.0 | [Apache-2.0 AND BSD-3-Clause](https://pkg.go.dev/go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc@v1.48.0?tab=licenses) |
 | go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp | v1.46.0 | [Apache-2.0 AND BSD-3-Clause](https://pkg.go.dev/go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp@v1.46.0?tab=licenses) |
@@ -348,6 +348,7 @@ published by their authors and verified against the checksums in [`go.sum`](go.s
 | go.opentelemetry.io/otel/sdk/metric | v1.48.0 | [Apache-2.0 AND BSD-3-Clause](https://pkg.go.dev/go.opentelemetry.io/otel/sdk/metric@v1.48.0?tab=licenses) |
 | go.opentelemetry.io/otel/trace | v1.48.0 | [Apache-2.0 AND BSD-3-Clause](https://pkg.go.dev/go.opentelemetry.io/otel/trace@v1.48.0?tab=licenses) |
 | go.opentelemetry.io/proto/otlp | v1.11.0 | [Apache-2.0](https://pkg.go.dev/go.opentelemetry.io/proto/otlp@v1.11.0?tab=licenses) |
+| go.opentelemetry.io/proto/slim/otlp | v1.11.1 | [Apache-2.0](https://pkg.go.dev/go.opentelemetry.io/proto/slim/otlp@v1.11.1?tab=licenses) |
 | go.podman.io/image/v5 | v5.42.1 | [Apache-2.0](https://pkg.go.dev/go.podman.io/image/v5@v5.42.1?tab=licenses) |
 | go.podman.io/storage/pkg/regexp | v1.65.1 | [Apache-2.0](https://pkg.go.dev/go.podman.io/storage/pkg/regexp@v1.65.1?tab=licenses) |
 | go.uber.org/multierr | v1.11.0 | [MIT](https://pkg.go.dev/go.uber.org/multierr@v1.11.0?tab=licenses) |
