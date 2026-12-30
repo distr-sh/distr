@@ -61,39 +61,38 @@ published by their authors and verified against the checksums in [`go.sum`](go.s
 | github.com/acarl005/stripansi | v0.0.0-20180116102854-5a71ef0e047d | [MIT](https://pkg.go.dev/github.com/acarl005/stripansi@v0.0.0-20180116102854-5a71ef0e047d?tab=licenses) |
 | github.com/asaskevich/govalidator | v0.0.0-20230301143203-a9d515a09cc2 | [MIT](https://pkg.go.dev/github.com/asaskevich/govalidator@v0.0.0-20230301143203-a9d515a09cc2?tab=licenses) |
 | github.com/avast/retry-go/v5 | v5.1.1 | [MIT](https://pkg.go.dev/github.com/avast/retry-go/v5@v5.1.1?tab=licenses) |
-| github.com/aws/aws-sdk-go-v2 | v1.51.0 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2@v1.51.0?tab=licenses) |
-| github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream | v1.8.0 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream@v1.8.0?tab=licenses) |
-| github.com/aws/aws-sdk-go-v2/config | v1.34.1 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/config@v1.34.1?tab=licenses) |
-| github.com/aws/aws-sdk-go-v2/credentials | v1.22.1 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/credentials@v1.22.1?tab=licenses) |
-| github.com/aws/aws-sdk-go-v2/feature/ec2/imds | v1.20.15 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/feature/ec2/imds@v1.20.15?tab=licenses) |
-| github.com/aws/aws-sdk-go-v2/internal/configsources | v1.5.18 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/internal/configsources@v1.5.18?tab=licenses) |
-| github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 | v2.8.18 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/internal/endpoints/v2@v2.8.18?tab=licenses) |
-| github.com/aws/aws-sdk-go-v2/internal/sync/singleflight | v1.51.0 | [BSD-3-Clause](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/internal/sync/singleflight@v1.51.0?tab=licenses) |
-| github.com/aws/aws-sdk-go-v2/internal/v4a | v1.5.18 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/internal/v4a@v1.5.18?tab=licenses) |
+| github.com/aws/aws-sdk-go-v2 | v1.51.2 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2@v1.51.2?tab=licenses) |
+| github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream | v1.8.2 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream@v1.8.2?tab=licenses) |
+| github.com/aws/aws-sdk-go-v2/config | v1.34.3 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/config@v1.34.3?tab=licenses) |
+| github.com/aws/aws-sdk-go-v2/credentials | v1.22.3 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/credentials@v1.22.3?tab=licenses) |
+| github.com/aws/aws-sdk-go-v2/feature/ec2/imds | v1.20.17 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/feature/ec2/imds@v1.20.17?tab=licenses) |
+| github.com/aws/aws-sdk-go-v2/internal/configsources | v1.5.20 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/internal/configsources@v1.5.20?tab=licenses) |
+| github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 | v2.8.20 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/internal/endpoints/v2@v2.8.20?tab=licenses) |
+| github.com/aws/aws-sdk-go-v2/internal/sync/singleflight | v1.51.2 | [BSD-3-Clause](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/internal/sync/singleflight@v1.51.2?tab=licenses) |
+| github.com/aws/aws-sdk-go-v2/internal/v4a | v1.5.20 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/internal/v4a@v1.5.20?tab=licenses) |
 | github.com/aws/aws-sdk-go-v2/service/dynamodb | v1.74.4 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/dynamodb@v1.74.4?tab=licenses) |
-| github.com/aws/aws-sdk-go-v2/service/ecr | v1.72.1 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/ecr@v1.72.1?tab=licenses) |
-| github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding | v1.13.30 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding@v1.13.30?tab=licenses) |
-| github.com/aws/aws-sdk-go-v2/service/internal/checksum | v1.11.19 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/internal/checksum@v1.11.19?tab=licenses) |
+| github.com/aws/aws-sdk-go-v2/service/ecr | v1.72.3 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/ecr@v1.72.3?tab=licenses) |
+| github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding | v1.13.32 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding@v1.13.32?tab=licenses) |
+| github.com/aws/aws-sdk-go-v2/service/internal/checksum | v1.11.21 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/internal/checksum@v1.11.21?tab=licenses) |
 | github.com/aws/aws-sdk-go-v2/service/internal/endpoint-discovery | v1.13.15 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/internal/endpoint-discovery@v1.13.15?tab=licenses) |
-| github.com/aws/aws-sdk-go-v2/service/internal/presigned-url | v1.14.18 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/internal/presigned-url@v1.14.18?tab=licenses) |
-| github.com/aws/aws-sdk-go-v2/service/internal/s3shared | v1.21.0 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/internal/s3shared@v1.21.0?tab=licenses) |
-| github.com/aws/aws-sdk-go-v2/service/kms | v1.65.1 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/kms@v1.65.1?tab=licenses) |
-| github.com/aws/aws-sdk-go-v2/service/s3 | v1.119.1 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/s3@v1.119.1?tab=licenses) |
-| github.com/aws/aws-sdk-go-v2/service/sesv2 | v1.82.0 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/sesv2@v1.82.0?tab=licenses) |
-| github.com/aws/aws-sdk-go-v2/service/signin | v1.16.1 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/signin@v1.16.1?tab=licenses) |
+| github.com/aws/aws-sdk-go-v2/service/internal/presigned-url | v1.14.20 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/internal/presigned-url@v1.14.20?tab=licenses) |
+| github.com/aws/aws-sdk-go-v2/service/internal/s3shared | v1.21.2 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/internal/s3shared@v1.21.2?tab=licenses) |
+| github.com/aws/aws-sdk-go-v2/service/kms | v1.66.0 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/kms@v1.66.0?tab=licenses) |
+| github.com/aws/aws-sdk-go-v2/service/s3 | v1.119.3 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/s3@v1.119.3?tab=licenses) |
+| github.com/aws/aws-sdk-go-v2/service/sesv2 | v1.83.1 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/sesv2@v1.83.1?tab=licenses) |
+| github.com/aws/aws-sdk-go-v2/service/signin | v1.16.3 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/signin@v1.16.3?tab=licenses) |
 | github.com/aws/aws-sdk-go-v2/service/sns | v1.48.3 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/sns@v1.48.3?tab=licenses) |
 | github.com/aws/aws-sdk-go-v2/service/sqs | v1.53.3 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/sqs@v1.53.3?tab=licenses) |
-| github.com/aws/aws-sdk-go-v2/service/sso | v1.41.1 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/sso@v1.41.1?tab=licenses) |
-| github.com/aws/aws-sdk-go-v2/service/ssooidc | v1.46.1 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/ssooidc@v1.46.1?tab=licenses) |
-| github.com/aws/aws-sdk-go-v2/service/sts | v1.57.1 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/sts@v1.57.1?tab=licenses) |
-| github.com/aws/smithy-go | v1.31.0 | [Apache-2.0](https://pkg.go.dev/github.com/aws/smithy-go@v1.31.0?tab=licenses) |
-| github.com/aws/smithy-go/internal/sync/singleflight | v1.31.0 | [BSD-3-Clause](https://pkg.go.dev/github.com/aws/smithy-go/internal/sync/singleflight@v1.31.0?tab=licenses) |
-| github.com/aws/smithy-go/transport/http/protocol/internal/json/internal/stdlib | v1.31.0 | [BSD-3-Clause](https://pkg.go.dev/github.com/aws/smithy-go/transport/http/protocol/internal/json/internal/stdlib@v1.31.0?tab=licenses) |
+| github.com/aws/aws-sdk-go-v2/service/sso | v1.41.3 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/sso@v1.41.3?tab=licenses) |
+| github.com/aws/aws-sdk-go-v2/service/ssooidc | v1.46.3 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/ssooidc@v1.46.3?tab=licenses) |
+| github.com/aws/aws-sdk-go-v2/service/sts | v1.57.3 | [Apache-2.0](https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/sts@v1.57.3?tab=licenses) |
+| github.com/aws/smithy-go | v1.33.1 | [Apache-2.0](https://pkg.go.dev/github.com/aws/smithy-go@v1.33.1?tab=licenses) |
+| github.com/aws/smithy-go/internal/sync/singleflight | v1.33.1 | [BSD-3-Clause](https://pkg.go.dev/github.com/aws/smithy-go/internal/sync/singleflight@v1.33.1?tab=licenses) |
+| github.com/aws/smithy-go/transport/http/protocol/internal/json/internal/stdlib | v1.33.1 | [BSD-3-Clause](https://pkg.go.dev/github.com/aws/smithy-go/transport/http/protocol/internal/json/internal/stdlib@v1.33.1?tab=licenses) |
 | github.com/beorn7/perks/quantile | v1.0.1 | [MIT](https://pkg.go.dev/github.com/beorn7/perks/quantile@v1.0.1?tab=licenses) |
 | github.com/blang/semver/v4 | v4.0.0 | [MIT](https://pkg.go.dev/github.com/blang/semver/v4@v4.0.0?tab=licenses) |
 | github.com/boombuler/barcode | v1.0.1-0.20190219062509-6c824513bacc | [MIT](https://pkg.go.dev/github.com/boombuler/barcode@v1.0.1-0.20190219062509-6c824513bacc?tab=licenses) |
 | github.com/BurntSushi/toml | v1.6.0 | [MIT](https://pkg.go.dev/github.com/BurntSushi/toml@v1.6.0?tab=licenses) |
-| github.com/cenkalti/backoff/v5 | v5.0.3 | [MIT](https://pkg.go.dev/github.com/cenkalti/backoff/v5@v5.0.3?tab=licenses) |
 | github.com/cenkalti/backoff/v7 | v7.0.3 | [MIT](https://pkg.go.dev/github.com/cenkalti/backoff/v7@v7.0.3?tab=licenses) |
 | github.com/cespare/xxhash/v2 | v2.3.0 | [MIT](https://pkg.go.dev/github.com/cespare/xxhash/v2@v2.3.0?tab=licenses) |
 | github.com/chai2010/gettext-go | v1.0.3 | [BSD-3-Clause](https://pkg.go.dev/github.com/chai2010/gettext-go@v1.0.3?tab=licenses) |
@@ -141,9 +140,9 @@ published by their authors and verified against the checksums in [`go.sum`](go.s
 | github.com/fsnotify/fsnotify | v1.10.1 | [BSD-3-Clause](https://pkg.go.dev/github.com/fsnotify/fsnotify@v1.10.1?tab=licenses) |
 | github.com/fvbommel/sortorder | v1.2.0 | [MIT](https://pkg.go.dev/github.com/fvbommel/sortorder@v1.2.0?tab=licenses) |
 | github.com/fxamacker/cbor/v2 | v2.9.4 | [MIT](https://pkg.go.dev/github.com/fxamacker/cbor/v2@v2.9.4?tab=licenses) |
-| github.com/getsentry/sentry-go | v0.50.0 | [MIT](https://pkg.go.dev/github.com/getsentry/sentry-go@v0.50.0?tab=licenses) |
-| github.com/getsentry/sentry-go/otel | v0.50.0 | [MIT](https://pkg.go.dev/github.com/getsentry/sentry-go/otel@v0.50.0?tab=licenses) |
-| github.com/getsentry/sentry-go/otel/otlp | v0.50.0 | [MIT](https://pkg.go.dev/github.com/getsentry/sentry-go/otel/otlp@v0.50.0?tab=licenses) |
+| github.com/getsentry/sentry-go | v0.50.1 | [MIT](https://pkg.go.dev/github.com/getsentry/sentry-go@v0.50.1?tab=licenses) |
+| github.com/getsentry/sentry-go/otel | v0.50.1 | [MIT](https://pkg.go.dev/github.com/getsentry/sentry-go/otel@v0.50.1?tab=licenses) |
+| github.com/getsentry/sentry-go/otel/otlp | v0.50.1 | [MIT](https://pkg.go.dev/github.com/getsentry/sentry-go/otel/otlp@v0.50.1?tab=licenses) |
 | github.com/glasskube/pkg/crypto | v0.2.1 | [Apache-2.0](https://pkg.go.dev/github.com/glasskube/pkg/crypto@v0.2.1?tab=licenses) |
 | github.com/glasskube/pkg/seekbuf | v0.1.2 | [Apache-2.0](https://pkg.go.dev/github.com/glasskube/pkg/seekbuf@v0.1.2?tab=licenses) |
 | github.com/go-chi/chi/v5 | v5.5.0 | [MIT](https://pkg.go.dev/github.com/go-chi/chi/v5@v5.5.0?tab=licenses) |
@@ -157,7 +156,7 @@ published by their authors and verified against the checksums in [`go.sum`](go.s
 | github.com/go-logr/stdr | v1.2.2 | [Apache-2.0](https://pkg.go.dev/github.com/go-logr/stdr@v1.2.2?tab=licenses) |
 | github.com/go-logr/zapr | v1.3.0 | [Apache-2.0](https://pkg.go.dev/github.com/go-logr/zapr@v1.3.0?tab=licenses) |
 | github.com/go-mailx/mailx | v1.1.0 | [MIT](https://pkg.go.dev/github.com/go-mailx/mailx@v1.1.0?tab=licenses) |
-| github.com/go-mailx/mailx-ses | v1.1.14 | [MIT](https://pkg.go.dev/github.com/go-mailx/mailx-ses@v1.1.14?tab=licenses) |
+| github.com/go-mailx/mailx-ses | v1.1.17 | [MIT](https://pkg.go.dev/github.com/go-mailx/mailx-ses@v1.1.17?tab=licenses) |
 | github.com/go-mailx/mailx-smtp | v1.1.1 | [MIT](https://pkg.go.dev/github.com/go-mailx/mailx-smtp@v1.1.1?tab=licenses) |
 | github.com/go-openapi/jsonpointer | v1.0.0 | [Apache-2.0](https://pkg.go.dev/github.com/go-openapi/jsonpointer@v1.0.0?tab=licenses) |
 | github.com/go-openapi/jsonreference | v1.0.0 | [Apache-2.0](https://pkg.go.dev/github.com/go-openapi/jsonreference@v1.0.0?tab=licenses) |
@@ -216,8 +215,8 @@ published by their authors and verified against the checksums in [`go.sum`](go.s
 | github.com/knadh/koanf/v2 | v2.4.1 | [MIT](https://pkg.go.dev/github.com/knadh/koanf/v2@v2.4.1?tab=licenses) |
 | github.com/lann/builder | v0.0.0-20180802200727-47ae307949d0 | [MIT](https://pkg.go.dev/github.com/lann/builder@v0.0.0-20180802200727-47ae307949d0?tab=licenses) |
 | github.com/lann/ps | v0.0.0-20150810152359-62de8c46ede0 | [MIT](https://pkg.go.dev/github.com/lann/ps@v0.0.0-20150810152359-62de8c46ede0?tab=licenses) |
-| github.com/lestrrat-go/dsig | v1.4.0 | [MIT](https://pkg.go.dev/github.com/lestrrat-go/dsig@v1.4.0?tab=licenses) |
-| github.com/lestrrat-go/jwx/v4 | v4.7.1 | [MIT](https://pkg.go.dev/github.com/lestrrat-go/jwx/v4@v4.7.1?tab=licenses) |
+| github.com/lestrrat-go/dsig | v1.5.0 | [MIT](https://pkg.go.dev/github.com/lestrrat-go/dsig@v1.5.0?tab=licenses) |
+| github.com/lestrrat-go/jwx/v4 | v4.8.0 | [MIT](https://pkg.go.dev/github.com/lestrrat-go/jwx/v4@v4.8.0?tab=licenses) |
 | github.com/lestrrat-go/option/v3 | v3.0.0-alpha1 | [MIT](https://pkg.go.dev/github.com/lestrrat-go/option/v3@v3.0.0-alpha1?tab=licenses) |
 | github.com/lib/pq | v1.12.3 | [MIT](https://pkg.go.dev/github.com/lib/pq@v1.12.3?tab=licenses) |
 | github.com/liggitt/tabwriter | v0.0.0-20181228230101-89fcab3d43de | [BSD-3-Clause](https://pkg.go.dev/github.com/liggitt/tabwriter@v0.0.0-20181228230101-89fcab3d43de?tab=licenses) |
@@ -238,8 +237,8 @@ published by their authors and verified against the checksums in [`go.sum`](go.s
 | github.com/moby/extensions | v0.0.0-20261020100352-d2819d88bcbe | [Apache-2.0](https://pkg.go.dev/github.com/moby/extensions@v0.0.0-20261020100352-d2819d88bcbe?tab=licenses) |
 | github.com/moby/go-archive | v0.3.3 | [Apache-2.0](https://pkg.go.dev/github.com/moby/go-archive@v0.3.3?tab=licenses) |
 | github.com/moby/locker | v1.0.1 | [Apache-2.0](https://pkg.go.dev/github.com/moby/locker@v1.0.1?tab=licenses) |
-| github.com/moby/moby/api | v1.57.0 | [Apache-2.0](https://pkg.go.dev/github.com/moby/moby/api@v1.57.0?tab=licenses) |
-| github.com/moby/moby/client | v0.6.3 | [Apache-2.0](https://pkg.go.dev/github.com/moby/moby/client@v0.6.3?tab=licenses) |
+| github.com/moby/moby/api | v1.57.1 | [Apache-2.0](https://pkg.go.dev/github.com/moby/moby/api@v1.57.1?tab=licenses) |
+| github.com/moby/moby/client | v0.6.4 | [Apache-2.0](https://pkg.go.dev/github.com/moby/moby/client@v0.6.4?tab=licenses) |
 | github.com/moby/patternmatcher | v0.6.1 | [Apache-2.0](https://pkg.go.dev/github.com/moby/patternmatcher@v0.6.1?tab=licenses) |
 | github.com/moby/swarmkit/v2 | v2.0.0-20250103191802-8c1959736554 | [Apache-2.0](https://pkg.go.dev/github.com/moby/swarmkit/v2@v2.0.0-20250103191802-8c1959736554?tab=licenses) |
 | github.com/moby/sys/atomicwriter | v0.1.0 | [Apache-2.0](https://pkg.go.dev/github.com/moby/sys/atomicwriter@v0.1.0?tab=licenses) |
@@ -337,17 +336,18 @@ published by their authors and verified against the checksums in [`go.sum`](go.s
 | go.opentelemetry.io/contrib/instrumentation/net/http/httptrace/otelhttptrace | v0.71.0 | [Apache-2.0 AND BSD-3-Clause](https://pkg.go.dev/go.opentelemetry.io/contrib/instrumentation/net/http/httptrace/otelhttptrace@v0.71.0?tab=licenses) |
 | go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp | v0.73.0 | [Apache-2.0 AND BSD-3-Clause](https://pkg.go.dev/go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp@v0.73.0?tab=licenses) |
 | go.opentelemetry.io/otel | v1.48.0 | [Apache-2.0 AND BSD-3-Clause](https://pkg.go.dev/go.opentelemetry.io/otel@v1.48.0?tab=licenses) |
-| go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc | v1.46.0 | [Apache-2.0 AND BSD-3-Clause](https://pkg.go.dev/go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc@v1.46.0?tab=licenses) |
-| go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp | v1.46.0 | [Apache-2.0 AND BSD-3-Clause](https://pkg.go.dev/go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp@v1.46.0?tab=licenses) |
+| go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc | v1.48.0 | [Apache-2.0 AND BSD-3-Clause](https://pkg.go.dev/go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc@v1.48.0?tab=licenses) |
+| go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp | v1.48.0 | [Apache-2.0 AND BSD-3-Clause](https://pkg.go.dev/go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp@v1.48.0?tab=licenses) |
 | go.opentelemetry.io/otel/exporters/otlp/otlptrace | v1.48.0 | [Apache-2.0 AND BSD-3-Clause](https://pkg.go.dev/go.opentelemetry.io/otel/exporters/otlp/otlptrace@v1.48.0?tab=licenses) |
 | go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc | v1.48.0 | [Apache-2.0 AND BSD-3-Clause](https://pkg.go.dev/go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc@v1.48.0?tab=licenses) |
-| go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp | v1.46.0 | [Apache-2.0 AND BSD-3-Clause](https://pkg.go.dev/go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp@v1.46.0?tab=licenses) |
+| go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp | v1.48.0 | [Apache-2.0 AND BSD-3-Clause](https://pkg.go.dev/go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp@v1.48.0?tab=licenses) |
 | go.opentelemetry.io/otel/log | v1.48.0 | [Apache-2.0 AND BSD-3-Clause](https://pkg.go.dev/go.opentelemetry.io/otel/log@v1.48.0?tab=licenses) |
 | go.opentelemetry.io/otel/metric | v1.48.0 | [Apache-2.0 AND BSD-3-Clause](https://pkg.go.dev/go.opentelemetry.io/otel/metric@v1.48.0?tab=licenses) |
 | go.opentelemetry.io/otel/sdk | v1.48.0 | [Apache-2.0 AND BSD-3-Clause](https://pkg.go.dev/go.opentelemetry.io/otel/sdk@v1.48.0?tab=licenses) |
 | go.opentelemetry.io/otel/sdk/metric | v1.48.0 | [Apache-2.0 AND BSD-3-Clause](https://pkg.go.dev/go.opentelemetry.io/otel/sdk/metric@v1.48.0?tab=licenses) |
 | go.opentelemetry.io/otel/trace | v1.48.0 | [Apache-2.0 AND BSD-3-Clause](https://pkg.go.dev/go.opentelemetry.io/otel/trace@v1.48.0?tab=licenses) |
 | go.opentelemetry.io/proto/otlp | v1.11.0 | [Apache-2.0](https://pkg.go.dev/go.opentelemetry.io/proto/otlp@v1.11.0?tab=licenses) |
+| go.opentelemetry.io/proto/slim/otlp | v1.11.1 | [Apache-2.0](https://pkg.go.dev/go.opentelemetry.io/proto/slim/otlp@v1.11.1?tab=licenses) |
 | go.podman.io/image/v5 | v5.42.1 | [Apache-2.0](https://pkg.go.dev/go.podman.io/image/v5@v5.42.1?tab=licenses) |
 | go.podman.io/storage/pkg/regexp | v1.65.1 | [Apache-2.0](https://pkg.go.dev/go.podman.io/storage/pkg/regexp@v1.65.1?tab=licenses) |
 | go.uber.org/multierr | v1.11.0 | [MIT](https://pkg.go.dev/go.uber.org/multierr@v1.11.0?tab=licenses) |
@@ -413,13 +413,13 @@ pinned in [`pnpm-lock.yaml`](pnpm-lock.yaml).
 
 | Package | Version | License |
 | --- | --- | --- |
-| [@angular/cdk](https://github.com/angular/components#readme) | 22.3.4 | MIT |
-| [@angular/common](https://github.com/angular/angular#readme) | 22.3.3 | MIT |
-| [@angular/compiler](https://github.com/angular/angular#readme) | 22.3.3 | MIT |
-| [@angular/core](https://github.com/angular/angular#readme) | 22.3.3 | MIT |
-| [@angular/forms](https://github.com/angular/angular#readme) | 22.3.3 | MIT |
-| [@angular/platform-browser](https://github.com/angular/angular#readme) | 22.3.3 | MIT |
-| [@angular/router](https://github.com/angular/angular/tree/main/packages/router) | 22.3.3 | MIT |
+| [@angular/cdk](https://github.com/angular/components#readme) | 22.3.5 | MIT |
+| [@angular/common](https://github.com/angular/angular#readme) | 22.3.4 | MIT |
+| [@angular/compiler](https://github.com/angular/angular#readme) | 22.3.4 | MIT |
+| [@angular/core](https://github.com/angular/angular#readme) | 22.3.4 | MIT |
+| [@angular/forms](https://github.com/angular/angular#readme) | 22.3.4 | MIT |
+| [@angular/platform-browser](https://github.com/angular/angular#readme) | 22.3.4 | MIT |
+| [@angular/router](https://github.com/angular/angular/tree/main/packages/router) | 22.3.4 | MIT |
 | @codemirror/autocomplete | 6.20.3 | MIT |
 | @codemirror/commands | 6.11.2 | MIT |
 | [@codemirror/lang-json](https://github.com/codemirror/lang-json#readme) | 6.0.2 | MIT |
@@ -428,7 +428,7 @@ pinned in [`pnpm-lock.yaml`](pnpm-lock.yaml).
 | @codemirror/legacy-modes | 6.5.5 | MIT |
 | @codemirror/state | 6.7.6 | MIT |
 | @codemirror/streamparser | 6.0.0 | MIT |
-| @codemirror/view | 6.44.3 | MIT |
+| @codemirror/view | 6.44.5 | MIT |
 | [@fontsource/inter](https://fontsource.org/fonts/inter) | 5.3.2 | OFL-1.1 |
 | [@fontsource/poppins](https://fontsource.org/fonts/poppins) | 5.3.1 | OFL-1.1 |
 | [@fortawesome/angular-fontawesome](https://github.com/FortAwesome/angular-fontawesome) | 5.1.0 | MIT |
@@ -464,7 +464,7 @@ pinned in [`pnpm-lock.yaml`](pnpm-lock.yaml).
 | [fflate](https://101arrowz.github.io/fflate) | 0.4.9 | MIT |
 | [flowbite](https://flowbite.com) | 4.0.2 | MIT |
 | [jwt-decode](https://github.com/auth0/jwt-decode#readme) | 4.0.0 | MIT |
-| [marked](https://marked.js.org) | 18.4.2 | MIT |
+| [marked](https://marked.js.org) | 18.4.5 | MIT |
 | [mini-svg-data-uri](https://github.com/tigt/mini-svg-data-uri#readme) | 1.4.4 | MIT |
 | [nanoid](https://github.com/ai/nanoid#readme) | 3.3.20 | MIT |
 | [parse5](https://parse5.js.org) | 8.1.1 | MIT |
