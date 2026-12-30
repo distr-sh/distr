@@ -305,8 +305,8 @@ type DeploymentRequest struct {
 	// ConfigurationMode is resolved from the latest revision when it is absent, so that a client written
 	// before the field existed keeps a deployment in form mode as long as it sends the configuration
 	// unchanged.
-	ConfigurationMode *types.DeploymentConfigurationMode `json:"configurationMode,omitempty" description:"form renders valuesYaml or envFileData from the version's template and formState, manual takes them as sent"`               //nolint:lll
-	FormState         map[string]any                     `json:"formState,omitempty" description:"The answers to the version's configuration form. Without them, a deployment in form mode keeps the answers of its latest revision"` //nolint:lll
+	ConfigurationMode *types.DeploymentConfigurationMode `json:"configurationMode,omitempty" description:"form renders valuesYaml or envFileData from the version's form template and formState, manual takes them as sent"`  //nolint:lll
+	FormState         map[string]any                     `json:"formState,omitempty" description:"The answers to the version's configuration form. An existing deployment keeps its previous answer to every field left out"` //nolint:lll
 	// FormApplicationVersionID is the version whose form spec FormState was saved with.
 	FormApplicationVersionID *uuid.UUID `json:"-"`
 }

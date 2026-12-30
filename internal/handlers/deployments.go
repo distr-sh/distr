@@ -39,7 +39,7 @@ func DeploymentsRouter(r chiopenapi.Router) {
 		Post("/form-render", respond.Handler(renderDeploymentForm)).
 		With(option.Description("Fill in the form configuration of an application version with the answers " +
 			"and render the configuration they produce, without saving anything. " +
-			"The answers are carried over from deploymentId when formState is absent.")).
+			"Answers that formState leaves out are carried over from deploymentId.")).
 		With(option.Request(api.DeploymentFormRenderRequest{})).
 		With(option.Response(http.StatusOK, api.DeploymentForm{}))
 	r.With(respond.Middleware(deploymentMiddleware)).Route("/{deploymentId}", func(r chiopenapi.Router) {

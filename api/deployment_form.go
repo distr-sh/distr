@@ -10,7 +10,7 @@ type DeploymentFormRenderRequest struct {
 	CustomerOrganizationID *uuid.UUID     `json:"customerOrganizationId,omitempty" description:"Scopes the secrets and license keys while the deployment target does not exist yet"` //nolint:lll
 	DeploymentID           *uuid.UUID     `json:"deploymentId,omitempty" description:"The deployment whose latest revision the answers are carried over from"`                       //nolint:lll
 	ApplicationVersionID   uuid.UUID      `json:"applicationVersionId"`
-	FormState              map[string]any `json:"formState,omitempty" description:"The answers so far. Without them, the answers are carried over from the deployment, or start with the defaults for a new one"` //nolint:lll
+	FormState              map[string]any `json:"formState,omitempty" description:"The answers so far. A field left out keeps its answer from the deployment, or starts with its default for a new one"` //nolint:lll
 }
 
 // DeploymentForm is the form configuration of a version filled in for a deployment. The form

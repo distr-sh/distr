@@ -70,6 +70,8 @@ You can optionally add a template for the environment variables that your Docker
 The template will be shown to the user when they deploy this version to a deployment environment.
 In this example we enter a reminder for the user to set the database password, as the deployment would fail otherwise.
 
+Instead of the template or next to it, you can provide a [configuration form](/docs/controllers/configuration-forms/), which asks your customers for these settings and validates their answers.
+
 <ThemedImage
   lightSrc={dockerVersionFormLight}
   darkSrc={dockerVersionFormDark}
@@ -129,6 +131,8 @@ The template file is a file that contains the template for the Helm chart.
 The template will also be shown later on in the deployment process, so the user can adjust the values before deploying the Helm chart.
 
 Both files are optional.
+
+Instead of the template or next to it, you can provide a [configuration form](/docs/controllers/configuration-forms/), which asks your customers for these settings and validates their answers.
 
 Click on the **Create New Version** button to add the version to your Helm App.
 
