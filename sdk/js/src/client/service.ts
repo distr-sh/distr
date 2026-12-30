@@ -1,4 +1,4 @@
-import semver from 'semver/preload';
+import semver from 'semver/preload.js';
 import {
   Advisory,
   AdvisoryDetail,
@@ -17,10 +17,10 @@ import {
   DeploymentTargetScope,
   DeploymentType,
   HelmChartType,
-} from '../types';
-import {Client, ClientConfig} from './client';
-import {ConditionalPartial, defaultClientConfig} from './config';
-import {toBase64} from './encoding';
+} from '../types/index.js';
+import {Client, ClientConfig} from './client.js';
+import {ConditionalPartial, defaultClientConfig} from './config.js';
+import {toBase64} from './encoding.js';
 
 /**
  * The strategy for determining the latest version of an application.

@@ -1,7 +1,7 @@
-import {BaseModel, Named} from './base';
-import {ControllerVersion} from './controller-version';
-import {CustomerOrganization} from './customer-organization';
-import {DeploymentTargetScope, DeploymentType, DeploymentWithLatestRevision} from './deployment';
+import {BaseModel, Named} from './base.js';
+import {ControllerVersion} from './controller-version.js';
+import {CustomerOrganization} from './customer-organization.js';
+import {DeploymentTargetScope, DeploymentType, DeploymentWithLatestRevision} from './deployment.js';
 
 export interface DeploymentTarget extends BaseModel, Named {
   name: string;

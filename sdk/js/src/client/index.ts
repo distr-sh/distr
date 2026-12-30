@@ -1,3 +1,3 @@
-export * from './client';
-export * from './encoding';
-export * from './service';
+export * from './client.js';
+export * from './encoding.js';
+export * from './service.js';
