@@ -28,7 +28,9 @@
 <form [formGroup]="form" (ngSubmit)="save()">
   <div class="grid gap-4">
     <div class="space-y-4">
-      <h2 class="text-xl font-bold dark:text-white">General</h2>
+      <h2 class="text-xl font-bold dark:text-white">{{ labels().general }}</h2>
+      <app-language-selector class="mt-4 max-w-sm" />
+      <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">{{ labels().localPreference }}</p>
       <div>
         <label for="name" class="distr-label distr-label-required mb-2">Name</label>
         <input

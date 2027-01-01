@@ -9,6 +9,8 @@ import {MfaCodeInputComponent, newMfaCodeControl} from '../components/mfa-code-i
 import {OidcButtonsComponent} from '../components/oidc-buttons.component';
 import {AutotrimDirective} from '../directives/autotrim.directive';
 import {PlaceholderDirective} from '../directives/placeholder.directive';
+import {I18nService} from '../i18n/i18n.service';
+import {LanguageSelectorComponent} from '../i18n/language-selector.component';
 import {AuthService} from '../services/auth.service';
 import {LastLoginMethodService} from '../services/last-login-method.service';
 import {PortalBrandingService} from '../services/portal-branding.service';
@@ -26,6 +28,7 @@ import {PortalLoginConfig} from '../types/portal';
     OidcButtonsComponent,
     AuthPageComponent,
     MfaCodeInputComponent,
+    LanguageSelectorComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './login.component.html',
@@ -38,6 +41,23 @@ export class LoginComponent implements OnInit {
   private readonly portalBranding = inject(PortalBrandingService);
   private readonly lastLoginMethod = inject(LastLoginMethodService);
   private readonly fb = inject(FormBuilder).nonNullable;
+  private readonly i18n = inject(I18nService);
+
+  protected readonly labels = this.i18n.labels({
+    heading: 'Sign in to your account',
+    email: 'Your email',
+    emailInvalid: 'Please enter a valid email address',
+    password: 'Password',
+    passwordPlaceholder: 'Your password',
+    passwordRequired: 'Please enter your password',
+    forgotPassword: 'Forgot password?',
+    signIn: 'Sign in',
+    oidc: 'Or use one of these to sign in:',
+    noAccount: 'Don’t have an account yet?',
+    signUp: 'Sign up',
+    backToLogin: 'Back to login',
+    continue: 'Continue',
+  });
 
   protected readonly emailPasswordForm = this.fb.group({
     email: this.fb.control('', [Validators.required, Validators.email]),
@@ -73,7 +93,7 @@ export class LoginComponent implements OnInit {
         takeUntilDestroyed(),
         take(1)
       )
-      .subscribe(() => this.toast.success('Account activated successfully. You can now log in!'));
+      .subscribe(() => this.toast.success(this.i18n.translate('Account activated successfully. You can now log in!')));
 
     this.portalService.portal$
       .pipe(take(1), takeUntilDestroyed())
@@ -84,44 +104,60 @@ export class LoginComponent implements OnInit {
     const reason = this.route.snapshot.queryParamMap.get('reason');
     switch (reason) {
       case 'password-reset':
-        this.toast.success('Your password has been updated, you can now log in.');
+        this.toast.success(this.i18n.translate('Your password has been updated, you can now log in.'));
         break;
       case 'session-expired':
-        this.toast.info('You have been logged out because your session has expired.');
+        this.toast.info(this.i18n.translate('You have been logged out because your session has expired.'));
         break;
       case 'oidc-failed':
         this.toast.error(
-          'Login with this provider failed. Please try again, or contact your administrator if the problem persists.'
+          this.i18n.translate(
+            'Login with this provider failed. Please try again, or contact your administrator if the problem persists.'
+          )
         );
         break;
       case 'oidc-expired':
-        this.toast.error('Your login attempt took too long or was already used. Please try again.');
+        this.toast.error(
+          this.i18n.translate('Your login attempt took too long or was already used. Please try again.')
+        );
         break;
       case 'oidc-registration-disabled':
-        this.toast.error('Sign-up is not available here. Please contact your administrator.');
+        this.toast.error(this.i18n.translate('Sign-up is not available here. Please contact your administrator.'));
         break;
       case 'oidc-unavailable':
-        this.toast.error('This login method is not available on this domain. Please contact your administrator.');
+        this.toast.error(
+          this.i18n.translate('This login method is not available on this domain. Please contact your administrator.')
+        );
         break;
       case 'oidc-no-account':
-        this.toast.error('You do not have an account in this organization. Please contact your administrator.');
+        this.toast.error(
+          this.i18n.translate('You do not have an account in this organization. Please contact your administrator.')
+        );
         break;
       case 'oidc-unknown-user':
-        this.toast.error('There is no account for this email address. Please note that you must be invited to log in.');
+        this.toast.error(
+          this.i18n.translate(
+            'There is no account for this email address. Please note that you must be invited to log in.'
+          )
+        );
         break;
       case 'oidc-user-limit':
         this.toast.error(
-          'This organization has no user seats left, so no account could be created. ' +
-            'Please contact your administrator.'
+          this.i18n.translate(
+            'This organization has no user seats left, so no account could be created. Please contact your administrator.'
+          )
         );
         break;
       case 'oidc-email-blocked':
-        this.toast.error('Email addresses from this domain are not allowed. Please contact your administrator.');
+        this.toast.error(
+          this.i18n.translate('Email addresses from this domain are not allowed. Please contact your administrator.')
+        );
         break;
       case 'oidc-org-limit':
         this.toast.error(
-          'This instance has reached its organization limit, so no account could be created. ' +
-            'Please contact your administrator.'
+          this.i18n.translate(
+            'This instance has reached its organization limit, so no account could be created. Please contact your administrator.'
+          )
         );
         break;
     }

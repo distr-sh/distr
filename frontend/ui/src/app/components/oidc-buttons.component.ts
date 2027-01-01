@@ -2,6 +2,7 @@ import {afterRenderEffect, Component, computed, ElementRef, inject, input, signa
 import {FaIconComponent, IconDefinition} from '@fortawesome/angular-fontawesome';
 import {faGithub, faGoogle, faMicrosoft} from '@fortawesome/free-brands-svg-icons';
 import {faArrowRightToBracket} from '@fortawesome/free-solid-svg-icons';
+import {I18nService} from '../i18n/i18n.service';
 import {LastLoginMethodService} from '../services/last-login-method.service';
 import {PortalService} from '../services/portal.service';
 
@@ -21,6 +22,12 @@ export class OidcButtonsComponent {
   private readonly loginConfig = inject(PortalService).loginConfig;
   protected readonly lastLoginMethod = inject(LastLoginMethodService);
   private readonly storedLastLoginMethod = this.lastLoginMethod.get();
+  private readonly i18n = inject(I18nService);
+
+  protected readonly labels = this.i18n.labels({
+    genericProvider: 'Generic OIDC Provider',
+    lastUsed: 'Last used',
+  });
 
   readonly label = input('Or use one of these to sign in:');
   readonly flow = input<'login' | 'registration'>('login');
@@ -36,7 +43,7 @@ export class OidcButtonsComponent {
       {
         method: 'generic',
         enabled: config.oidcGenericEnabled,
-        label: 'Generic OIDC Provider',
+        label: this.labels().genericProvider,
         icon: faArrowRightToBracket,
       },
     ];

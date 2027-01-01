@@ -1,0 +1,78 @@
+<div class="space-y-2">
+  <label [for]="triggerId" class="distr-label">{{ labels().language }}</label>
+  <button
+    #trigger
+    [id]="triggerId"
+    type="button"
+    class="distr-input flex w-full items-center justify-between gap-2 text-start"
+    aria-haspopup="listbox"
+    [attr.aria-expanded]="opened()"
+    [attr.aria-controls]="opened() ? listboxId : null"
+    cdkOverlayOrigin
+    #origin="cdkOverlayOrigin"
+    (click)="toggle()"
+    (keydown.arrowdown)="$event.preventDefault(); open()">
+    <span class="truncate">{{ currentLanguage().label }}</span>
+    <fa-icon
+      [icon]="faChevronDown"
+      [class.rotate-x-180]="opened()"
+      class="shrink-0 text-gray-500 transition-transform dark:text-gray-400" />
+  </button>
+  <ng-template
+    cdkConnectedOverlay
+    [cdkConnectedOverlayHasBackdrop]="true"
+    (backdropClick)="close()"
+    (detach)="close()"
+    [cdkConnectedOverlayBackdropClass]="'transparent'"
+    [cdkConnectedOverlayOrigin]="origin"
+    [cdkConnectedOverlayWidth]="opened() ? trigger.offsetWidth : 0"
+    [cdkConnectedOverlayOpen]="opened()"
+    [cdkConnectedOverlayPositions]="[
+      {originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top', offsetY: 4},
+    ]">
+    <div
+      class="distr-dropdown-panel my-1 flex w-full max-w-[calc(100vw-2rem)] flex-col gap-2"
+      (keydown)="onKeydown($event)"
+      (mousedown)="keepSearchFocus($event)">
+      <app-search-bar
+        [control]="search"
+        [placeholder]="labels().searchPlaceholder"
+        [searchLabel]="labels().searchPlaceholder"
+        [autofocus]="true"
+        [hotkey]="false"
+        [listboxId]="listboxId"
+        [activeOptionId]="activeOptionId()"
+        class="md:max-w-none!" />
+      <ul
+        [id]="listboxId"
+        class="flex max-h-60 min-h-0 flex-col gap-y-0.5 overflow-y-auto"
+        role="listbox"
+        [attr.aria-label]="labels().language">
+        @for (language of options(); track language.code) {
+          <li role="presentation">
+            <button
+              type="button"
+              role="option"
+              tabindex="-1"
+              [id]="language.elementId"
+              [attr.aria-selected]="language.code === currentLanguage().code"
+              [class.bg-gray-100]="activeIndex() === language.index"
+              [class.dark:bg-gray-600]="activeIndex() === language.index"
+              class="distr-dropdown-item"
+              (mousemove)="activeIndex.set(language.index)"
+              (click)="select(language.code)">
+              <span class="grow">{{ language.label }}</span>
+              @if (language.code === currentLanguage().code) {
+                <fa-icon [icon]="faCheck" class="text-gray-500 dark:text-gray-400" />
+              }
+            </button>
+          </li>
+        } @empty {
+          <li class="px-2 py-1.5 text-sm text-gray-700 dark:text-gray-300" role="presentation">
+            {{ labels().noResults }}
+          </li>
+        }
+      </ul>
+    </div>
+  </ng-template>
+</div>

@@ -5,7 +5,7 @@
       class="item"
       routerLinkActive="active"
       [routerLink]="item.route"
-      [attr.title]="item.shortcut ? 'Go to ' + item.label + ' (G then ' + (item.shortcut | uppercase) + ')' : null"
+      [attr.title]="linkTitle()"
       (click)="sidebar.hide()">
       <fa-icon [icon]="item.icon" size="lg" class="icon" />
       <span class="label">{{ item.label }}</span>
@@ -18,12 +18,7 @@
     </a>
   }
   @case ('locked') {
-    <button
-      type="button"
-      class="item locked"
-      [title]="'Upgrade to ' + (item.plan | titlecase) + ' to enable ' + (item.label | lowercase)"
-      cdkOverlayOrigin
-      #origin="cdkOverlayOrigin">
+    <button type="button" class="item locked" [title]="lockedTitle()" cdkOverlayOrigin #origin="cdkOverlayOrigin">
       <fa-icon [icon]="item.icon" size="lg" class="icon" />
       <span class="label whitespace-nowrap">{{ item.label }}</span>
       <app-plan-badge [plan]="item.plan" class="me-2 ml-2" />

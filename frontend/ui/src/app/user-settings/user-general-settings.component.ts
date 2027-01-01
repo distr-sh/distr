@@ -8,6 +8,8 @@ import {filter, firstValueFrom, take} from 'rxjs';
 import {getFormDisplayedError} from '../../util/errors';
 import {SecureImagePipe} from '../../util/secureImage';
 import {AutotrimDirective} from '../directives/autotrim.directive';
+import {I18nService} from '../i18n/i18n.service';
+import {LanguageSelectorComponent} from '../i18n/language-selector.component';
 import {AuthService} from '../services/auth.service';
 import {ContextService} from '../services/context.service';
 import {ImageUploadService} from '../services/image-upload.service';
@@ -18,7 +20,14 @@ import {ToastService} from '../services/toast.service';
   selector: 'app-user-general-settings',
   templateUrl: './user-general-settings.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ReactiveFormsModule, FaIconComponent, AutotrimDirective, SecureImagePipe, AsyncPipe],
+  imports: [
+    ReactiveFormsModule,
+    FaIconComponent,
+    AutotrimDirective,
+    SecureImagePipe,
+    AsyncPipe,
+    LanguageSelectorComponent,
+  ],
 })
 export class UserGeneralSettingsComponent {
   protected readonly faPen = faPen;
@@ -30,6 +39,25 @@ export class UserGeneralSettingsComponent {
   private readonly toast = inject(ToastService);
   private readonly imageUploadService = inject(ImageUploadService);
   private readonly settingsService = inject(SettingsService);
+  private readonly i18n = inject(I18nService);
+
+  protected readonly labels = this.i18n.labels({
+    general: 'General',
+    editProfilePicture: 'Edit profile picture',
+    name: 'Name',
+    nameHint: 'This name and picture are used to address you in E-Mail communications and are shown to other users.',
+    save: 'Save',
+    emailHeading: 'E-Mail Address',
+    emailHint:
+      'Your E-Mail address is used for notifications and transactional communications. Additionally, it is used as your login handle.',
+    currentEmail: 'Current E-Mail address',
+    verified: 'Verified',
+    newEmail: 'New E-Mail Address',
+    emailPlaceholder: 'E-Mail Address',
+    verify: 'Verify',
+    emailInvalid: 'Invalid E-Mail Address',
+    emailUpdatedHint: 'Your e-mail address will be updated after successful verification.',
+  });
 
   protected readonly user = toSignal(this.ctx.getUser());
 
@@ -80,7 +108,7 @@ export class UserGeneralSettingsComponent {
           imageId: this.generalForm.value.imageId || undefined,
         })
       );
-      this.toast.success('User settings saved successfully.');
+      this.toast.success(this.i18n.translate('User settings saved successfully.'));
       this.generalForm.patchValue(result);
       this.generalForm.markAsPristine();
     } catch (e) {
@@ -103,7 +131,7 @@ export class UserGeneralSettingsComponent {
     try {
       this.formLoading.set(true);
       await firstValueFrom(this.settingsService.requestEmailVerification(email));
-      this.toast.success('Verification request sent. Please check your inbox.');
+      this.toast.success(this.i18n.translate('Verification request sent. Please check your inbox.'));
       this.emailForm.reset();
     } catch (e) {
       const errorMessage = getFormDisplayedError(e);

@@ -1,10 +1,10 @@
 @if (success) {
-  <app-auth-page heading="Check your inbox…" class="text-center" />
+  <app-auth-page [heading]="labels().inboxHeading" class="text-center" />
 } @else {
-  <app-auth-page heading="Request password reset">
+  <app-auth-page [heading]="labels().resetHeading">
     <form class="space-y-4 md:space-y-6" [formGroup]="formGroup" (ngSubmit)="submit()">
       <div>
-        <label for="email" class="distr-label mb-2">Your email</label>
+        <label for="email" class="distr-label mb-2">{{ labels().email }}</label>
         <input
           type="email"
           formControlName="email"
@@ -14,15 +14,15 @@
           appPlaceholder="email"
           required />
         @if (formGroup.controls.email.touched && formGroup.controls.email.errors) {
-          <div class="distr-field-error">Please enter a valid email address</div>
+          <div class="distr-field-error">{{ labels().emailInvalid }}</div>
         }
       </div>
       @if (errorMessage) {
         <div class="text-sm text-red-500">{{ errorMessage }}</div>
       }
-      <button type="submit" [disabled]="loading" class="distr-btn-primary w-full">Send E-Mail</button>
+      <button type="submit" [disabled]="loading" class="distr-btn-primary w-full">{{ labels().sendEmail }}</button>
       <p class="text-center text-sm font-light text-gray-500 dark:text-gray-400">
-        <a routerLink="/login" class="distr-link">Back to login</a>
+        <a routerLink="/login" class="distr-link">{{ labels().backToLogin }}</a>
       </p>
     </form>
   </app-auth-page>

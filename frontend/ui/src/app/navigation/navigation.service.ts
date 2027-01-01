@@ -2,6 +2,7 @@ import {computed, inject, Injectable} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {CustomerOrganizationFeature, SidebarLink} from '@distr-sh/distr-sdk';
 import {map, of, switchMap} from 'rxjs';
+import {I18nService} from '../i18n/i18n.service';
 import {AuthService} from '../services/auth.service';
 import {ContextService} from '../services/context.service';
 import {FeatureFlagService} from '../services/feature-flag.service';
@@ -25,6 +26,7 @@ export class NavigationService {
   private readonly featureFlags = inject(FeatureFlagService);
   private readonly contextService = inject(ContextService);
   private readonly licenseKeysService = inject(LicenseKeysService);
+  private readonly i18n = inject(I18nService);
   private readonly definition: NavigationDefinition = this.auth.isVendor()
     ? vendorNavigation
     : this.auth.isPartner()
@@ -76,5 +78,14 @@ export class NavigationService {
     },
   }));
 
-  public readonly sections = computed<NavigationSection[]>(() => resolveNavigation(this.definition, this.context()));
+  public readonly sections = computed<NavigationSection[]>(() =>
+    resolveNavigation(this.definition, this.context()).map((section) => ({
+      ...section,
+      label: this.i18n.translate(section.label),
+      // External entries are links created by the customer, whose names are user content and stay unchanged.
+      entries: section.entries.map((entry) =>
+        entry.kind === 'external' ? entry : {...entry, label: this.i18n.translate(entry.label)}
+      ),
+    }))
+  );
 }

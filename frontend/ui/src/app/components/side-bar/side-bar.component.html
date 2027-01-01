@@ -6,7 +6,7 @@
     [class.top-33]="isBannerVisible()"
     [class.translate-x-0]="sidebar.showSidebar()"
     [class.-translate-x-full]="!sidebar.showSidebar()"
-    aria-label="Sidebar">
+    [attr.aria-label]="labels().sidebar">
     <div class="flex h-full flex-col gap-2 overflow-y-auto bg-white px-3 py-2 dark:bg-gray-800">
       <ul class="flex-1 space-y-1 font-medium">
         @for (section of navigation.sections(); track section.id; let first = $first) {
@@ -22,24 +22,24 @@
       @if (!auth.isSuperAdmin() && isAnnouncementVisible()) {
         <div id="alert-update" class="rounded-lg bg-gray-50 p-4 dark:bg-gray-700" *appRequireVendor>
           <div class="mb-3 flex items-center justify-between">
-            <span class="distr-badge mr-2">New</span>
+            <span class="distr-badge mr-2">{{ labels().new }}</span>
             <button type="button" class="distr-btn-icon -my-1 -me-2" (click)="dismissAnnouncement()">
               <fa-icon [icon]="faXmark" />
-              <span class="sr-only">Close announcement</span>
+              <span class="sr-only">{{ labels().closeAnnouncement }}</span>
             </button>
           </div>
           <div class="mb-1 text-sm font-semibold text-gray-900 dark:text-white">
-            Introducing a new Vendor Portal experience
+            {{ labels().announcementTitle }}
           </div>
           <div class="mb-3 text-sm text-gray-700 dark:text-gray-300">
-            A new home page, a detail page per customer and a home page for your customers.
+            {{ labels().announcementText }}
           </div>
           <a
             [href]="websiteUrl + '/blog/new-vendor-portal-experience/'"
             target="_blank"
             rel="noopener noreferrer"
             class="inline-flex items-center text-sm font-medium text-gray-600 hover:underline dark:text-gray-500">
-            Read the announcement
+            {{ labels().readAnnouncement }}
             <fa-icon [icon]="faArrowRightLong" class="ml-2" />
           </a>
         </div>
@@ -47,7 +47,7 @@
 
       <div class="flex flex-col items-center text-xs">
         @if (edition === 'community') {
-          <div class="text-gray-500 dark:text-gray-400">Community Edition</div>
+          <div class="text-gray-500 dark:text-gray-400">{{ labels().communityEdition }}</div>
         }
         <div class="text-gray-300 dark:text-gray-600">
           {{ buildConfig.version }}
@@ -59,7 +59,7 @@
           target="_blank"
           rel="noopener noreferrer"
           class="text-gray-300 hover:underline dark:text-gray-600">
-          Third-party licenses
+          {{ labels().thirdPartyLicenses }}
         </a>
       </div>
     </div>

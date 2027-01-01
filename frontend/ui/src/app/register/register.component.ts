@@ -19,6 +19,7 @@ import {TurnstileComponent} from '../components/turnstile.component';
 import {AutotrimDirective} from '../directives/autotrim.directive';
 import {InnerMarkdownDirective} from '../directives/inner-markdown.directive';
 import {PlaceholderDirective} from '../directives/placeholder.directive';
+import {I18nService} from '../i18n/i18n.service';
 import {AuthService} from '../services/auth.service';
 import {PortalService} from '../services/portal.service';
 import {ToastService} from '../services/toast.service';
@@ -45,6 +46,24 @@ export class RegisterComponent implements OnInit {
   private readonly portalService = inject(PortalService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly toast = inject(ToastService);
+  private readonly i18n = inject(I18nService);
+
+  protected readonly labels = this.i18n.labels({
+    heading: 'Create an account',
+    fullName: 'Full name',
+    optional: '(optional)',
+    email: 'Your email',
+    emailInvalid: 'Email is required and must be a valid email address',
+    organizationName: 'Organization name',
+    organizationPlaceholder: 'Your Company Name',
+    password: 'Password',
+    passwordInvalid: 'Password is required and must have at least 8 characters',
+    confirmPassword: 'Confirm password',
+    passwordMismatch: 'Password mismatch',
+    oidc: 'Or sign up with one of these:',
+    alreadyHaveAccount: 'Already have an account?',
+    loginHere: 'Login here',
+  });
 
   protected readonly loading = signal(false);
 
