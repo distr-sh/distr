@@ -22,7 +22,7 @@ const (
 		po.name
 	`
 	partnerOrganizationWithUsageOutputExpr = partnerOrganizationOutputExpr + `,
-		count(distinct(oua.user_account_id)) as user_count,
+		count(distinct(oua.user_account_id)) FILTER (WHERE ` + isHumanMemberExpr + `) as user_count,
 		count(distinct(co.id)) as customer_organization_count
 	`
 )

@@ -53,7 +53,7 @@ A token has at most one scope per resource and no access at all to a resource it
 | `support`       | Support bundles                                                                       |
 | `security`      | Security advisories                                                                   |
 | `branding`      | The branding of the Customer Portal                                                   |
-| `settings`      | The organization's settings and webhook, custom domains, custom email and custom OIDC |
+| `settings`      | The organization's settings, webhook, custom domains, email and OIDC (OIDC only read) |
 | `users`         | Users and their roles                                                                 |
 | `secrets`       | Secrets                                                                               |
 | `files`         | Uploaded files such as images                                                         |
@@ -67,7 +67,7 @@ A token without the `registry` scope can still pull public artifacts, like a cli
 
 Tokens created before Distr introduced scopes were given `write` on every resource, so they keep working as before. To narrow one down, change its scopes on [its page](#a-tokens-page).
 
-Some things cannot be done with a token at all, whatever its scopes: managing access tokens, changing your own user settings and multi-factor authentication, listing and switching organizations, deleting the organization and managing the subscription. Sign in to the web interface for those.
+Some things cannot be done with a token at all, whatever its scopes: managing access tokens, changing your own user settings and multi-factor authentication, listing and switching organizations, changing custom OIDC providers, deleting the organization and managing the subscription. Sign in to the web interface for those.
 
 ## A token's role
 

@@ -39,7 +39,10 @@ func CustomOIDCConfigurationsRouter(r chiopenapi.Router) {
 		With(option.Description("List the OIDC providers within the caller's scope: every provider for " +
 			"a vendor, one customer's own for a customer, or the providers of the customers assigned to a partner")).
 		With(option.Response(http.StatusOK, api.CustomOIDCConfigurationsResponse{}))
-	r.With(middleware.BlockSuperAdmin).Group(func(r chiopenapi.Router) {
+	// With its own provider, a token could sign in as a user and get around its scopes.
+	r.With(middleware.RequireNonAccessToken, middleware.BlockSuperAdmin).Group(func(r chiopenapi.Router) {
+		r.WithOptions(option.GroupHidden())
+
 		r.Post("/", respond.Handler(createCustomOIDCConfigurationHandler)).
 			With(option.Description("Configure a new OIDC provider for the current organization")).
 			With(option.Request(api.CustomOIDCConfigurationRequest{})).

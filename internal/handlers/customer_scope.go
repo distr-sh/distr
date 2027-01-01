@@ -118,6 +118,28 @@ func checkReachableByPartner(
 }
 
 func checkCustomerOidcProvidersFeature(ctx context.Context, customerOrgID uuid.UUID) (respond.Responder, error) {
+	return checkCustomerFeature(ctx, customerOrgID, types.CustomerOrganizationFeatureOidcProviders,
+		respond.Forbidden("this customer is not allowed to configure an identity provider"))
+}
+
+// checkCustomerServiceAccountsFeature passes for the vendor's own organization, whose plan feature
+// the router enforces.
+func checkCustomerServiceAccountsFeature(
+	ctx context.Context, customerOrgID *uuid.UUID,
+) (respond.Responder, error) {
+	if customerOrgID == nil {
+		return nil, nil
+	}
+	return checkCustomerFeature(ctx, *customerOrgID, types.CustomerOrganizationFeatureServiceAccounts,
+		respond.Forbidden("service accounts are not enabled for this customer"))
+}
+
+func checkCustomerFeature(
+	ctx context.Context,
+	customerOrgID uuid.UUID,
+	feature types.CustomerOrganizationFeature,
+	rejection respond.Responder,
+) (respond.Responder, error) {
 	customerOrg := auth.Authentication.Require(ctx).CurrentCustomerOrg()
 	if customerOrg == nil || customerOrg.ID != customerOrgID {
 		if withUsage, err := db.GetCustomerOrganizationByID(ctx, customerOrgID); err != nil {
@@ -126,8 +148,8 @@ func checkCustomerOidcProvidersFeature(ctx context.Context, customerOrgID uuid.U
 			customerOrg = &withUsage.CustomerOrganization
 		}
 	}
-	if !customerOrg.HasFeature(types.CustomerOrganizationFeatureOidcProviders) {
-		return respond.Forbidden("this customer is not allowed to configure an identity provider"), nil
+	if !customerOrg.HasFeature(feature) {
+		return rejection, nil
 	} else {
 		return nil, nil
 	}

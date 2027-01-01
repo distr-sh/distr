@@ -110,6 +110,10 @@ func testCustomEmailConfigurationHandler(r *http.Request) (respond.Responder, er
 	log := internalctx.GetLogger(ctx)
 	auth := auth.Authentication.Require(ctx)
 
+	if auth.CurrentUser().IsServiceAccount() {
+		return respond.BadRequest("a service account has no email address to send the test email to"), nil
+	}
+
 	request, resp := decodeJSON[api.TestCustomEmailConfigurationRequest](r)
 	if resp != nil {
 		return resp, nil
