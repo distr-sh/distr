@@ -1,0 +1,30 @@
+---
+import {Icon} from 'astro-icon/components';
+import {
+  dateRangeLabel,
+  editionTitle,
+  isAnnouncementBarShown,
+  launchWeekPath,
+} from '~/utils/launch-week';
+
+const isShown =
+  isAnnouncementBarShown() && !Astro.url.pathname.startsWith('/launch-week/');
+---
+
+{isShown && (
+  <a
+    href={launchWeekPath}
+    data-announcement-bar
+    class="flex h-(--banner-height) items-center justify-center gap-2 bg-primary-700 px-4 text-sm text-white no-underline hover:bg-primary-800">
+    <span class="shrink-0 font-semibold">{editionTitle}</span>
+    <span class="shrink-0 text-primary-200" aria-hidden="true">
+      ·
+    </span>
+    <span class="truncate">{dateRangeLabel}</span>
+    <Icon
+      name="lucide:arrow-right"
+      class="size-4 shrink-0"
+      aria-hidden="true"
+    />
+  </a>
+)}

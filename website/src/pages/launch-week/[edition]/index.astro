@@ -1,0 +1,134 @@
+---
+import {existsSync} from 'node:fs';
+import {join} from 'node:path';
+import {getCollection} from 'astro:content';
+import {Icon} from 'astro-icon/components';
+import Ctas from '~/components/frontpage/Ctas.astro';
+import DayCard from '~/components/launch-week/DayCard.astro';
+import Banner from '~/components/launch-week/Banner.astro';
+import HeroVideo from '~/components/launch-week/HeroVideo.astro';
+import DayTimeline from '~/components/launch-week/DayTimeline.astro';
+import SignUpCta from '~/components/cta/standalone/SignUpCta.astro';
+import TestimonialsSection from '~/components/sections/TestimonialsSection.astro';
+import TrustBar from '~/components/sections/TrustBar.astro';
+import NewsletterSection from '~/components/sections/NewsletterSection.astro';
+import Layout from '~/layouts/SiteLayout.astro';
+import type {HeadConfig} from '~/utils/head';
+import {
+  dateRangeLabel,
+  dayPath,
+  days,
+  edition,
+  editionTitle,
+  isAnnounced,
+  isLive,
+} from '~/utils/launch-week';
+
+export function getStaticPaths() {
+  return [{params: {edition: String(edition)}}];
+}
+
+const description = `Five days, five launches: one new Distr capability for shipping software to self-managed customers every day from ${dateRangeLabel}.`;
+
+const posts = await getCollection('launchWeek', ({id}) =>
+  id.startsWith(`${edition}/`),
+);
+const launchDays = days.map(day => {
+  const post = posts.find(({id}) => id === `${edition}/day-${day.day}`);
+  return {
+    day,
+    isLive: isLive(day.date),
+    href: post && dayPath(day.day),
+    thumbnail: post?.data.image,
+  };
+});
+const hasStarted = launchDays.some(({isLive}) => isLive);
+
+const ogImagePath = '/og-launch-week.png';
+const hasOgImage = existsSync(join(process.cwd(), 'public', ogImagePath));
+
+const head: HeadConfig = [
+  {tag: 'meta', attrs: {name: 'robots', content: 'noindex'}},
+  ...(hasOgImage
+    ? [
+        {
+          tag: 'meta',
+          attrs: {
+            property: 'og:image',
+            content: new URL(ogImagePath, Astro.site).href,
+          },
+        },
+        {tag: 'meta', attrs: {property: 'og:image:width', content: '1200'}},
+        {tag: 'meta', attrs: {property: 'og:image:height', content: '630'}},
+        {tag: 'meta', attrs: {property: 'og:image:alt', content: editionTitle}},
+      ]
+    : []),
+];
+---
+
+<Layout
+  title={editionTitle}
+  description={description}
+  head={head}
+  searchable={isAnnounced}>
+  <Banner>
+    <div class="mx-auto max-w-6xl px-6 pt-14 pb-12 sm:px-8 sm:pt-20 lg:px-10">
+      <div class="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-14">
+        <div>
+          <p class="text-sm font-semibold tracking-wider text-primary-600 uppercase dark:text-primary-500">
+            {dateRangeLabel}
+          </p>
+          <h1 class="mt-5 text-5xl/none font-semibold tracking-tight text-gray-900 md:text-6xl/none dark:text-white">
+            Distr{' '}
+            <span class="whitespace-nowrap">
+              <span class="text-primary-600 dark:text-primary-500">Launch</span>{' '}
+              Week
+            </span>
+          </h1>
+          <p class="distr-text-muted mt-6 text-lg text-pretty lg:text-xl">
+            Five days, five launches. Every day we ship a new way to package,
+            deliver, license and operate software in the environments your
+            customers control, with a post that shows how it works.
+          </p>
+          {!hasStarted && (
+            <p class="mt-6 flex items-center gap-2 text-sm font-medium text-gray-900 dark:text-white">
+              <Icon
+                name="lucide:calendar"
+                class="h-4 w-4 text-primary-600 dark:text-primary-500"
+              />
+              Kicks off {days[0].weekday}, {days[0].dateLabel}
+            </p>
+          )}
+          <Ctas />
+        </div>
+
+        <HeroVideo />
+      </div>
+
+      <TrustBar class="mt-12" />
+
+      <div class="mt-12">
+        <DayTimeline />
+      </div>
+    </div>
+  </Banner>
+
+  <section class="not-content py-12 sm:py-16" aria-label="Launches">
+    <div class="mx-auto flex max-w-6xl flex-col gap-4 px-6 sm:px-8 lg:px-10">
+      {launchDays.map(launchDay => (
+        <DayCard {...launchDay} />
+      ))}
+    </div>
+  </section>
+
+  <TestimonialsSection />
+
+  <div id="newsletter" class="scroll-mt-16">
+    <NewsletterSection />
+  </div>
+  <SignUpCta
+    bgClass="bg-white dark:bg-gray-900"
+    title="Ship to self-managed customers with Distr"
+    description="Every launch this week builds on the same platform: packaging, licensing, delivery and operations for software that runs in your customers' environments. Start a free trial or book a demo with our team."
+  />
+</Layout>

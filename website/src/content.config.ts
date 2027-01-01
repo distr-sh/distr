@@ -1,7 +1,10 @@
 import {file, glob} from 'astro/loaders';
 import {z} from 'astro/zod';
 import {defineCollection, reference, type SchemaContext} from 'astro:content';
+import {readFileSync, readdirSync} from 'node:fs';
+import {join} from 'node:path';
 import {parse} from 'yaml';
+import {isLive} from '~/utils/launch-week';
 
 // getCollection() returns the entries of a file sorted by id, so each one keeps its position in
 // the file as `order`. Read these collections with getOrderedCollection().
@@ -310,6 +313,32 @@ export const SocialSchema = z.object({
   order,
 });
 
+export const LaunchWeekPostConfigSchema = (context: SchemaContext) =>
+  BlogPostConfigSchema(context).pick({
+    title: true,
+    description: true,
+    publishDate: true,
+    lastUpdated: true,
+    authors: true,
+    image: true,
+  });
+
+// The content layer compiles every entry it loads and emits the images the entry imports, whether
+// a page renders it or not. An entry before its publish date must therefore not be loaded at all.
+const launchWeekBase = 'src/content/launch-week';
+const publishedLaunchWeekPosts = readdirSync(launchWeekBase, {
+  recursive: true,
+  encoding: 'utf8',
+})
+  .map(path => path.replaceAll('\\', '/'))
+  .filter(path => {
+    if (!/^\d+\/day-\d\.mdx$/.test(path)) return false;
+    const publishDate = readFileSync(join(launchWeekBase, path), 'utf8').match(
+      /^publishDate: (\S+)$/m,
+    )?.[1];
+    return publishDate !== undefined && isLive(new Date(publishDate));
+  });
+
 export const collections = {
   docs: defineCollection({
     // Files starting with _ are partials, like the changelog header
@@ -319,6 +348,10 @@ export const collections = {
   blog: defineCollection({
     loader: glob({pattern: '**/*.{md,mdx}', base: 'src/content/blog'}),
     schema: BlogPostConfigSchema,
+  }),
+  launchWeek: defineCollection({
+    loader: glob({pattern: publishedLaunchWeekPosts, base: launchWeekBase}),
+    schema: LaunchWeekPostConfigSchema,
   }),
   glossary: defineCollection({
     loader: glob({pattern: '**/*.{md,mdx}', base: 'src/content/glossary'}),
@@ -372,5 +405,8 @@ export const collections = {
 
 export type BlogPostConfig = z.output<ReturnType<typeof BlogPostConfigSchema>>;
 export type CraGuideConfig = z.output<typeof CraGuideConfigSchema>;
+export type LaunchWeekPostConfig = z.output<
+  ReturnType<typeof LaunchWeekPostConfigSchema>
+>;
 export type GlossaryEntryConfig = z.output<typeof GlossaryEntryConfigSchema>;
 export type CustomerConfig = z.output<ReturnType<typeof CustomerConfigSchema>>;

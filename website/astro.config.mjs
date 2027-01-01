@@ -71,10 +71,15 @@ export default defineConfig({
           '/terms-of-service/',
           '/data-processing-agreement/',
         ];
+        // Launch Week pages are campaign pages that repeat the docs and carry noindex for good
+        const excludedPrefixes = ['/launch-week/'];
         const url = new URL(page);
         const pathname = url.pathname;
 
-        return !excludedSlugs.some(slug => slug === pathname);
+        return (
+          !excludedSlugs.some(slug => slug === pathname) &&
+          !excludedPrefixes.some(prefix => pathname.startsWith(prefix))
+        );
       },
     }),
     // Has to run before mdx() to render the code blocks in MDX

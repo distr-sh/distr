@@ -1,0 +1,63 @@
+---
+import {getImage} from 'astro:assets';
+import poster from '~/assets/launch-week/2/hero-poster.png';
+import {editionTitle, heroYouTubeVideoId} from '~/utils/launch-week';
+
+const posterImage = await getImage({src: poster, format: 'webp', width: 1280});
+
+const embedUrl = (params: Record<string, string>) =>
+  `https://www.youtube-nocookie.com/embed/${heroYouTubeVideoId}?${new URLSearchParams(params)}`;
+const clickToPlayParams = {rel: '0', playsinline: '1'};
+// YouTube only loops an embed whose playlist is the video itself, and browsers only autoplay it muted.
+const autoplaySrc = embedUrl({
+  ...clickToPlayParams,
+  autoplay: '1',
+  mute: '1',
+  loop: '1',
+  playlist: heroYouTubeVideoId,
+  controls: '0',
+  disablekb: '1',
+  iv_load_policy: '3',
+});
+const clickToPlaySrc = embedUrl(clickToPlayParams);
+---
+
+<div class="not-content relative aspect-video overflow-hidden rounded-xl border border-gray-200 bg-gray-950 shadow-xl dark:border-gray-700">
+  <img
+    src={posterImage.src}
+    alt={heroYouTubeVideoId ? '' : editionTitle}
+    width={posterImage.attributes.width}
+    height={posterImage.attributes.height}
+    class="absolute inset-0 h-full w-full object-cover"
+  />
+  {heroYouTubeVideoId && (
+    <iframe
+      data-hero-video
+      data-autoplay-src={autoplaySrc}
+      data-click-to-play-src={clickToPlaySrc}
+      class="absolute inset-0 h-full w-full border-0 opacity-0 transition-opacity duration-500"
+      title={editionTitle}
+      loading="lazy"
+      referrerpolicy="strict-origin-when-cross-origin"
+      allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+      allowfullscreen
+    />
+  )}
+</div>
+
+<script>
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const iframe = document.querySelector<HTMLIFrameElement>('[data-hero-video]');
+
+  if (iframe) {
+    iframe.addEventListener('load', () => iframe.classList.remove('opacity-0'));
+    const update = () => {
+      iframe.src =
+        (reduced.matches
+          ? iframe.dataset.clickToPlaySrc
+          : iframe.dataset.autoplaySrc) ?? '';
+    };
+    update();
+    reduced.addEventListener('change', update);
+  }
+</script>

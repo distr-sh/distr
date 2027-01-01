@@ -1,0 +1,92 @@
+---
+title: 'Security Advisories for Self-Hosted Software'
+description: 'Find out which customers were exposed to a vulnerability, tell exactly those customers, keep a record of when the fix was available and when each customer took it, and roll the fix out through Distr.'
+publishDate: 2027-01-14
+lastUpdated: 2027-01-14
+authors:
+  - name: 'Louis Weston'
+    role: 'Co-Founder'
+    image: '/src/assets/blog/authors/louis.jpg'
+    linkedIn: https://www.linkedin.com/in/louisnweston/
+    gitHub: https://github.com/thekubernaut
+image: '/src/assets/launch-week/2/day-4/thumb.png'
+---
+
+import ThemedImage from '~/components/util/ThemedImage.astro';
+import DemoVideo from '~/components/util/DemoVideo.astro';
+import diagramAdvisoryFlowLight from '~/assets/launch-week/2/day-4/diagram-advisory-flow-light.png';
+import diagramAdvisoryFlowDark from '~/assets/launch-week/2/day-4/diagram-advisory-flow-dark.png';
+import diagramExposureRecordLight from '~/assets/launch-week/2/day-4/diagram-exposure-record-light.png';
+import diagramExposureRecordDark from '~/assets/launch-week/2/day-4/diagram-exposure-record-dark.png';
+import advisoryDetailVendor from '~/assets/launch-week/2/day-4/02-advisory-detail-vendor.png';
+import clipCustomerExposureMp4 from '~/assets/launch-week/2/day-4/clip-customer-exposure.mp4';
+import clipCustomerExposureWebm from '~/assets/launch-week/2/day-4/clip-customer-exposure.webm';
+import clipCustomerExposurePoster from '~/assets/launch-week/2/day-4/clip-customer-exposure-poster.png';
+
+Day 4 of Distr Launch Week is about the worst kind of support request: the one you have to send yourself. A vulnerability in your product, running in places you do not control.
+
+When you run SaaS, a security fix is one deployment. When customers run your software themselves, the same fix turns into four questions. Which customers were exposed? How do you tell them, and only them? How do you prove later when the fix was available and when each customer took it? And how do you get the fix to them?
+
+[Vulnerability Management](/docs/platform/vulnerability-management/) in Distr answers all four from the data Distr already has.
+
+<ThemedImage
+  alt="From vulnerability to fix: record the advisory, see who was exposed, inform those customers, roll out the fix and keep the record"
+  lightSrc={diagramAdvisoryFlowLight}
+  darkSrc={diagramAdvisoryFlowDark}
+  dropShadow={false}
+/>
+
+## Which customers were exposed
+
+You record the vulnerability once as a security advisory and mark the versions it affects and the versions that fix it. Distr already knows which version every customer deployed and which versions they downloaded from your registry, so it can tell you right away who was exposed.
+
+The advisory lists every customer deployment that has run an affected version. Each one is marked by what it runs now: still **Affected**, already **Patched** or moved to a version you marked neither way. Downloads of affected versions are listed next to it, with who downloaded what and when. You know the full picture before you tell anyone.
+
+<ThemedImage
+  alt="A security advisory in Distr with the affected and patched versions, the customers who are exposed and the internal timeline"
+  lightSrc={advisoryDetailVendor}
+  darkSrc={advisoryDetailVendor}
+/>
+
+## Informing exactly those customers
+
+A mass email alarms customers who already updated and confuses those who cannot get the latest version. Distr does it the other way round.
+
+When you publish, the advisory appears in the customer portal of every customer it concerns, and nobody else sees it. Each customer sees whether it is a live problem for them, which of their own installations are exposed and which version fixes it. A customer on an older release line is pointed to the fix for their line, never to a version they are not entitled to.
+
+<DemoVideo
+  label="A customer opening a security advisory, seeing their exposure and starting the update"
+  mp4={clipCustomerExposureMp4}
+  webm={clipCustomerExposureWebm}
+  poster={clipCustomerExposurePoster}
+/>
+
+Publishing puts the advisory in the portal. To reach people by email, [update notifications](/docs/controllers/update-notifications/) tell the users you choose, including your customers' users, as soon as the version with the fix is out.
+
+## A record of when the fix was available and when each customer took it
+
+Security teams ask the same questions after every incident. When did you know? When was the fix available? When did we stop running the affected version? Distr keeps the answers in one place.
+
+- **The timeline of the advisory** records when it was published, every change to it afterwards and the notes your team adds, such as when the fix was released and who was told. It is append-only and internal, so customers never see it.
+- **The exposure of every customer** stays on record after they update. For each deployment, the advisory shows the most recent affected version it ran and when it last ran it, so the window in which a customer was exposed is visible long after the fix landed.
+
+<ThemedImage
+  alt="The record of an advisory: the affected version was deployed, the advisory was published, the fix was released and each customer moved to it on their own date"
+  lightSrc={diagramExposureRecordLight}
+  darkSrc={diagramExposureRecordDark}
+  dropShadow={false}
+/>
+
+## Rolling out the fix through Distr
+
+Telling customers is half the job. For customers who run your software with a Distr Controller, the fix is a regular update. You or the customer roll out the version with the fix from Distr, the controller applies it in the customer's environment and the advisory turns that customer from **Affected** to **Patched** on its own.
+
+The home page in Distr keeps counting the advisories that are still open, so nothing falls through the cracks while customers update.
+
+To find candidates for advisories in the first place, [scan every release for known vulnerabilities](/blog/vulnerability-scanning-software-releases/) and turn the findings that matter into advisories.
+
+## Publish your first advisory
+
+Open **Security** in Distr, create a draft and mark the versions it affects to see which customers were exposed before you tell anyone.
+
+- [Read the Vulnerability Management guide](/docs/platform/vulnerability-management/)

@@ -1,0 +1,89 @@
+---
+title: 'The New Distr Experience'
+description: 'See what is going on across your customers faster: one home that shows what needs your attention, one page per customer, everything that happened in one place and a keyboard to get anywhere.'
+publishDate: 2027-01-15
+lastUpdated: 2027-01-15
+authors:
+  - name: 'Louis Weston'
+    role: 'Co-Founder'
+    image: '/src/assets/blog/authors/louis.jpg'
+    linkedIn: https://www.linkedin.com/in/louisnweston/
+    gitHub: https://github.com/thekubernaut
+image: '/src/assets/launch-week/2/day-5/thumb.png'
+---
+
+import ThemedImage from '~/components/util/ThemedImage.astro';
+import DemoVideo from '~/components/util/DemoVideo.astro';
+import diagramNavigationLight from '~/assets/launch-week/2/day-5/diagram-navigation-light.png';
+import diagramNavigationDark from '~/assets/launch-week/2/day-5/diagram-navigation-dark.png';
+import clipVendorHomeToCustomerMp4 from '~/assets/launch-week/2/day-5/clip-vendor-home-to-customer.mp4';
+import clipVendorHomeToCustomerWebm from '~/assets/launch-week/2/day-5/clip-vendor-home-to-customer.webm';
+import clipVendorHomeToCustomerPoster from '~/assets/launch-week/2/day-5/clip-vendor-home-to-customer-poster.png';
+import clipCommandPaletteMp4 from '~/assets/launch-week/2/day-5/clip-command-palette.mp4';
+import clipCommandPaletteWebm from '~/assets/launch-week/2/day-5/clip-command-palette.webm';
+import clipCommandPalettePoster from '~/assets/launch-week/2/day-5/clip-command-palette-poster.png';
+
+Day 5 of Distr Launch Week is about Distr itself. We rebuilt how you move through it around one idea: whether you serve three customers or three hundred, you should see what is going on in seconds and get anywhere in a keystroke.
+
+## When fifty cards stop telling you anything
+
+The old Distr dashboard showed a card for every customer environment. With fifty customers, that became a wall of cards that hid the one that was failing. The new Distr answers the questions you ask every morning first: is anything broken, who runs an old version and what happened recently.
+
+<DemoVideo
+  label="Going from the home page to a customer's page and through its deployments, licenses and support"
+  mp4={clipVendorHomeToCustomerMp4}
+  webm={clipVendorHomeToCustomerWebm}
+  poster={clipVendorHomeToCustomerPoster}
+/>
+
+<ThemedImage
+  alt="How you move through the new Distr: the home shows what needs attention, each customer has one page, the activity history shows what happened and the keyboard gets you anywhere"
+  lightSrc={diagramNavigationLight}
+  darkSrc={diagramNavigationDark}
+  dropShadow={false}
+/>
+
+## The new home
+
+The home page no longer lists everything. It counts what needs you across all your customers: failing deployments, customers on an older version, license problems, open support requests and unresolved security advisories. Every number is a shortcut. One click opens the list behind it, already filtered.
+
+Below the numbers, the customers who need attention come first, so the one that is failing is never hidden among the ones that are fine.
+
+## One page per customer
+
+Everything you manage for a customer now lives on one page: their users, deployments, artifacts, secrets, licenses, notifications, support requests and settings. Onboarding a new customer, changing what they may access and helping an existing one all start in the same place. From the home page, the customer who needs you is one click away.
+
+The deployments page works the same way across all customers: one list of every deployment, with filters right above it. Filter it to **outdated**, and everyone who still needs an update is in front of you.
+
+## Activity history
+
+The current status rarely tells the whole story. The activity history on the home page shows what happened across your organization in one stream, and each customer's page shows the part that concerns them: new versions, new and updated deployments, new customers and users, license keys and support requests. Every entry links to what it is about.
+
+Your customers get the same history for their own environments on the home page of their customer portal. When something breaks, both sides look at the same record.
+
+## Shortcuts and command palette
+
+Press <kbd>⌘</kbd>+<kbd>K</kbd> on macOS or <kbd>Ctrl</kbd>+<kbd>K</kbd> on Windows and Linux to open the command palette. Type a few letters of a customer, an application or a deployment and jump straight to it, filter the deployments by status or switch organizations.
+
+<DemoVideo
+  label="Opening the command palette, jumping to a customer and then to the security advisories from the keyboard"
+  mp4={clipCommandPaletteMp4}
+  webm={clipCommandPaletteWebm}
+  poster={clipCommandPalettePoster}
+/>
+
+The pages you open most have shortcuts of their own. Press <kbd>G</kbd> and then the page's letter, which the sidebar shows when you hover over its entry: <kbd>G</kbd> <kbd>H</kbd> takes you home, <kbd>G</kbd> <kbd>C</kbd> to your customers and <kbd>G</kbd> <kbd>D</kbd> to all deployments. Together with the command palette, you can work through a morning of customer checks without reaching for the mouse.
+
+## See what your customer sees
+
+When you onboard a customer or help them, it helps to see exactly what they see. [Customer Lens](/docs/platform/customer-lens/) opens the customer portal of any of your customers with your own account, straight from the command palette. Partners can use it for the customers assigned to them.
+
+That portal has a home page of its own now too. Your customers see their deployments and their status, available updates, their license, open support requests and your onboarding instructions in one place.
+
+## Try the new Distr
+
+See your own customers this way. Start a trial and connect your first deployment.
+
+- [Start your Distr trial](/onboarding/)
+
+Thank you for following Distr Launch Week.

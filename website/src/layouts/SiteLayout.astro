@@ -3,6 +3,7 @@ import '~/styles/global.css';
 import DistrFooter from '~/components/DistrFooter.astro';
 import SiteHead from '~/components/site/SiteHead.astro';
 import SiteHeader from '~/components/site/SiteHeader.astro';
+import AnnouncementBar from '~/components/launch-week/AnnouncementBar.astro';
 import type {HeadConfig} from '~/utils/head';
 
 interface Props {
@@ -28,6 +29,7 @@ const {title, description, head, searchable = true} = Astro.props;
     </a>
     <div class="flex min-h-screen flex-col">
       <header class="fixed inset-x-0 top-0 z-10 h-(--header-height) border-b border-gray-200 bg-white/90 backdrop-blur dark:border-gray-800 dark:bg-gray-900/90">
+        <AnnouncementBar />
         <SiteHeader />
       </header>
       <div class="pt-(--header-height)">

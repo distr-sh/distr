@@ -1,0 +1,42 @@
+---
+interface Props {
+  class?: string;
+}
+
+const {class: className} = Astro.props;
+---
+
+<section
+  class:list={[
+    'banner not-content relative isolate overflow-hidden border-b border-gray-200 dark:border-gray-800',
+    className,
+  ]}>
+  <slot />
+</section>
+
+<style>
+  @reference '../../styles/global.css';
+
+  .banner {
+    --dot: var(--color-gray-300);
+
+    @variant dark {
+      --dot: color-mix(in oklab, var(--color-gray-700) 60%, transparent);
+    }
+  }
+
+  .banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(var(--dot) 1px, transparent 1.5px);
+    background-size: 24px 24px;
+    mask-image: radial-gradient(
+      ellipse 80% 100% at 50% 0,
+      #000 30%,
+      transparent 100%
+    );
+    pointer-events: none;
+  }
+</style>
