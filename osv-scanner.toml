@@ -2,3 +2,7 @@
 id = "CVE-2026-137201"
 effectiveUntil = 2027-06-17
 reason = "ReDoS in the semver range parsers such as new Range() and satisfies(). semver 7.7.1 is pinned by @tailwindcss/language-service 0.14.29 (still pinned in 0.16.0) through @laststance/tailwindcss-canonical-classes-core 0.1.0 and the dev dependency prettier-plugin-tailwindcss-canonical-classes 0.1.6, which runs only when Prettier formats our sources and calls only gte() and lte() to compare Tailwind versions, never a range parser."
+[[IgnoredVulns]]
+id = "CVE-2026-162186"
+effectiveUntil = 2027-06-30
+reason = "An oversized Retry-After overflows the retry budget of the OTLP exporters, fixed in 1.48.0, which go.mod already uses for otlptracegrpc, otlptracehttp, otlpmetricgrpc and otlpmetrichttp. Only the base module otlptrace 1.48.0 is still reported because its OSV record has no fixed version, although the advisory limits it to versions before 1.3.0 and otlptrace 1.48.0 contains no retry code."
