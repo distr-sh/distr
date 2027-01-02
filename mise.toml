@@ -12,7 +12,7 @@ helm-docs = "1.16.1"
 watchexec = "2.9.1"
 pnpm = "12.29.0"
 stripe = "1.56.4"
-"go:github.com/go-delve/delve/cmd/dlv" = "1.27.2"
+"go:github.com/go-delve/delve/cmd/dlv" = "1.28.0"
 git-lfs = "3.8.1"
 
 [env]
