@@ -4,9 +4,9 @@ dependencies:
   version: 18.12.34
 - name: rustfs
   repository: https://charts.rustfs.com
-  version: 1.0.7
+  version: 1.1.0
 - name: loki
   repository: oci://ghcr.io/grafana-community/helm-charts
   version: 22.3.0
-digest: sha256:4b0ee0261871eda9b24b0bf5468e7ea42637e78ee11ef27dbda5094aaf0e0139
-generated: "2026-12-17T10:08:12.355552845Z"
+digest: sha256:fa8242dce3956a12ee0432cbb80189d46e5504f1ff3d2ac521f2086feaadcfa3
+generated: "2027-01-02T00:40:53.275273517Z"
