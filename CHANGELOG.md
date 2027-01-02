@@ -1,5 +1,40 @@
 # Changelog
 
+## [4.15.1](https://github.com/distr-sh/distr/compare/4.15.0...4.15.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* answer concurrent invitations of the same new user with a 400 ([#4359](https://github.com/distr-sh/distr/issues/4359)) ([f4091f7](https://github.com/distr-sh/distr/commit/f4091f7c832ebf16249c54acdbb12539021a1ae8))
+* **backend:** treat a login rejected by a built-in OIDC provider as expected ([#4358](https://github.com/distr-sh/distr/issues/4358)) ([1f05041](https://github.com/distr-sh/distr/commit/1f050412735b3253fa6c61238f6607f945d9a0dd))
+* **deps:** update aws-sdk-go-v2 monorepo ([#4291](https://github.com/distr-sh/distr/issues/4291)) ([1ed17d4](https://github.com/distr-sh/distr/commit/1ed17d47b0f043d9ad7ef27badfa1fce38c30738))
+* **deps:** update module github.com/aws/smithy-go to v1.33.1 ([#4292](https://github.com/distr-sh/distr/issues/4292)) ([31fcd72](https://github.com/distr-sh/distr/commit/31fcd725307db0db8b3f2f5ec08a1f937d97b1a9))
+* **deps:** update module github.com/go-mailx/mailx-ses to v1.1.17 ([#4293](https://github.com/distr-sh/distr/issues/4293)) ([3ed4539](https://github.com/distr-sh/distr/commit/3ed453973358ea0e1df7b5b007b55ff4c3f20ccb))
+* **deps:** update module github.com/lestrrat-go/jwx/v4 to v4.8.0 ([#4294](https://github.com/distr-sh/distr/issues/4294)) ([50dea80](https://github.com/distr-sh/distr/commit/50dea8047021f133c40a805e30f30c498495ef94))
+* **deps:** update module github.com/moby/moby/client to v0.6.4 ([#4296](https://github.com/distr-sh/distr/issues/4296)) ([038f23e](https://github.com/distr-sh/distr/commit/038f23e5b53f55b32c78c5ef2ff68799a6022173))
+* **deps:** update sentry-go to v0.50.1 ([#4298](https://github.com/distr-sh/distr/issues/4298)) ([152ceeb](https://github.com/distr-sh/distr/commit/152ceebea00ca46384bb0e943da112079067d57d))
+* **frontend:** stop reporting HTTP 400 responses to Sentry ([#4357](https://github.com/distr-sh/distr/issues/4357)) ([09bc20d](https://github.com/distr-sh/distr/commit/09bc20d35024a9c02afddee14f4ff65b100821b4))
+* restrict changing user pictures and resending invitations to admins ([#4342](https://github.com/distr-sh/distr/issues/4342)) ([64b735b](https://github.com/distr-sh/distr/commit/64b735b057a0203fabab32c3753bbb64fe1c4df8))
+
+
+### Other
+
+* **deps:** remove unused indirect dependency backoff/v5 ([#4360](https://github.com/distr-sh/distr/issues/4360)) ([985a4b2](https://github.com/distr-sh/distr/commit/985a4b27109aeb96ccb320920b240eaeffb5634e))
+* **deps:** update angular monorepo to v22.3.4 ([#4286](https://github.com/distr-sh/distr/issues/4286)) ([d5aeed7](https://github.com/distr-sh/distr/commit/d5aeed7ec6e66a163f7af490e8fc589f3e518c41))
+* **deps:** update dependency @angular/cdk to v22.3.5 ([#4346](https://github.com/distr-sh/distr/issues/4346)) ([f308990](https://github.com/distr-sh/distr/commit/f30899092cb523d52ac602e75cbde35357fa9b13))
+* **deps:** update dependency @codemirror/view to v6.44.5 ([#4349](https://github.com/distr-sh/distr/issues/4349)) ([5cdf4da](https://github.com/distr-sh/distr/commit/5cdf4da1e273798d572957d4c67fdb2db784063a))
+* **deps:** update dependency helm-docs to v1.16.1 ([#4300](https://github.com/distr-sh/distr/issues/4300)) ([b558151](https://github.com/distr-sh/distr/commit/b558151dd3d3e319dafa5a9eeb290dae1418f098))
+* **deps:** update dependency marked to v18.4.5 ([#4354](https://github.com/distr-sh/distr/issues/4354)) ([f4a8548](https://github.com/distr-sh/distr/commit/f4a854815508d3375732e2d4f2d2d20e31546cf5))
+* **deps:** update dependency rimraf to v6.1.6 ([#4355](https://github.com/distr-sh/distr/issues/4355)) ([e34eed1](https://github.com/distr-sh/distr/commit/e34eed1fb0f5c0296fdd82880532eae3d73107c1))
+* **deps:** update dependency rimraf to v6.1.7 ([#4361](https://github.com/distr-sh/distr/issues/4361)) ([d97c9f5](https://github.com/distr-sh/distr/commit/d97c9f5481cbe510d2df41584ec76186a9a71c59))
+* **deps:** update dependency typedoc-plugin-markdown to v4.14.2 ([#4356](https://github.com/distr-sh/distr/issues/4356)) ([3f921b1](https://github.com/distr-sh/distr/commit/3f921b14bfa1eb770162791d111077391bb5bb8a))
+* **deps:** update hello-distr to v1.0.23 ([#4362](https://github.com/distr-sh/distr/issues/4362)) ([4aabccf](https://github.com/distr-sh/distr/commit/4aabccf8f52e8c667f7da9d2ee9e6485f0393391))
+* **deps:** update hello-distr to v1.0.24 ([#4372](https://github.com/distr-sh/distr/issues/4372)) ([7139294](https://github.com/distr-sh/distr/commit/7139294e9f4c73016f3bea2ce60d5be2bc6bfe50))
+* **deps:** update module go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc to v1.48.0 [security] ([#4350](https://github.com/distr-sh/distr/issues/4350)) ([133d64f](https://github.com/distr-sh/distr/commit/133d64f01ec87c6369340869df74c854e36d3e9c))
+* **deps:** update module go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp to v1.48.0 [security] ([#4348](https://github.com/distr-sh/distr/issues/4348)) ([af64e4a](https://github.com/distr-sh/distr/commit/af64e4a83f13f6dc40de8890082823cb29273f4a))
+* **deps:** update module go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp to v1.48.0 [security] ([#4351](https://github.com/distr-sh/distr/issues/4351)) ([8c9727e](https://github.com/distr-sh/distr/commit/8c9727ebb03473f0b116170417ed258e0b5d6180))
+* **frontend:** show 'Multiple issues' for customers on vendor home page ([#4341](https://github.com/distr-sh/distr/issues/4341)) ([17e95a0](https://github.com/distr-sh/distr/commit/17e95a0d7f00ba63753cf7c337f2a77f02beff50))
+
 ## [4.15.0](https://github.com/distr-sh/distr/compare/4.14.0...4.15.0) (2026-12-29)
 
 
